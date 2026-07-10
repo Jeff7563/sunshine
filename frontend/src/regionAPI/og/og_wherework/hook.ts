@@ -1,36 +1,21 @@
 // RegionAPI: Hook layer
 // File: og\og_wherework\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and helper methods.
+// Purpose: Wrap API calls with React Query (data/loading/error) and helper methods.
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ogWhereworkAPI } from './api';
-import type { OgWhereworkListParams, OgWhereworkRecord } from './types';
+import type { OgWhereworkListParams } from './types';
 
 export const useOgWherework = (initialParams?: OgWhereworkListParams) => {
-  const [data, setData] = useState<OgWhereworkRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const query = useQuery({
+    queryKey: ['ogWherework', initialParams],
+    queryFn: () => ogWhereworkAPI.list(initialParams),
+  });
 
-  const refetch = async (params?: OgWhereworkListParams) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const rows = await ogWhereworkAPI.list(params ?? initialParams);
-      setData(rows);
-      return rows;
-    } catch (err) {
-      console.error('Error fetching wherework list:', err);
-      setError('ไม่สามารถดึงข้อมูลเขตได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
+  return {
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.isError ? 'ไม่สามารถดึงข้อมูลเขตได้' : null,
+    refetch: query.refetch,
   };
-
-  useEffect(() => {
-    refetch(initialParams);
-  }, []);
-
-  return { data, loading, error, refetch };
 };
