@@ -16,4 +16,5 @@ export const FINANCE_ROUTE_TITLES: Record<string, string> = {
   '/finance/inquiry/email-status': 'สอบถาม Status การส่ง E-mail',
   '/finance/reports/payment': 'รายงานการรับชำระ',
   '/finance/reports/cashier': 'รายงาน Cashier',
+  '/finance/reports/email-status': 'รายงาน Status การส่ง Email',
 }

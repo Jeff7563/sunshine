@@ -1,6 +1,6 @@
 import { formatMoney } from '../../constants'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH, TABLE_TR } from '../shared'
 import type { BuyerAddressRow } from '../../types'
 
 interface BuyerDetailsTabProps {
@@ -64,7 +64,7 @@ const BuyerDetailsTab = ({ state }: BuyerDetailsTabProps) => {
 
       <SectionBlock title="ที่อยู่ผู้ซื้อ">
         <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
             <thead>
               <tr>
                 <th className={TABLE_TH}>ลำดับที่อยู่</th>
@@ -87,7 +87,7 @@ const BuyerDetailsTab = ({ state }: BuyerDetailsTabProps) => {
                 </tr>
               ) : (
                 buyerAddresses.map((row: BuyerAddressRow) => (
-                  <tr key={row.id} className="hover:bg-gray-50/80">
+                  <tr key={row.id} className={TABLE_TR}>
                     <td className={`${TABLE_TD} text-center`}>{row.address_no}</td>
                     <td className={TABLE_TD}>{row.house_no || '—'}</td>
                     <td className={TABLE_TD}>{row.soi || '—'}</td>

@@ -37,6 +37,7 @@ export const FINANCE_SUB_NAV_ITEMS: SubNavbarItem[] = [
     children: [
       { label: 'รายงานการรับชำระ', path: '/finance/reports/payment' },
       { label: 'รายงาน Cashier', path: '/finance/reports/cashier' },
+      { label: 'รายงาน Status การส่ง Email', path: '/finance/reports/email-status' },
     ],
   },
   {
@@ -56,4 +57,5 @@ export const FINANCE_PLACEHOLDER_ROUTES = [
   '/finance/inquiry/email-status',
   '/finance/reports/payment',
   '/finance/reports/cashier',
+  '/finance/reports/email-status',
 ] as const

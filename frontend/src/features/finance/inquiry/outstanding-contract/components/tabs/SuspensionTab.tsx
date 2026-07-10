@@ -1,6 +1,6 @@
 import { formatMoney } from '../../constants'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH, TABLE_TR } from '../shared'
 import type { SuspensionScheduleRow } from '../../types'
 
 interface SuspensionTabProps {
@@ -17,7 +17,7 @@ const ScheduleTable = ({
   <div className="min-w-0 flex-1">
     <h3 className="text-xs font-bold text-zinc-700 mb-2">{title}</h3>
     <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-      <table className="w-full text-sm text-left">
+      <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
         <thead>
           <tr>
             <th className={`${TABLE_TH} text-center`}>งวดที่</th>
@@ -41,7 +41,7 @@ const ScheduleTable = ({
             </tr>
           ) : (
             rows.map((row: SuspensionScheduleRow) => (
-              <tr key={row.id} className="hover:bg-gray-50/80">
+              <tr key={row.id} className={TABLE_TR}>
                 <td className={`${TABLE_TD} text-center tabular-nums`}>{row.installment_no}</td>
                 <td className={TABLE_TD}>{row.due_date}</td>
                 <td className={`${TABLE_TD} text-right tabular-nums`}>{formatMoney(row.installment_amount)}</td>

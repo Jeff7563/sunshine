@@ -4,6 +4,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components'
 import { useAuth } from '@/regionAPI/auth/useAuth'
 import OutstandingContractTabs from '../components/OutstandingContractTabs'
 import { OutstandingContractToolsButtons } from '../components/OutstandingContractToolsButtons'
+import { OutstandingContractDashboard } from '../components/OutstandingContractDashboard'
 import OutstandingBalanceTab from '../components/tabs/OutstandingBalanceTab'
 import ProductDetailsTab from '../components/tabs/ProductDetailsTab'
 import ContractDetailsTab from '../components/tabs/ContractDetailsTab'
@@ -21,11 +22,18 @@ import { useOutstandingContract } from '../view/useOutstandingContract'
 const OutstandingContractPage = () => {
   const { account } = useAuth()
   const state = useOutstandingContract()
-  const { activeTab, setActiveTab, handleSearch, handleReset, loading, filters } = state
-
-  const goBack = () => {
-    window.history.back()
-  }
+  const {
+    viewMode,
+    activeTab,
+    setActiveTab,
+    handleSearch,
+    handleReset,
+    loading,
+    filters,
+    handleNewInquiry,
+    handleViewInquiry,
+    handleBackToDashboard,
+  } = state
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -56,6 +64,15 @@ const OutstandingContractPage = () => {
     }
   }
 
+  if (viewMode === 'dashboard') {
+    return (
+      <OutstandingContractDashboard
+        onNewInquiry={handleNewInquiry}
+        onViewInquiry={handleViewInquiry}
+      />
+    )
+  }
+
   const docNo = filters.contract_no || filters.customer_id || '—'
 
   return (
@@ -72,7 +89,7 @@ const OutstandingContractPage = () => {
           <SalesStickyFormHeader
             title="ยอดค้างชำระ และ รายละเอียดสัญญา"
             icon={TbFileSearch}
-            onBack={goBack}
+            onBack={handleBackToDashboard}
             onInquiry={() => void handleSearch()}
             onNew={handleReset}
             newLabel="ล้างข้อมูล"

@@ -11,6 +11,22 @@ export type OutstandingContractTabId =
   | 'legal'
   | 'suspension';
 
+export type ViewMode = 'dashboard' | 'inquiry';
+
+export interface InquiryHistoryItem {
+  id: number;
+  inquiry_date: string;
+  contract_no: string;
+  customer_id: string;
+  customer_name: string;
+  branch: string;
+  remaining_balance: number;
+  inquiry_by: string;
+  inquiry_by_name: string;
+  created_at: string;
+  status: 'completed' | 'pending';
+}
+
 export interface OutstandingSearchFilters {
   customer_id: string;
   contract_no: string;

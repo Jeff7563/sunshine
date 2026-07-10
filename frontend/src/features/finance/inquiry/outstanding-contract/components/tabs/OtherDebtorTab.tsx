@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { formatMoney } from '../../constants'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH, TABLE_TR } from '../shared'
 import type { OtherDebtorPaymentRow, OtherDebtorRow } from '../../types'
 
 interface OtherDebtorTabProps {
@@ -76,7 +76,7 @@ const OtherDebtorTab = ({ state }: OtherDebtorTabProps) => {
 
       <SectionBlock title="ลูกหนี้อื่น" noBorderTop>
         <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
             <thead>
               <tr>
                 <th className={`${TABLE_TH} w-8`} />
@@ -157,7 +157,7 @@ const OtherDebtorTab = ({ state }: OtherDebtorTabProps) => {
 
       <SectionBlock title="รายการชำระลูกหนี้อื่น">
         <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
             <thead>
               <tr>
                 <th className={`${TABLE_TH} w-8`} />
@@ -181,7 +181,7 @@ const OtherDebtorTab = ({ state }: OtherDebtorTabProps) => {
                 </tr>
               ) : (
                 filteredPayments.map((row: OtherDebtorPaymentRow) => (
-                  <tr key={row.id} className="hover:bg-gray-50/80">
+                  <tr key={row.id} className={TABLE_TR}>
                     <td className={`${TABLE_TD} text-center text-zinc-400`}>▶</td>
                     <td className={`${TABLE_TD} font-mono text-primary-600`}>{row.other_debtor_contract_no}</td>
                     <td className={TABLE_TD}>{row.receipt_no}</td>

@@ -1,6 +1,6 @@
 import { formatMoney } from '../../constants'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH, TABLE_TR } from '../shared'
 import type { PaymentListRow } from '../../types'
 
 interface PaymentListTabProps {
@@ -47,7 +47,7 @@ const PaymentListTab = ({ state }: PaymentListTabProps) => {
         </div>
 
         <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
             <thead>
               <tr>
                 <th className={TABLE_TH}>เลขที่ใบรับ</th>
@@ -72,7 +72,7 @@ const PaymentListTab = ({ state }: PaymentListTabProps) => {
                 </tr>
               ) : (
                 paymentListRows.map((row: PaymentListRow) => (
-                  <tr key={row.id} className="hover:bg-gray-50/80">
+                  <tr key={row.id} className={TABLE_TR}>
                     <td className={`${TABLE_TD} font-mono text-primary-600`}>{row.receipt_no}</td>
                     <td className={TABLE_TD}>{row.receipt_date}</td>
                     <td className={TABLE_TD}>{row.paid_by}</td>

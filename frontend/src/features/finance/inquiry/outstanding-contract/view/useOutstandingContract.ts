@@ -26,6 +26,7 @@ import type {
   SuspensionTabData,
   SuspensionDetails,
   SuspensionScheduleRow,
+  ViewMode,
 } from '../types';
 
 const EMPTY_FILTERS: OutstandingSearchFilters = {
@@ -667,6 +668,7 @@ const matchesSearch = (filters: OutstandingSearchFilters): boolean => {
 };
 
 export const useOutstandingContract = () => {
+  const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [filters, setFilters] = useState<OutstandingSearchFilters>(EMPTY_FILTERS);
   const [activeTab, setActiveTab] = useState<OutstandingContractTabId>('outstanding');
   const [hasSearched, setHasSearched] = useState(false);
@@ -762,6 +764,25 @@ export const useOutstandingContract = () => {
     setContractDetails((prev: ContractDetailsData | null) => (prev ? { ...prev, ...patch } : prev));
   }, []);
 
+  const handleNewInquiry = useCallback(() => {
+    handleReset();
+    setViewMode('inquiry');
+  }, [handleReset]);
+
+  const handleViewInquiry = useCallback(async (contractNo: string, customerId: string) => {
+    setFilters((prev) => ({ ...prev, contract_no: contractNo, customer_id: customerId }));
+    setViewMode('inquiry');
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 300));
+    loadMockData({ ...EMPTY_FILTERS, contract_no: contractNo, customer_id: customerId });
+    setHasSearched(true);
+    setLoading(false);
+  }, [loadMockData]);
+
+  const handleBackToDashboard = useCallback(() => {
+    setViewMode('dashboard');
+  }, []);
+
   const state: OutstandingContractState = {
     filters,
     activeTab,
@@ -789,11 +810,16 @@ export const useOutstandingContract = () => {
 
   return {
     ...state,
+    viewMode,
+    setViewMode,
     setFilter,
     setActiveTab,
     handleSearch,
     handleReset,
     updateContractDetails,
+    handleNewInquiry,
+    handleViewInquiry,
+    handleBackToDashboard,
   };
 };
 

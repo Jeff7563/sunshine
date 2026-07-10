@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { TbDeviceDesktop, TbPrinter } from 'react-icons/tb'
 import Button from '@/components/forms/Button'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH, TABLE_TR } from '../shared'
 import type { StatusChangeRow } from '../../types'
 
 interface StatusChangeTabProps {
@@ -41,7 +41,7 @@ const StatusChangeTab = ({ state }: StatusChangeTabProps) => {
 
       <SectionBlock title="ประวัติการเปลี่ยนสถานะสัญญา" noBorderTop>
         <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
             <thead>
               <tr>
                 <th className={`${TABLE_TH} w-8`} />
@@ -67,8 +67,8 @@ const StatusChangeTab = ({ state }: StatusChangeTabProps) => {
                     <tr
                       key={row.id}
                       onClick={() => setSelectedId(row.id)}
-                      className={`cursor-pointer transition-colors ${
-                        isSelected ? 'bg-primary-600 text-white' : 'hover:bg-gray-50/80'
+                      className={`cursor-pointer ${
+                        isSelected ? 'bg-primary-600 text-white' : TABLE_TR
                       }`}
                     >
                       <td className={`${TABLE_TD} text-center ${isSelected ? 'text-white' : 'text-zinc-400'}`}>

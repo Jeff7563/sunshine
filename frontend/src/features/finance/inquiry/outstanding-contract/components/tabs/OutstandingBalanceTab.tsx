@@ -1,9 +1,11 @@
-import { TbPhone } from 'react-icons/tb'
+import { useState } from 'react'
+import { TbPhone, TbFolder, TbDownload } from 'react-icons/tb'
 import { InputField, LookupInput } from '@/components/forms'
 import type { LookupColumn } from '@/components/forms/LookupModal'
+import DashboardMainTable, { type DateFilterValue } from '@/components/data-display/DashboardMainTable'
 import { formatMoney, MOCK_CONTRACT_LOOKUP, MOCK_CUSTOMER_LOOKUP } from '../../constants'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { SectionBlock } from '../shared'
 import type { PurchaseRow, GuaranteeRow } from '../../types'
 
 const customerColumns: LookupColumn[] = [
@@ -33,7 +35,26 @@ const OutstandingBalanceTab = ({ state }: OutstandingBalanceTabProps) => {
     guaranteeRows,
   } = state
 
-  const purchaseTotals = purchaseRows.reduce(
+  const [searchTerm, setSearchTerm] = useState('')
+  const [dateFilter, setDateFilter] = useState<DateFilterValue>({
+    mode: 'range',
+    from: '',
+    to: '',
+  })
+
+  const filteredPurchaseRows = purchaseRows.filter((row) => {
+    const q = searchTerm.toLowerCase()
+    const matchesSearch =
+      row.contract_no.toLowerCase().includes(q) ||
+      row.customer_id.toLowerCase().includes(q) ||
+      row.branch.toLowerCase().includes(q)
+    if (!matchesSearch) return false
+    if (dateFilter.from && row.sale_date < dateFilter.from) return false
+    if (dateFilter.to && row.sale_date > dateFilter.to) return false
+    return true
+  })
+
+  const purchaseTotals = filteredPurchaseRows.reduce(
     (acc: { sale_price: number; paid_amount: number; remaining_balance: number }, row: PurchaseRow) => ({
       sale_price: acc.sale_price + row.sale_price,
       paid_amount: acc.paid_amount + row.paid_amount,
@@ -43,6 +64,10 @@ const OutstandingBalanceTab = ({ state }: OutstandingBalanceTabProps) => {
   )
 
   const guaranteeTotal = guaranteeRows.reduce((sum: number, row: GuaranteeRow) => sum + row.remaining_balance, 0)
+
+  const handleExport = () => {
+    window.alert('Export รายการสัญญา (กำลังพัฒนา)')
+  }
 
   return (
     <>
@@ -156,128 +181,213 @@ const OutstandingBalanceTab = ({ state }: OutstandingBalanceTabProps) => {
           <InputField hideLabel value={customerLastName} readOnly wrapperClass="w-40" />
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
-            <thead>
-              <tr>
-                <th className={`${TABLE_TH} w-8`} />
-                <th className={TABLE_TH}>เลขที่สัญญา</th>
-                <th className={TABLE_TH}>รหัสลูกค้า</th>
-                <th className={TABLE_TH}>ประเภท ล/น</th>
-                <th className={TABLE_TH}>สาขา</th>
-                <th className={TABLE_TH}>วันขาย</th>
-                <th className={`${TABLE_TH} text-right`}>ราคาขาย</th>
-                <th className={`${TABLE_TH} text-right`}>ชำระแล้ว</th>
-                <th className={`${TABLE_TH} text-right`}>ล/น คงเหลือ</th>
-                <th className={`${TABLE_TH} text-center w-10`}>*</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-100">
-              {!hasSearched || purchaseRows.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className={TABLE_EMPTY}>
-                    {hasSearched ? 'ไม่พบข้อมูล' : 'กรุณากรอกเงื่อนไขแล้วกดสอบถาม'}
-                  </td>
-                </tr>
-              ) : (
-                purchaseRows.map((row: PurchaseRow) => (
-                  <tr key={row.id} className="hover:bg-gray-50/80">
-                    <td className={`${TABLE_TD} text-center text-zinc-400`}>▶</td>
-                    <td className={TABLE_TD}>{row.contract_no}</td>
-                    <td className={TABLE_TD}>{row.customer_id}</td>
-                    <td className={TABLE_TD}>{row.debtor_type}</td>
-                    <td className={TABLE_TD}>{row.branch}</td>
-                    <td className={TABLE_TD}>{row.sale_date}</td>
-                    <td className={`${TABLE_TD} text-right tabular-nums`}>{formatMoney(row.sale_price)}</td>
-                    <td className={`${TABLE_TD} text-right tabular-nums`}>{formatMoney(row.paid_amount)}</td>
-                    <td className={`${TABLE_TD} text-right tabular-nums font-semibold text-rose-600`}>
-                      {formatMoney(row.remaining_balance)}
-                    </td>
-                    <td className={`${TABLE_TD} text-center`}>{row.flag || ''}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-            <tfoot>
+        <DashboardMainTable
+          title="รายการสัญญาที่ซื้อ"
+          subtitle="PURCHASE CONTRACTS"
+          icon={TbFolder}
+          data={hasSearched ? filteredPurchaseRows : []}
+          searchConfig={{
+            value: searchTerm,
+            onChange: setSearchTerm,
+            placeholder: 'ค้นหาเลขที่สัญญา, รหัสลูกค้า, สาขา...',
+          }}
+          dateFilter={{
+            value: dateFilter,
+            onChange: setDateFilter,
+            label: 'กรองวันที่',
+          }}
+          headerActions={
+            <button
+              type="button"
+              onClick={handleExport}
+              className="flex items-center justify-center gap-2 px-6 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm active:scale-95"
+            >
+              <TbDownload size={18} /> Export
+            </button>
+          }
+          columns={[
+            {
+              header: 'เลขที่สัญญา',
+              key: 'contract_no',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              className: 'text-primary-600 font-bold group-hover:underline font-mono text-xs',
+              width: '160px',
+            },
+            {
+              header: 'รหัสลูกค้า',
+              key: 'customer_id',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              className: 'font-mono text-xs',
+              width: '140px',
+            },
+            {
+              header: 'ประเภท',
+              key: 'debtor_type',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              render: (item: PurchaseRow) => (
+                <span className="px-3 py-1 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-bold border border-slate-100">
+                  {item.debtor_type}
+                </span>
+              ),
+              align: 'center',
+              width: '80px',
+            },
+            {
+              header: 'สาขา',
+              key: 'branch',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              width: '150px',
+            },
+            {
+              header: 'วันขาย',
+              key: 'sale_date',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              width: '100px',
+            },
+            {
+              header: 'ราคาขาย',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              render: (item: PurchaseRow) => (
+                <span className="font-semibold text-slate-700 tabular-nums">
+                  {formatMoney(item.sale_price)}
+                </span>
+              ),
+              align: 'right',
+              width: '120px',
+            },
+            {
+              header: 'ชำระแล้ว',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              render: (item: PurchaseRow) => (
+                <span className="font-semibold text-primary-600 tabular-nums">
+                  {formatMoney(item.paid_amount)}
+                </span>
+              ),
+              align: 'right',
+              width: '120px',
+            },
+            {
+              header: 'ล/น คงเหลือ',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              render: (item: PurchaseRow) => (
+                <span className="font-bold text-rose-600 tabular-nums">
+                  {formatMoney(item.remaining_balance)}
+                </span>
+              ),
+              align: 'right',
+              width: '120px',
+            },
+            {
+              header: '*',
+              key: 'flag',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3',
+              align: 'center',
+              width: '50px',
+            },
+          ]}
+          emptyMessage={hasSearched ? 'ไม่พบข้อมูล' : 'กรุณากรอกเงื่อนไขแล้วกดสอบถาม'}
+          isWhiteHeader
+          footer={
+            hasSearched && filteredPurchaseRows.length > 0 ? (
               <tr className="bg-gray-50 border-t border-gray-200">
-                <td colSpan={6} className="px-3 py-2 text-sm font-semibold text-zinc-600">
-                  รวม {purchaseRows.length} สัญญา
+                <td colSpan={5} className="px-4 py-3 text-sm font-semibold text-zinc-600">
+                  รวม {filteredPurchaseRows.length} สัญญา
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-4 py-3 text-right">
                   <span className="inline-block min-w-[80px] px-2 py-1 bg-sky-100 text-sky-800 text-sm font-bold rounded tabular-nums">
                     {formatMoney(purchaseTotals.sale_price)}
                   </span>
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-4 py-3 text-right">
                   <span className="inline-block min-w-[80px] px-2 py-1 bg-sky-100 text-sky-800 text-sm font-bold rounded tabular-nums">
                     {formatMoney(purchaseTotals.paid_amount)}
                   </span>
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-4 py-3 text-right">
                   <span className="inline-block min-w-[80px] px-2 py-1 bg-sky-100 text-sky-800 text-sm font-bold rounded tabular-nums">
                     {formatMoney(purchaseTotals.remaining_balance)}
                   </span>
                 </td>
                 <td />
               </tr>
-            </tfoot>
-          </table>
-        </div>
+            ) : null
+          }
+        />
       </SectionBlock>
 
       <SectionBlock title="การค้ำประกัน">
-        <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
-            <thead>
-              <tr>
-                <th className={`${TABLE_TH} w-8`} />
-                <th className={TABLE_TH}>เลขที่สัญญา</th>
-                <th className={TABLE_TH}>รหัสผู้ซื้อ</th>
-                <th className={TABLE_TH}>ชื่อผู้ซื้อ</th>
-                <th className={TABLE_TH}>สกุลผู้ซื้อ</th>
-                <th className={TABLE_TH}>เลขตัวถัง</th>
-                <th className={TABLE_TH}>วันขาย</th>
-                <th className={`${TABLE_TH} text-right`}>ล/น คงเหลือ</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-100">
-              {!hasSearched || guaranteeRows.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className={TABLE_EMPTY}>
-                    {hasSearched ? 'ไม่พบข้อมูล' : 'กรุณากรอกเงื่อนไขแล้วกดสอบถาม'}
-                  </td>
-                </tr>
-              ) : (
-                guaranteeRows.map((row: GuaranteeRow) => (
-                  <tr key={row.id} className="hover:bg-gray-50/80">
-                    <td className={`${TABLE_TD} text-center text-zinc-400`}>▶</td>
-                    <td className={TABLE_TD}>{row.contract_no}</td>
-                    <td className={TABLE_TD}>{row.buyer_id}</td>
-                    <td className={TABLE_TD}>{row.buyer_first_name}</td>
-                    <td className={TABLE_TD}>{row.buyer_last_name}</td>
-                    <td className={TABLE_TD}>{row.chassis_no}</td>
-                    <td className={TABLE_TD}>{row.sale_date}</td>
-                    <td className={`${TABLE_TD} text-right tabular-nums font-semibold text-violet-700`}>
-                      {formatMoney(row.remaining_balance)}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-            <tfoot>
+        <DashboardMainTable
+          title="รายการค้ำประกัน"
+          subtitle="GUARANTEE CONTRACTS"
+          icon={TbFolder}
+          data={hasSearched ? guaranteeRows : []}
+          columns={[
+            {
+              header: 'เลขที่สัญญา',
+              key: 'contract_no',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              className: 'text-primary-600 font-bold group-hover:underline font-mono text-xs',
+              width: '160px',
+            },
+            {
+              header: 'รหัสผู้ซื้อ',
+              key: 'buyer_id',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              className: 'font-mono text-xs',
+              width: '140px',
+            },
+            {
+              header: 'ชื่อผู้ซื้อ',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              render: (item: GuaranteeRow) => (
+                <div className="flex flex-col">
+                  <span className="text-slate-700">{item.buyer_first_name}</span>
+                  <span className="text-xs text-slate-500">{item.buyer_last_name}</span>
+                </div>
+              ),
+            },
+            {
+              header: 'เลขตัวถัง',
+              key: 'chassis_no',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              className: 'font-mono text-xs',
+              width: '180px',
+            },
+            {
+              header: 'วันขาย',
+              key: 'sale_date',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+              width: '100px',
+            },
+            {
+              header: 'ล/น คงเหลือ',
+              headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3',
+              render: (item: GuaranteeRow) => (
+                <span className="font-bold text-violet-700 tabular-nums">
+                  {formatMoney(item.remaining_balance)}
+                </span>
+              ),
+              align: 'right',
+              width: '140px',
+            },
+          ]}
+          emptyMessage={hasSearched ? 'ไม่พบข้อมูล' : 'กรุณากรอกเงื่อนไขแล้วกดสอบถาม'}
+          isWhiteHeader
+          footer={
+            hasSearched && guaranteeRows.length > 0 ? (
               <tr className="bg-gray-50 border-t border-gray-200">
-                <td colSpan={7} className="px-3 py-2 text-sm font-semibold text-zinc-600">
+                <td colSpan={5} className="px-4 py-3 text-sm font-semibold text-zinc-600">
                   รวม {guaranteeRows.length} สัญญา
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-4 py-3 text-right">
                   <span className="inline-block min-w-[80px] px-2 py-1 bg-violet-100 text-violet-800 text-sm font-bold rounded tabular-nums">
                     {formatMoney(guaranteeTotal)}
                   </span>
                 </td>
               </tr>
-            </tfoot>
-          </table>
-        </div>
+            ) : null
+          }
+        />
       </SectionBlock>
     </>
   )

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatMoney } from '../../constants'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH, TABLE_TR } from '../shared'
 import type { BuyerAddressRow, GuarantorRecord } from '../../types'
 
 interface GuarantorDetailsTabProps {
@@ -40,7 +40,7 @@ const GuarantorDetailsTab = ({ state }: GuarantorDetailsTabProps) => {
 
       <SectionBlock title="รายชื่อผู้ค้ำประกัน" noBorderTop>
         <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
             <thead>
               <tr>
                 <th className={TABLE_TH}>ผู้ค้ำคนที่</th>
@@ -134,7 +134,7 @@ const GuarantorDetailsTab = ({ state }: GuarantorDetailsTabProps) => {
 
           <SectionBlock title="ที่อยู่ผู้ค้ำ">
             <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-              <table className="w-full text-sm text-left">
+              <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr>
                     <th className={TABLE_TH}>ลำดับที่อยู่</th>
@@ -157,7 +157,7 @@ const GuarantorDetailsTab = ({ state }: GuarantorDetailsTabProps) => {
                     </tr>
                   ) : (
                     selected.addresses.map((row: BuyerAddressRow) => (
-                      <tr key={row.id} className="hover:bg-gray-50/80">
+                      <tr key={row.id} className={TABLE_TR}>
                         <td className={`${TABLE_TD} text-center`}>{row.address_no}</td>
                         <td className={TABLE_TD}>{row.house_no || '—'}</td>
                         <td className={TABLE_TD}>{row.soi || '—'}</td>
