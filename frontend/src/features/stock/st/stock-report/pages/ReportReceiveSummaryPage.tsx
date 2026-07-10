@@ -1,5 +1,5 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import {
   LookupModal,
   ScrollToTop,
@@ -10,24 +10,18 @@ import {
   LookupField,
   SegmentedControl,
   BodyText,
-  SectionTitle,
   FormSection,
 } from '@/components';
 import { StockStickyFormHeader } from '@/features/stock/components';
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import {
   TbChartBar,
-  TbFilter,
-  TbPrinter,
   TbPlayerPlay,
   TbUser,
-  TbDownload,
   TbRefresh,
   TbCoins,
-  TbChevronDown,
-  TbChevronUp,
   TbChecklist,
 } from 'react-icons/tb';
 import { useStockReceive } from '@/regionAPI/st/st_stock_receive/hook';
@@ -42,6 +36,12 @@ import {
 } from '@/features/stock/components/dashboard';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
+import {
+  useScrollOnFlag,
+  ReportFilterCard,
+  ReportEmptyState,
+  ReportExportPrintActions,
+} from '@/features/stock/components/reports';
 
 const RECEIVE_SUMMARY_ALL_COLUMN_KEYS = ['index', 'creditor_code', 'creditor_name', 'count', 'total'];
 const RECEIVE_SUMMARY_DEFAULT_VISIBLE_KEYS = [...RECEIVE_SUMMARY_ALL_COLUMN_KEYS];
@@ -61,7 +61,7 @@ const ReportReceiveSummaryPage = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     'report-page',
@@ -114,19 +114,7 @@ const ReportReceiveSummaryPage = () => {
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>("all");
   const [printType, setPrintType] = useState<PrintType>("horizontal");
   const [shouldScroll, setShouldScroll] = useState(false);
-
-  useEffect(() => {
-    if (shouldScroll) {
-      const timer = setTimeout(() => {
-        resultRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-        setShouldScroll(false);
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [shouldScroll]);
+  useScrollOnFlag(resultRef, shouldScroll, setShouldScroll);
 
   const [modals, setModals] = useState({
     receive_status: false,
@@ -351,41 +339,14 @@ const ReportReceiveSummaryPage = () => {
             saveLabel=""
             newLabel=""
             leftActions={
-              <div className="flex items-center gap-2">
-                {processedData.length > 0 && (
-                  <>
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        exportRawToExcel(
-                          processedData,
-                          "ReceiveSummaryReport.xlsx",
-                        )
-                      }
-                      icon={TbDownload}
-                    >
-                      Export Excel
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => globalThis.print()}
-                      icon={TbPrinter}
-                    >
-                      Print
-                    </Button>
-                  </>
-                )}
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setProcessedData(summaryRows);
-                    setShouldScroll(true);
-                  }}
-                  icon={TbPlayerPlay}
-                >
-                  ประมวลผลหน้าจอ
-                </Button>
-              </div>
+              <ReportExportPrintActions
+                hasData={processedData.length > 0}
+                onExport={() => exportRawToExcel(processedData, "ReceiveSummaryReport.xlsx")}
+                onProcess={() => {
+                  setProcessedData(summaryRows);
+                  setShouldScroll(true);
+                }}
+              />
             }
           />
         }
@@ -395,31 +356,7 @@ const ReportReceiveSummaryPage = () => {
           className="space-y-6 flex-1 overflow-y-auto custom-scrollbar"
         >
           {/* Unified Filter Card */}
-          <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden transition-all duration-300">
-            <div
-              onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-              className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between cursor-pointer hover:bg-zinc-50/50 transition-colors"
-            >
-              <div className="flex items-center gap-2 text-slate-700">
-                <TbFilter className="text-primary-500" size={20} />
-                <SectionTitle
-                  as="h3"
-                  className="text-sm font-bold m-0 uppercase tracking-wider"
-                >
-                  เงื่อนไขการออกรายงาน
-                </SectionTitle>
-              </div>
-              <button className="text-slate-400 hover:text-slate-600 transition-colors">
-                {isFilterExpanded ? (
-                  <TbChevronUp size={20} />
-                ) : (
-                  <TbChevronDown size={20} />
-                )}
-              </button>
-            </div>
-
-            {isFilterExpanded && (
-              <div className="p-6 space-y-6">
+          <ReportFilterCard isExpanded={isFilterExpanded} onToggle={() => setIsFilterExpanded(!isFilterExpanded)} tone="zinc">
                 {/* Lookup Parameters Grid */}
                 <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
                   <DatePicker
@@ -544,9 +481,7 @@ const ReportReceiveSummaryPage = () => {
                     </Button>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+          </ReportFilterCard>
 
           {/* Results Section */}
           {processedData.length > 0 ? (
@@ -659,33 +594,24 @@ const ReportReceiveSummaryPage = () => {
               </div>
             </div>
           ) : (
-            /* Empty / Placeholder State */
-            <div className="bg-white rounded-xl border border-zinc-200 py-28 text-center shadow-sm">
-              <div className="w-20 h-20 bg-zinc-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-zinc-200/50 shadow-inner">
-                <TbChartBar className="w-10 h-10 text-slate-300" />
-              </div>
-              <SectionTitle
-                as="h4"
-                className="text-lg font-bold text-slate-700"
-              >
-                กรุณาเลือกเงื่อนไขและเริ่มประมวลผล
-              </SectionTitle>
-              <BodyText
-                as="p"
-                className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
-              >
-                ระบุช่วงวันที่หรือเลือกผู้แทนจำหน่ายเพื่อจำกัดขอบเขตของรายงาน
-                จากนั้นกดปุ่ม{" "}
-                <span className="font-bold text-primary-500">
-                  "เริ่มประมวลผล"
-                </span>{" "}
-                หรือ{" "}
-                <span className="font-bold text-primary-500">
-                  "ประมวลผลหน้าจอ"
-                </span>{" "}
-                เพื่อดึงข้อมูลตารางแสดงสรุปยอดรับสินค้า
-              </BodyText>
-            </div>
+            <ReportEmptyState
+              icon={TbChartBar}
+              tone="zinc"
+              description={
+                <>
+                  ระบุช่วงวันที่หรือเลือกผู้แทนจำหน่ายเพื่อจำกัดขอบเขตของรายงาน
+                  จากนั้นกดปุ่ม{" "}
+                  <span className="font-bold text-primary-500">
+                    "เริ่มประมวลผล"
+                  </span>{" "}
+                  หรือ{" "}
+                  <span className="font-bold text-primary-500">
+                    "ประมวลผลหน้าจอ"
+                  </span>{" "}
+                  เพื่อดึงข้อมูลตารางแสดงสรุปยอดรับสินค้า
+                </>
+              }
+            />
           )}
         </div>
 

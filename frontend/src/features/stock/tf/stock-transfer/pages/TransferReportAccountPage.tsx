@@ -1,5 +1,5 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import {
   LookupModal,
   ScrollToTop,
@@ -9,22 +9,16 @@ import {
   LookupField,
   SegmentedControl,
   BodyText,
-  SectionTitle,
   FormSection,
 } from "@/components";
 import { StockStickyFormHeader } from '@/features/stock/components';
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
 import {
   TbArrowsTransferDown,
-  TbFilter,
-  TbPrinter,
   TbPlayerPlay,
-  TbDownload,
   TbRefresh,
-  TbChevronDown,
-  TbChevronUp,
   TbCoins,
   TbChartBar,
 } from "react-icons/tb";
@@ -39,6 +33,12 @@ import {
 } from '@/features/stock/components/dashboard';
 import { usePagination } from "@/regionAPI/hooks/usePagination";
 import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
+import {
+  useScrollOnFlag,
+  ReportFilterCard,
+  ReportEmptyState,
+  ReportExportPrintActions,
+} from '@/features/stock/components/reports';
 
 const TRANSFER_ACCOUNT_ALL_COLUMN_KEYS = ['index', 'transfer_no', 'transfer_date', 'from_branch_name', 'to_branch_name', 'brand_model', 'chassis_no', 'cost_price', 'vat', 'sell_price'];
 const TRANSFER_ACCOUNT_DEFAULT_VISIBLE_KEYS = [...TRANSFER_ACCOUNT_ALL_COLUMN_KEYS];
@@ -64,7 +64,7 @@ const TransferReportAccountPage = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     'report-page',
@@ -100,19 +100,7 @@ const TransferReportAccountPage = () => {
     useState<VehicleStatusFilter>("all");
   const [printType, setPrintType] = useState<PrintType>("horizontal");
   const [shouldScroll, setShouldScroll] = useState(false);
-
-  useEffect(() => {
-    if (shouldScroll) {
-      const timer = setTimeout(() => {
-        resultRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-        setShouldScroll(false);
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [shouldScroll]);
+  useScrollOnFlag(resultRef, shouldScroll, setShouldScroll);
 
   const [modals, setModals] = useState({
     from_branch: false,
@@ -307,41 +295,14 @@ const TransferReportAccountPage = () => {
             saveLabel=""
             newLabel=""
             leftActions={
-              <div className="flex items-center gap-2">
-                {processedData.length > 0 && (
-                  <>
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        exportRawToExcel(
-                          processedData,
-                          "TransferReportAccount.xlsx",
-                        )
-                      }
-                      icon={TbDownload}
-                    >
-                      Export Excel
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => globalThis.print()}
-                      icon={TbPrinter}
-                    >
-                      Print
-                    </Button>
-                  </>
-                )}
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setProcessedData(memoizedData);
-                    setShouldScroll(true);
-                  }}
-                  icon={TbPlayerPlay}
-                >
-                  ประมวลผลหน้าจอ
-                </Button>
-              </div>
+              <ReportExportPrintActions
+                hasData={processedData.length > 0}
+                onExport={() => exportRawToExcel(processedData, "TransferReportAccount.xlsx")}
+                onProcess={() => {
+                  setProcessedData(memoizedData);
+                  setShouldScroll(true);
+                }}
+              />
             }
           />
         }
@@ -351,31 +312,7 @@ const TransferReportAccountPage = () => {
           className="space-y-6 flex-1 overflow-y-auto custom-scrollbar p-8"
         >
           {/* Unified Filter Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
-            <div
-              onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-              className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
-            >
-              <div className="flex items-center gap-2 text-slate-700">
-                <TbFilter className="text-primary-500" size={20} />
-                <SectionTitle
-                  as="h3"
-                  className="text-sm font-bold m-0 uppercase tracking-wider"
-                >
-                  เงื่อนไขการออกรายงาน
-                </SectionTitle>
-              </div>
-              <button className="text-slate-400 hover:text-slate-600 transition-colors">
-                {isFilterExpanded ? (
-                  <TbChevronUp size={20} />
-                ) : (
-                  <TbChevronDown size={20} />
-                )}
-              </button>
-            </div>
-
-            {isFilterExpanded && (
-              <div className="p-6 space-y-6">
+          <ReportFilterCard isExpanded={isFilterExpanded} onToggle={() => setIsFilterExpanded(!isFilterExpanded)} tone="slate">
                 {/* Lookup Parameters Grid */}
                 <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
                   <LookupField
@@ -453,9 +390,7 @@ const TransferReportAccountPage = () => {
                     </Button>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+          </ReportFilterCard>
 
           {/* Results Section */}
           {processedData.length > 0 ? (
@@ -571,31 +506,22 @@ const TransferReportAccountPage = () => {
               </div>
             </div>
           ) : (
-            /* Empty / Placeholder State */
-            <div className="bg-white rounded-2xl border border-slate-200 py-28 text-center shadow-sm">
-              <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50 shadow-inner">
-                <TbArrowsTransferDown className="w-10 h-10 text-slate-300" />
-              </div>
-              <SectionTitle
-                as="h4"
-                className="text-lg font-bold text-slate-700"
-              >
-                กรุณาเลือกเงื่อนไขและเริ่มประมวลผล
-              </SectionTitle>
-              <BodyText
-                as="p"
-                className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
-              >
-                กรุณาระบุช่วงวันที่และสาขาที่ต้องการออกรายงาน จากนั้นกดปุ่ม{" "}
-                <span className="font-bold text-primary-500">
-                  "เริ่มประมวลผล"
-                </span>{" "}
-                หรือ{" "}
-                <span className="font-bold text-primary-500">
-                  "ประมวลผลหน้าจอ"
-                </span>
-              </BodyText>
-            </div>
+            <ReportEmptyState
+              icon={TbArrowsTransferDown}
+              tone="slate"
+              description={
+                <>
+                  กรุณาระบุช่วงวันที่และสาขาที่ต้องการออกรายงาน จากนั้นกดปุ่ม{" "}
+                  <span className="font-bold text-primary-500">
+                    "เริ่มประมวลผล"
+                  </span>{" "}
+                  หรือ{" "}
+                  <span className="font-bold text-primary-500">
+                    "ประมวลผลหน้าจอ"
+                  </span>
+                </>
+              }
+            />
           )}
         </div>
 
