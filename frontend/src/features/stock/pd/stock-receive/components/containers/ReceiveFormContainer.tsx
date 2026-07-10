@@ -217,7 +217,8 @@ export default function ReceiveFormContainer() {
           ...prev,
           receive_id: docNo ?? prev.receive_id,
           branch_id: defaultBranchId || 0,
-          warehouse_id: defaultWarehouseId,
+          // auto เลือกคลังให้ตอนเริ่มเท่านั้น ถ้าผู้ใช้เลือกคลังเองแล้ว (>0) ไม่เขียนทับ
+          warehouse_id: prev.warehouse_id || defaultWarehouseId,
           source_from: formData.condition === 'รถใหม่' ? 'พร้อมขาย' : prev.source_from,
         }));
       });
