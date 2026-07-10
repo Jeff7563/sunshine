@@ -28,29 +28,13 @@ import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import type { VehicleLifecycleEvent, VehicleLifecycleEventStatus } from '../../lib/vehicleLifecycleTypes';
+import { getLifecycleEventStatusLabel as getStatusLabel } from '../../lib/transferStatusLabels';
 
 interface LifecycleDetailModalProps {
   event: VehicleLifecycleEvent | null;
   open: boolean;
   onClose: () => void;
 }
-
-const getStatusLabel = (status: VehicleLifecycleEventStatus) => {
-  switch (status) {
-    case 'completed':
-      return 'เสร็จสิ้น';
-    case 'pending':
-      return 'รอดำเนินการ';
-    case 'in_progress':
-      return 'กำลังดำเนินการ';
-    case 'rejected':
-      return 'ปฏิเสธ';
-    case 'cancelled':
-      return 'ยกเลิก';
-    default:
-      return 'ข้อมูล';
-  }
-};
 
 const getBadgeStatus = (status: VehicleLifecycleEventStatus) => {
   if (status === 'completed') return 'completed' as const;

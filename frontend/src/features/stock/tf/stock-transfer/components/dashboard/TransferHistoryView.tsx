@@ -24,6 +24,7 @@ import {
 } from '@/features/stock/components/dashboard';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import { TransferDocumentViewModal } from '../inquiry/LifecycleDetailModal';
+import { getTransferTypeLabel, getTransferStatusLabel as getStatusLabel } from '../../lib/transferStatusLabels';
 
 const ALL_COLUMN_KEYS = [
   'select',
@@ -114,29 +115,6 @@ const getBadgeStatus = (status: string) => {
   if (status === 'completed' || status === 'recorded' || status === 'approved' || status === 'received') return 'recorded';
   if (status === 'pending') return 'pending';
   return 'cancelled';
-};
-
-const getTransferTypeLabel = (transferType?: string) => {
-  if (transferType === 'warehouse') return 'โอนระหว่างคลัง';
-  if (transferType === 'branch') return 'โอนระหว่างสาขา';
-  return transferType || '-';
-};
-
-const getStatusLabel = (status?: string) => {
-  switch (status) {
-    case 'pending':
-      return 'รออนุมัติ';
-    case 'approved':
-      return 'อนุมัติแล้ว';
-    case 'received':
-      return 'รับโอนแล้ว';
-    case 'completed':
-      return 'เสร็จสิ้น';
-    case 'cancelled':
-      return 'ยกเลิก';
-    default:
-      return status || '-';
-  }
 };
 
 const HistoryFilterSelect = ({
