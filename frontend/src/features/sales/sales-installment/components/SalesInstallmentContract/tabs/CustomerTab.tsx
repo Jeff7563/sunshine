@@ -4,13 +4,21 @@ import { FormField as Field, Button } from '@/components';
 import { LookupField } from '../../../../../stock/components';
 import { InputField, LookupInput, SelectField } from '@/components/forms';
 import { useVatConfig } from '@/regionAPI/vat';
+import type {
+  ContractFormSet,
+  ContractSetModal,
+  CustomerLookupRow,
+  SalesInstallmentContractFormData,
+} from '../contractFormTypes';
+import type { BranchItem } from '@/regionAPI/og/og_branch/types';
 
-type CustomerLookupRow = {
-  customerCode: string;
-  customerName: string;
-  prefix?: string;
-  firstName?: string;
-  lastName?: string;
+type CustomerTabProps = {
+  formData: SalesInstallmentContractFormData;
+  set: ContractFormSet;
+  activeBranches: BranchItem[];
+  setModal: ContractSetModal;
+  onNewCustomerClick?: () => void;
+  customerLookupData?: CustomerLookupRow[];
 };
 
 export const CustomerTab = ({
@@ -20,7 +28,7 @@ export const CustomerTab = ({
   setModal,
   onNewCustomerClick,
   customerLookupData,
-}: any) => {
+}: CustomerTabProps) => {
   const hasCustomer = Boolean(formData.customer_id);
   const { data: vatConfigs } = useVatConfig();
   const activeVatRates = useMemo(

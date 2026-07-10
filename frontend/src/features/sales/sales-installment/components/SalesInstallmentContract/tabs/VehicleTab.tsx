@@ -5,12 +5,24 @@ import {
   INST_INPUT_RO as readOnlyCls,
   INST_TEXTAREA,
 } from '../installmentFormStyles';
+import type {
+  ContractFormSet,
+  ContractSetModal,
+  SalesInstallmentContractFormData,
+} from '../contractFormTypes';
 
 const lookupProps = { hideLabel: true, compact: true } as const;
 
 const numDisplay = (n: number | string | undefined) => (n === 0 || n === '0' ? '' : n ?? '');
 
-export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: any) => (
+type VehicleTabProps = {
+  formData: SalesInstallmentContractFormData;
+  set: ContractFormSet;
+  accessoryTotal: number;
+  setModal: ContractSetModal;
+};
+
+export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: VehicleTabProps) => (
   <div className="pb-6 mb-6 border-b border-gray-200">
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <Field label="ผู้แนะนำการซื้อ">

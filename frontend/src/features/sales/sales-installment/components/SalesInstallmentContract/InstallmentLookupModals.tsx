@@ -1,6 +1,12 @@
 import { LookupModal } from '../../../../stock/components';
 import { CustomerDetailModal, VehicleDetailModal } from '@/components';
-import { PREFIX_OPTIONS, PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, FINANCE_COMPANY_OPTIONS, LEASE_TERM_OPTIONS } from '../../pages/SalesInstallmentContractPage';
+import {
+  PREFIX_OPTIONS,
+  PRODUCT_TYPE_OPTIONS,
+  VEHICLE_STATUS_OPTIONS,
+  FINANCE_COMPANY_OPTIONS,
+  LEASE_TERM_OPTIONS,
+} from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { useCtmCustomers, useCtmPrefix } from '@/regionAPI/ctm';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';

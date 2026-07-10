@@ -5,18 +5,46 @@ import { VehicleTab } from './tabs/VehicleTab';
 import { GuaranteesTab } from './tabs/GuaranteesTab';
 import { FinanceTab } from './tabs/FinanceTab';
 import { DocumentsTab } from './tabs/DocumentsTab';
+import type { InstallmentContractFormProps } from './contractFormTypes';
 
 export const InstallmentContractForm = ({
-  formData, set, setField, activeBranches,
-  removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
-  updatePaymentItem, paymentItems,
-  guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
-  collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
-  setModal, openAccessoryLookup, freebieCatalog, grandTotal,
-  onNewCustomerClick, customerLookupData,
-  collectionZoneLookupData, collectorLookupData, inspectorLookupData,
-  salespersonCodeNameLookupData, salesActivityLookupData,
-}: any) => {
+  formData,
+  set,
+  setField,
+  activeBranches,
+  removeAccessory,
+  accessoryTotal,
+  giftTotal,
+  giftVat,
+  nonGiftTotal,
+  paidOnBehalf,
+  totalWithGift,
+  updatePaymentItem,
+  paymentItems,
+  guarantors,
+  selectedG,
+  updateGuarantor,
+  addGuarantor,
+  removeGuarantor,
+  setSelectedG,
+  collaterals,
+  selectedC,
+  updateCollateral,
+  addCollateral,
+  removeCollateral,
+  setSelectedC,
+  setModal,
+  openAccessoryLookup,
+  freebieCatalog,
+  grandTotal,
+  onNewCustomerClick,
+  customerLookupData,
+  collectionZoneLookupData,
+  collectorLookupData,
+  inspectorLookupData,
+  salespersonCodeNameLookupData,
+  salesActivityLookupData,
+}: InstallmentContractFormProps) => {
   return (
     <div className="space-y-0">
       <CustomerTab
@@ -67,7 +95,12 @@ export const InstallmentContractForm = ({
         removeCollateral={removeCollateral}
         setSelectedC={setSelectedC}
       />
-      <FinanceTab formData={formData} set={set} paymentItems={paymentItems} updatePaymentItem={updatePaymentItem} />
+      <FinanceTab
+        formData={formData}
+        set={set}
+        paymentItems={paymentItems}
+        updatePaymentItem={updatePaymentItem}
+      />
       <DocumentsTab />
     </div>
   );

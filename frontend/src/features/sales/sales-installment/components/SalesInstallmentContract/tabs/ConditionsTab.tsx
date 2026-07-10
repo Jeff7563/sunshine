@@ -1,112 +1,27 @@
-import DatePicker from '@/components/forms/DatePicker';
-import { FormField as Field } from '@/components';
-import Button from '@/components/forms/Button';
-import { LookupInput } from '@/components/forms';
-import {
-  INST_INPUT as inputCls,
-  INST_INPUT_RO as readOnlyCls,
-  INST_LOOKUP_BTN,
-} from '../installmentFormStyles';
-import { TbCalculator, TbListDetails } from 'react-icons/tb';
+/**
+ * แท็บ "เงื่อนไขการขายผ่อน" — composer รวม 2 บล็อก:
+ * - LeasePricingSection: ราคา/ดาวน์/งวด/สรุปค่างวด
+ * - StaffRatesSection: วันดิวงวด, lookup พนักงาน/โซน, ค่าคอม, อัตราดอกเบี้ย
+ */
+import { LeasePricingSection } from './conditions/LeasePricingSection';
+import { StaffRatesSection } from './conditions/StaffRatesSection';
+import type {
+  CodeNameRow,
+  ContractFormSet,
+  SalesInstallmentContractFormData,
+} from '../contractFormTypes';
 
-type CodeNameRow = { code: string; name: string };
-
-const CODE_NAME_COLUMNS = [
-  { key: 'code' as const, label: 'รหัส', width: '30%' },
-  { key: 'name' as const, label: 'ชื่อ', width: '70%' },
-];
-
-const fmt = (n: number) =>
-  Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const parseNum = (raw: string) => Number(String(raw).replace(/[^0-9.]/g, '')) || 0;
-
-const numDisplay = (value: number | string) => {
-  const n = typeof value === 'number' ? value : parseNum(String(value));
-  return n === 0 ? '' : value;
+type ConditionsTabProps = {
+  formData: SalesInstallmentContractFormData;
+  set: ContractFormSet;
+  grandTotal: number;
+  accessoryTotal: number;
+  collectionZoneLookupData?: CodeNameRow[];
+  collectorLookupData?: CodeNameRow[];
+  inspectorLookupData?: CodeNameRow[];
+  salespersonLookupData?: CodeNameRow[];
+  salesActivityLookupData?: CodeNameRow[];
 };
-
-const withCurrentOption = (
-  data: CodeNameRow[] | undefined,
-  code: string,
-  name: string,
-): CodeNameRow[] => {
-  const list = data ?? [];
-  if (!code) return list;
-  if (list.some((row) => row.code === code)) return list;
-  return [{ code, name: name || '' }, ...list];
-};
-
-const formatCodeName = (code: string, name: string) =>
-  code ? (name ? `${code} - ${name}` : code) : '';
-
-const SummaryValue = ({
-  label,
-  value,
-  tone = 'green',
-  onChange,
-}: {
-  label: string;
-  value: number | string;
-  tone?: 'green' | 'teal';
-  onChange?: (v: number) => void;
-}) => {
-  const labelCls =
-    tone === 'green'
-      ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-      : 'bg-cyan-100 text-cyan-800 border-cyan-200';
-  const display = typeof value === 'number' ? value : parseNum(String(value));
-
-  return (
-    <div className="flex items-stretch gap-0 overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <div className={`shrink-0 px-3 py-2 text-xs font-bold border-r whitespace-nowrap flex items-center ${labelCls}`}>
-        {label}
-      </div>
-      <input
-        type="text"
-        value={onChange ? numDisplay(display) : display === 0 ? '' : fmt(display)}
-        readOnly={!onChange}
-        onChange={(e) => onChange?.(parseNum(e.target.value))}
-        placeholder={onChange ? '0.00' : undefined}
-        className={`flex-1 min-w-0 px-3 py-2 text-sm font-semibold text-gray-900 text-right tabular-nums outline-none ${
-          onChange ? 'bg-white focus:bg-primary-50/30' : 'bg-white cursor-default'
-        }`}
-        aria-label={label}
-      />
-    </div>
-  );
-};
-
-const UnitField = ({
-  label,
-  value,
-  onChange,
-  unit,
-  readOnly = false,
-  suffix,
-}: {
-  label: string;
-  value: number | string;
-  onChange?: (v: number) => void;
-  unit?: string;
-  readOnly?: boolean;
-  suffix?: React.ReactNode;
-}) => (
-  <Field label={label}>
-    <div className="flex items-center gap-2">
-      <input
-        type="text"
-        value={numDisplay(value)}
-        readOnly={readOnly}
-        onChange={(e) => onChange?.(parseNum(e.target.value))}
-        placeholder={onChange && !readOnly ? '0.00' : undefined}
-        className={readOnly ? `${readOnlyCls} flex-1` : `${inputCls} flex-1`}
-      />
-      {suffix}
-      {unit && <span className="text-sm text-gray-500 whitespace-nowrap shrink-0">{unit}</span>}
-    </div>
-  </Field>
-);
 
 export const ConditionsTab = ({
   formData,
@@ -118,284 +33,22 @@ export const ConditionsTab = ({
   inspectorLookupData,
   salespersonLookupData,
   salesActivityLookupData,
-}: any) => {
-  const installmentTotal =
-    formData.installment_price_with_accessories > 0
-      ? formData.installment_price_with_accessories
-      : grandTotal;
-
-  const netCash =
-    formData.net_cash_price > 0
-      ? formData.net_cash_price
-      : formData.vehicle_price - (formData.vehicle_discount || 0);
-
-  const storefrontPrice =
-    formData.storefront_price_with_vat > 0 ? formData.storefront_price_with_vat : formData.vehicle_price;
-
-  const applyInstallmentTotal = () => {
-    set({
-      installment_price_with_accessories: grandTotal,
-      net_cash_price: netCash,
-      storefront_price_with_vat: storefrontPrice,
-    });
-  };
-
-  return (
-    <div className="pb-6 mb-6 border-b border-gray-200 space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <UnitField
-          label="ราคาขายมาตรฐาน"
-          value={formData.vehicle_price}
-          onChange={(v) => set({ vehicle_price: v })}
-        />
-        <UnitField
-          label="ราคาขายผ่อน+อุปกรณ์"
-          value={installmentTotal}
-          onChange={(v) => set({ installment_price_with_accessories: v })}
-          unit="บาท"
-          suffix={
-            <button
-              type="button"
-              onClick={applyInstallmentTotal}
-              className={INST_LOOKUP_BTN}
-              title="คำนวณจากราคารถ+อุปกรณ์"
-            >
-              <TbCalculator className="w-4 h-4" />
-            </button>
-          }
-        />
-        <UnitField
-          label="เงินดาวน์"
-          value={formData.down_payment}
-          onChange={(v) => set({ down_payment: v })}
-          unit="บาท"
-        />
-        <UnitField
-          label="จำนวนงวดที่ผ่อน"
-          value={formData.lease_term_months}
-          onChange={(v) => set({ lease_term_months: v })}
-          unit="งวด"
-        />
-        <UnitField
-          label="ผ่อนชำระ"
-          value={formData.installment_interval_months ?? 1}
-          onChange={(v) => set({ installment_interval_months: v })}
-          unit="เดือนต่องวด"
-        />
-        <Field label="ใบกำกับเงินดาวน์">
-          <input
-            type="text"
-            value={formData.down_payment_receipt}
-            onChange={(e) => set({ down_payment_receipt: e.target.value })}
-            className={inputCls}
-          />
-        </Field>
-        <Field label="วันที่ใบกำกับ">
-          <DatePicker value={formData.down_payment_receipt_date} onChange={(val) => set({ down_payment_receipt_date: val })} />
-        </Field>
-        <div className="flex items-end">
-          <Button
-            variant="outline"
-            size="sm"
-            icon={TbListDetails}
-            className="w-full h-[42px]"
-            onClick={() => {
-              set({
-                first_monthly_payment: formData.monthly_installment || formData.next_monthly_payment,
-                next_monthly_payment: formData.monthly_installment || formData.next_monthly_payment,
-                net_cash_price: netCash,
-                storefront_price_with_vat: storefrontPrice,
-                interest_amount:
-                  Math.max(0, installmentTotal - netCash - (formData.down_payment || 0)),
-              });
-            }}
-          >
-            รายละเอียดค่างวด
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryValue
-          label="ค่างวดงวดแรก"
-          value={formData.first_monthly_payment}
-          tone="green"
-          onChange={(v) => set({ first_monthly_payment: v })}
-        />
-        <SummaryValue
-          label="งวดต่อไป"
-          value={formData.next_monthly_payment}
-          tone="green"
-          onChange={(v) => set({ next_monthly_payment: v })}
-        />
-        <SummaryValue
-          label="ราคาขายสดสุทธิ"
-          value={netCash}
-          tone="green"
-          onChange={(v) => set({ net_cash_price: v })}
-        />
-        <SummaryValue
-          label="ค่างวดสุดท้าย+ภาษี"
-          value={formData.last_monthly_payment}
-          tone="teal"
-          onChange={(v) => set({ last_monthly_payment: v })}
-        />
-        <SummaryValue
-          label="ราคาขายหน้าร้าน+Vat"
-          value={storefrontPrice}
-          tone="teal"
-          onChange={(v) => set({ storefront_price_with_vat: v })}
-        />
-        <SummaryValue
-          label="ดอกผลเช่าซื้อ"
-          value={formData.interest_amount}
-          tone="teal"
-          onChange={(v) => set({ interest_amount: v })}
-        />
-      </div>
-      <p className="text-xs text-gray-400">
-        อุปกรณ์รวม {fmt(accessoryTotal ?? 0)} บาท · ยอดผ่อน+อุปกรณ์ {fmt(installmentTotal)} บาท
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Field label="วันดิวงวดแรก">
-          <DatePicker value={formData.first_payment_date} onChange={(val) => set({ first_payment_date: val })} />
-        </Field>
-        <Field label="วันดิวงวดสุดท้าย">
-          <DatePicker value={formData.last_payment_date} onChange={(val) => set({ last_payment_date: val })} />
-        </Field>
-        <Field label="เลขที่ใบปล่อยรถ">
-          <input
-            type="text"
-            value={formData.delivery_order_no}
-            onChange={(e) => set({ delivery_order_no: e.target.value })}
-            className={inputCls}
-          />
-        </Field>
-        <Field label="วันที่ปล่อยรถ">
-          <DatePicker value={formData.delivery_order_date} onChange={(val) => set({ delivery_order_date: val })} />
-        </Field>
-
-        <LookupInput<CodeNameRow>
-          label="รหัสโซนเก็บเงิน"
-          placeholder="เลือกโซนเก็บเงิน"
-          value={formData.collection_zone_code ?? ''}
-          displayValue={formatCodeName(formData.collection_zone_code ?? '', formData.collection_zone_name ?? '')}
-          onSelect={(row) => set({ collection_zone_code: row.code, collection_zone_name: row.name })}
-          lookupColumns={CODE_NAME_COLUMNS}
-          lookupData={withCurrentOption(collectionZoneLookupData, formData.collection_zone_code, formData.collection_zone_name)}
-          lookupTitle="เลือกโซนเก็บเงิน"
-          selectOnRowClick
-        />
-        <LookupInput<CodeNameRow>
-          label="รหัสพนักงานเก็บเงิน"
-          placeholder="เลือกพนักงานเก็บเงิน"
-          value={formData.collector_code ?? ''}
-          displayValue={formatCodeName(formData.collector_code ?? '', formData.collector_name ?? '')}
-          onSelect={(row) => set({ collector_code: row.code, collector_name: row.name })}
-          lookupColumns={CODE_NAME_COLUMNS}
-          lookupData={withCurrentOption(collectorLookupData, formData.collector_code, formData.collector_name)}
-          lookupTitle="เลือกพนักงานเก็บเงิน"
-          selectOnRowClick
-        />
-        <LookupInput<CodeNameRow>
-          label="รหัสผู้ตรวจสอบ"
-          placeholder="เลือกผู้ตรวจสอบ"
-          value={formData.inspector_code ?? ''}
-          displayValue={formatCodeName(formData.inspector_code ?? '', formData.inspector_name ?? '')}
-          onSelect={(row) => set({ inspector_code: row.code, inspector_name: row.name })}
-          lookupColumns={CODE_NAME_COLUMNS}
-          lookupData={withCurrentOption(inspectorLookupData, formData.inspector_code, formData.inspector_name)}
-          lookupTitle="เลือกผู้ตรวจสอบ"
-          selectOnRowClick
-        />
-        <LookupInput<CodeNameRow>
-          label="รหัสพนักงานขาย"
-          placeholder="เลือกพนักงานขาย"
-          value={formData.salesperson_code ?? ''}
-          displayValue={formatCodeName(formData.salesperson_code ?? '', formData.salesperson_name ?? '')}
-          onSelect={(row) => set({ salesperson_code: row.code, salesperson_name: row.name })}
-          lookupColumns={CODE_NAME_COLUMNS}
-          lookupData={withCurrentOption(salespersonLookupData, formData.salesperson_code, formData.salesperson_name)}
-          lookupTitle="เลือกพนักงานขาย"
-          selectOnRowClick
-        />
-        <LookupInput<CodeNameRow>
-          label="กิจกรรมการขาย"
-          placeholder="เลือกกิจกรรมการขาย"
-          value={formData.sales_activity_code ?? ''}
-          displayValue={formatCodeName(formData.sales_activity_code ?? '', formData.sales_activity_name ?? '')}
-          onSelect={(row) => set({ sales_activity_code: row.code, sales_activity_name: row.name })}
-          lookupColumns={CODE_NAME_COLUMNS}
-          lookupData={withCurrentOption(salesActivityLookupData, formData.sales_activity_code, formData.sales_activity_name)}
-          lookupTitle="เลือกกิจกรรมการขาย"
-          selectOnRowClick
-        />
-
-        <UnitField
-          label="ค่าคอมพนักงานขาย"
-          value={formData.sales_commission}
-          onChange={(v) => set({ sales_commission: v })}
-        />
-        <UnitField
-          label="อัตราเบี้ยปรับล่าช้า"
-          value={formData.late_payment_penalty_rate}
-          onChange={(v) => set({ late_payment_penalty_rate: v })}
-          unit="%ต่อเดือน"
-        />
-        <UnitField
-          label="ชำระล่าช้าได้ไม่เกิน"
-          value={formData.late_payment_grace_period}
-          onChange={(v) => set({ late_payment_grace_period: v })}
-          unit="วัน"
-        />
-        <UnitField
-          label="อัตราดอกเบี้ยเช่าซื้อ"
-          value={formData.interest_rate}
-          onChange={(v) => set({ interest_rate: v })}
-          unit="%ต่อปี"
-        />
-        <Field label="อัตราดอกเบี้ยเช่าซื้อจริง">
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={formData.interest_rate}
-              onChange={(e) => set({ interest_rate: parseNum(e.target.value) })}
-              className={`${inputCls} flex-1`}
-              aria-label="อัตราดอกเบี้ยเช่าซื้อจริง %ต่อปี"
-            />
-            <span className="text-sm text-gray-500 shrink-0">%ต่อปี</span>
-            <input
-              type="text"
-              value={formData.hire_purchase_interest_rate_monthly}
-              onChange={(e) => set({ hire_purchase_interest_rate_monthly: parseNum(e.target.value) })}
-              className={`${inputCls} flex-1`}
-              aria-label="อัตราดอกเบี้ยเช่าซื้อจริง %ต่อเดือน"
-            />
-            <span className="text-sm text-gray-500 shrink-0">%ต่อเดือน</span>
-          </div>
-        </Field>
-        <Field label="อัตราดอกเบี้ย EFF จริง" className="md:col-span-2">
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={formData.effective_interest_rate}
-              onChange={(e) => set({ effective_interest_rate: parseNum(e.target.value) })}
-              className={`${inputCls} flex-1`}
-              aria-label="อัตราดอกเบี้ย EFF จริง %ต่อปี"
-            />
-            <span className="text-sm text-gray-500 shrink-0">%ต่อปี</span>
-            <input
-              type="text"
-              value={formData.effective_interest_rate_monthly}
-              onChange={(e) => set({ effective_interest_rate_monthly: parseNum(e.target.value) })}
-              className={`${inputCls} flex-1`}
-              aria-label="อัตราดอกเบี้ย EFF จริง %ต่อเดือน"
-            />
-            <span className="text-sm text-gray-500 shrink-0">%ต่อเดือน</span>
-          </div>
-        </Field>
-      </div>
-    </div>
-  );
-};
+}: ConditionsTabProps) => (
+  <div className="pb-6 mb-6 border-b border-gray-200 space-y-6">
+    <LeasePricingSection
+      formData={formData}
+      set={set}
+      grandTotal={grandTotal}
+      accessoryTotal={accessoryTotal}
+    />
+    <StaffRatesSection
+      formData={formData}
+      set={set}
+      collectionZoneLookupData={collectionZoneLookupData}
+      collectorLookupData={collectorLookupData}
+      inspectorLookupData={inspectorLookupData}
+      salespersonLookupData={salespersonLookupData}
+      salesActivityLookupData={salesActivityLookupData}
+    />
+  </div>
+);

@@ -1,12 +1,27 @@
 import { SectionLabel, tableActionBtn } from '../../../../components/SalesUI';
 import { INST_INLINE_INPUT } from '../installmentFormStyles';
 import { FaPlus } from 'react-icons/fa6';
+import type {
+  SalesInstallmentCollateral,
+  SalesInstallmentGuarantor,
+} from '@/regionAPI/sl/sl_sales_installment/type';
 
 const thCls = 'bg-slate-50 px-2 py-2 text-left text-xs font-semibold text-slate-600 border-b border-slate-200';
 
-const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
+type TableColumn = { key: string; placeholder?: string };
+
+type TableRowProps = {
+  row: { id: number } & Record<string, string | number>;
+  idx: number;
+  selected: boolean;
+  onSelect: () => void;
+  columns: TableColumn[];
+  onChange: (id: number, key: string, value: string) => void;
+};
+
+const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: TableRowProps) => {
   return (
-    <tr 
+    <tr
       onClick={onSelect}
       className={`
         group cursor-pointer transition-colors border-b border-gray-50 last:border-0
@@ -16,12 +31,12 @@ const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
       <td className="px-2 py-1.5 text-center text-xs font-medium text-gray-500">
         {idx + 1}
       </td>
-      {columns.map((col: any) => (
+      {columns.map((col) => (
         <td key={col.key} className="px-2 py-1">
           <input
             type="text"
-            value={row[col.key]}
-            onChange={(e) => onChange(row.id, col.key, e.target.value)}
+            value={String(row[col.key] ?? '')}
+            onChange={(e) => onChange(Number(row.id), col.key, e.target.value)}
             onClick={(e) => e.stopPropagation()}
             placeholder={col.placeholder}
             className={`${INST_INLINE_INPUT} ${selected ? 'focus:ring-1 focus:ring-primary-500/20' : ''}`}
@@ -32,10 +47,35 @@ const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
   );
 };
 
+type GuaranteesTabProps = {
+  guarantors: SalesInstallmentGuarantor[];
+  selectedG: number | null;
+  updateGuarantor: (id: number, key: keyof SalesInstallmentGuarantor, value: string) => void;
+  addGuarantor: () => void;
+  removeGuarantor: (id: number) => void;
+  setSelectedG: (id: number | null) => void;
+  collaterals: SalesInstallmentCollateral[];
+  selectedC: number | null;
+  updateCollateral: (id: number, key: keyof SalesInstallmentCollateral, value: string) => void;
+  addCollateral: () => void;
+  removeCollateral: (id: number) => void;
+  setSelectedC: (id: number | null) => void;
+};
+
 export const GuaranteesTab = ({
-  guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
-  collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC
-}: any) => {
+  guarantors,
+  selectedG,
+  updateGuarantor,
+  addGuarantor,
+  removeGuarantor,
+  setSelectedG,
+  collaterals,
+  selectedC,
+  updateCollateral,
+  addCollateral,
+  removeCollateral,
+  setSelectedC,
+}: GuaranteesTabProps) => {
   return (
     <div className="pb-6 mb-6 border-b border-gray-200 space-y-4">
       <div className="space-y-4">
@@ -60,10 +100,10 @@ export const GuaranteesTab = ({
                       </td>
                     </tr>
                   ) : (
-                    guarantors.map((g: any, idx: number) => (
+                    guarantors.map((g, idx) => (
                       <TableRow
                         key={g.id}
-                        row={g}
+                        row={g as unknown as { id: number } & Record<string, string | number>}
                         idx={idx}
                         selected={selectedG === g.id}
                         onSelect={() => setSelectedG(g.id)}
@@ -72,7 +112,9 @@ export const GuaranteesTab = ({
                           { key: 'name', placeholder: 'ชื่อ-นามสกุล' },
                           { key: 'relation', placeholder: 'ความสัมพันธ์' },
                         ]}
-                        onChange={updateGuarantor}
+                        onChange={(id, key, val) =>
+                          updateGuarantor(id, key as keyof SalesInstallmentGuarantor, val)
+                        }
                       />
                     ))
                   )}
@@ -81,7 +123,16 @@ export const GuaranteesTab = ({
             </div>
             <div className="flex flex-col gap-2 pt-1">
               <button type="button" onClick={addGuarantor} className={tableActionBtn}><FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม</button>
-              <button type="button" onClick={removeGuarantor} disabled={selectedG === null} className={tableActionBtn}>− ลบ</button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedG !== null) removeGuarantor(selectedG);
+                }}
+                disabled={selectedG === null}
+                className={tableActionBtn}
+              >
+                − ลบ
+              </button>
               <button type="button" className={tableActionBtn}>ที่อยู่ผู้ค้า</button>
               <button type="button" className={tableActionBtn}>บันทึก</button>
             </div>
@@ -109,10 +160,10 @@ export const GuaranteesTab = ({
                       </td>
                     </tr>
                   ) : (
-                    collaterals.map((c: any, idx: number) => (
+                    collaterals.map((c, idx) => (
                       <TableRow
                         key={c.id}
-                        row={c}
+                        row={c as unknown as { id: number } & Record<string, string | number>}
                         idx={idx}
                         selected={selectedC === c.id}
                         onSelect={() => setSelectedC(c.id)}
@@ -121,7 +172,9 @@ export const GuaranteesTab = ({
                           { key: 'detail', placeholder: 'รายละเอียด' },
                           { key: 'note', placeholder: 'หมายเหตุ' },
                         ]}
-                        onChange={updateCollateral}
+                        onChange={(id, key, val) =>
+                          updateCollateral(id, key as keyof SalesInstallmentCollateral, val)
+                        }
                       />
                     ))
                   )}
@@ -130,7 +183,16 @@ export const GuaranteesTab = ({
             </div>
             <div className="flex flex-col gap-2 pt-1">
               <button type="button" onClick={addCollateral} className={tableActionBtn}><FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม</button>
-              <button type="button" onClick={removeCollateral} disabled={selectedC === null} className={tableActionBtn}>− ลบ</button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedC !== null) removeCollateral(selectedC);
+                }}
+                disabled={selectedC === null}
+                className={tableActionBtn}
+              >
+                − ลบ
+              </button>
               <button type="button" className={tableActionBtn}>รายละเอียด</button>
               <button type="button" className={tableActionBtn}>บันทึก</button>
             </div>

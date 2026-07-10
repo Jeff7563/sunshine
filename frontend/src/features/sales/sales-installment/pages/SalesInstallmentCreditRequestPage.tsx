@@ -6,13 +6,7 @@ import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 import { usePrPromotion } from '@/regionAPI/pr/pr_promotion/hook';
-
-const PRODUCT_TYPE_OPTIONS = [
-  { code: 'รถจักรยานยนต์', name: 'รถจักรยานยนต์' },
-  { code: 'รถยนต์', name: 'รถยนต์' },
-  { code: 'รถไฟฟ้า', name: 'รถไฟฟ้า' },
-  { code: 'สกูตเตอร์', name: 'สกูตเตอร์' },
-];
+import { PRODUCT_TYPE_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 
 const VARIANT_OPTIONS = [
   { code: 'Standard', name: 'Standard' },
@@ -29,28 +23,6 @@ const CUSTOMER_CAR_USAGE = [
   { code: 'CX-01', name: 'กสิกร จงพรรคดี' },
   { code: 'CX-02', name: 'กรุงไทย จงทำดี' },
 ];
-
-const thCls = 'bg-gray-100/80 px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b border-gray-200';
-
-const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => (
-  <tr
-    onClick={onSelect}
-    className={`group cursor-pointer transition-colors border-b border-gray-50 last:border-0 ${selected ? 'bg-primary-50/50' : 'hover:bg-gray-50/50'}`}
-  >
-    <td className="px-4 py-3 text-center text-sm font-medium text-gray-500">{idx + 1}</td>
-    {columns.map((col: any) => (
-      <td key={col.key} className="px-4 py-2">
-        <input
-          type="text"
-          value={row[col.key]}
-          onChange={(e) => onChange(row.id, col.key, e.target.value)}
-          placeholder={col.placeholder}
-          className={`w-full bg-transparent px-3 py-2 text-[15px] font-normal outline-none transition-all rounded-lg border border-transparent ${selected ? 'focus:bg-white focus:border-primary-200 focus:ring-4 focus:ring-primary-500/10' : 'group-hover:bg-white group-hover:border-gray-200 focus:bg-white focus:border-gray-200'}`}
-        />
-      </td>
-    ))}
-  </tr>
-);
 
 export default function SalesInstallmentCreditRequestPage() {
   const navigate = useNavigate();
@@ -100,8 +72,6 @@ export default function SalesInstallmentCreditRequestPage() {
     CUSTOMER_CAR_USAGE,
     PROMOTION_OPTIONS,
     roundOptions,
-    thCls,
-    TableRow,
   };
 
   return (

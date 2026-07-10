@@ -1,10 +1,10 @@
 import { FormField as Field } from '@/components';
 import { INST_GRID, INST_INPUT, INST_TEXTAREA } from '../SalesInstallmentContract/installmentFormStyles';
-import { ApprovalResultTab } from './ApprovalResultTab';
-import { CreditApprovalConditionsTab } from './CreditApprovalConditionsTab';
-import { CreditApprovalGuarantorTab } from './CreditApprovalGuarantorTab';
-import { CreditApprovalListTab } from './CreditApprovalListTab';
-import { ApprovalHistoryTab } from './ApprovalHistoryTab';
+import { ApprovalResultTab } from './tabs/ApprovalResultTab';
+import { CreditApprovalConditionsTab } from './tabs/CreditApprovalConditionsTab';
+import { CreditApprovalGuarantorTab } from './tabs/CreditApprovalGuarantorTab';
+import { CreditApprovalListTab } from './tabs/CreditApprovalListTab';
+import { ApprovalHistoryTab } from './tabs/ApprovalHistoryTab';
 import type { CreditRequestRow, TabKey } from '@/regionAPI/sl/sl_sales_installment/types';
 import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/sl_sales_installment/type';
 

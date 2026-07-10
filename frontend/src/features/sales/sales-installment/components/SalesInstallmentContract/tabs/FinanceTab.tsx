@@ -1,8 +1,20 @@
 import { FaTrash, FaPlus } from 'react-icons/fa6';
 import { TbAlertTriangle, TbInfoCircle } from 'react-icons/tb';
+import type {
+  ContractFormSet,
+  ContractPaymentItem,
+  SalesInstallmentContractFormData,
+} from '../contractFormTypes';
 
-export const FinanceTab = ({ formData, set, paymentItems, updatePaymentItem }: any) => (
-  <div className="space-y-4 pt-6 border-t border-gray-100 pb-6 mb-6 border-b border-gray-200">
+type FinanceTabProps = {
+  formData: SalesInstallmentContractFormData;
+  set: ContractFormSet;
+  paymentItems: ContractPaymentItem[];
+  updatePaymentItem: (idx: number, key: string, val: string | number | boolean) => void;
+};
+
+export const FinanceTab = ({ formData, set, paymentItems, updatePaymentItem }: FinanceTabProps) => (
+  <div className="space-y-4 pt-6 border-t border-gray-200 pb-6 mb-6 border-b">
     <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
       <TbInfoCircle className="text-blue-500 mt-0.5 flex-shrink-0" size={20} />
       <div>
@@ -30,7 +42,7 @@ export const FinanceTab = ({ formData, set, paymentItems, updatePaymentItem }: a
               </td>
             </tr>
           ) : (
-            (formData.paymentItems ?? paymentItems ?? []).map((row: any, idx: number) => (
+            (formData.paymentItems ?? paymentItems ?? []).map((row, idx) => (
               <tr key={row.id} className="hover:bg-gray-50/50 transition-colors">
                 <td className="px-3 py-2 w-48">
                   <input
@@ -85,7 +97,7 @@ export const FinanceTab = ({ formData, set, paymentItems, updatePaymentItem }: a
                     type="button"
                     onClick={() =>
                       set({
-                        paymentItems: (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx),
+                        paymentItems: (formData.paymentItems ?? []).filter((_, i) => i !== idx),
                       })
                     }
                     className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
@@ -102,7 +114,7 @@ export const FinanceTab = ({ formData, set, paymentItems, updatePaymentItem }: a
             <tr>
               <td colSpan={3} className="px-4 py-3 text-sm font-bold text-gray-500 text-right uppercase tracking-wide">ยอดรวมชำระ</td>
               <td className="px-4 py-3 text-sm font-black text-gray-800 tabular-nums text-right">
-                ฿{((formData.paymentItems ?? []).reduce((s: number, r: any) => s + (r.amount - r.discount), 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+                ฿{((formData.paymentItems ?? []).reduce((s, r) => s + (r.amount - r.discount), 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
               </td>
               <td colSpan={2} />
             </tr>

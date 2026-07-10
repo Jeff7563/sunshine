@@ -25,8 +25,6 @@ export const CreditRequestForm = ({
   options,
   setViewMode,
   title = 'บันทึกใบคำขอสินเชื่อ',
-  isHirePurchase = false,
-  isFinance = false,
 }: any) => {
   const { activeTab, setActiveTab, formData, editingId, handleNew } = formState;
 
@@ -68,9 +66,6 @@ export const CreditRequestForm = ({
           <TopSection
             formState={formState}
             setModalOpen={formState.setModalOpen}
-            options={options}
-            isHirePurchase={isHirePurchase}
-            isFinance={isFinance}
             onNewCustomer={() => setIsNewCustomerModalOpen(true)}
           />
 

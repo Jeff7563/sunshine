@@ -131,8 +131,7 @@ import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDa
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
-import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
-import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
+import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage, SalesHirePurchaseRequestPage } from '@/features/sales/sales-installment';
 import PurchaseRequestPage from '@/features/sales/purchase-request/pages/PurchaseRequestPage';
 
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';

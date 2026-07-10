@@ -6,7 +6,7 @@ import {
   INST_FIELDSET_LEGEND,
   INST_INPUT_RO,
   INST_SIDE_BTN,
-} from '../SalesInstallmentContract/installmentFormStyles';
+} from '../../SalesInstallmentContract/installmentFormStyles';
 import type { SalesInstallmentCollateral, SalesInstallmentGuarantor } from '@/regionAPI/sl/sl_sales_installment/type';
 
 const thCls =

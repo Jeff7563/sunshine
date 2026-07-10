@@ -1,5 +1,5 @@
 import { FormField as Field } from '@/components';
-import { INST_GRID, INST_INPUT_RO } from '../SalesInstallmentContract/installmentFormStyles';
+import { INST_GRID, INST_INPUT_RO } from '../../SalesInstallmentContract/installmentFormStyles';
 import { fmtMoney } from '@/regionAPI/sl/sl_sales_installment/utils/creditApprovalUtils';
 import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/sl_sales_installment/type';
 
