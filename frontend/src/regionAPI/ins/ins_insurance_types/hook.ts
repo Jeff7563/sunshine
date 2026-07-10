@@ -1,58 +1,45 @@
-import { useState, useCallback, useEffect } from 'react';
-import { 
-  getInsInsuranceTypes, 
-  createInsInsuranceType as apiCreate, 
-  updateInsInsuranceType as apiUpdate, 
-  deleteInsInsuranceType as apiDelete 
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  getInsInsuranceTypes,
+  createInsInsuranceType as apiCreate,
+  updateInsInsuranceType as apiUpdate,
+  deleteInsInsuranceType as apiDelete,
 } from './api';
-import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertUpsertPayload } from './types';
+import type { InsInsuranceTypeUpsertUpsertPayload } from './types';
 
 export const useInsInsuranceTypes = () => {
-  const [data, setData] = useState<InsInsuranceTypeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ['insInsuranceTypes'];
 
-  const fetchItems = useCallback(async () => {
-    setLoading(true);
-    try {
-      const items = await getInsInsuranceTypes();
-      setData(items);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error('Unknown error'));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const query = useQuery({
+    queryKey,
+    queryFn: () => getInsInsuranceTypes(),
+  });
 
-  useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
+  const invalidate = () => queryClient.invalidateQueries({ queryKey });
 
-  const createItem = async (payload: InsInsuranceTypeUpsertUpsertPayload) => {
-    const newItem = await apiCreate(payload);
-    setData(prev => [...prev, newItem]);
-    return newItem;
-  };
+  const createMutation = useMutation({
+    mutationFn: (payload: InsInsuranceTypeUpsertUpsertPayload) => apiCreate(payload),
+    onSuccess: invalidate,
+  });
 
-  const updateItem = async (id: number, payload: InsInsuranceTypeUpsertUpsertPayload) => {
-    const updatedItem = await apiUpdate(id, payload);
-    setData(prev => prev.map(item => item.ins_insurance_types_id === id ? updatedItem : item));
-    return updatedItem;
-  };
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: InsInsuranceTypeUpsertUpsertPayload }) => apiUpdate(id, payload),
+    onSuccess: invalidate,
+  });
 
-  const deleteItem = async (id: number) => {
-    await apiDelete(id);
-    setData(prev => prev.filter(item => item.ins_insurance_types_id !== id));
-  };
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => apiDelete(id),
+    onSuccess: invalidate,
+  });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.error instanceof Error ? query.error : null,
+    refetch: query.refetch,
+    createItem: (payload: InsInsuranceTypeUpsertUpsertPayload) => createMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: InsInsuranceTypeUpsertUpsertPayload) => updateMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteMutation.mutateAsync(id),
   };
 };
