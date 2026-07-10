@@ -10,6 +10,22 @@ import type {
   VehicleProductDetails,
   PaymentListRow,
   PaymentListSummary,
+  BuyerDetailsData,
+  BuyerAddressRow,
+  GuarantorTabData,
+  GuarantorRecord,
+  StatusChangeTabData,
+  StatusChangeRow,
+  OtherDebtorTabData,
+  OtherDebtorRow,
+  OtherDebtorPaymentRow,
+  CollectionTabData,
+  CollectionTrackingRow,
+  LegalTabData,
+  LegalCaseRow,
+  SuspensionTabData,
+  SuspensionDetails,
+  SuspensionScheduleRow,
 } from '../types';
 
 const EMPTY_FILTERS: OutstandingSearchFilters = {
@@ -177,6 +193,469 @@ const buildPaymentSummary = (contractNo: string, branch: string): PaymentListSum
   net_after_cheque: 29900,
 });
 
+const MOCK_BUYER: BuyerDetailsData = {
+  customer_id: '11ARS0000765',
+  group: 'A',
+  grade: '1',
+  birth_date: '15/05/1985',
+  nickname: 'พอ',
+  id_card_type: 'บัตรประชาชน',
+  id_card_no: '1-2345-67890-12-3',
+  id_issued_by: 'อำเภอเมืองอุดรธานี',
+  id_issue_date: '10/06/2015',
+  id_expiry_date: '14/05/2030',
+  age: 41,
+  occupation: 'เกษตรกร',
+  workplace: 'ฟาร์มอุดมไร่ อ.เมือง จ.อุดรธานี',
+  credit_limit: 100000,
+  member_no: 'MB-001234',
+  mobile: '081-234-5678',
+  monthly_income: 25000,
+  special_annual_income: 50000,
+  mailing_address_code: '1',
+  remarks: '',
+  address_remarks: '',
+};
+
+const MOCK_BUYER_ADDRESSES: BuyerAddressRow[] = [
+  {
+    id: 1,
+    address_no: '1',
+    house_no: '123/4',
+    soi: 'ซอย 5',
+    road: 'ถนนศรีสุข',
+    village: 'บ้านดอนแดง',
+    sub_district: 'หมากแข้ง',
+    district: 'เมืองอุดรธานี',
+    province: 'อุดรธานี',
+    postal_code: '41000',
+  },
+  {
+    id: 2,
+    address_no: '2',
+    house_no: '56',
+    soi: '',
+    road: 'ถนนโพศร',
+    village: '',
+    sub_district: 'หมากแข้ง',
+    district: 'เมืองอุดรธานี',
+    province: 'อุดรธานี',
+    postal_code: '41000',
+  },
+];
+
+const MOCK_GUARANTORS: GuarantorRecord[] = [
+  {
+    id: 1,
+    guarantor_no: '1',
+    customer_id: '11ARS0000456',
+    title: 'นาย',
+    first_name: 'สมชาย',
+    last_name: 'ใจดี',
+    relationship: 'พี่น้อง',
+    group: 'B',
+    grade: '2',
+    birth_date: '20/08/1980',
+    nickname: 'ชาย',
+    id_card_type: 'บัตรประชาชน',
+    id_card_no: '1-9876-54321-09-8',
+    id_issued_by: 'อำเภอเมืองอุดรธานี',
+    id_issue_date: '15/03/2018',
+    id_expiry_date: '19/08/2025',
+    age: 45,
+    occupation: 'รับจ้างทั่วไป',
+    workplace: 'ร้านซ่อมรถ อ.เมือง จ.อุดรธานี',
+    credit_limit: 50000,
+    member_no: 'MB-005678',
+    mobile: '089-876-5432',
+    monthly_income: 18000,
+    special_annual_income: 20000,
+    mailing_address_code: '1',
+    remarks: '',
+    address_remarks: '',
+    addresses: [
+      {
+        id: 1,
+        address_no: '1',
+        house_no: '88/9',
+        soi: 'ซอย 3',
+        road: 'ถนนโพศร',
+        village: '',
+        sub_district: 'หมากแข้ง',
+        district: 'เมืองอุดรธานี',
+        province: 'อุดรธานี',
+        postal_code: '41000',
+      },
+    ],
+  },
+  {
+    id: 2,
+    guarantor_no: '2',
+    customer_id: '11ARS0000789',
+    title: 'นาง',
+    first_name: 'สมหญิง',
+    last_name: 'ใจดี',
+    relationship: 'ภรรยา',
+    group: 'B',
+    grade: '2',
+    birth_date: '05/12/1982',
+    nickname: 'หญิง',
+    id_card_type: 'บัตรประชาชน',
+    id_card_no: '1-1122-33445-66-7',
+    id_issued_by: 'อำเภอเมืองอุดรธานี',
+    id_issue_date: '20/01/2019',
+    id_expiry_date: '04/12/2027',
+    age: 43,
+    occupation: 'ค้าขาย',
+    workplace: 'ตลาดสดหมากแข้ง',
+    credit_limit: 30000,
+    member_no: 'MB-005679',
+    mobile: '086-123-4567',
+    monthly_income: 15000,
+    special_annual_income: 10000,
+    mailing_address_code: '1',
+    remarks: '',
+    address_remarks: '',
+    addresses: [
+      {
+        id: 1,
+        address_no: '1',
+        house_no: '88/9',
+        soi: 'ซอย 3',
+        road: 'ถนนโพศร',
+        village: '',
+        sub_district: 'หมากแข้ง',
+        district: 'เมืองอุดรธานี',
+        province: 'อุดรธานี',
+        postal_code: '41000',
+      },
+    ],
+  },
+];
+
+const buildGuarantorTabData = (contractNo: string, branch: string): GuarantorTabData => ({
+  contract_no: contractNo,
+  branch,
+  guarantors: MOCK_GUARANTORS,
+});
+
+const MOCK_STATUS_CHANGES: StatusChangeRow[] = [
+  {
+    id: 1,
+    change_date: '30/12/2014',
+    from_status: '',
+    to_status: 'ป',
+    from_collector: '',
+    to_collector: 'พัชร โคตะ[CF121]',
+    changed_by: 'ธาวนฤมล ยางธิสาร[CO001]',
+    remarks: 'เปลี่ยนสถานะสัญญาเป็นปกติ',
+  },
+  {
+    id: 2,
+    change_date: '30/12/2014',
+    from_status: 'ป',
+    to_status: 'P',
+    from_collector: 'พัชร โคตะ[CF121]',
+    to_collector: 'พัชร โคตะ[CF121]',
+    changed_by: 'ธาวนฤมล ยางธิสาร[CO001]',
+    remarks: 'ปรับรหัสสถานะ',
+  },
+  {
+    id: 3,
+    change_date: '15/06/2015',
+    from_status: 'P',
+    to_status: 'ป',
+    from_collector: 'พัชร โคตะ[CF121]',
+    to_collector: 'สมชาย ใจดี[CF105]',
+    changed_by: 'admin[AD001]',
+    remarks: 'โอนพนักงานเก็บเงิน',
+  },
+  {
+    id: 4,
+    change_date: '01/03/2020',
+    from_status: 'ป',
+    to_status: 'ป',
+    from_collector: 'สมชาย ใจดี[CF105]',
+    to_collector: 'สมหญิง ขายดี[CF088]',
+    changed_by: 'สมชาย ใจดี[CF105]',
+    remarks: 'เปลี่ยนพนักงานเก็บเงิน',
+  },
+];
+
+const buildStatusChangeTabData = (contractNo: string, branch: string): StatusChangeTabData => ({
+  contract_no: contractNo,
+  branch,
+  rows: MOCK_STATUS_CHANGES,
+});
+
+const MOCK_OTHER_DEBTORS: OtherDebtorRow[] = [
+  {
+    id: 1,
+    other_debtor_contract_no: '11OD-240001',
+    contract_no: '1101-220156',
+    branch: '11 สำนักงานใหญ่',
+    setup_amount: 3500,
+    paid_amount: 2000,
+    remaining_balance: 1500,
+    pending_cheque: 500,
+    net_after_cheque: 1000,
+    outstanding_for: 'ค่าทำทะเบียน',
+    payment_detail: 'ค่าทำทะเบียนรถจักรยานยนต์',
+  },
+  {
+    id: 2,
+    other_debtor_contract_no: '11OD-240002',
+    contract_no: '1101-220156',
+    branch: '11 สำนักงานใหญ่',
+    setup_amount: 1200,
+    paid_amount: 1200,
+    remaining_balance: 0,
+    pending_cheque: 0,
+    net_after_cheque: 0,
+    outstanding_for: 'ค่าประกัน',
+    payment_detail: 'ค่าประกันภัยชั้น 1',
+  },
+];
+
+const MOCK_OTHER_DEBTOR_PAYMENTS: OtherDebtorPaymentRow[] = [
+  {
+    id: 1,
+    other_debtor_contract_no: '11OD-240001',
+    receipt_no: '11RC-260301-010',
+    tax_invoice_no: '11TI-260301-010',
+    payment_date: '15/03/2026',
+    paid_by: 'เงินสด',
+    paid_amount: 1500,
+    record_date: '15/03/2026',
+    contract_status: 'ปกติ',
+    cancel_date: '',
+  },
+  {
+    id: 2,
+    other_debtor_contract_no: '11OD-240001',
+    receipt_no: '11RC-260201-008',
+    tax_invoice_no: '11TI-260201-008',
+    payment_date: '10/02/2026',
+    paid_by: 'เช็ค',
+    paid_amount: 500,
+    record_date: '10/02/2026',
+    contract_status: 'ปกติ',
+    cancel_date: '',
+  },
+  {
+    id: 3,
+    other_debtor_contract_no: '11OD-240002',
+    receipt_no: '11RC-260115-005',
+    tax_invoice_no: '11TI-260115-005',
+    payment_date: '15/01/2026',
+    paid_by: 'เงินสด',
+    paid_amount: 1200,
+    record_date: '15/01/2026',
+    contract_status: 'ปกติ',
+    cancel_date: '',
+  },
+];
+
+const buildOtherDebtorTabData = (contractNo: string): OtherDebtorTabData => ({
+  contract_no: contractNo,
+  debtors: MOCK_OTHER_DEBTORS.map((row) => ({ ...row, contract_no: contractNo })),
+  payments: MOCK_OTHER_DEBTOR_PAYMENTS,
+});
+
+const MOCK_COLLECTION_ROWS: CollectionTrackingRow[] = [
+  {
+    id: 1,
+    contract_no: '1101-220156',
+    sequence_no: 1,
+    contact_date: '05/03/2026',
+    contact_name: 'นายคำพอ อุดมไร่',
+    contact_type: 'โทรศัพท์',
+    recorder_code: 'CF121',
+    record_date: '05/03/2026',
+    remarks: 'ติดต่อลูกค้าแจ้งเตือนค่างวดค้างชำระ ลูกค้ารับทราบ',
+  },
+  {
+    id: 2,
+    contract_no: '1101-220156',
+    sequence_no: 2,
+    contact_date: '15/03/2026',
+    contact_name: 'นายคำพอ อุดมไร่',
+    contact_type: 'เยี่ยมบ้าน',
+    recorder_code: 'CF105',
+    record_date: '15/03/2026',
+    remarks: 'เยี่ยมบ้านลูกค้า นัดชำระภายในสัปดาห์หน้า',
+  },
+  {
+    id: 3,
+    contract_no: '1101-220156',
+    sequence_no: 3,
+    contact_date: '01/04/2026',
+    contact_name: 'นายคำพอ อุดมไร่',
+    contact_type: 'SMS',
+    recorder_code: 'CF088',
+    record_date: '01/04/2026',
+    remarks: 'ส่ง SMS แจ้งเตือนครบกำหนดชำระ',
+  },
+  {
+    id: 4,
+    contract_no: '1101-220156',
+    sequence_no: 4,
+    contact_date: '10/04/2026',
+    contact_name: 'นายคำพอ อุดมไร่',
+    contact_type: 'โทรศัพท์',
+    recorder_code: 'CF121',
+    record_date: '10/04/2026',
+    remarks: 'ลูกค้าแจ้งชำระแล้ว รอตรวจสอบยอด',
+  },
+];
+
+const buildCollectionTabData = (contractNo: string): CollectionTabData => ({
+  contract_no: contractNo,
+  rows: MOCK_COLLECTION_ROWS.map((row) => ({ ...row, contract_no: contractNo })),
+});
+
+const MOCK_LEGAL_ROWS: LegalCaseRow[] = [
+  {
+    id: 1,
+    litigation_account_no: '01LB-160900008',
+    black_case_no: 'ฟ.1234/2559',
+    case_file_date: '15/09/2016',
+    sub_status: 'ดำเนินการ',
+    details: 'ฟ้องเรียกชำระหนี้ค่างวดค้างชำระ',
+    case_officer: 'นายสมศักดิ์ กฎหมาย[LG001]',
+    case_close_no: '',
+    red_case_no: '',
+    case_close_date: '',
+    close_reason_code: '',
+    close_details: '',
+  },
+  {
+    id: 2,
+    litigation_account_no: '01LB-151000007',
+    black_case_no: 'ฟ.5678/2558',
+    case_file_date: '10/10/2015',
+    sub_status: 'ปิดแฟ้ม',
+    details: 'ฟ้องเรียกชำระหนี้ — ปิดแฟ้มแล้ว',
+    case_officer: 'นางสาววิไล ยุติธรรม[LG002]',
+    case_close_no: '01LC-160300001',
+    red_case_no: 'แดงที่ 1234/2559',
+    case_close_date: '20/03/2016',
+    close_reason_code: '01',
+    close_details: 'ลูกค้าชำระหนี้ครบถ้วน',
+  },
+];
+
+const buildLegalTabData = (contractNo: string): LegalTabData => ({
+  contract_no: contractNo,
+  rows: MOCK_LEGAL_ROWS,
+});
+
+const MOCK_SUSPENSION_SCHEDULE_BEFORE: SuspensionScheduleRow[] = [
+  {
+    id: 1,
+    installment_no: 13,
+    due_date: '01/01/2026',
+    installment_amount: 1300,
+    installment_tax: 84.11,
+    installment_value: 1384.11,
+    paid_amount: 0,
+    principal: 1100,
+    interest: 200,
+    invoice_no: '',
+    invoice_date: '',
+  },
+  {
+    id: 2,
+    installment_no: 14,
+    due_date: '01/02/2026',
+    installment_amount: 1300,
+    installment_tax: 84.11,
+    installment_value: 1384.11,
+    paid_amount: 0,
+    principal: 1120,
+    interest: 180,
+    invoice_no: '',
+    invoice_date: '',
+  },
+  {
+    id: 3,
+    installment_no: 15,
+    due_date: '01/03/2026',
+    installment_amount: 1300,
+    installment_tax: 84.11,
+    installment_value: 1384.11,
+    paid_amount: 0,
+    principal: 1140,
+    interest: 160,
+    invoice_no: '',
+    invoice_date: '',
+  },
+];
+
+const MOCK_SUSPENSION_SCHEDULE_CURRENT: SuspensionScheduleRow[] = [
+  {
+    id: 1,
+    installment_no: 13,
+    due_date: '01/04/2026',
+    installment_amount: 1300,
+    installment_tax: 84.11,
+    installment_value: 1384.11,
+    paid_amount: 0,
+    principal: 1100,
+    interest: 200,
+    invoice_no: '11TI-260401-001',
+    invoice_date: '01/04/2026',
+  },
+  {
+    id: 2,
+    installment_no: 14,
+    due_date: '01/05/2026',
+    installment_amount: 1300,
+    installment_tax: 84.11,
+    installment_value: 1384.11,
+    paid_amount: 0,
+    principal: 1120,
+    interest: 180,
+    invoice_no: '',
+    invoice_date: '',
+  },
+  {
+    id: 3,
+    installment_no: 15,
+    due_date: '01/06/2026',
+    installment_amount: 1300,
+    installment_tax: 84.11,
+    installment_value: 1384.11,
+    paid_amount: 0,
+    principal: 1140,
+    interest: 160,
+    invoice_no: '',
+    invoice_date: '',
+  },
+];
+
+const MOCK_SUSPENSION_DETAILS: SuspensionDetails = {
+  method: 'พักชำระหนี้ตามคำขอลูกค้า',
+  sequence_no: 1,
+  request_date: '15/03/2026',
+  approval_no: '11SP-260315-001',
+  approver: 'ผู้จัดการสาขา',
+  suspension_months: 3,
+  first_installment_due: '01/01/2026',
+  due_after_suspension: '01/04/2026',
+  start_installment_no: 13,
+  end_installment_no: 15,
+  requested_amount: 4152.33,
+  remarks: 'ลูกค้าขอพักชำระเนื่องจากประสบภัยธรรมชาติ',
+};
+
+const buildSuspensionTabData = (contractNo: string): SuspensionTabData => ({
+  contract_no: contractNo,
+  details: MOCK_SUSPENSION_DETAILS,
+  before_suspension: MOCK_SUSPENSION_SCHEDULE_BEFORE,
+  current_schedule: MOCK_SUSPENSION_SCHEDULE_CURRENT,
+});
+
 const matchesSearch = (filters: OutstandingSearchFilters): boolean => {
   const keys = [
     filters.customer_id.trim(),
@@ -202,6 +681,14 @@ export const useOutstandingContract = () => {
   const [contractDetails, setContractDetails] = useState<ContractDetailsData | null>(null);
   const [paymentListRows, setPaymentListRows] = useState<PaymentListRow[]>([]);
   const [paymentListSummary, setPaymentListSummary] = useState<PaymentListSummary | null>(null);
+  const [buyerDetails, setBuyerDetails] = useState<BuyerDetailsData | null>(null);
+  const [buyerAddresses, setBuyerAddresses] = useState<BuyerAddressRow[]>([]);
+  const [guarantorTabData, setGuarantorTabData] = useState<GuarantorTabData | null>(null);
+  const [statusChangeTabData, setStatusChangeTabData] = useState<StatusChangeTabData | null>(null);
+  const [otherDebtorTabData, setOtherDebtorTabData] = useState<OtherDebtorTabData | null>(null);
+  const [collectionTabData, setCollectionTabData] = useState<CollectionTabData | null>(null);
+  const [legalTabData, setLegalTabData] = useState<LegalTabData | null>(null);
+  const [suspensionTabData, setSuspensionTabData] = useState<SuspensionTabData | null>(null);
 
   const setFilter = useCallback(<K extends keyof OutstandingSearchFilters>(
     key: K,
@@ -228,6 +715,14 @@ export const useOutstandingContract = () => {
     });
     setPaymentListRows(MOCK_PAYMENT_ROWS);
     setPaymentListSummary(buildPaymentSummary(contractNo, MOCK_PRODUCT.branch));
+    setBuyerDetails({ ...MOCK_BUYER, customer_id: customerId });
+    setBuyerAddresses(MOCK_BUYER_ADDRESSES);
+    setGuarantorTabData(buildGuarantorTabData(contractNo, MOCK_PRODUCT.branch));
+    setStatusChangeTabData(buildStatusChangeTabData(contractNo, MOCK_PRODUCT.branch));
+    setOtherDebtorTabData(buildOtherDebtorTabData(contractNo));
+    setCollectionTabData(buildCollectionTabData(contractNo));
+    setLegalTabData(buildLegalTabData(contractNo));
+    setSuspensionTabData(buildSuspensionTabData(contractNo));
   }, []);
 
   const handleSearch = useCallback(async () => {
@@ -252,6 +747,14 @@ export const useOutstandingContract = () => {
     setContractDetails(null);
     setPaymentListRows([]);
     setPaymentListSummary(null);
+    setBuyerDetails(null);
+    setBuyerAddresses([]);
+    setGuarantorTabData(null);
+    setStatusChangeTabData(null);
+    setOtherDebtorTabData(null);
+    setCollectionTabData(null);
+    setLegalTabData(null);
+    setSuspensionTabData(null);
     setActiveTab('outstanding');
   }, []);
 
@@ -274,6 +777,14 @@ export const useOutstandingContract = () => {
     contractDetails,
     paymentListRows,
     paymentListSummary,
+    buyerDetails,
+    buyerAddresses,
+    guarantorTabData,
+    statusChangeTabData,
+    otherDebtorTabData,
+    collectionTabData,
+    legalTabData,
+    suspensionTabData,
   };
 
   return {

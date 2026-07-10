@@ -150,6 +150,209 @@ export interface PaymentListSummary {
   net_after_cheque: number;
 }
 
+export interface BuyerDetailsData {
+  customer_id: string;
+  group: string;
+  grade: string;
+  birth_date: string;
+  nickname: string;
+  id_card_type: string;
+  id_card_no: string;
+  id_issued_by: string;
+  id_issue_date: string;
+  id_expiry_date: string;
+  age: number;
+  occupation: string;
+  workplace: string;
+  credit_limit: number;
+  member_no: string;
+  mobile: string;
+  monthly_income: number;
+  special_annual_income: number;
+  mailing_address_code: string;
+  remarks: string;
+  address_remarks: string;
+}
+
+export interface BuyerAddressRow {
+  id: number;
+  address_no: string;
+  house_no: string;
+  soi: string;
+  road: string;
+  village: string;
+  sub_district: string;
+  district: string;
+  province: string;
+  postal_code: string;
+}
+
+export interface GuarantorListRow {
+  id: number;
+  guarantor_no: string;
+  customer_id: string;
+  title: string;
+  first_name: string;
+  last_name: string;
+  relationship: string;
+}
+
+export interface GuarantorPersonalData {
+  group: string;
+  grade: string;
+  birth_date: string;
+  nickname: string;
+  id_card_type: string;
+  id_card_no: string;
+  id_issued_by: string;
+  id_issue_date: string;
+  id_expiry_date: string;
+  age: number;
+  occupation: string;
+  workplace: string;
+  credit_limit: number;
+  member_no: string;
+  mobile: string;
+  monthly_income: number;
+  special_annual_income: number;
+  mailing_address_code: string;
+  remarks: string;
+  address_remarks: string;
+}
+
+export interface GuarantorRecord extends GuarantorListRow, GuarantorPersonalData {
+  addresses: BuyerAddressRow[];
+}
+
+export interface GuarantorTabData {
+  contract_no: string;
+  branch: string;
+  guarantors: GuarantorRecord[];
+}
+
+export interface StatusChangeRow {
+  id: number;
+  change_date: string;
+  from_status: string;
+  to_status: string;
+  from_collector: string;
+  to_collector: string;
+  changed_by: string;
+  remarks: string;
+}
+
+export interface StatusChangeTabData {
+  contract_no: string;
+  branch: string;
+  rows: StatusChangeRow[];
+}
+
+export interface OtherDebtorRow {
+  id: number;
+  other_debtor_contract_no: string;
+  contract_no: string;
+  branch: string;
+  setup_amount: number;
+  paid_amount: number;
+  remaining_balance: number;
+  pending_cheque: number;
+  net_after_cheque: number;
+  outstanding_for: string;
+  payment_detail: string;
+}
+
+export interface OtherDebtorPaymentRow {
+  id: number;
+  other_debtor_contract_no: string;
+  receipt_no: string;
+  tax_invoice_no: string;
+  payment_date: string;
+  paid_by: string;
+  paid_amount: number;
+  record_date: string;
+  contract_status: string;
+  cancel_date: string;
+}
+
+export interface OtherDebtorTabData {
+  contract_no: string;
+  debtors: OtherDebtorRow[];
+  payments: OtherDebtorPaymentRow[];
+}
+
+export interface CollectionTrackingRow {
+  id: number;
+  contract_no: string;
+  sequence_no: number;
+  contact_date: string;
+  contact_name: string;
+  contact_type: string;
+  recorder_code: string;
+  record_date: string;
+  remarks: string;
+}
+
+export interface CollectionTabData {
+  contract_no: string;
+  rows: CollectionTrackingRow[];
+}
+
+export interface LegalCaseRow {
+  id: number;
+  litigation_account_no: string;
+  black_case_no: string;
+  case_file_date: string;
+  sub_status: string;
+  details: string;
+  case_officer: string;
+  case_close_no: string;
+  red_case_no: string;
+  case_close_date: string;
+  close_reason_code: string;
+  close_details: string;
+}
+
+export interface LegalTabData {
+  contract_no: string;
+  rows: LegalCaseRow[];
+}
+
+export interface SuspensionScheduleRow {
+  id: number;
+  installment_no: number;
+  due_date: string;
+  installment_amount: number;
+  installment_tax: number;
+  installment_value: number;
+  paid_amount: number;
+  principal: number;
+  interest: number;
+  invoice_no: string;
+  invoice_date: string;
+}
+
+export interface SuspensionDetails {
+  method: string;
+  sequence_no: number;
+  request_date: string;
+  approval_no: string;
+  approver: string;
+  suspension_months: number;
+  first_installment_due: string;
+  due_after_suspension: string;
+  start_installment_no: number;
+  end_installment_no: number;
+  requested_amount: number;
+  remarks: string;
+}
+
+export interface SuspensionTabData {
+  contract_no: string;
+  details: SuspensionDetails;
+  before_suspension: SuspensionScheduleRow[];
+  current_schedule: SuspensionScheduleRow[];
+}
+
 export interface OutstandingContractState {
   filters: OutstandingSearchFilters;
   activeTab: OutstandingContractTabId;
@@ -165,4 +368,12 @@ export interface OutstandingContractState {
   contractDetails: ContractDetailsData | null;
   paymentListRows: PaymentListRow[];
   paymentListSummary: PaymentListSummary | null;
+  buyerDetails: BuyerDetailsData | null;
+  buyerAddresses: BuyerAddressRow[];
+  guarantorTabData: GuarantorTabData | null;
+  statusChangeTabData: StatusChangeTabData | null;
+  otherDebtorTabData: OtherDebtorTabData | null;
+  collectionTabData: CollectionTabData | null;
+  legalTabData: LegalTabData | null;
+  suspensionTabData: SuspensionTabData | null;
 }

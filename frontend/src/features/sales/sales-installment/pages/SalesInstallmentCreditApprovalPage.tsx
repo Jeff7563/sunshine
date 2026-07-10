@@ -189,11 +189,12 @@ export default function SalesInstallmentCreditApprovalPage() {
             </div>
           </div>
 
-          <div className="p-6">
+          <div className={activeTab === 'list' ? 'p-0' : 'p-6'}>
             <CreditApprovalDetails 
               formData={formData} 
               setFormData={formState.setFormData} 
               activeTab={activeTab}
+              approvalForm={formState}
               listRows={formState.filteredRows}
               selectedRowId={formState.selectedRowId}
               onSelectRow={formState.selectRow}

@@ -17,7 +17,7 @@ export const STATUS_FILTER_OPTIONS: { value: CreditStatus | ''; label: string }[
   { value: 'R', label: 'R : Reject' },
   { value: 'U', label: 'U : ยกเลิกใบคำขอสินเชื่อ' },
   { value: 'L', label: 'L : Lock สินเชื่อ' },
-  { value: 'WLP', label: 'W,L,P : รอพิจารณา, Lock, อนุมัติ' },
+  { value: 'WLP', label: 'W,L,P : รอการพิจารณาสินเชื่อ, Lock สินเชื่อ, ผ่านการพิจารณาสินเชื่อ' },
 ];
 
 export const CREDIT_APPROVAL_TABS: { id: TabKey; label: string }[] = [

@@ -8,6 +8,13 @@ import OutstandingBalanceTab from '../components/tabs/OutstandingBalanceTab'
 import ProductDetailsTab from '../components/tabs/ProductDetailsTab'
 import ContractDetailsTab from '../components/tabs/ContractDetailsTab'
 import PaymentListTab from '../components/tabs/PaymentListTab'
+import BuyerDetailsTab from '../components/tabs/BuyerDetailsTab'
+import GuarantorDetailsTab from '../components/tabs/GuarantorDetailsTab'
+import StatusChangeTab from '../components/tabs/StatusChangeTab'
+import OtherDebtorTab from '../components/tabs/OtherDebtorTab'
+import CollectionTab from '../components/tabs/CollectionTab'
+import LegalTab from '../components/tabs/LegalTab'
+import SuspensionTab from '../components/tabs/SuspensionTab'
 import PlaceholderTab from '../components/tabs/PlaceholderTab'
 import { useOutstandingContract } from '../view/useOutstandingContract'
 
@@ -30,6 +37,20 @@ const OutstandingContractPage = () => {
         return <ContractDetailsTab state={state} />
       case 'payments':
         return <PaymentListTab state={state} />
+      case 'buyer':
+        return <BuyerDetailsTab state={state} />
+      case 'guarantor':
+        return <GuarantorDetailsTab state={state} />
+      case 'status-change':
+        return <StatusChangeTab state={state} />
+      case 'other-debtor':
+        return <OtherDebtorTab state={state} />
+      case 'collection':
+        return <CollectionTab state={state} />
+      case 'legal':
+        return <LegalTab state={state} />
+      case 'suspension':
+        return <SuspensionTab state={state} />
       default:
         return <PlaceholderTab tabId={activeTab} />
     }
