@@ -1,19 +1,36 @@
 // RegionAPI: Hook layer
 // File: og\og_zone\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and helper methods.
+
+import { useEffect, useState } from 'react';
 import { ogZoneAPI } from './api';
 import type { OgZoneListParams, OgZoneRecord } from './types';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useOgZone = (initialParams?: OgZoneListParams) => {
+  const [data, setData] = useState<OgZoneRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-      const queryClient = useQueryClient();
-      const queryKey = ['ogZone', initialParams];
+  const refetch = async (params?: OgZoneListParams) => {
+    setLoading(true);
+    setError(null);
 
-      const query = useQuery({
-        queryKey,
-        queryFn: () => ogZoneAPI.list(params ?? initialParams),
-      });
+    try {
+      const rows = await ogZoneAPI.list(params ?? initialParams);
+      setData(rows);
+      return rows;
+    } catch (err) {
+      console.error('Error fetching zone list:', err);
+      setError('ไม่สามารถดึงข้อมูลเขตพื้นที่ได้');
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch };
+  useEffect(() => {
+    refetch(initialParams);
+  }, []);
+
+  return { data, loading, error, refetch };
 };

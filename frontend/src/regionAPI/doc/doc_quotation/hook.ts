@@ -1,25 +1,49 @@
+import { useEffect, useState } from 'react';
 import { docQuotationAPI } from './api';
 import type {
   DocQuotationCreatePayload,
   DocQuotationRecord,
   DocQuotationUpdateStatusPayload,
 } from './types';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useDocQuotations = () => {
+  const [data, setData] = useState<DocQuotationRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-      const queryClient = useQueryClient();
-      const queryKey = ['docQuotations'];
+  const fetch = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await docQuotationAPI.list();
+      setData(result);
+      return result;
+    } catch (err) {
+      setError('ไม่สามารถดึงข้อมูลใบเสนอราคาได้');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      const query = useQuery({
-        queryKey,
-        queryFn: () => docQuotationAPI.delete(id),
-      });
+  const create = async (payload: DocQuotationCreatePayload): Promise<DocQuotationRecord> => {
+    const created = await docQuotationAPI.create(payload);
+    await fetch();
+    return created;
+  };
 
-      const createMutation = useMutation({
-        mutationFn: (payload: DocQuotationCreatePayload) => docQuotationAPI.create(payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docQuotations'] }),
-      });
+  const updateStatus = async (id: number, payload: DocQuotationUpdateStatusPayload): Promise<DocQuotationRecord> => {
+    const updated = await docQuotationAPI.updateStatus(id, payload);
+    setData(prev => prev.map(q => q.quotation_id === id ? updated : q));
+    return updated;
+  };
 
-  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, fetch, create: (payload: DocQuotationCreatePayload) => createMutation.mutateAsync(payload), updateStatus, remove };
+  const remove = async (id: number): Promise<void> => {
+    await docQuotationAPI.delete(id);
+    setData(prev => prev.filter(q => q.quotation_id !== id));
+  };
+
+  useEffect(() => { fetch(); }, []);
+
+  return { data, loading, error, fetch, create, updateStatus, remove };
 };

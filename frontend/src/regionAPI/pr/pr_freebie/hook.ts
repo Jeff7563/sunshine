@@ -1,49 +1,89 @@
 // RegionAPI: Hook layer
 // File: pr\pr_freebie\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
+import { useEffect, useState } from 'react';
 import { prFreebieAPI } from './api';
 import type { PrFreebieRecord, PrFreebieUpsertUpsertPayload } from './types';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePrFreebie = () => {
+  const [data, setData] = useState<PrFreebieRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [includeInactive, setIncludeInactive] = useState(false);
 
-      const queryClient = useQueryClient();
-      const queryKey = ['prFreebie'];
+  const fetchPrFreebie = async (nextIncludeInactive = includeInactive) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await prFreebieAPI.listPrFreebie(nextIncludeInactive);
+      setData(result);
+      setIncludeInactive(nextIncludeInactive);
+    } catch (err) {
+      console.error('Error fetching pr freebie:', err);
+      setError('ไม่สามารถดึงข้อมูลของแถมได้');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      const query = useQuery({
-        queryKey,
-        queryFn: () => prFreebieAPI.listPrFreebie(nextIncludeInactive),
-      });
+  const createPrFreebie = async (formData: PrFreebieUpsertUpsertPayload) => {
+    setError(null);
+    try {
+      await prFreebieAPI.createPrFreebie(formData);
+      await fetchPrFreebie(includeInactive);
+    } catch (err) {
+      console.error('Error creating pr freebie:', err);
+      throw err;
+    }
+  };
 
-      const createPrFreebieMutation = useMutation({
-        mutationFn: (formData: PrFreebieUpsertUpsertPayload) => prFreebieAPI.createPrFreebie(formData),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prFreebie'] }),
-      });
+  const updatePrFreebie = async (id: number, formData: PrFreebieUpsertUpsertPayload) => {
+    setError(null);
+    try {
+      await prFreebieAPI.updatePrFreebie(id, formData);
+      await fetchPrFreebie(includeInactive);
+    } catch (err) {
+      console.error('Error updating pr freebie:', err);
+      throw err;
+    }
+  };
 
-      const updatePrFreebieMutation = useMutation({
-        mutationFn: ({ id, formData }: { id: number, formData: PrFreebieUpsertUpsertPayload }) => prFreebieAPI.updatePrFreebie(id, formData),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prFreebie'] }),
-      });
+  const deletePrFreebie = async (id: number) => {
+    setError(null);
+    try {
+      await prFreebieAPI.deletePrFreebie(id);
+      await fetchPrFreebie(includeInactive);
+    } catch (err) {
+      console.error('Error deleting pr freebie:', err);
+      throw err;
+    }
+  };
 
-      const deletePrFreebieMutation = useMutation({
-        mutationFn: (id: number) => prFreebieAPI.deletePrFreebie(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prFreebie'] }),
-      });
+  const restorePrFreebie = async (id: number) => {
+    setError(null);
+    try {
+      await prFreebieAPI.restorePrFreebie(id);
+      await fetchPrFreebie(includeInactive);
+    } catch (err) {
+      console.error('Error restoring pr freebie:', err);
+      throw err;
+    }
+  };
 
-      const restorePrFreebieMutation = useMutation({
-        mutationFn: (id: number) => prFreebieAPI.restorePrFreebie(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prFreebie'] }),
-      });
+  useEffect(() => {
+    fetchPrFreebie(false);
+  }, []);
 
   return {
-    data: query.data || [],
-    loading: query.isLoading,
-    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    data,
+    loading,
+    error,
     includeInactive,
-    refetch: query.refetch,
-    createPrFreebie: (formData: PrFreebieUpsertUpsertPayload) => createPrFreebieMutation.mutateAsync(formData),
-    updatePrFreebie: (id: number, formData: PrFreebieUpsertUpsertPayload) => updatePrFreebieMutation.mutateAsync({ id, formData }),
-    deletePrFreebie: (id: number) => deletePrFreebieMutation.mutateAsync(id),
-    restorePrFreebie: (id: number) => restorePrFreebieMutation.mutateAsync(id),
+    refetch: fetchPrFreebie,
+    createPrFreebie,
+    updatePrFreebie,
+    deletePrFreebie,
+    restorePrFreebie,
   };
 };

@@ -1,3 +1,4 @@
+import { useState, useCallback, useEffect } from 'react';
 import { 
   getInsInsuranceTypes, 
   createInsInsuranceType as apiCreate, 
@@ -5,17 +6,11 @@ import {
   deleteInsInsuranceType as apiDelete 
 } from './api';
 import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertUpsertPayload } from './types';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useInsInsuranceTypes = () => {
-
-      const queryClient = useQueryClient();
-      const queryKey = ['insInsuranceTypes'];
-
-      const query = useQuery({
-        queryKey,
-        queryFn: () => apiDelete(id),
-      });
+  const [data, setData] = useState<InsInsuranceTypeRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   const fetchItems = useCallback(async () => {
     setLoading(true);
@@ -29,11 +24,33 @@ export const useInsInsuranceTypes = () => {
       setLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
+
+  const createItem = async (payload: InsInsuranceTypeUpsertUpsertPayload) => {
+    const newItem = await apiCreate(payload);
+    setData(prev => [...prev, newItem]);
+    return newItem;
+  };
+
+  const updateItem = async (id: number, payload: InsInsuranceTypeUpsertUpsertPayload) => {
+    const updatedItem = await apiUpdate(id, payload);
+    setData(prev => prev.map(item => item.ins_insurance_types_id === id ? updatedItem : item));
+    return updatedItem;
+  };
+
+  const deleteItem = async (id: number) => {
+    await apiDelete(id);
+    setData(prev => prev.filter(item => item.ins_insurance_types_id !== id));
+  };
+
   return {
-    data: query.data || [],
-    loading: query.isLoading,
-    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
-    refetch: query.refetch,
+    data,
+    loading,
+    error,
+    refetch: fetchItems,
     createItem,
     updateItem,
     deleteItem

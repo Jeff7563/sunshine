@@ -1,53 +1,101 @@
 // RegionAPI: Hook layer
 // File: ctm\ctm_customers\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
+import { useEffect, useState } from 'react';
 import { ctmCustomersAPI } from './api';
 import type {
   CtmCustomerPhotoUploadPayload,
   CtmCustomerRecord,
   CtmCustomerUpsertPayload,
 } from './types';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmCustomers = () => {
+  const [data, setData] = useState<CtmCustomerRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-      const queryClient = useQueryClient();
-      const queryKey = ['ctmCustomers'];
+  const fetchCustomers = async (customerCode?: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await ctmCustomersAPI.listCustomers(customerCode);
+      setData(result);
+      return result;
+    } catch (err) {
+      console.error('Error fetching customers:', err);
+      // AbortError is expected when requests time out or get cancelled.
+      // Avoid throwing from mount effects (prevents white screen from unhandled promises).
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return [];
+      }
+      setError('ไม่สามารถดึงข้อมูลลูกค้าได้');
+      return [];
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      const query = useQuery({
-        queryKey,
-        queryFn: () => ctmCustomersAPI.listCustomers(customerCode),
-      });
+  const createCustomer = async (payload: CtmCustomerUpsertPayload) => {
+    setError(null);
+    try {
+      const created = await ctmCustomersAPI.createCustomer(payload);
+      await fetchCustomers();
+      return created;
+    } catch (err) {
+      console.error('Error creating customer:', err);
+      throw err;
+    }
+  };
 
-      const createCustomerMutation = useMutation({
-        mutationFn: (payload: CtmCustomerUpsertPayload) => ctmCustomersAPI.createCustomer(payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmCustomers'] }),
-      });
+  const updateCustomer = async (id: number, payload: CtmCustomerUpsertPayload) => {
+    setError(null);
+    try {
+      const updated = await ctmCustomersAPI.updateCustomer(id, payload);
+      await fetchCustomers();
+      return updated;
+    } catch (err) {
+      console.error('Error updating customer:', err);
+      throw err;
+    }
+  };
 
-      const updateCustomerMutation = useMutation({
-        mutationFn: ({ id, payload }: { id: number, payload: CtmCustomerUpsertPayload }) => ctmCustomersAPI.updateCustomer(id, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmCustomers'] }),
-      });
+  const deleteCustomer = async (id: number) => {
+    setError(null);
+    try {
+      await ctmCustomersAPI.deleteCustomer(id);
+      await fetchCustomers();
+    } catch (err) {
+      console.error('Error deleting customer:', err);
+      throw err;
+    }
+  };
 
-      const deleteCustomerMutation = useMutation({
-        mutationFn: (id: number) => ctmCustomersAPI.deleteCustomer(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmCustomers'] }),
-      });
+  const uploadCustomerPhoto = async (id: number, payload: CtmCustomerPhotoUploadPayload) => {
+    setError(null);
+    try {
+      return await ctmCustomersAPI.uploadCustomerPhoto(id, payload);
+    } catch (err) {
+      console.error('Error uploading customer photo:', err);
+      throw err;
+    }
+  };
 
-      const uploadCustomerPhotoMutation = useMutation({
-        mutationFn: ({ id, payload }: { id: number, payload: CtmCustomerPhotoUploadPayload }) => ctmCustomersAPI.uploadCustomerPhoto(id, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmCustomers'] }),
-      });
+  useEffect(() => {
+    fetchCustomers().catch(() => {
+      // Intentionally swallow errors here; hook state is updated via `error`.
+    });
+  }, []);
 
   return {
-    data: query.data || [],
-    loading: query.isLoading,
-    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
-    refetch: query.refetch,
-    createCustomer: (payload: CtmCustomerUpsertPayload) => createCustomerMutation.mutateAsync(payload),
-    updateCustomer: (id: number, payload: CtmCustomerUpsertPayload) => updateCustomerMutation.mutateAsync({ id, payload }),
-    deleteCustomer: (id: number) => deleteCustomerMutation.mutateAsync(id),
-    uploadCustomerPhoto: (id: number, payload: CtmCustomerPhotoUploadPayload) => uploadCustomerPhotoMutation.mutateAsync({ id, payload }),
+    data,
+    loading,
+    error,
+    refetch: fetchCustomers,
+    createCustomer,
+    updateCustomer,
+    deleteCustomer,
+    uploadCustomerPhoto,
   };
 };
 

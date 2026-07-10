@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react';
 import { rptFoldersAPI, rptTemplatesAPI } from './api';
 import type {
   RptFolderRecord,
@@ -7,17 +8,26 @@ import type {
   RptTemplateSummary,
   UpsertTemplateUpsertPayload,
 } from './types';
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useRptFolders = () => {
+  const [data, setData] = useState<RptFolderRecord[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-      const queryClient = useQueryClient();
-      const queryKey = ['rptFolders'];
-
-      const query = useQuery({
-        queryKey,
-        queryFn: () => rptFoldersAPI.list(),
-      });
+  const fetchFolders = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await rptFoldersAPI.list();
+      setData(result);
+      return result;
+    } catch {
+      setError('ไม่สามารถดึงข้อมูลโฟลเดอร์ได้');
+      throw new Error('ไม่สามารถดึงข้อมูลโฟลเดอร์ได้');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   const saveFolder = useCallback(async (
     payload: UpsertFolderUpsertPayload,
@@ -34,7 +44,10 @@ export const useRptFolders = () => {
     await rptFoldersAPI.delete(id);
     await fetchFolders();
   }, [fetchFolders]);
-  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch, saveFolder, deleteFolder };
+
+  useEffect(() => { fetchFolders(); }, [fetchFolders]);
+
+  return { data, loading, error, refetch: fetchFolders, saveFolder, deleteFolder };
 };
 
 export const useRptTemplates = (query?: RptListQuery) => {
