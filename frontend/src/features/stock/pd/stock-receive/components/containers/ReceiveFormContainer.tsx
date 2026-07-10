@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import type {
   StockReceiveFormData,
@@ -11,7 +11,7 @@ import type {
 } from '@/regionAPI/st/st_stock_receive/types';
 import { stockReceiveFormSchema } from '@/regionAPI/st/st_stock_receive/types';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/hook';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/alerts/vehicleConfirmAlert';
@@ -20,7 +20,7 @@ import { ScrollToTop, StepFormLayout } from '@/components';
 import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { ModalFrame } from '@/components/ui/Modal';
-import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList, TbDownload } from 'react-icons/tb';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
 import VehicleTabContent from '../form/VehicleTabContent';
@@ -46,6 +46,7 @@ import {
   createVehicleFormWithUser,
 } from '../../lib/receiveFormDefaults';
 import { BodyText } from '@/components/data-display/Typography';
+import { formatDateTimeCE } from '@/utils/core/format';
 
 interface ModalsState {
   branch: boolean;
@@ -178,14 +179,11 @@ export default function ReceiveFormContainer() {
     }
   }, [isFormOpen, editingId, account?.branch_id, formData.branch_id]);
 
-  const { generateDocumentNumber } = useDocumentGenerator();
-
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
       const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.og_branch_id;
       const branchInfo = branches.find((b) => b.og_branch_id === defaultBranchId);
       const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
-      const newId = generateDocumentNumber('SR');
 
       let defaultWarehouseId = 0;
       if (formData.condition === 'รถใหม่') {
@@ -196,13 +194,23 @@ export default function ReceiveFormContainer() {
         if (wh) defaultWarehouseId = wh.id;
       }
 
-      setFormData((prev) => ({
-        ...prev,
-        receive_id: newId,
-        branch_id: defaultBranchId || 0,
-        warehouse_id: defaultWarehouseId,
-        source_from: formData.condition === 'รถใหม่' ? 'พร้อมขาย' : prev.source_from,
-      }));
+      // gen เลขที่ใบรับรถจาก prefix ที่ตั้งไว้ใน Prefix Doc OS (purpose = stock_receive)
+      // running นับจากเลขบิลที่มีอยู่แล้วใน DB (allItems) ไม่พึ่ง localStorage
+      let cancelled = false;
+      const existingCodes = allItems.map((i) => i.receive_id).filter(Boolean);
+      fetchDocNoByPurpose('receive_vehicle', existingCodes, branchCode, 'dmy').then((docNo) => {
+        if (cancelled) return;
+        setFormData((prev) => ({
+          ...prev,
+          receive_id: docNo ?? prev.receive_id,
+          branch_id: defaultBranchId || 0,
+          warehouse_id: defaultWarehouseId,
+          source_from: formData.condition === 'รถใหม่' ? 'พร้อมขาย' : prev.source_from,
+        }));
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [
     isFormOpen,
@@ -215,7 +223,7 @@ export default function ReceiveFormContainer() {
     formData.condition,
     account?.branch_id,
     account?.branch_code,
-    generateDocumentNumber,
+    allItems,
   ]);
 
   useEffect(() => {
@@ -393,7 +401,11 @@ export default function ReceiveFormContainer() {
 
     const finalFormData = { ...formData };
     if (!editingId) {
-      finalFormData.receive_id = generateDocumentNumber('SR');
+      const branchInfo = branches.find((b) => b.og_branch_id === finalFormData.branch_id);
+      const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
+      const existingCodes = allItems.map((i) => i.receive_id).filter(Boolean);
+      const freshDocNo = await fetchDocNoByPurpose('receive_vehicle', existingCodes, branchCode, 'dmy');
+      finalFormData.receive_id = freshDocNo ?? finalFormData.receive_id;
     }
     if (!finalFormData.invoice_no?.trim()) {
       const sampleVehicle = vehicleData.find((v) => v.tax_invoice_no || v.invoice_no);
@@ -607,9 +619,56 @@ export default function ReceiveFormContainer() {
     Alert.info('พิมพ์บาร์โค้ด', 'กำลังส่งข้อมูลไปที่เครื่องพิมพ์บาร์โค้ด...');
   };
 
+  const handleDownloadTemplate = () => {
+    try {
+      // Create a new workbook
+      const ws_data = [
+        ['เลขตัวถัง', 'เลขเครื่อง', 'ยี่ห้อ', 'รุ่นสินค้าย่อย', 'แบบ', 'สีรถ', 'เลข Invoice', 'เลขใบกำกับ'],
+        ['(Chassis No)', '(Engine No)', '(Brand)', '(Model)', '(Type)', '(Color)', '(Invoice No)', '(Tax Invoice)'],
+        ['', '', '', '', '', '', '', ''],
+        ['', '', '', '', '', '', '', ''],
+        ['', '', '', '', '', '', '', ''],
+      ];
+
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      
+      // Set column widths
+      ws['!cols'] = [
+        { wch: 20 }, // Chassis No
+        { wch: 20 }, // Engine No
+        { wch: 15 }, // Brand
+        { wch: 25 }, // Model
+        { wch: 12 }, // Type
+        { wch: 15 }, // Color
+        { wch: 18 }, // Invoice No
+        { wch: 18 }, // Tax Invoice
+      ];
+
+      // Note: XLSX community edition doesn't support cell styling; this is a plain template.
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template');
+
+      // Generate filename with current date
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+      const filename = `Stock_Receive_Template_${dateStr}.xlsx`;
+
+      // Download the file
+      XLSX.writeFile(wb, filename);
+      
+      Alert.success('ดาวน์โหลดสำเร็จ', `ไฟล์ ${filename} ได้รับการดาวน์โหลดเรียบร้อย`);
+    } catch (error) {
+      console.error('Error downloading template:', error);
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถดาวน์โหลดไฟล์ได้');
+    }
+  };
+
+  // presence room: ผูกกับ receive_id เฉพาะตอน "แก้ไขบิลที่บันทึกแล้ว" (editingId มีค่า)
+  // บิลใหม่ที่ยังไม่บันทึกใช้ room กลาง เพราะทุกคนได้ running number เดียวกัน (ชนกันเอง)
+  const presenceRoom = editingId ? (formData?.receive_id || 'stock-receive-new') : 'stock-receive-new';
   const { users: activeUsers, setMyStatus, myId } = usePresence(
     userName || 'พนักงาน',
-    formData?.receive_id || 'stock-receive-new',
+    presenceRoom,
     account?.branch_name || 'Sunshine',
     account?.department || 'ไม่ระบุแผนก',
   );
@@ -620,6 +679,7 @@ export default function ReceiveFormContainer() {
 
   const globalActive = useGlobalPresence();
 
+  // lock เฉพาะตอนแก้ไขบิลที่บันทึกแล้ว (editingId) — บิลใหม่ไม่ lock เพราะยังไม่ผูกกับเลขจริง
   const isLockedByOthers = editingId !== null && formData?.receive_id
     ? activeUsers.some((u) => u.id !== myId && u.status === 'editing')
     : false;
@@ -701,15 +761,21 @@ export default function ReceiveFormContainer() {
       id: w.id,
       warehouse_code: w.warehouse_code,
       warehouse_name: w.warehouse_name,
-      branch_id: branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
+      // Prefer the warehouse's own og_branch_id from the backend; fall back to
+      // matching branch_code only when it is missing.
+      branch_id:
+        w.og_branch_id ??
+        branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
       is_active: w.is_active,
     }))
     .filter((w: any) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
+  // usePdProductModel() คืน PdLookupItem = { id, name, code } (ไม่มี model_id/model_name/brand_id)
+  // จึงต้อง map จาก id/name/code ให้ตรง แล้วคงชื่อคีย์เดิม (model_code/model_name) ไว้ให้ lookup modal ใช้ต่อได้
   const modelLookupData = models.map((m: any) => ({
-    model_id: m.model_id,
-    model_code: `M-${m.model_id}`,
-    model_name: m.model_name,
+    model_id: m.id,
+    model_code: m.code ?? '',
+    model_name: m.name ?? '',
     brand_name: brands.find((b: any) => b.id === m.brand_id)?.name ?? '',
   }));
 
@@ -769,6 +835,8 @@ export default function ReceiveFormContainer() {
     });
     setModalOpen('vehicle', true);
   };
+
+  const formatMetaDate = (dateStr?: string) => formatDateTimeCE(dateStr);
 
   const inquiryColumns = [
     { key: 'receive_id', label: 'เลขที่ใบรับรถ', width: '25%' },
@@ -966,6 +1034,15 @@ export default function ReceiveFormContainer() {
               className="h-8 text-xs px-3 font-semibold shadow-sm"
             >
               รายการรับรถ ({vehicleList.length})
+            </Button>
+
+            <Button
+              variant="outline"
+              icon={TbDownload}
+              onClick={handleDownloadTemplate}
+              className="h-8 text-xs border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+            >
+              ดาวน์โหลด Template
             </Button>
 
             <Button
@@ -1205,7 +1282,12 @@ export default function ReceiveFormContainer() {
         onCloseBrand={() => setModalOpen('brand', false)}
         brands={brands}
         onSelectBrand={(row) => {
-          setVehicleForm((p) => ({ ...p, brand: String(row.brand_name ?? row.brand_code ?? '') }));
+          const brandId = (row as any).brand_id ?? (row as any).id;
+          setVehicleForm((p) => ({
+            ...p,
+            brand: String(row.brand_name ?? row.brand_code ?? ''),
+            brand_id: brandId ? Number(brandId) : p.brand_id,
+          }));
           setModalOpen('brand', false);
         }}
         modelModalOpen={modals.model}
@@ -1217,6 +1299,7 @@ export default function ReceiveFormContainer() {
             ...p,
             model_desc: String(row.model_name ?? row.model_code ?? ''),
             type_code: String(row.model_code ?? ''),
+            model_id: row.model_id ? Number(row.model_id) : p.model_id,
           }));
           setModalOpen('model', false);
         }}
@@ -1224,7 +1307,11 @@ export default function ReceiveFormContainer() {
         onCloseColor={() => setModalOpen('color', false)}
         colors={colors}
         onSelectColor={(row) => {
-          setVehicleForm((p) => ({ ...p, color: String(row.color_name ?? row.color_code ?? '') }));
+          setVehicleForm((p) => ({
+            ...p,
+            color: String(row.color_name ?? row.color_code ?? ''),
+            color_id: (row as any).id ? Number((row as any).id) : p.color_id,
+          }));
           setModalOpen('color', false);
         }}
         storageModalOpen={modals.storage}

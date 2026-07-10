@@ -7,7 +7,7 @@ import { TbFileInvoice, TbFilePlus, TbEdit, TbSearch, TbFilter } from 'react-ico
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import type { StockReceiveItem, ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
-import { formatDateBuddhist as formatDate } from '@/utils/core/format';
+import { formatDateDMY as formatDate } from '@/utils/core/format';
 import RetroactiveBatchForm from '../retroactive/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../retroactive/RetroactiveVehicleTable';
 import RetroactiveConfirmModal from '../retroactive/RetroactiveConfirmModal';

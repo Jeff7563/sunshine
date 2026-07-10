@@ -19,6 +19,11 @@ export interface ReceiveVehicleItem {
   model_desc: string;
   sub_model: string;
   color: string;
+  // id อ้างอิง master (ใช้ส่งให้ backend — backend ต้องการ id ไม่ใช่ชื่อ)
+  brand_id?: number;
+  model_id?: number;
+  submodel_id?: number;
+  color_id?: number;
   type_code: string;
   engine_size: number;
   manufacture_year: number;
@@ -134,6 +139,11 @@ export interface ReceiveVehicleFormData {
   model_desc: string;
   sub_model: string;
   color: string;
+  // id อ้างอิง master (ใช้ส่งให้ backend)
+  brand_id?: number;
+  model_id?: number;
+  submodel_id?: number;
+  color_id?: number;
   type_code: string;
   engine_size: number;
   manufacture_year: number;

@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight, FaCar } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText } from '@/components/data-display/Typography';
+import { formatDateDMY } from '@/utils/core/format';
 import { DashboardMainTable } from '@/components';
 import InlineCreateSelect from '@/components/forms/InlineCreateSelect';
 import {
@@ -172,15 +173,7 @@ const VehicleListTable = ({
             {(() => {
               const dateStr = item.tax_invoice_date || item.invoice_date;
               if (!dateStr) return 'วว/ดด/ปปปป';
-              const onlyDate = typeof dateStr === 'string' ? (dateStr.split('T')[0] || '') : '';
-              const parts = onlyDate.split('-');
-              if (parts.length === 3) {
-                const y = Number.parseInt(parts[0] || '0', 10);
-                const m = Number.parseInt(parts[1] || '0', 10);
-                const d = Number.parseInt(parts[2] || '0', 10);
-                return `${d}/${m}/${y + 543}`;
-              }
-              try { return new Date(dateStr).toLocaleDateString('th-TH'); } catch { return String(dateStr); }
+              return formatDateDMY(dateStr);
             })()}
           </BodyText>
         ),
