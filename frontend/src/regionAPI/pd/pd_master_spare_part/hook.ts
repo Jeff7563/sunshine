@@ -12,38 +12,41 @@ export const usePdMasterSparePart = () => {
         queryFn: () => pdMasterSparePartAPI.list(),
       });
 
-    const createItem = useCallback(async (req: CreateSparePartRequest): Promise<boolean> => {
-        try {
-            await pdMasterSparePartAPI.create(req);
-            await loadData();
-            return true;
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการเพิ่มอะไหล่');
-            return false;
-        }
-    }, [loadData]);
+    const createItemMutation = useMutation({
+        mutationFn: (req: CreateSparePartRequest) => pdMasterSparePartAPI.create(req),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
 
-    const updateItem = useCallback(async (id: number, req: Partial<CreateSparePartRequest>): Promise<boolean> => {
+    const createItem = async (req: CreateSparePartRequest): Promise<boolean> => {
         try {
-            await pdMasterSparePartAPI.update(id, req);
-            await loadData();
+            await createItemMutation.mutateAsync(req);
             return true;
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการแก้ไขอะไหล่');
-            return false;
-        }
-    }, [loadData]);
+        } catch { return false; }
+    };
 
-    const deleteItem = useCallback(async (id: number): Promise<boolean> => {
+    const updateItemMutation = useMutation({
+        mutationFn: ({ id, req }: { id: number; req: Partial<CreateSparePartRequest> }) => pdMasterSparePartAPI.update(id, req),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const updateItem = async (id: number, req: Partial<CreateSparePartRequest>): Promise<boolean> => {
         try {
-            await pdMasterSparePartAPI.delete(id);
-            await loadData();
+            await updateItemMutation.mutateAsync({ id, req });
             return true;
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการลบอะไหล่');
-            return false;
-        }
-    }, [loadData]);
+        } catch { return false; }
+    };
 
-    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData, createItem, updateItem, deleteItem };
+    const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => pdMasterSparePartAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const deleteItem = async (id: number): Promise<boolean> => {
+        try {
+            await deleteItemMutation.mutateAsync(id);
+            return true;
+        } catch { return false; }
+    };
+
+    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData: query.refetch, createItem, updateItem, deleteItem };
 };

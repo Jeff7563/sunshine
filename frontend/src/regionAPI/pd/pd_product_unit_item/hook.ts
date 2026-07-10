@@ -15,41 +15,41 @@ export const usePdProductUnitItem = () => {
         queryFn: () => pdProductUnitItemAPI.list(),
       });
 
-    const createUnitItem = useCallback(async (payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
-        setError(null);
-        try {
-            await pdProductUnitItemAPI.create(payload);
-            await fetchUnitItems();
-            return true;
-        } catch (err: any) {
-            setError(err.message || 'ไม่สามารถเพิ่มหน่วยนับได้');
-            return false;
-        }
-    }, [fetchUnitItems]);
+    const createUnitItemMutation = useMutation({
+        mutationFn: (payload: ProductUnitItemUpsertPayload) => pdProductUnitItemAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
 
-    const updateUnitItem = useCallback(async (id: number, payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
-        setError(null);
+    const createUnitItem = async (payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
         try {
-            await pdProductUnitItemAPI.update(id, payload);
-            await fetchUnitItems();
+            await createUnitItemMutation.mutateAsync(payload);
             return true;
-        } catch (err: any) {
-            setError(err.message || 'ไม่สามารถแก้ไขหน่วยนับได้');
-            return false;
-        }
-    }, [fetchUnitItems]);
+        } catch { return false; }
+    };
 
-    const deleteUnitItem = useCallback(async (id: number): Promise<boolean> => {
-        setError(null);
+    const updateUnitItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number; payload: ProductUnitItemUpsertPayload }) => pdProductUnitItemAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const updateUnitItem = async (id: number, payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
         try {
-            await pdProductUnitItemAPI.delete(id);
-            await fetchUnitItems();
+            await updateUnitItemMutation.mutateAsync({ id, payload });
             return true;
-        } catch (err: any) {
-            setError(err.message || 'ไม่สามารถลบหน่วยนับได้');
-            return false;
-        }
-    }, [fetchUnitItems]);
+        } catch { return false; }
+    };
+
+    const deleteUnitItemMutation = useMutation({
+        mutationFn: (id: number) => pdProductUnitItemAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const deleteUnitItem = async (id: number): Promise<boolean> => {
+        try {
+            await deleteUnitItemMutation.mutateAsync(id);
+            return true;
+        } catch { return false; }
+    };
     return {
         data: query.data || [],
         loading: query.isLoading,
