@@ -21,6 +21,7 @@ import { TbShieldCheck, TbX, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWa
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';
 import TransferApprovalBatchPreviewModal from '../form/TransferApprovalBatchPreviewModal';
 import TransferApprovalRejectModal, { type RejectReasonSelection } from '../form/TransferApprovalRejectModal';
+import { resolveBranchName as resolveBranchLabel } from '../../lib/transferVehicleMappers';
 
 const ALL_COLUMN_KEYS = [
   'select',
@@ -297,15 +298,6 @@ const getVehiclesColumns = (): ColumnDefinition<TransferVehicle>[] => [
     ),
   },
 ];
-
-const resolveBranchLabel = (
-  branches: any[],
-  branchId?: number,
-  fallbackName?: string,
-) =>
-  branches.find(
-    (branch) => Number(branch.id || branch.branch_id || 0) === Number(branchId || 0),
-  )?.branch_name || fallbackName || '-';
 
 export interface TransferApprovalViewProps {
   branches: any[];

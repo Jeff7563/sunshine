@@ -4,6 +4,18 @@ import type { ManualVehicleFormData } from '@/features/stock/tf/stock-recall/com
 
 export type TransferVehicleSource = 'recall' | 'added';
 
+/** หาชื่อสาขาจาก branch id — useSetupBranch() เติมทั้ง branch_name และ og_branch_name เหมือนกันเสมอ */
+export function resolveBranchName(
+  branches: Array<{ id?: number; branch_id?: number; branch_name?: string; og_branch_name?: string }>,
+  branchId?: number,
+  fallbackName?: string,
+): string {
+  const found = branches.find(
+    (branch) => Number(branch.id || branch.branch_id || 0) === Number(branchId || 0),
+  );
+  return found?.og_branch_name || found?.branch_name || fallbackName || '-';
+}
+
 export type BranchTransferVehicleRow = TransferBranchVehicle & {
   _transfer_source: TransferVehicleSource;
   is_manual?: boolean;

@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { InquiryButton, ScrollToTop, StepFormLayout, StatusBadge } from '@/components';
 import { StockStickyFormHeader, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
@@ -11,6 +11,7 @@ import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useTransferForm } from '../../lib/transferFormState';
+import { resolveBranchName } from '../../lib/transferVehicleMappers';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import ReceivingHeaderForm from '../form/ReceivingHeaderForm';
@@ -19,7 +20,7 @@ import { BodyText } from '@/components/data-display/Typography';
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
-import { formatDate } from '@/utils/core/format';
+import { formatDate, formatDateTimeThai as formatMetaDate } from '@/utils/core/format';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -34,17 +35,6 @@ const emptyForm: TransferReceivingFormData = {
   dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', receiver_staff_id: '', approver_id: '',
   created_by: '', created_date: '',
-};
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    });
-  } catch { return dateStr; }
 };
 
 type TransferReceivingVehicleRow = TransferReceivingVehicle & {
@@ -86,15 +76,6 @@ const DEFAULT_VISIBLE_KEYS = [
 
 const matchesBranchId = (value: number | undefined, branchId: number | null | undefined) =>
   Number(value || 0) === Number(branchId || 0);
-
-const resolveBranchName = (
-  branches: Array<{ id?: number; branch_id?: number; branch_name?: string }>,
-  branchId?: number,
-  fallback?: string,
-) =>
-  branches.find((branch) => matchesBranchId(branch.id ?? branch.branch_id, branchId))?.branch_name ||
-  fallback ||
-  '-';
 
 const resolveWarehouseName = (
   warehouses: Array<{ id?: number; warehouse_name?: string }>,
@@ -167,9 +148,7 @@ const TransferReceivingFormContainer = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
 
   const _fd = typeof formData !== 'undefined' ? formData : null;
   const _presenceDocId = _fd
