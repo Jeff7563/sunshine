@@ -25,8 +25,9 @@ const TransferDashboardTab = () => {
   }, [fetchStock]);
 
   const activeBranches = branches.filter(b => b.is_active);
+  const selectedBranchCode = selectedBranchId !== 'all' ? branches.find(b => String(b.og_branch_id) === String(selectedBranchId))?.og_branch_code : undefined;
   const branchWarehouses = warehouses.filter(w => 
-    w.is_active && (selectedBranchId === 'all' || (w as any).branch_id === selectedBranchId || (w as any).og_branch_id === selectedBranchId)
+    w.is_active && (selectedBranchId === 'all' || (w as any).branch_id === selectedBranchId || (w as any).og_branch_id === selectedBranchId || (selectedBranchCode && w.branch_code === selectedBranchCode))
   );
 
   const dashboardData = useMemo(() => {

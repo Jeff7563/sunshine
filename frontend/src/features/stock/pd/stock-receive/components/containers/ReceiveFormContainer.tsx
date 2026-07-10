@@ -76,6 +76,7 @@ export default function ReceiveFormContainer() {
   const { allItems, addItem, updateItem } = useStStockReceive();
   const { data: branches = [] } = useOgBranch();
   const { data: warehousesRaw = [] } = useStWarehouses();
+  console.log("==> warehousesRaw", warehousesRaw);
   const warehouses = warehousesRaw.map((w) => ({ ...w, id: w.st_warehouses_id }));
   const { data: brands = [] } = usePdProductBrand();
   const { data: models = [] } = usePdProductModel();
@@ -174,10 +175,17 @@ export default function ReceiveFormContainer() {
   }, [isFormOpen, refreshMasterVehicles]);
 
   useEffect(() => {
-    if (isFormOpen && !editingId && account?.branch_id && formData.branch_id !== account.branch_id) {
-      setFormData((prev) => ({ ...prev, branch_id: account.branch_id! }));
+    if (isFormOpen && !editingId && account) {
+      const branchFromCode = account.branch_code ? branches.find((b) => b.og_branch_code === account.branch_code) : null;
+      const correctBranchId = branchFromCode ? branchFromCode.og_branch_id : account.branch_id;
+      
+      console.log('==> [DEBUG BRANCH] account.branch_code:', account.branch_code, 'found branch:', branchFromCode, 'correctBranchId:', correctBranchId, 'current formData.branch_id:', formData.branch_id);
+      
+      if (correctBranchId && formData.branch_id !== correctBranchId) {
+        setFormData((prev) => ({ ...prev, branch_id: correctBranchId }));
+      }
     }
-  }, [isFormOpen, editingId, account?.branch_id, formData.branch_id]);
+  }, [isFormOpen, editingId, account, branches, formData.branch_id]);
 
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
@@ -186,12 +194,17 @@ export default function ReceiveFormContainer() {
       const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
 
       let defaultWarehouseId = 0;
-      if (formData.condition === 'รถใหม่') {
-        const wh = warehouses.find((w) => w.warehouse_name === 'คลังรถใหม่' && w.branch_code === branchCode);
-        if (wh) defaultWarehouseId = wh.id;
-      } else {
-        const wh = warehouses.find((w) => w.warehouse_name === 'คลังมือสอง' && w.branch_code === branchCode);
-        if (wh) defaultWarehouseId = wh.id;
+      const branchWarehouses = warehouses.filter((w) => w.branch_code === branchCode && w.is_active);
+      if (branchWarehouses.length > 0) {
+        if (formData.condition === 'รถใหม่') {
+          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes('ใหม่'));
+          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
+        } else if (formData.condition === 'รถมือสอง') {
+          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes('มือสอง'));
+          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
+        } else {
+          defaultWarehouseId = branchWarehouses[0]?.id || 0;
+        }
       }
 
       // gen เลขที่ใบรับรถจาก prefix ที่ตั้งไว้ใน Prefix Doc OS (purpose = stock_receive)
@@ -749,19 +762,24 @@ export default function ReceiveFormContainer() {
     }))
     .filter((b: any) => b.is_active);
 
-  const activeWarehouses = warehouses
-    .map((w: any) => ({
+  const mappedWarehouses = warehouses.map((w: any) => ({
       id: w.id,
       warehouse_code: w.warehouse_code,
       warehouse_name: w.warehouse_name,
-      // Prefer the warehouse's own og_branch_id from the backend; fall back to
-      // matching branch_code only when it is missing.
       branch_id:
         w.og_branch_id ??
         branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
+      branch_code: w.branch_code,
       is_active: w.is_active,
-    }))
-    .filter((w: any) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
+  }));
+  console.log("==> mappedWarehouses (before filter)", mappedWarehouses);
+  
+  const selectedBranchCode = branches.find((b: any) => String(b.og_branch_id) === String(formData.branch_id))?.og_branch_code;
+
+  const activeWarehouses = mappedWarehouses.filter(
+      (w: any) => w.is_active && (!formData.branch_id || Number(formData.branch_id) === 0 || Number(w.branch_id) === Number(formData.branch_id) || w.branch_code === selectedBranchCode)
+  );
+  console.log("==> activeWarehouses (filtered)", activeWarehouses, "formData.branch_id:", formData.branch_id, "selectedBranchCode:", selectedBranchCode);
 
   // usePdProductModel() คืน PdLookupItem = { id, name, code } (ไม่มี model_id/model_name/brand_id)
   // จึงต้อง map จาก id/name/code ให้ตรง แล้วคงชื่อคีย์เดิม (model_code/model_name) ไว้ให้ lookup modal ใช้ต่อได้
@@ -900,6 +918,9 @@ export default function ReceiveFormContainer() {
     masterVehicles,
     allItems,
     defaultLocation: defaultImportLocation,
+    masterBrands: brands,
+    masterModels: models,
+    masterColors: colors,
   };
 
   return (

@@ -48,6 +48,11 @@ export interface ImportValidationContext {
 
   // ตำแหน่งจัดเก็บเริ่มต้น (รหัส/ชื่อคลัง) เอาไว้เติมให้รถแต่ละคันตอนนำเข้า
   defaultLocation?: string;
+
+  // ข้อมูล Master สำหรับเช็คว่า ยี่ห้อ/รุ่น/สี ที่กรอกมา มีในระบบหรือไม่
+  masterBrands?: { id: number; name: string }[];
+  masterModels?: { id: number; name: string; brand_id?: number; code?: string }[];
+  masterColors?: { id: number; name: string }[];
 }
 
 // ----------------------------------------------------------------------------
@@ -131,7 +136,30 @@ export const collectImportErrors = (
   const isMasterUnsold = masterDup && !masterDup.contract_no && !isBillCancelled;
   if (isMasterUnsold) return ['เลขตัวถังซ้ำกับในสต็อกปัจจุบัน (ยังไม่ขาย)'];
 
-  // ผ่านทุกกฎ -> ไม่มี error (ยี่ห้อ/รุ่น/สี ปล่อยให้ backend ตรวจตอนบันทึก)
+  // กฎที่ 5: ตรวจสอบยี่ห้อ (Brand) ต้องมีอยู่ในระบบ
+  if (ctx.masterBrands && item.brand) {
+    const brandNameLower = item.brand.trim().toLowerCase();
+    const brandExists = ctx.masterBrands.some((b) => b.name.toLowerCase() === brandNameLower);
+    if (!brandExists) return [`ไม่พบยี่ห้อ "${item.brand}" ในระบบ`];
+  }
+
+  // กฎที่ 6: ตรวจสอบรุ่น (Model) ต้องมีอยู่ในระบบ (ตรวจสอบชื่อรุ่น)
+  if (ctx.masterModels && item.model_desc) {
+    const modelNameLower = item.model_desc.trim().toLowerCase();
+    const modelExists = ctx.masterModels.some(
+      (m) => m.name.toLowerCase() === modelNameLower || (m.code && m.code.toLowerCase() === modelNameLower)
+    );
+    if (!modelExists) return [`ไม่พบรุ่น "${item.model_desc}" ในระบบ`];
+  }
+
+  // กฎที่ 7: ตรวจสอบสี (Color) ต้องมีอยู่ในระบบ
+  if (ctx.masterColors && item.color) {
+    const colorNameLower = item.color.trim().toLowerCase();
+    const colorExists = ctx.masterColors.some((c) => c.name.toLowerCase() === colorNameLower);
+    if (!colorExists) return [`ไม่พบสี "${item.color}" ในระบบ`];
+  }
+
+  // ผ่านทุกกฎ -> ไม่มี error
   return [];
 };
 

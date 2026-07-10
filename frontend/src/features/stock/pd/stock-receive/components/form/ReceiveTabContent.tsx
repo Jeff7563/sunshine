@@ -148,8 +148,7 @@ const ReceiveTabContent = ({
       ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}`
       : userBranchLabel;
 
-  const currentWarehouse = activeWarehouses.find((w) => w.id === formData.warehouse_id);
-  const warehouseValue = currentWarehouse?.warehouse_name || '';
+
 
   const invoiceDisabled = isReadOnly || !formData.is_separate_invoice;
 
@@ -190,14 +189,17 @@ const ReceiveTabContent = ({
             />
           </FormField>
 
-          <FormField label="คลังหลักที่รับรถ">
-            <input
-              type="text"
-              readOnly
-              value={warehouseValue}
-              placeholder="คลังตามสาขาผู้ใช้"
-              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 text-sm font-normal cursor-default select-none truncate"
-              title={warehouseValue}
+          <FormField label="คลังหลักที่รับรถ" required error={(errors as any).warehouse_id}>
+            <InlineCreateSelect
+              options={activeWarehouses.map(w => ({ value: w.id, label: w.warehouse_name }))}
+              value={formData.warehouse_id || ''}
+              onChange={(val: string | number) => {
+                setFormData({ ...formData, warehouse_id: Number(val) });
+                onClearError('warehouse_id' as any);
+              }}
+              placeholder="-- เลือกคลังหลักที่รับรถ --"
+              noCreate={true}
+              disabled={isReadOnly || activeWarehouses.length === 0}
             />
           </FormField>
 
@@ -209,7 +211,7 @@ const ReceiveTabContent = ({
                   checked={formData.condition === 'รถใหม่'}
                   onChange={(e) => {
                     if (e.target.checked) {
-                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name === 'คลังรถใหม่')?.id || formData.warehouse_id;
+                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name?.includes('ใหม่'))?.id || activeWarehouses[0]?.id || formData.warehouse_id;
                       setFormData((p) => ({ ...p, condition: 'รถใหม่', source_from: '900', warehouse_id: newWarehouse }));
                     } else if (formData.condition === 'รถใหม่') {
                       setFormData((p) => ({ ...p, condition: '' }));
@@ -225,7 +227,7 @@ const ReceiveTabContent = ({
                   checked={formData.condition === 'รถมือสอง'}
                   onChange={(e) => {
                     if (e.target.checked) {
-                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name === 'คลังมือสอง')?.id || formData.warehouse_id;
+                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name?.includes('มือสอง'))?.id || activeWarehouses[0]?.id || formData.warehouse_id;
                       setFormData((p) => ({ ...p, condition: 'รถมือสอง', warehouse_id: newWarehouse }));
                     } else if (formData.condition === 'รถมือสอง') {
                       setFormData((p) => ({ ...p, condition: '' }));
