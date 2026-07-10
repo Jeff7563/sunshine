@@ -114,53 +114,62 @@ export const collectImportErrors = (
   ctx: ImportValidationContext,
   siblingItems: ReceiveVehicleItem[],
 ): string[] => {
+  const errors: string[] = [];
+
   // กฎที่ 1: ต้องมีเลขตัวถัง
   const chassis = (item.chassis_no || '').trim().toUpperCase();
-  if (!chassis) return ['ไม่มีเลขตัวถัง'];
+  if (!chassis) {
+    errors.push('ไม่มีเลขตัวถัง');
+  } else {
+    // กฎที่ 2: ต้องไม่ซ้ำกับรถที่คีย์เองในหน้านี้
+    const dupInList = ctx.vehicleList.some((v) => v.chassis_no.toUpperCase() === chassis);
+    if (dupInList) errors.push('เลขตัวถังซ้ำกับในรายการที่คีย์อยู่');
 
-  // กฎที่ 2: ต้องไม่ซ้ำกับรถที่คีย์เองในหน้านี้
-  const dupInList = ctx.vehicleList.some((v) => v.chassis_no.toUpperCase() === chassis);
-  if (dupInList) return ['เลขตัวถังซ้ำกับในรายการที่คีย์อยู่'];
+    // กฎที่ 3: ต้องไม่ซ้ำกับรถคันอื่นในไฟล์เดียวกัน
+    const dupInBatch = siblingItems.filter(
+      (v) => v.id !== item.id && v.chassis_no.toUpperCase() === chassis,
+    );
+    if (dupInBatch.length > 0) errors.push('เลขตัวถังซ้ำกับในไฟล์นำเข้า');
 
-  // กฎที่ 3: ต้องไม่ซ้ำกับรถคันอื่นในไฟล์เดียวกัน
-  const dupInBatch = siblingItems.filter(
-    (v) => v.id !== item.id && v.chassis_no.toUpperCase() === chassis,
-  );
-  if (dupInBatch.length > 0) return ['เลขตัวถังซ้ำกับในไฟล์นำเข้า'];
-
-  // กฎที่ 4: ต้องไม่ซ้ำกับรถในสต็อกที่ยังไม่ได้ขาย
-  //   ถือว่า "ซ้ำ" ก็ต่อเมื่อ: มีในสต็อก + ยังไม่มีสัญญาขาย (contract_no) + บิลไม่ถูกยกเลิก
-  const masterDup = ctx.masterVehicles.find((mv) => mv.chassis_no.toUpperCase() === chassis);
-  const assocBill = masterDup ? ctx.allItems.find((i) => i.receive_id === masterDup.receive_id) : null;
-  const isBillCancelled = assocBill && assocBill.status === 'cancelled';
-  const isMasterUnsold = masterDup && !masterDup.contract_no && !isBillCancelled;
-  if (isMasterUnsold) return ['เลขตัวถังซ้ำกับในสต็อกปัจจุบัน (ยังไม่ขาย)'];
-
-  // กฎที่ 5: ตรวจสอบยี่ห้อ (Brand) ต้องมีอยู่ในระบบ
-  if (ctx.masterBrands && item.brand) {
-    const brandNameLower = item.brand.trim().toLowerCase();
-    const brandExists = ctx.masterBrands.some((b) => b.name.toLowerCase() === brandNameLower);
-    if (!brandExists) return [`ไม่พบยี่ห้อ "${item.brand}" ในระบบ`];
+    // กฎที่ 4: ต้องไม่ซ้ำกับรถในสต็อกที่ยังไม่ได้ขาย
+    //   ถือว่า "ซ้ำ" ก็ต่อเมื่อ: มีในสต็อก + ยังไม่มีสัญญาขาย (contract_no) + บิลไม่ถูกยกเลิก
+    const masterDup = ctx.masterVehicles.find((mv) => mv.chassis_no.toUpperCase() === chassis);
+    const assocBill = masterDup ? ctx.allItems.find((i) => i.receive_id === masterDup.receive_id) : null;
+    const isBillCancelled = assocBill && assocBill.status === 'cancelled';
+    const isMasterUnsold = masterDup && !masterDup.contract_no && !isBillCancelled;
+    if (isMasterUnsold) errors.push('เลขตัวถังซ้ำกับในสต็อกปัจจุบัน (ยังไม่ขาย)');
   }
 
-  // กฎที่ 6: ตรวจสอบรุ่น (Model) ต้องมีอยู่ในระบบ (ตรวจสอบชื่อรุ่น)
-  if (ctx.masterModels && item.model_desc) {
+  // กฎที่ 5: ตรวจสอบยี่ห้อ (Brand)
+  if (!item.brand || item.brand.trim() === '') {
+    errors.push('กรุณาระบุยี่ห้อ');
+  } else if (ctx.masterBrands) {
+    const brandNameLower = item.brand.trim().toLowerCase();
+    const brandExists = ctx.masterBrands.some((b) => b.name.toLowerCase() === brandNameLower);
+    if (!brandExists) errors.push(`ไม่พบยี่ห้อ "${item.brand}" ในระบบ`);
+  }
+
+  // กฎที่ 6: ตรวจสอบรุ่น (Model)
+  if (!item.model_desc || item.model_desc.trim() === '') {
+    errors.push('กรุณาระบุรุ่น');
+  } else if (ctx.masterModels) {
     const modelNameLower = item.model_desc.trim().toLowerCase();
     const modelExists = ctx.masterModels.some(
       (m) => m.name.toLowerCase() === modelNameLower || (m.code && m.code.toLowerCase() === modelNameLower)
     );
-    if (!modelExists) return [`ไม่พบรุ่น "${item.model_desc}" ในระบบ`];
+    if (!modelExists) errors.push(`ไม่พบรุ่น "${item.model_desc}" ในระบบ`);
   }
 
-  // กฎที่ 7: ตรวจสอบสี (Color) ต้องมีอยู่ในระบบ
-  if (ctx.masterColors && item.color) {
+  // กฎที่ 7: ตรวจสอบสี (Color)
+  if (!item.color || item.color.trim() === '') {
+    errors.push('กรุณาระบุสี');
+  } else if (ctx.masterColors) {
     const colorNameLower = item.color.trim().toLowerCase();
     const colorExists = ctx.masterColors.some((c) => c.name.toLowerCase() === colorNameLower);
-    if (!colorExists) return [`ไม่พบสี "${item.color}" ในระบบ`];
+    if (!colorExists) errors.push(`ไม่พบสี "${item.color}" ในระบบ`);
   }
 
-  // ผ่านทุกกฎ -> ไม่มี error
-  return [];
+  return errors;
 };
 
 // ----------------------------------------------------------------------------

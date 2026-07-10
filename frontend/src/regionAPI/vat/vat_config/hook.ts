@@ -1,86 +1,48 @@
 // RegionAPI: Hook layer
 // File: vat\vat_config\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { vatConfigAPI } from './api';
 import type { VatConfigRecord, VatConfigUpsertUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useVatConfig = () => {
-  const [data, setData] = useState<VatConfigRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchVatConfig = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await vatConfigAPI.listVatConfig();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching vat config:', err);
-      setError('ไม่สามารถดึงข้อมูล VAT ได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['vatConfig'];
 
-  const createVatConfig = async (formData: VatConfigUpsertUpsertPayload) => {
-    setError(null);
-    try {
-      await vatConfigAPI.createVatConfig(formData);
-      await fetchVatConfig();
-    } catch (err) {
-      console.error('Error creating vat config:', err);
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => vatConfigAPI.listVatConfig(),
+      });
 
-  const updateVatConfig = async (id: number, formData: VatConfigUpsertUpsertPayload) => {
-    setError(null);
-    try {
-      await vatConfigAPI.updateVatConfig(id, formData);
-      await fetchVatConfig();
-    } catch (err) {
-      console.error('Error updating vat config:', err);
-      throw err;
-    }
-  };
+      const createVatConfigMutation = useMutation({
+        mutationFn: (formData: VatConfigUpsertUpsertPayload) => vatConfigAPI.createVatConfig(formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
+      });
 
-  const deleteVatConfig = async (id: number) => {
-    setError(null);
-    try {
-      await vatConfigAPI.deleteVatConfig(id);
-      await fetchVatConfig();
-    } catch (err) {
-      console.error('Error deleting vat config:', err);
-      throw err;
-    }
-  };
+      const updateVatConfigMutation = useMutation({
+        mutationFn: ({ id, formData }: { id: number, formData: VatConfigUpsertUpsertPayload }) => vatConfigAPI.updateVatConfig(id, formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
+      });
 
-  const restoreVatConfig = async (id: number) => {
-    setError(null);
-    try {
-      await vatConfigAPI.restoreVatConfig(id);
-      await fetchVatConfig();
-    } catch (err) {
-      console.error('Error restoring vat config:', err);
-      throw err;
-    }
-  };
+      const deleteVatConfigMutation = useMutation({
+        mutationFn: (id: number) => vatConfigAPI.deleteVatConfig(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
+      });
 
-  useEffect(() => {
-    fetchVatConfig();
-  }, []);
+      const restoreVatConfigMutation = useMutation({
+        mutationFn: (id: number) => vatConfigAPI.restoreVatConfig(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchVatConfig,
-    createVatConfig,
-    updateVatConfig,
-    deleteVatConfig,
-    restoreVatConfig,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createVatConfig: (formData: VatConfigUpsertUpsertPayload) => createVatConfigMutation.mutateAsync(formData),
+    updateVatConfig: (id: number, formData: VatConfigUpsertUpsertPayload) => updateVatConfigMutation.mutateAsync({ id, formData }),
+    deleteVatConfig: (id: number) => deleteVatConfigMutation.mutateAsync(id),
+    restoreVatConfig: (id: number) => restoreVatConfigMutation.mutateAsync(id),
   };
 };

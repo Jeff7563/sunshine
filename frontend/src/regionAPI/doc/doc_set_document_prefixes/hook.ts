@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { docSetDocumentPrefixAPI, generateDocNo } from './api';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const fetchDocNoByPurpose = async (
   purpose: string,
@@ -19,41 +19,29 @@ export const fetchDocNoByPurpose = async (
 };
 
 export const useDocSetDocumentPrefixes = () => {
-  const [data, setData] = useState<DocSetDocumentPrefixRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setData(await docSetDocumentPrefixAPI.list());
-    } catch (err) {
-      console.error('Error fetching document prefixes:', err);
-      setError('Failed to fetch data');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['docSetDocumentPrefixes'];
 
-  const createItem = async (payload: DocSetDocumentPrefixUpsertPayload) => {
-    await docSetDocumentPrefixAPI.create(payload);
-    await fetchItems();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => docSetDocumentPrefixAPI.list(),
+      });
 
-  const updateItem = async (id: number, payload: DocSetDocumentPrefixUpsertPayload) => {
-    await docSetDocumentPrefixAPI.update(id, payload);
-    await fetchItems();
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: DocSetDocumentPrefixUpsertPayload) => docSetDocumentPrefixAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docSetDocumentPrefixes'] }),
+      });
 
-  const deleteItem = async (id: number) => {
-    await docSetDocumentPrefixAPI.delete(id);
-    await fetchItems();
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: DocSetDocumentPrefixUpsertPayload }) => docSetDocumentPrefixAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docSetDocumentPrefixes'] }),
+      });
 
-  useEffect(() => {
-    fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => docSetDocumentPrefixAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docSetDocumentPrefixes'] }),
+      });
 
-  return { data, loading, error, refetch: fetchItems, createItem, updateItem, deleteItem };
+  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch, createItem: (payload: DocSetDocumentPrefixUpsertPayload) => createItemMutation.mutateAsync(payload), updateItem: (id: number, payload: DocSetDocumentPrefixUpsertPayload) => updateItemMutation.mutateAsync({ id, payload }), deleteItem: (id: number) => deleteItemMutation.mutateAsync(id) };
 };

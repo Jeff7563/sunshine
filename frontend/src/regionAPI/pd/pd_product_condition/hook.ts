@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductConditionAPI } from './api';
 import type { PdProductConditionRecord, PdProductConditionUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductCondition = () => {
-  const [data, setData] = useState<PdProductConditionRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductConditionAPI.listConditions();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลสภาพได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductCondition'];
 
-  const createCondition = async (payload: PdProductConditionUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductConditionAPI.createCondition(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating condition:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductConditionAPI.listConditions(),
+      });
 
-  const updateCondition = async (id: number, payload: PdProductConditionUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductConditionAPI.updateCondition(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating condition:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createConditionMutation = useMutation({
+        mutationFn: (payload: PdProductConditionUpsertPayload) => pdProductConditionAPI.createCondition(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductCondition'] }),
+      });
 
-  const deleteCondition = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductConditionAPI.deleteCondition(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting condition:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateConditionMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductConditionUpsertPayload }) => pdProductConditionAPI.updateCondition(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductCondition'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteConditionMutation = useMutation({
+        mutationFn: (id: number) => pdProductConditionAPI.deleteCondition(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductCondition'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createCondition,
-    updateCondition,
-    deleteCondition,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createCondition: (payload: PdProductConditionUpsertPayload) => createConditionMutation.mutateAsync(payload),
+    updateCondition: (id: number, payload: PdProductConditionUpsertPayload) => updateConditionMutation.mutateAsync({ id, payload }),
+    deleteCondition: (id: number) => deleteConditionMutation.mutateAsync(id),
   };
 };

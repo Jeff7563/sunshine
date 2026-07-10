@@ -1,24 +1,16 @@
-import { useState, useCallback } from 'react';
 import { pdMasterVehicleAPI } from './api';
 import type { PdMasterVehicle, CreateVehicleRequest } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdMasterVehicle = () => {
-    const [data, setData] = useState<PdMasterVehicle[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await pdMasterVehicleAPI.list();
-            setData(result);
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลรถ');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      const queryClient = useQueryClient();
+      const queryKey = ['pdMasterVehicle'];
+
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdMasterVehicleAPI.list(),
+      });
 
     const createItem = useCallback(async (req: CreateVehicleRequest): Promise<boolean> => {
         try {
@@ -53,5 +45,5 @@ export const usePdMasterVehicle = () => {
         }
     }, [loadData]);
 
-    return { data, loading, error, loadData, createItem, updateItem, deleteItem };
+    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData, createItem, updateItem, deleteItem };
 };

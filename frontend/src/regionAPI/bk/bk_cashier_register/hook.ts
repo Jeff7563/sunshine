@@ -1,50 +1,33 @@
-import { useCallback, useEffect, useState } from 'react';
 import { bkCashierRegisterAPI } from './api';
 import type { BkCashierRegisterFormData, BkCashierRegisterItem } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkCashierRegister = () => {
-  const [data, setData] = useState<BkCashierRegisterItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const refetch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const rows = await bkCashierRegisterAPI.getCashierRegisters();
-      setData(rows);
-      return rows;
-    } catch (err) {
-      console.error('Error fetching cashier registers:', err);
-      setError('ไม่สามารถดึงข้อมูลเครื่องบันทึกเงินสดได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      const queryClient = useQueryClient();
+      const queryKey = ['bkCashierRegister'];
 
-  const create = async (form: BkCashierRegisterFormData) => {
-    const row = await bkCashierRegisterAPI.createCashierRegister(form);
-    await refetch();
-    return row;
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => bkCashierRegisterAPI.getCashierRegisters(),
+      });
 
-  const update = async (id: number, form: BkCashierRegisterFormData) => {
-    const row = await bkCashierRegisterAPI.updateCashierRegister(id, form);
-    await refetch();
-    return row;
-  };
+      const createMutation = useMutation({
+        mutationFn: (form: BkCashierRegisterFormData) => bkCashierRegisterAPI.createCashierRegister(form),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkCashierRegister'] }),
+      });
 
-  const remove = async (id: number) => {
-    await bkCashierRegisterAPI.deleteCashierRegister(id);
-    await refetch();
-  };
+      const updateMutation = useMutation({
+        mutationFn: ({ id, form }: { id: number, form: BkCashierRegisterFormData }) => bkCashierRegisterAPI.updateCashierRegister(id, form),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkCashierRegister'] }),
+      });
 
-  useEffect(() => {
-    void refetch();
-  }, [refetch]);
+      const removeMutation = useMutation({
+        mutationFn: (id: number) => bkCashierRegisterAPI.deleteCashierRegister(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkCashierRegister'] }),
+      });
 
-  return { data, loading, error, refetch, create, update, delete: remove };
+  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch, create: (form: BkCashierRegisterFormData) => createMutation.mutateAsync(form), update: (id: number, form: BkCashierRegisterFormData) => updateMutation.mutateAsync({ id, form }), delete: (id: number) => removeMutation.mutateAsync(id) };
 };
 
 export { useBkCashierRegister as useSetupCashierRegister };

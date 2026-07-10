@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductDiscontinuedTypesAPI } from './api';
 import type { ProductDiscontinuedTypeRecord, ProductDiscontinuedTypeUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductDiscontinuedTypes = () => {
-  const [data, setData] = useState<ProductDiscontinuedTypeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductDiscontinuedTypesAPI.listDiscontinuedTypes();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทสินค้าที่เลิกผลิตได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductDiscontinuedTypes'];
 
-  const createDiscontinuedType = async (payload: ProductDiscontinuedTypeUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductDiscontinuedTypesAPI.createDiscontinuedType(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating discontinuedtype:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductDiscontinuedTypesAPI.listDiscontinuedTypes(),
+      });
 
-  const updateDiscontinuedType = async (id: number, payload: ProductDiscontinuedTypeUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductDiscontinuedTypesAPI.updateDiscontinuedType(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating discontinuedtype:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createDiscontinuedTypeMutation = useMutation({
+        mutationFn: (payload: ProductDiscontinuedTypeUpsertPayload) => pdProductDiscontinuedTypesAPI.createDiscontinuedType(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductDiscontinuedTypes'] }),
+      });
 
-  const deleteDiscontinuedType = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductDiscontinuedTypesAPI.deleteDiscontinuedType(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting discontinuedtype:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateDiscontinuedTypeMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: ProductDiscontinuedTypeUpsertPayload }) => pdProductDiscontinuedTypesAPI.updateDiscontinuedType(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductDiscontinuedTypes'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteDiscontinuedTypeMutation = useMutation({
+        mutationFn: (id: number) => pdProductDiscontinuedTypesAPI.deleteDiscontinuedType(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductDiscontinuedTypes'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createDiscontinuedType,
-    updateDiscontinuedType,
-    deleteDiscontinuedType,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createDiscontinuedType: (payload: ProductDiscontinuedTypeUpsertPayload) => createDiscontinuedTypeMutation.mutateAsync(payload),
+    updateDiscontinuedType: (id: number, payload: ProductDiscontinuedTypeUpsertPayload) => updateDiscontinuedTypeMutation.mutateAsync({ id, payload }),
+    deleteDiscontinuedType: (id: number) => deleteDiscontinuedTypeMutation.mutateAsync(id),
   };
 };

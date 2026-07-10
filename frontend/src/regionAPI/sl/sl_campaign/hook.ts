@@ -1,77 +1,40 @@
-import { useEffect, useState } from 'react';
 import { slCampaignAPI } from './api';
 import type { SlCampaignRecord, SlCampaignFormData } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlCampaign = () => {
-  const [data, setData] = useState<SlCampaignRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slCampaignAPI.getAll();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลแคมเปญได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['slCampaign'];
 
-  const createItem = async (payload: SlCampaignFormData) => {
-    setError(null);
-    try {
-      const result = await slCampaignAPI.create(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating item:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => slCampaignAPI.getAll(),
+      });
 
-  const updateItem = async (id: number, payload: SlCampaignFormData) => {
-    setError(null);
-    try {
-      await slCampaignAPI.update(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating item:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: SlCampaignFormData) => slCampaignAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slCampaign'] }),
+      });
 
-  const deleteItem = async (id: number) => {
-    setError(null);
-    try {
-      await slCampaignAPI.delete(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting item:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: SlCampaignFormData }) => slCampaignAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slCampaign'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => slCampaignAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slCampaign'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createItem: (payload: SlCampaignFormData) => createItemMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: SlCampaignFormData) => updateItemMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteItemMutation.mutateAsync(id),
   };
 };
 

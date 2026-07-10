@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { ctmOccupationGroupAPI } from './api';
 import type { CtmOccupationGroupRecord, CtmOccupationGroupUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmOccupationGroup = () => {
-  const [data, setData] = useState<CtmOccupationGroupRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await ctmOccupationGroupAPI.listOccupationGroups();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('Failed to fetch data');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['ctmOccupationGroup'];
 
-  const createItem = async (payload: CtmOccupationGroupUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await ctmOccupationGroupAPI.createOccupationGroup(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating item:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => ctmOccupationGroupAPI.listOccupationGroups(),
+      });
 
-  const updateItem = async (id: number, payload: CtmOccupationGroupUpsertPayload) => {
-    setError(null);
-    try {
-      await ctmOccupationGroupAPI.updateOccupationGroup(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating item:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: CtmOccupationGroupUpsertPayload) => ctmOccupationGroupAPI.createOccupationGroup(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmOccupationGroup'] }),
+      });
 
-  const deleteItem = async (id: number) => {
-    setError(null);
-    try {
-      await ctmOccupationGroupAPI.deleteOccupationGroup(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting item:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: CtmOccupationGroupUpsertPayload }) => ctmOccupationGroupAPI.updateOccupationGroup(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmOccupationGroup'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => ctmOccupationGroupAPI.deleteOccupationGroup(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmOccupationGroup'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createItem: (payload: CtmOccupationGroupUpsertPayload) => createItemMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: CtmOccupationGroupUpsertPayload) => updateItemMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteItemMutation.mutateAsync(id),
   };
 };

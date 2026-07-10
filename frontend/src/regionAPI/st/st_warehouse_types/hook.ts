@@ -1,56 +1,41 @@
-import { useCallback, useEffect, useState } from 'react';
 import { stWarehouseTypesAPI } from './api';
 import type { WarehouseTypeRecord, WarehouseTypeUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useCallback, useEffect } from 'react';
 
 export const useStWarehouseTypes = () => {
-  const [data, setData] = useState<WarehouseTypeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await stWarehouseTypesAPI.list();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching warehouse types:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทคลังได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['stWarehouseTypes'];
 
-  const createData = async (payload: WarehouseTypeUpsertPayload) => {
-    setError(null);
-    await stWarehouseTypesAPI.create(payload);
-    await fetchData();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => stWarehouseTypesAPI.list(),
+      });
 
-  const updateData = async (id: number, payload: WarehouseTypeUpsertPayload) => {
-    setError(null);
-    await stWarehouseTypesAPI.update(id, payload);
-    await fetchData();
-  };
+      const createDataMutation = useMutation({
+        mutationFn: (payload: WarehouseTypeUpsertPayload) => stWarehouseTypesAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stWarehouseTypes'] }),
+      });
 
-  const deleteData = async (id: number) => {
-    setError(null);
-    await stWarehouseTypesAPI.delete(id);
-    await fetchData();
-  };
+      const updateDataMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: WarehouseTypeUpsertPayload }) => stWarehouseTypesAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stWarehouseTypes'] }),
+      });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+      const deleteDataMutation = useMutation({
+        mutationFn: (id: number) => stWarehouseTypesAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stWarehouseTypes'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchData,
-    createData,
-    updateData,
-    deleteData,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createData: (payload: WarehouseTypeUpsertPayload) => createDataMutation.mutateAsync(payload),
+    updateData: (id: number, payload: WarehouseTypeUpsertPayload) => updateDataMutation.mutateAsync({ id, payload }),
+    deleteData: (id: number) => deleteDataMutation.mutateAsync(id),
   };
 };
 

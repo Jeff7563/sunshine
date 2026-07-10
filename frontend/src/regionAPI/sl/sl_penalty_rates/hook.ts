@@ -1,58 +1,41 @@
 // RegionAPI: Hook layer
 // File: sl\sl_penalty_rates\hook.ts
-
-import { useEffect, useState } from 'react';
 import { slPenaltyRateAPI } from './api';
 import type { SlPenaltyRateRecord, CreatePenaltyRateUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlPenaltyRates = () => {
-  const [data, setData] = useState<SlPenaltyRateRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchRates = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slPenaltyRateAPI.listRates();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching penalty rates:', err);
-      setError('ไม่สามารถดึงข้อมูลอัตราเบี้ยปรับได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['slPenaltyRates'];
 
-  const createRate = async (payload: CreatePenaltyRateUpsertPayload) => {
-    setError(null);
-    await slPenaltyRateAPI.createRate(payload);
-    await fetchRates();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => slPenaltyRateAPI.listRates(),
+      });
 
-  const updateRate = async (id: number, payload: CreatePenaltyRateUpsertPayload) => {
-    setError(null);
-    await slPenaltyRateAPI.updateRate(id, payload);
-    await fetchRates();
-  };
+      const createRateMutation = useMutation({
+        mutationFn: (payload: CreatePenaltyRateUpsertPayload) => slPenaltyRateAPI.createRate(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slPenaltyRates'] }),
+      });
 
-  const deleteRate = async (id: number) => {
-    setError(null);
-    await slPenaltyRateAPI.deleteRate(id);
-    await fetchRates();
-  };
+      const updateRateMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: CreatePenaltyRateUpsertPayload }) => slPenaltyRateAPI.updateRate(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slPenaltyRates'] }),
+      });
 
-  useEffect(() => {
-    fetchRates();
-  }, []);
+      const deleteRateMutation = useMutation({
+        mutationFn: (id: number) => slPenaltyRateAPI.deleteRate(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slPenaltyRates'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchRates,
-    createRate,
-    updateRate,
-    deleteRate,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createRate: (payload: CreatePenaltyRateUpsertPayload) => createRateMutation.mutateAsync(payload),
+    updateRate: (id: number, payload: CreatePenaltyRateUpsertPayload) => updateRateMutation.mutateAsync({ id, payload }),
+    deleteRate: (id: number) => deleteRateMutation.mutateAsync(id),
   };
 };

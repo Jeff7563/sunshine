@@ -1,58 +1,41 @@
 // RegionAPI: Hook layer
 // File: sl\sl_interest_rates\hook.ts
-
-import { useEffect, useState } from 'react';
 import { slInterestRateAPI } from './api';
 import type { SlInterestRateRecord, CreateInterestRateUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlInterestRates = () => {
-  const [data, setData] = useState<SlInterestRateRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchRates = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slInterestRateAPI.listRates();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching interest rates:', err);
-      setError('ไม่สามารถดึงข้อมูลอัตราดอกเบี้ยได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['slInterestRates'];
 
-  const createRate = async (payload: CreateInterestRateUpsertPayload) => {
-    setError(null);
-    await slInterestRateAPI.createRate(payload);
-    await fetchRates();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => slInterestRateAPI.listRates(),
+      });
 
-  const updateRate = async (id: number, payload: CreateInterestRateUpsertPayload) => {
-    setError(null);
-    await slInterestRateAPI.updateRate(id, payload);
-    await fetchRates();
-  };
+      const createRateMutation = useMutation({
+        mutationFn: (payload: CreateInterestRateUpsertPayload) => slInterestRateAPI.createRate(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slInterestRates'] }),
+      });
 
-  const deleteRate = async (id: number) => {
-    setError(null);
-    await slInterestRateAPI.deleteRate(id);
-    await fetchRates();
-  };
+      const updateRateMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: CreateInterestRateUpsertPayload }) => slInterestRateAPI.updateRate(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slInterestRates'] }),
+      });
 
-  useEffect(() => {
-    fetchRates();
-  }, []);
+      const deleteRateMutation = useMutation({
+        mutationFn: (id: number) => slInterestRateAPI.deleteRate(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slInterestRates'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchRates,
-    createRate,
-    updateRate,
-    deleteRate,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createRate: (payload: CreateInterestRateUpsertPayload) => createRateMutation.mutateAsync(payload),
+    updateRate: (id: number, payload: CreateInterestRateUpsertPayload) => updateRateMutation.mutateAsync({ id, payload }),
+    deleteRate: (id: number) => deleteRateMutation.mutateAsync(id),
   };
 };

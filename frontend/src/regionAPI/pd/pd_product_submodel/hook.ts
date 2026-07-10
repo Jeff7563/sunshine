@@ -1,59 +1,42 @@
 // RegionAPI: Hook layer
 // File: pd\pd_product_submodel\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { pdProductSubmodelAPI } from './api';
 import type { PdProductSubmodelRecord, PdProductSubmodelUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductSubmodel = (modelId?: number) => {
-  const [data, setData] = useState<PdProductSubmodelRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchSubmodels = async (filterModelId: number | undefined = modelId) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductSubmodelAPI.listSubmodels(filterModelId);
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching product submodels:', err);
-      setError('ไม่สามารถดึงข้อมูลรุ่นย่อยสินค้าได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductSubmodel', modelId];
 
-  const createSubmodel = async (payload: PdProductSubmodelUpsertPayload) => {
-    setError(null);
-    await pdProductSubmodelAPI.createSubmodel(payload);
-    await fetchSubmodels();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductSubmodelAPI.listSubmodels(filterModelId),
+      });
 
-  const updateSubmodel = async (id: number, payload: PdProductSubmodelUpsertPayload) => {
-    setError(null);
-    await pdProductSubmodelAPI.updateSubmodel(id, payload);
-    await fetchSubmodels();
-  };
+      const createSubmodelMutation = useMutation({
+        mutationFn: (payload: PdProductSubmodelUpsertPayload) => pdProductSubmodelAPI.createSubmodel(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSubmodel'] }),
+      });
 
-  const deleteSubmodel = async (id: number) => {
-    setError(null);
-    await pdProductSubmodelAPI.deleteSubmodel(id);
-    await fetchSubmodels();
-  };
+      const updateSubmodelMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductSubmodelUpsertPayload }) => pdProductSubmodelAPI.updateSubmodel(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSubmodel'] }),
+      });
 
-  useEffect(() => {
-    fetchSubmodels();
-  }, [modelId]);
+      const deleteSubmodelMutation = useMutation({
+        mutationFn: (id: number) => pdProductSubmodelAPI.deleteSubmodel(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSubmodel'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchSubmodels,
-    createSubmodel,
-    updateSubmodel,
-    deleteSubmodel,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createSubmodel: (payload: PdProductSubmodelUpsertPayload) => createSubmodelMutation.mutateAsync(payload),
+    updateSubmodel: (id: number, payload: PdProductSubmodelUpsertPayload) => updateSubmodelMutation.mutateAsync({ id, payload }),
+    deleteSubmodel: (id: number) => deleteSubmodelMutation.mutateAsync(id),
   };
 };

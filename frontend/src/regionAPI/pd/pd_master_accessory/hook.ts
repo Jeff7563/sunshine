@@ -1,24 +1,16 @@
-import { useState, useCallback } from 'react';
 import { pdMasterAccessoryAPI } from './api';
 import type { PdMasterAccessory, CreateAccessoryRequest } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdMasterAccessory = () => {
-    const [data, setData] = useState<PdMasterAccessory[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await pdMasterAccessoryAPI.list();
-            setData(result);
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลของแถม');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      const queryClient = useQueryClient();
+      const queryKey = ['pdMasterAccessory'];
+
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdMasterAccessoryAPI.list(),
+      });
 
     const createItem = useCallback(async (req: CreateAccessoryRequest): Promise<boolean> => {
         try {
@@ -53,5 +45,5 @@ export const usePdMasterAccessory = () => {
         }
     }, [loadData]);
 
-    return { data, loading, error, loadData, createItem, updateItem, deleteItem };
+    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData, createItem, updateItem, deleteItem };
 };

@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductStatusAPI } from './api';
 import type { PdProductStatusRecord, PdProductStatusUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductStatus = () => {
-  const [data, setData] = useState<PdProductStatusRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductStatusAPI.listStatuses();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลสถานะได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductStatus'];
 
-  const createStatus = async (payload: PdProductStatusUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductStatusAPI.createStatus(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating status:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductStatusAPI.listStatuses(),
+      });
 
-  const updateStatus = async (id: number, payload: PdProductStatusUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductStatusAPI.updateStatus(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating status:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createStatusMutation = useMutation({
+        mutationFn: (payload: PdProductStatusUpsertPayload) => pdProductStatusAPI.createStatus(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductStatus'] }),
+      });
 
-  const deleteStatus = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductStatusAPI.deleteStatus(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting status:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateStatusMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductStatusUpsertPayload }) => pdProductStatusAPI.updateStatus(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductStatus'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteStatusMutation = useMutation({
+        mutationFn: (id: number) => pdProductStatusAPI.deleteStatus(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductStatus'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createStatus,
-    updateStatus,
-    deleteStatus,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createStatus: (payload: PdProductStatusUpsertPayload) => createStatusMutation.mutateAsync(payload),
+    updateStatus: (id: number, payload: PdProductStatusUpsertPayload) => updateStatusMutation.mutateAsync({ id, payload }),
+    deleteStatus: (id: number) => deleteStatusMutation.mutateAsync(id),
   };
 };

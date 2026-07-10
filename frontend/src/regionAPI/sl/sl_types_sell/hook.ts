@@ -1,55 +1,39 @@
-import { useEffect, useState } from 'react';
 import { slTypesSellAPI } from './api';
 import type { SlTypesSellRecord, SlTypesSellUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlTypesSell = () => {
-  const [data, setData] = useState<SlTypesSellRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slTypesSellAPI.list();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching sell types:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทการขายได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['slTypesSell'];
 
-  const createData = async (payload: SlTypesSellUpsertPayload) => {
-    setError(null);
-    await slTypesSellAPI.create(payload);
-    await fetchData();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => slTypesSellAPI.list(),
+      });
 
-  const updateData = async (id: number, payload: SlTypesSellUpsertPayload) => {
-    setError(null);
-    await slTypesSellAPI.update(id, payload);
-    await fetchData();
-  };
+      const createDataMutation = useMutation({
+        mutationFn: (payload: SlTypesSellUpsertPayload) => slTypesSellAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slTypesSell'] }),
+      });
 
-  const deleteData = async (id: number) => {
-    setError(null);
-    await slTypesSellAPI.delete(id);
-    await fetchData();
-  };
+      const updateDataMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: SlTypesSellUpsertPayload }) => slTypesSellAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slTypesSell'] }),
+      });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+      const deleteDataMutation = useMutation({
+        mutationFn: (id: number) => slTypesSellAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slTypesSell'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchData,
-    createData,
-    updateData,
-    deleteData,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createData: (payload: SlTypesSellUpsertPayload) => createDataMutation.mutateAsync(payload),
+    updateData: (id: number, payload: SlTypesSellUpsertPayload) => updateDataMutation.mutateAsync({ id, payload }),
+    deleteData: (id: number) => deleteDataMutation.mutateAsync(id),
   };
 };

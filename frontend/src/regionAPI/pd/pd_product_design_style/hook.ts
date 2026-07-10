@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductDesignStyleAPI } from './api';
 import type { PdProductDesignStyleRecord, PdProductDesignStyleUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductDesignStyle = () => {
-  const [data, setData] = useState<PdProductDesignStyleRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductDesignStyleAPI.listDesignStyles();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลดีไซน์สไตล์ได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductDesignStyle'];
 
-  const createDesignStyle = async (payload: PdProductDesignStyleUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductDesignStyleAPI.createDesignStyle(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating designstyle:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductDesignStyleAPI.listDesignStyles(),
+      });
 
-  const updateDesignStyle = async (id: number, payload: PdProductDesignStyleUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductDesignStyleAPI.updateDesignStyle(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating designstyle:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createDesignStyleMutation = useMutation({
+        mutationFn: (payload: PdProductDesignStyleUpsertPayload) => pdProductDesignStyleAPI.createDesignStyle(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductDesignStyle'] }),
+      });
 
-  const deleteDesignStyle = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductDesignStyleAPI.deleteDesignStyle(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting designstyle:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateDesignStyleMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductDesignStyleUpsertPayload }) => pdProductDesignStyleAPI.updateDesignStyle(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductDesignStyle'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteDesignStyleMutation = useMutation({
+        mutationFn: (id: number) => pdProductDesignStyleAPI.deleteDesignStyle(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductDesignStyle'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createDesignStyle,
-    updateDesignStyle,
-    deleteDesignStyle,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createDesignStyle: (payload: PdProductDesignStyleUpsertPayload) => createDesignStyleMutation.mutateAsync(payload),
+    updateDesignStyle: (id: number, payload: PdProductDesignStyleUpsertPayload) => updateDesignStyleMutation.mutateAsync({ id, payload }),
+    deleteDesignStyle: (id: number) => deleteDesignStyleMutation.mutateAsync(id),
   };
 };

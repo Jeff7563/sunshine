@@ -1,29 +1,19 @@
 import { ProductUnitItemRecord } from '@/regionAPI/pd/pd_product_unit_item/types';
 // RegionAPI: Hook layer
 // File: pd\pd_product_unit_item\hook.ts
-
-import { useEffect, useState, useCallback } from 'react';
 import { pdProductUnitItemAPI } from './api';
 import type { ProductUnitItemUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductUnitItem = () => {
-    const [data, setData] = useState<ProductUnitItemRecord[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const fetchUnitItems = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await pdProductUnitItemAPI.list();
-            setData(result);
-        } catch (err: any) {
-            console.error('Error fetching unit items:', err);
-            setError(err.message || 'ไม่สามารถดึงข้อมูลหน่วยนับได้');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductUnitItem'];
+
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductUnitItemAPI.list(),
+      });
 
     const createUnitItem = useCallback(async (payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
         setError(null);
@@ -60,16 +50,11 @@ export const usePdProductUnitItem = () => {
             return false;
         }
     }, [fetchUnitItems]);
-
-    useEffect(() => {
-        fetchUnitItems();
-    }, [fetchUnitItems]);
-
     return {
-        data,
-        loading,
-        error,
-        refetch: fetchUnitItems,
+        data: query.data || [],
+        loading: query.isLoading,
+        error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+        refetch: query.refetch,
         createUnitItem,
         updateUnitItem,
         deleteUnitItem,

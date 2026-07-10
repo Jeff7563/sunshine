@@ -1,34 +1,21 @@
-import { useEffect, useState, useCallback } from 'react';
 import { auditLoginHistoryAPI } from './api';
 import type { AuditLoginHistory, AuditLoginHistorySummary, AuditLoginHistoryDailySummary, AuditLoginHistoryHourlySummary } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 // ─── useLoginHistorySummary ──────────────────────────────────────────────────
 // Monthly login counts for the last 12 months (dashboard chart)
 
 export const useLoginHistorySummary = (userId?: number) => {
-  const [data, setData] = useState<AuditLoginHistorySummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  const refetch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await auditLoginHistoryAPI.getLoginHistorySummary(userId);
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching login history summary:', err);
-      setError('Failed to fetch login history summary');
-    } finally {
-      setLoading(false);
-    }
-  }, [userId]);
+      const queryClient = useQueryClient();
+      const queryKey = ['loginHistorySummary', userId];
 
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
+      const query = useQuery({
+        queryKey,
+        queryFn: () => auditLoginHistoryAPI.getLoginHistorySummary(userId),
+      });
 
-  return { data, loading, error, refetch };
+  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch };
 };
 
 // ─── useLoginHistoryDailySummary ─────────────────────────────────────────────

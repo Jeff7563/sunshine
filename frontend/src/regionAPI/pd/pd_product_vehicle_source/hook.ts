@@ -1,61 +1,42 @@
 // RegionAPI: Hook layer
 // File: pd\pd_product_vehicle_source\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { pdVehicleSourceAPI } from './api';
 import type { PdVehicleSourceItemRecord, PdVehicleSourceUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdVehicleSource = () => {
-  const [data, setData] = useState<PdVehicleSourceItemRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchAll = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdVehicleSourceAPI.list();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching vehicle sources:', err);
-      setError('ไม่สามารถดึงข้อมูลที่มาของรถได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdVehicleSource'];
 
-  const create = async (payload: PdVehicleSourceUpsertPayload) => {
-    setError(null);
-    const result = await pdVehicleSourceAPI.create(payload);
-    await fetchAll();
-    return result;
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdVehicleSourceAPI.list(),
+      });
 
-  const update = async (id: number, payload: PdVehicleSourceUpsertPayload) => {
-    setError(null);
-    const result = await pdVehicleSourceAPI.update(id, payload);
-    await fetchAll();
-    return result;
-  };
+      const createMutation = useMutation({
+        mutationFn: (payload: PdVehicleSourceUpsertPayload) => pdVehicleSourceAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdVehicleSource'] }),
+      });
 
-  const remove = async (id: number) => {
-    setError(null);
-    await pdVehicleSourceAPI.delete(id);
-    await fetchAll();
-  };
+      const updateMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdVehicleSourceUpsertPayload }) => pdVehicleSourceAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdVehicleSource'] }),
+      });
 
-  useEffect(() => {
-    fetchAll();
-  }, []);
+      const removeMutation = useMutation({
+        mutationFn: (id: number) => pdVehicleSourceAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdVehicleSource'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchAll,
-    create,
-    update,
-    remove,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    create: (payload: PdVehicleSourceUpsertPayload) => createMutation.mutateAsync(payload),
+    update: (id: number, payload: PdVehicleSourceUpsertPayload) => updateMutation.mutateAsync({ id, payload }),
+    remove: (id: number) => removeMutation.mutateAsync(id),
   };
 };

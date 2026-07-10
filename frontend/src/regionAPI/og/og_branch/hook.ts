@@ -2,7 +2,7 @@
 // File: og\og_branch\hook.ts
 // Purpose: Wrap API calls with React state and convenient cascade helpers.
 
-import { useEffect, useState, useCallback } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ogBranchAPI } from './api';
 import type { 
   OgBranchListParams, 
@@ -12,75 +12,36 @@ import type {
 } from './types';
 
 export const useOgBranch = (initialParams?: OgBranchListParams) => {
-  const [data, setData] = useState<OgBranchRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ['ogBranch', initialParams];
 
-  const fetchBranches = useCallback(async (params?: OgBranchListParams) => {
-    setLoading(true);
-    setError(null);
+  const query = useQuery({
+    queryKey,
+    queryFn: () => ogBranchAPI.list(initialParams),
+  });
 
-    try {
-      const rows = await ogBranchAPI.list(params ?? initialParams);
-      setData(rows);
-      return rows;
-    } catch (err) {
-      console.error('Error fetching og branch:', err);
-      setError('ไม่สามารถดึงข้อมูลสาขาได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  }, [initialParams]);
+  const createMutation = useMutation({
+    mutationFn: (req: CreateOgBranchRequest) => ogBranchAPI.create(req),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ogBranch'] }),
+  });
 
-  const createBranch = async (req: CreateOgBranchRequest) => {
-    try {
-      const id = await ogBranchAPI.create(req);
-      await fetchBranches();
-      return id;
-    } catch (err) {
-      console.error('Error creating og branch:', err);
-      throw err;
-    }
-  };
+  const updateMutation = useMutation({
+    mutationFn: ({ id, req }: { id: number; req: UpdateOgBranchRequest }) => ogBranchAPI.update(id, req),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ogBranch'] }),
+  });
 
-  const updateBranch = async (id: number, req: UpdateOgBranchRequest) => {
-    try {
-      const success = await ogBranchAPI.update(id, req);
-      if (success) {
-        await fetchBranches();
-      }
-      return success;
-    } catch (err) {
-      console.error('Error updating og branch:', err);
-      throw err;
-    }
-  };
-
-  const deleteBranch = async (id: number) => {
-    try {
-      const success = await ogBranchAPI.delete(id);
-      if (success) {
-        await fetchBranches();
-      }
-      return success;
-    } catch (err) {
-      console.error('Error deleting og branch:', err);
-      throw err;
-    }
-  };
-
-  useEffect(() => {
-    fetchBranches(initialParams);
-  }, [fetchBranches]);
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => ogBranchAPI.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ogBranch'] }),
+  });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchBranches,
-    createBranch,
-    updateBranch,
-    deleteBranch,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'ไม่สามารถดึงข้อมูลสาขาได้' : null,
+    refetch: query.refetch,
+    createBranch: (req: CreateOgBranchRequest) => createMutation.mutateAsync(req),
+    updateBranch: (id: number, req: UpdateOgBranchRequest) => updateMutation.mutateAsync({ id, req }),
+    deleteBranch: (id: number) => deleteMutation.mutateAsync(id),
   };
 };

@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { ctmEducationAPI } from './api';
 import type { CtmEducationRecord, CtmEducationUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmEducation = () => {
-  const [data, setData] = useState<CtmEducationRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await ctmEducationAPI.listEducations();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('Failed to fetch data');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['ctmEducation'];
 
-  const createItem = async (payload: CtmEducationUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await ctmEducationAPI.createEducation(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating item:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => ctmEducationAPI.listEducations(),
+      });
 
-  const updateItem = async (id: number, payload: CtmEducationUpsertPayload) => {
-    setError(null);
-    try {
-      await ctmEducationAPI.updateEducation(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating item:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: CtmEducationUpsertPayload) => ctmEducationAPI.createEducation(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmEducation'] }),
+      });
 
-  const deleteItem = async (id: number) => {
-    setError(null);
-    try {
-      await ctmEducationAPI.deleteEducation(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting item:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: CtmEducationUpsertPayload }) => ctmEducationAPI.updateEducation(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmEducation'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => ctmEducationAPI.deleteEducation(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmEducation'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createItem: (payload: CtmEducationUpsertPayload) => createItemMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: CtmEducationUpsertPayload) => updateItemMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteItemMutation.mutateAsync(id),
   };
 };

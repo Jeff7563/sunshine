@@ -1,31 +1,18 @@
 // RegionAPI: Hook layer
 // File: qrmc/price/hook.ts
-
-import { useCallback, useEffect, useState } from 'react';
 import { priceAPI } from './api';
 import type { MotorcyclePrice } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useMotorcyclePrices = () => {
-  const [data, setData] = useState<MotorcyclePrice[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setData(await priceAPI.listAll());
-    } catch (err) {
-      console.error('Error fetching motorcycle prices:', err);
-      setError('ไม่สามารถดึงข้อมูลราคาได้');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      const queryClient = useQueryClient();
+      const queryKey = ['motorcyclePrices'];
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+      const query = useQuery({
+        queryKey,
+        queryFn: () => priceAPI.listAll(),
+      });
 
-  return { data, loading, error, refetch: fetchData };
+  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch };
 };
