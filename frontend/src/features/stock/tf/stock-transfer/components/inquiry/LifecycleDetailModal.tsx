@@ -72,7 +72,7 @@ const GenericLifecycleDetailModal = ({
       title={event.title}
       subtitle={event.documentNo || 'รายละเอียดเหตุการณ์'}
       icon={<TbHistory className="h-5 w-5" />}
-      widthClass="max-w-[900px]"
+      widthClass="max-w-[min(900px,95vw)]"
       compactChrome
       footer={
         <>

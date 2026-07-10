@@ -29,7 +29,7 @@ export const DetailModalShell = ({
   subtitle,
   children,
   footer,
-  widthClass = 'max-w-[860px]',
+  widthClass = 'max-w-[min(860px,95vw)]',
   compactOverlay = false,
   compactChrome = false,
   bodyClassName = '',
@@ -70,7 +70,7 @@ export const DetailModalShell = ({
         className={`relative z-10 w-full bg-white shadow-xl border border-slate-200 flex flex-col animate-in zoom-in-95 duration-200 ${
           isFullscreen
             ? 'h-full max-h-none max-w-none rounded-none'
-            : `${widthClass} max-w-[95vw] rounded-2xl ${
+            : `${widthClass} rounded-2xl ${
                 compactOverlay
             ? compactChrome
               ? 'max-h-[98vh]'

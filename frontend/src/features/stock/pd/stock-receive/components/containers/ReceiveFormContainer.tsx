@@ -17,10 +17,10 @@ import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/alerts/vehicleConfirmAlert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { ScrollToTop, StepFormLayout } from '@/components';
-import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
+import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { ModalFrame } from '@/components/ui/Modal';
-import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList, TbDownload } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList, TbDownload, TbPrinter } from 'react-icons/tb';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
 import VehicleTabContent from '../form/VehicleTabContent';
@@ -953,6 +953,22 @@ export default function ReceiveFormContainer() {
           docLabel="Receive ID"
           saveLabel="บันทึกข้อมูล"
           newLabel="เพิ่มรายการใหม่"
+          toolsScope="stock-receive"
+          toolsFullCatalog={STOCK_TOOLS_CATALOG}
+          toolsCatalog={[
+            {
+              id: 'print-form',
+              label: 'พิมพ์ Form',
+              icon: TbPrinter,
+              onClick: () => Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+            },
+            {
+              id: 'download-template',
+              label: 'ดาวน์โหลด Template',
+              icon: TbDownload,
+              onClick: handleDownloadTemplate,
+            },
+          ]}
           leftActions={
             <InquiryButton
               title="ค้นหาเอกสารรับรถ"
@@ -1034,15 +1050,6 @@ export default function ReceiveFormContainer() {
               className="h-8 text-xs px-3 font-semibold shadow-sm"
             >
               รายการรับรถ ({vehicleList.length})
-            </Button>
-
-            <Button
-              variant="outline"
-              icon={TbDownload}
-              onClick={handleDownloadTemplate}
-              className="h-8 text-xs border-emerald-200 text-emerald-600 hover:bg-emerald-50"
-            >
-              ดาวน์โหลด Template
             </Button>
 
             <Button

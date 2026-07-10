@@ -2,8 +2,9 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { TbTools, TbPrinter, TbFileExport } from 'react-icons/tb';
+import { TbTools, TbPrinter, TbFileExport, TbDownload } from 'react-icons/tb';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import {
@@ -207,6 +208,33 @@ const StockRepairPage = () => {
   const handleOpenVoidModal = (id: number) => {
     setItemToVoid(id);
     setModalOpen('void', true);
+  };
+
+  const handleDownloadTemplate = () => {
+    try {
+      const ws_data = [
+        ['ชื่ออะไหล่ / รายการซ่อม', 'จำนวน', 'ราคาต่อหน่วย'],
+        ['(Item Name)', '(Quantity)', '(Unit Cost)'],
+        ['', '', ''],
+        ['', '', ''],
+        ['', '', ''],
+      ];
+
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      ws['!cols'] = [{ wch: 30 }, { wch: 12 }, { wch: 15 }];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template');
+
+      const dateStr = new Date().toISOString().split('T')[0];
+      const filename = `Stock_Repair_Template_${dateStr}.xlsx`;
+
+      XLSX.writeFile(wb, filename);
+      Alert.success('ดาวน์โหลดสำเร็จ', `ไฟล์ ${filename} ได้รับการดาวน์โหลดเรียบร้อย`);
+    } catch (error) {
+      console.error('Error downloading template:', error);
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถดาวน์โหลดไฟล์ได้');
+    }
   };
 
   const handleConfirmVoid = (reason: string) => {
@@ -423,6 +451,12 @@ const StockRepairPage = () => {
                 label: 'Export to Excel',
                 icon: TbFileExport,
                 onClick: () => Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel'),
+              },
+              {
+                id: 'download-template',
+                label: 'ดาวน์โหลด Template',
+                icon: TbDownload,
+                onClick: handleDownloadTemplate,
               },
             ]}
             leftActions={

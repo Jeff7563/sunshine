@@ -35,7 +35,7 @@ export default function ToolsManagerModal({
       title="จัดการเครื่องมือ"
       subtitle={`เลือกได้สูงสุด ${maxSelection} รายการ · ปุ่มที่เลือกจะแสดงในเมนู "เครื่องมือ"`}
       icon={<TbTools className="w-5 h-5" />}
-      widthClass="max-w-[520px]"
+      widthClass="max-w-[min(520px,94vw)]"
       footer={
         <div className="flex items-center justify-between w-full">
           <span className="text-sm text-slate-500">

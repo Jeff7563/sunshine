@@ -1,4 +1,4 @@
-import { TbPrinter, TbFileExport, TbFileInvoice, TbArrowsLeftRight } from 'react-icons/tb';
+import { TbPrinter, TbFileExport, TbFileInvoice, TbArrowsLeftRight, TbDownload } from 'react-icons/tb';
 import type { ToolDefinition } from '@/regionAPI/hooks';
 
 /**
@@ -11,4 +11,5 @@ export const STOCK_TOOLS_CATALOG: ToolDefinition[] = [
   { id: 'print-form', label: 'พิมพ์ Form', icon: TbPrinter },
   { id: 'receipt', label: 'ใบรับสินค้า', icon: TbFileInvoice },
   { id: 'print-transfer', label: 'พิมพ์ใบโอนย้าย', icon: TbArrowsLeftRight },
+  { id: 'download-template', label: 'ดาวน์โหลด Template', icon: TbDownload },
 ];
