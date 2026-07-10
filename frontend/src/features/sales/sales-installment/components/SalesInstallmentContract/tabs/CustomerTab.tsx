@@ -1,154 +1,258 @@
-import DatePicker from "@/components/forms/DatePicker";
-import { FormField as Field } from '@/components';
-import { inputCls } from '../../../../components/SalesUI';
+import { useMemo } from 'react';
+import DatePicker from '@/components/forms/DatePicker';
+import { FormField as Field, Button } from '@/components';
 import { LookupField } from '../../../../../stock/components';
-import { TbUser, TbCar } from 'react-icons/tb';
-import { InputField } from '@/components/forms';
+import { InputField, LookupInput, SelectField } from '@/components/forms';
+import { useVatConfig } from '@/regionAPI/vat';
+
+type CustomerLookupRow = {
+  customerCode: string;
+  customerName: string;
+  prefix?: string;
+  firstName?: string;
+  lastName?: string;
+};
 
 export const CustomerTab = ({
-  formData, set, activeBranches, setModal, onNewCustomerClick
+  formData,
+  set,
+  activeBranches,
+  setModal,
+  onNewCustomerClick,
+  customerLookupData,
 }: any) => {
   const hasCustomer = Boolean(formData.customer_id);
+  const { data: vatConfigs } = useVatConfig();
+  const activeVatRates = useMemo(
+    () =>
+      (vatConfigs ?? [])
+        .filter((v) => v.is_active)
+        .map((v) => v.rate)
+        .sort((a, b) => a - b),
+    [vatConfigs],
+  );
+  const hasVatRateOptions = activeVatRates.length > 0;
+  const vatRateOptions = useMemo(
+    () =>
+      activeVatRates.map((rate) => ({
+        value: String(rate),
+        label: `${rate}%`,
+      })),
+    [activeVatRates],
+  );
+  const currentVatRate = Number(formData.tax_rate ?? 7);
+  const selectedVatRate = hasVatRateOptions
+    ? activeVatRates.includes(currentVatRate)
+      ? currentVatRate
+      : activeVatRates[0]
+    : undefined;
+
+  const handleCustomerSelect = (row: CustomerLookupRow) => {
+    set({
+      customer_id: row.customerCode,
+      prefix: row.prefix ?? '',
+      first_name: row.firstName ?? '',
+      last_name: row.lastName ?? '',
+    });
+  };
+
+  const customerFullName = hasCustomer
+    ? [formData.prefix, formData.first_name, formData.last_name]
+        .filter(Boolean)
+        .join(' ')
+        .trim()
+    : '';
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-      {/* Col 1: ข้อมูลเอกสาร */}
-      <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ข้อมูลเอกสาร</h4>
-
+    <div className="grid grid-cols-1 xl:grid-cols-[1fr_1fr_260px] gap-6 pb-6 border-b border-gray-200">
+      <div className="space-y-4 min-w-0 xl:border-r xl:pr-6 xl:border-gray-100">
         <Field label="ทำสัญญาขายที่สาขา" required>
           <LookupField
-            label=""
-            value={activeBranches.find((b: any) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
+            value={
+              activeBranches.find(
+                (b: { id: number }) => b.id === formData.branch_id,
+              )?.branch_name ?? ''
+            }
             placeholder="เลือกสาขา"
             onClick={() => setModal('branch', true)}
           />
         </Field>
-        <Field label="วันที่ทำสัญญา" required>
-          <DatePicker value={formData.contract_date} onChange={(val) => set({ contract_date: val })} />
-        </Field>
         <Field label="เลขที่ใบจอง">
-          <LookupField label="" value={formData.booking_no} placeholder="เลือกเลขที่ใบจอง" onClick={() => setModal('booking', true)} />
+          <LookupField
+            value={formData.booking_no ?? ''}
+            placeholder="เลือกเลขที่ใบจอง"
+            onClick={() => setModal('booking', true)}
+          />
         </Field>
-        <Field label="เลขที่สัญญา">
-          <input type="text" value={formData.contract_no} onChange={(e) => set({ contract_no: e.target.value })} className={inputCls} placeholder="เลขที่สัญญา" />
-        </Field>
-        <Field label="เลขที่ใบอนุมัติ">
-          <LookupField label="" value={formData.credit_approval_no} placeholder="เลือกใบอนุมัติสินเชื่อ" onClick={() => setModal('creditApproval', true)} />
-        </Field>
-      </div>
-
-      {/* Col 2: ข้อมูลลูกค้า */}
-      <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ข้อมูลลูกค้า</h4>
-
-        <Field
-          label="รหัสลูกค้า"
-          labelRight={
-            <button
-              type="button"
-              onClick={onNewCustomerClick || (() => { })}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-green-200 bg-green-50 text-green-600 text-[10px] font-semibold hover:bg-green-100 transition-colors"
-            >
-              <TbUser className="w-3 h-3" />
-              จัดการข้อมูลลูกค้า
-            </button>
-          }
-        >
-          <LookupField label="" value={formData.customer_id} placeholder="เลือกลูกค้า" onClick={() => setModal('customer', true)} />
-        </Field>
-
-        <div className="flex items-center gap-2">
-          <Field label="คำนำหน้า">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Field label="เลขที่สัญญา">
             <InputField
               hideLabel
               type="text"
-              value={formData.prefix ?? ''}
+              value={formData.contract_no ?? ''}
               disabled
-              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+              placeholder="เลขที่สัญญา"
             />
           </Field>
-          <Field label="ชื่อจริง" required>
-            <InputField
-              hideLabel
-              type="text"
-              disabled
-              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
-              value={hasCustomer ? (formData.first_name ?? '') : ''}
-            />
-          </Field>
-          <Field label="นามสกุล" required>
-            <InputField
-              hideLabel
-              type="text"
-              disabled
-              placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
-              value={hasCustomer ? (formData.last_name ?? '') : ''}
+          <Field label="เลขที่ใบอนุมัติ">
+            <LookupField
+              value={formData.credit_approval_no ?? ''}
+              placeholder="เลือกใบอนุมัติสินเชื่อ"
+              onClick={() => setModal('creditApproval', true)}
             />
           </Field>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setModal('customerDetail', true)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600 text-[10px] font-semibold hover:bg-indigo-100 transition-colors"
-        >
-          <TbUser className="w-3 h-3" />
-          รายละเอียดลูกค้า
-        </button>
       </div>
 
-      {/* Col 3: ตัวเลือกการขาย + ข้อมูลรถ */}
-      <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ตัวเลือกการขาย</h4>
+      <div className="space-y-4 min-w-0 xl:border-r xl:pr-6 xl:border-gray-100 pt-4 xl:pt-0 border-t xl:border-t-0 border-gray-100">
+        <Field label="วันที่ทำสัญญา" required>
+          <DatePicker
+            value={formData.contract_date ?? ''}
+            onChange={(val) => set({ contract_date: val })}
+          />
+        </Field>
 
+        <div className="w-full">
+          <div className="flex gap-2 items-stretch w-full">
+            <div className="flex-1">
+              <LookupInput<CustomerLookupRow>
+                label="รหัสลูกค้า"
+                placeholder="เลือกลูกค้า"
+                value={formData.customer_id ?? ''}
+                displayValue={formData.customer_id ?? ''}
+                onSelect={handleCustomerSelect}
+                lookupColumns={[
+                  { key: 'customerCode', label: 'รหัสลูกค้า', width: '30%' },
+                  { key: 'customerName', label: 'ชื่อ-สกุลลูกค้า', width: '70%' },
+                ]}
+                lookupData={customerLookupData ?? []}
+                lookupTitle="เลือกลูกค้า"
+                selectOnRowClick
+              />
+            </div>
+            <Button
+              variant="primary"
+              size="sm"
+              className="self-end h-[42px] px-6 whitespace-nowrap shrink-0"
+              onClick={onNewCustomerClick || (() => {})}
+            >
+              บันทึกลูกค้าใหม่
+            </Button>
+          </div>
+        </div>
+
+        <div className="w-full">
+          <Field label="คำนำหน้าชื่อ-นามสกุล">
+            <div className="flex gap-2 items-stretch w-full mt-1">
+              <div className="flex-1">
+                <InputField
+                  hideLabel
+                  type="text"
+                  value={customerFullName}
+                  disabled
+                  placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
+                  className="w-full h-full"
+                />
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                className="h-[42px] px-6 whitespace-nowrap shrink-0"
+                onClick={() => setModal('customerDetail', true)}
+              >
+                รายละเอียดลูกค้า
+              </Button>
+            </div>
+          </Field>
+        </div>
+
+        <Field label="เลขตัวถัง">
+          <LookupField
+            value={formData.chassisNo ?? formData.chassis_no ?? ''}
+            placeholder="เลือกเลขตัวถัง"
+            onClick={() => setModal('chassis', true)}
+          />
+        </Field>
+
+        <div className="flex items-end gap-3">
+          <div className="flex-1">
+            <Field label="ทะเบียน">
+              <InputField
+                hideLabel
+                type="text"
+                value={formData.license_plate ?? ''}
+                disabled
+                placeholder="ดึงจากเลขตัวถัง"
+              />
+            </Field>
+          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            className="h-[42px] px-6 whitespace-nowrap shrink-0"
+            onClick={() => setModal('chassisDetail', true)}
+          >
+            รายละเอียดตัวถัง
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Field label="อัตราภาษี (%)">
+            {hasVatRateOptions ? (
+              <SelectField
+                hideLabel
+                value={String(selectedVatRate)}
+                onChange={(e) => set({ tax_rate: Number(e.target.value) })}
+                options={vatRateOptions}
+              />
+            ) : (
+              <InputField hideLabel disabled value="" placeholder="ไม่มีข้อมูล" />
+            )}
+          </Field>
+          <Field label="รหัสคลังสินค้า">
+            <InputField
+              hideLabel
+              value={formData.warehouse_code ?? ''}
+              onChange={(e) => set({ warehouse_code: e.target.value })}
+            />
+          </Field>
+        </div>
+      </div>
+
+      <div className="space-y-4 min-w-0 pt-4 xl:pt-0 border-t xl:border-t-0 border-gray-100">
         <Field label="รูปแบบการป้อนจำนวนเงิน">
-          <div className="flex items-center gap-6 h-[42px]">
+          <div className="flex flex-col gap-3">
             {(['inclusive', 'exclusive'] as const).map((v) => (
-              <label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input type="radio" name="vatType" value={v} checked={formData.vatType === v} onChange={() => set({ vatType: v })} className="accent-gray-800" />
+              <label
+                key={v}
+                className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer font-medium"
+              >
+                <input
+                  type="radio"
+                  name="vatType"
+                  value={v}
+                  checked={formData.vatType === v}
+                  onChange={() => set({ vatType: v })}
+                  className="accent-gray-800"
+                />
                 {v === 'inclusive' ? 'รวม VAT' : 'แยก VAT'}
               </label>
             ))}
           </div>
         </Field>
-        <Field label="อัตราภาษี (%)">
-          <input type="text" value={formData.tax_rate} onChange={(e) => set({ tax_rate: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
-        </Field>
         <Field label="ที่อยู่พิมพ์เอกสาร">
           <LookupField
-            label=""
-            value={formData.printAddressLabel || formData.printAddress}
+            value={formData.printAddressLabel || formData.printAddress || ''}
             placeholder="เลือกประเภทที่อยู่พิมพ์"
             onClick={() => setModal('printAddress', true)}
           />
         </Field>
-
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2 pt-2">ข้อมูลรถ</h4>
-
-        <Field label="เลขถัง">
-          <LookupField label="" value={formData.chassisNo ?? ''} placeholder="เลือกเลขตัวถัง" onClick={() => setModal('chassis', true)} />
-        </Field>
-        <Field
-          label="ทะเบียน"
-          labelRight={
-            <button
-              type="button"
-              onClick={() => setModal('chassisDetail', true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary-200 bg-primary-50 text-primary-600 text-[10px] font-semibold hover:bg-primary-100 transition-colors"
-            >
-              <TbCar className="w-3 h-3" />
-              รายละเอียดตัวถัง
-            </button>
-          }
-        >
-          <input type="text" value={formData.license_plate} onChange={(e) => set({ license_plate: e.target.value })} className={inputCls} placeholder="ทะเบียนรถ" />
-        </Field>
         <Field label="วิธีชำระเงิน">
-          <LookupField label="" value={formData.payment_method} placeholder="เลือกวิธีชำระเงิน" onClick={() => set({ payment_method: '' })} />
-        </Field>
-        <Field label="รหัสคลังสินค้า">
-          <input type="text" value={formData.warehouse_code} onChange={(e) => set({ warehouse_code: e.target.value })} className={inputCls} placeholder="รหัสคลังสินค้า" />
+          <LookupField
+            value={formData.payment_method ?? ''}
+            placeholder="เลือกวิธีชำระเงิน"
+            onClick={() => set({ payment_method: formData.payment_method || '' })}
+          />
         </Field>
       </div>
     </div>

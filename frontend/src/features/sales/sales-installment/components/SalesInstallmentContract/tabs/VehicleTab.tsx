@@ -11,11 +11,8 @@ const lookupProps = { hideLabel: true, compact: true } as const;
 const numDisplay = (n: number | string | undefined) => (n === 0 || n === '0' ? '' : n ?? '');
 
 export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: any) => (
-  <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-    {/* Col 1: ผู้แนะนำและวิธีคำนวณ */}
-    <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-      <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ผู้แนะนำและวิธีคำนวณ</h4>
-
+  <div className="pb-6 mb-6 border-b border-gray-200">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       <Field label="ผู้แนะนำการซื้อ">
         <LookupField {...lookupProps} value={formData.referrer_name} placeholder="เลือกผู้แนะนำ" onClick={() => setModal?.('referrer', true)} />
       </Field>
@@ -35,12 +32,6 @@ export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: any) => 
           <option value="hp_dos">% ส่วนลดต่อเดือน(HP DOS)</option>
         </select>
       </Field>
-    </div>
-
-    {/* Col 2: การชำระเงิน */}
-    <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-      <h4 className="text-sm font-bold text-gray-700 border-b pb-2">การชำระเงิน</h4>
-
       <Field label="ชำระเงินดาวน์แล้ว">
         <input type="text" value={numDisplay(formData.down_payment)} placeholder="0.00" onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
@@ -50,19 +41,13 @@ export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: any) => 
       <Field label="ค่าคอมบุคคลนอก">
         <input type="text" value={numDisplay(formData.external_referrer_commission)} placeholder="0.00" onChange={(e) => set({ external_referrer_commission: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
-    </div>
-
-    {/* Col 3: ค่าใช้จ่ายและหมายเหตุ */}
-    <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-      <h4 className="text-sm font-bold text-gray-700 border-b pb-2">ค่าใช้จ่ายและหมายเหตุ</h4>
-
       <Field label="ค่าของแถม">
         <input type="text" value={numDisplay(accessoryTotal)} readOnly className={readOnlyCls} />
       </Field>
       <Field label="ค่าใช้จ่ายอื่นๆ">
         <input type="text" value={numDisplay(formData.other_expenses)} placeholder="0.00" onChange={(e) => set({ other_expenses: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
-      <Field label="หมายเหตุ">
+      <Field label="หมายเหตุ" className="md:col-span-2 lg:col-span-3">
         <textarea value={formData.remarks} onChange={(e) => set({ remarks: e.target.value })} className={INST_TEXTAREA} placeholder="หมายเหตุเพิ่มเติม" />
       </Field>
     </div>

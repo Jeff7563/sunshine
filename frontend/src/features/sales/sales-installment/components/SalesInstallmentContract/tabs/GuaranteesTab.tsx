@@ -1,7 +1,6 @@
 import { SectionLabel, tableActionBtn } from '../../../../components/SalesUI';
-import { INST_INLINE_INPUT, INST_TAB_ROOT, INST_SECTION_TITLE } from '../installmentFormStyles';
+import { INST_INLINE_INPUT } from '../installmentFormStyles';
 import { FaPlus } from 'react-icons/fa6';
-import { TbUser } from 'react-icons/tb';
 
 const thCls = 'bg-slate-50 px-2 py-2 text-left text-xs font-semibold text-slate-600 border-b border-slate-200';
 
@@ -38,11 +37,7 @@ export const GuaranteesTab = ({
   collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC
 }: any) => {
   return (
-    <div className={INST_TAB_ROOT}>
-      <h3 className={INST_SECTION_TITLE}>
-        <TbUser className="text-slate-500" size={18} />
-        การค้ำประกัน
-      </h3>
+    <div className="pb-6 mb-6 border-b border-gray-200 space-y-4">
       <div className="space-y-4">
         <div>
           <SectionLabel>ผู้ค้าประกัน</SectionLabel>

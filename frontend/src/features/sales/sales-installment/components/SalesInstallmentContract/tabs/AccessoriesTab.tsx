@@ -18,7 +18,7 @@ export const AccessoriesTab = ({
   const accessories = formData.accessories || [];
 
   return (
-    <div className="space-y-8">
+    <div className="pb-6 mb-6 border-b border-gray-200 space-y-8">
       <SharedAccessoriesForm
         accessories={accessories}
         setField={setField}

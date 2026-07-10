@@ -54,7 +54,10 @@ export const PricingTab = ({
           />
         </Field>
         <Field label="วันครบกำหนดชำระ">
-          <InputField value={formData.dueDate ?? ''} onChange={(e: any) => setField('dueDate', e.target?.value || e)} />
+          <DatePicker
+            value={formData.dueDate ?? ''}
+            onChange={(val) => setField('dueDate', val)}
+          />
         </Field>
         <Field label="รหัสพนักงานขาย">
           <GlobalLookupField value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModal('salesperson', true)} />
