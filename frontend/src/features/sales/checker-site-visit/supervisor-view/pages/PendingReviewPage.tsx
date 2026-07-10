@@ -57,7 +57,7 @@ export default function PendingReviewPage() {
   const { items: branchItems } = useSetupBranch();
 
   const branchNames = useMemo(
-    () => ['ทั้งหมด', ...branchItems.map(b => b.branch_name)],
+    () => ['ทั้งหมด', ...branchItems.map(b => b.og_branch_name)],
     [branchItems],
   );
 
@@ -335,7 +335,7 @@ export default function PendingReviewPage() {
   ];
 
   // ── Branch options for dropdown ───────────────────────────────────────────
-  const branchOptions = branchNames.map((b) => ({ value: b, label: b }));
+  const branchOptions = branchNames.map((b) => ({ value: b ?? "", label: b ?? "" }));
   const sortOptions = SORT_OPTIONS;
 
   return (

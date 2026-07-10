@@ -1,13 +1,29 @@
-// RegionAPI: Type definitions
-// File: pd\pd_product_unit_item\types.ts
-
-export interface PdProductUnitItem {
-    pd_product_unit_item_id: number;
-    pd_product_unit_item_code: string;
-    pd_product_unit_item_name: string;
+export interface ProductUnitItemRecord {
+  pd_product_unit_item_id: number;
+  pd_product_unit_item_code: string;
+  pd_product_unit_item_name: string;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
-export interface PdProductUnitItemUpsertPayload {
-    pd_product_unit_item_code: string;
-    pd_product_unit_item_name: string;
+export type ProductUnitItem = ProductUnitItemRecord;
+
+export interface ProductUnitItemUpsertPayload {
+  pd_product_unit_item_code: string;
+  pd_product_unit_item_name: string;
+  is_active?: boolean;
 }
+
+export type ProductUnitItemRequest = ProductUnitItemUpsertPayload;
+
+export interface ProductUnitItemResponse {
+  pd_product_unit_item_id: number;
+  pd_product_unit_item_code: string;
+  pd_product_unit_item_name: string;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+

@@ -100,7 +100,7 @@ export const freebiesToAccessories = (
   stockMap: Record<string, number> = {},
 ): Omit<AccessoryLineItem, 'id'>[] =>
   freebieIds
-    .map((freebieId) => freebies.find((f) => f.freebie_id === freebieId))
+    .map((freebieId) => freebies.find((f) => f.pr_freebie_id === freebieId))
     .filter(Boolean)
     .map((f) => {
       const stock = stockMap[f!.freebie_code] ?? 0;

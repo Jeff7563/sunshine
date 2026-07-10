@@ -1,7 +1,3 @@
-// RegionAPI: Type definitions
-// File: og\og_branch\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
-
 export interface OgBranchRecord {
   og_branch_id: number;
   og_branch_name: string;
@@ -12,27 +8,45 @@ export interface OgBranchRecord {
   updated_at?: string;
 }
 
-export interface OgBranchListParams {
+export type OgBranch = OgBranchRecord;
+
+export interface OgBranchListQuery {
   search?: string;
   province_id?: number;
   branch_status?: boolean;
 }
 
-export interface CreateOgBranchRequest {
+export interface OgBranchResponse {
+  og_branch_id: number;
+  og_branch_name: string;
+  og_branch_code: string;
+  og_branch_status: boolean;
+  og_branch_province_id: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateOgBranchUpsertPayload {
   og_branch_name: string;
   og_branch_code: string;
   og_branch_status: boolean;
   og_branch_province_id: number;
 }
 
-export interface UpdateOgBranchRequest {
+export type CreateOgBranchRequest = CreateOgBranchUpsertPayload;
+
+export interface UpdateOgBranchUpsertPayload {
   og_branch_name?: string;
   og_branch_code?: string;
   og_branch_status?: boolean;
   og_branch_province_id?: number;
 }
 
-/** Legacy UI shape used across setup + stock/sales modules */
+export type UpdateOgBranchRequest = UpdateOgBranchUpsertPayload;
+
+
+export type OgBranchListParams = OgBranchListQuery;
+
 export interface BranchItem {
   id: number;
   branch_code: string;

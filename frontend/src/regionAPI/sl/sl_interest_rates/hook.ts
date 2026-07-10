@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { slInterestRateAPI } from './api';
-import type { SlInterestRateRecord, SlInterestRateUpsertPayload } from './types';
+import type { SlInterestRateRecord, CreateInterestRateUpsertPayload } from './types';
 
 export const useSlInterestRates = () => {
   const [data, setData] = useState<SlInterestRateRecord[]>([]);
@@ -24,13 +24,13 @@ export const useSlInterestRates = () => {
     }
   };
 
-  const createRate = async (payload: SlInterestRateUpsertPayload) => {
+  const createRate = async (payload: CreateInterestRateUpsertPayload) => {
     setError(null);
     await slInterestRateAPI.createRate(payload);
     await fetchRates();
   };
 
-  const updateRate = async (id: number, payload: SlInterestRateUpsertPayload) => {
+  const updateRate = async (id: number, payload: CreateInterestRateUpsertPayload) => {
     setError(null);
     await slInterestRateAPI.updateRate(id, payload);
     await fetchRates();

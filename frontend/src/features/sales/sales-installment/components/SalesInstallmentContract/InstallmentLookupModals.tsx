@@ -48,7 +48,7 @@ export const InstallmentLookupModals = ({
   }));
 
   const catalogData = freebies.filter((f) => f.is_active !== false).map((f) => ({
-    id: f.freebie_id,
+    id: f.pr_freebie_id,
     freebie_code: f.freebie_code,
     freebie_name: f.freebie_name,
     amount: f.amount,
@@ -197,7 +197,7 @@ export const InstallmentLookupModals = ({
         data={catalogData}
         onClose={() => setModal('accessory', false)}
         onSelect={(row) => {
-          const found = freebies.find((f) => f.freebie_id === row.id || f.freebie_code === row.freebie_code);
+          const found = freebies.find((f) => f.pr_freebie_id === row.id || f.freebie_code === row.freebie_code);
           if (found) addAccessoryFromCatalog(found);
         }}
       />

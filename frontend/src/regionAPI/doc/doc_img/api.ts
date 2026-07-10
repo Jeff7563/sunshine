@@ -4,7 +4,7 @@
 
 import { API_URL, getHeaders, parseError, requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { CreateDocImagePayload, DocImageListQuery, DocImageRecord } from './types';
+import type { CreateDocImageUpsertPayload, DocImageListQuery, DocImageRecord } from './types';
 
 interface BackendDocImage {
   id: number;
@@ -18,21 +18,20 @@ interface BackendDocImage {
 }
 
 const toDocImageRecord = (item: BackendDocImage): DocImageRecord => ({
-  id: item.id,
-  fileName: item.file_name,
-  mimeType: item.mime_type,
-  fileSize: item.file_size,
-  ownerType: item.owner_type,
-  ownerId: item.owner_id,
-  createdAt: item.created_at,
-  contentUrl: item.content_url,
+  doc_img_id: item.id,
+  file_name: item.file_name,
+  mime_type: item.mime_type,
+  file_size: item.file_size,
+  owner_type: item.owner_type ?? undefined,
+  owner_id: item.owner_id ?? undefined,
+  created_at: item.created_at,
 });
 
 const buildQuery = (query?: DocImageListQuery): string => {
   if (!query) return '';
   const params = new URLSearchParams();
-  if (query.ownerType) params.set('owner_type', query.ownerType);
-  if (query.ownerId) params.set('owner_id', query.ownerId);
+  if (query.owner_type) params.set('owner_type', query.owner_type);
+  if (query.owner_id) params.set('owner_id', query.owner_id);
   const q = params.toString();
   return q ? `?${q}` : '';
 };
@@ -57,7 +56,7 @@ export const docImageAPI = {
     return row ? toDocImageRecord(row) : undefined;
   },
 
-  createImage: async (payload: CreateDocImagePayload): Promise<DocImageRecord> => {
+  createImage: async (payload: CreateDocImageUpsertPayload): Promise<DocImageRecord> => {
     const res = await requestJson<ApiResponse<BackendDocImage> | BackendDocImage>(
       '/api/doc/images',
       {

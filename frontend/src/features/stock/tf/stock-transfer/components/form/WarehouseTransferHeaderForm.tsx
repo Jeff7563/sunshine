@@ -71,7 +71,7 @@ const WarehouseTransferHeaderForm = ({
                 <input
                   type="text"
                   readOnly
-                  value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''}
+                  value={activeBranches.find(b => b.og_branch_id === formData.from_branch_id)?.og_branch_name ?? ''}
                   placeholder="เลือกสาขา..."
                   onClick={isReadOnly ? undefined : () => setModal('branch', true)}
                   className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
@@ -92,7 +92,7 @@ const WarehouseTransferHeaderForm = ({
                 <input
                   type="text"
                   readOnly
-                  value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''}
+                  value={branchWarehouses.find(w => w.st_warehouses_id === formData.from_warehouse_id)?.warehouse_name ?? ''}
                   placeholder="เลือกคลังต้นทาง..."
                   onClick={isReadOnly ? undefined : () => setModal('fromWarehouse', true)}
                   className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
@@ -113,7 +113,7 @@ const WarehouseTransferHeaderForm = ({
                 <input
                   type="text"
                   readOnly
-                  value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
+                  value={branchWarehouses.find(w => w.st_warehouses_id === formData.to_warehouse_id)?.warehouse_name ?? ''}
                   placeholder="เลือกคลังปลายทาง..."
                   onClick={isReadOnly ? undefined : () => setModal('toWarehouse', true)}
                   className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"

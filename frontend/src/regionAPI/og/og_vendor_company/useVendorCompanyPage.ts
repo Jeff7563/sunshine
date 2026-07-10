@@ -2,25 +2,25 @@ import { useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { filterItems } from '@/utils/core/filterUtils';
 import { useVendorCompany } from './hook';
-import type { OgVendorCompanyRecord, OgVendorCompanyUpsertPayload } from './types';
+import type { OgVendorCompanyRecord, OgVendorCompanyUpsertUpsertPayload } from './types';
 
-export const VENDOR_COMPANY_INITIAL_FORM: OgVendorCompanyUpsertPayload = {
+export const VENDOR_COMPANY_INITIAL_FORM: OgVendorCompanyUpsertUpsertPayload = {
   prefix_id: undefined,
   vendor_name: '',
   address: '',
   phone_no: '',
   email: '',
-  credit_term_days: '',
+  credit_term_days: undefined,
   vendor_type: 'company',
   account_code: '',
-  customer_ref_id: '',
+  customer_ref_id: undefined,
   tax_id: '',
   org_type: 'head-office',
   branch_no: '',
   default_payment_method: 'CASH',
   remark: '',
   is_active: true,
-  bank_id: null,
+  bank_id: undefined,
   bank_account_no: '',
   bank_account_name: '',
   bank_branch: '',
@@ -41,7 +41,7 @@ export function useVendorCompanyPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const saveVendor = async (
-    formData: OgVendorCompanyUpsertPayload,
+    formData: OgVendorCompanyUpsertUpsertPayload,
     id: number | null = editingId,
   ) => {
     if (id !== null) {
@@ -95,20 +95,20 @@ export function useVendorCompanyPage() {
       credit_term_days: item.credit_term_days || 0,
       vendor_type: item.vendor_type || 'company',
       account_code: item.account_code || '',
-      customer_ref_id: item.customer_ref_id || '',
+      customer_ref_id: item.customer_ref_id ?? undefined,
       tax_id: item.tax_id || '',
       org_type: item.org_type || 'head-office',
       branch_no: item.branch_no || '',
       default_payment_method: item.default_payment_method || 'CASH',
       remark: item.remark || '',
       is_active: item.is_active !== undefined ? item.is_active : true,
-      bank_id: item.bank_id || null,
+      bank_id: item.bank_id ?? undefined,
       bank_account_no: item.bank_account_no || '',
       bank_account_name: item.bank_account_name || '',
       bank_branch: item.bank_branch || '',
-      vendor_company_types_id: item.vendor_company_types_id || null,
+      og_vendor_company_types_id: item.og_vendor_company_types_id ?? undefined,
       typesell: item.typesell || [],
-    } satisfies OgVendorCompanyUpsertPayload;
+    } satisfies OgVendorCompanyUpsertUpsertPayload;
   };
 
   const resetEditing = () => {
@@ -130,5 +130,5 @@ export function useVendorCompanyPage() {
 
 export type {
   OgVendorCompanyRecord as VendorCompany,
-  OgVendorCompanyUpsertPayload as VendorCompanyFormData,
+  OgVendorCompanyUpsertUpsertPayload as VendorCompanyFormData,
 };

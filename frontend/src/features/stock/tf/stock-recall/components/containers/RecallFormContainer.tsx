@@ -140,7 +140,7 @@ export default function RecallFormContainer() {
     const branchWarehouses = warehouses.filter(
       (w) =>
         String((w as any).branch_id) === form.from_branch_id ||
-        (w as any).branch_code === branches.find((b) => String(b.id) === form.from_branch_id)?.branch_code,
+        (w as any).og_branch_code === branches.find((b) => String(b.id) === form.from_branch_id)?.og_branch_code,
     );
     const branchWarehouseIds = new Set(branchWarehouses.map((w) => w.id));
 
@@ -287,7 +287,7 @@ export default function RecallFormContainer() {
       return;
     }
 
-    const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.branch_name || 'สาขา';
+    const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.og_branch_name || 'สาขา';
     const selectedVehicles = vehicles.filter((v) => selectedIds.has(v.id));
 
     try {

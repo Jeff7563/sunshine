@@ -2,9 +2,10 @@ import { useEffect } from 'react';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { companyProfileSchema, getFirstValidationError } from '@/utils/schemas';
 import { useOgCompany } from './hook';
-import type { OgCompanyRecord, OgCompanyUpsertPayload } from './types';
+import type { OgCompanyRecord, OgCompanyUpsertUpsertPayload } from './types';
 
-const INITIAL_FORM: OgCompanyUpsertPayload = {
+const INITIAL_FORM: OgCompanyUpsertUpsertPayload = {
+  company_os_name: '',
   prefix_id: undefined,
   company_name: '',
   address_line: '',
@@ -24,18 +25,18 @@ export function useCompanyPage() {
     deleteOgCompany,
   } = useOgCompany();
 
-  const crud = useSetupCrud<OgCompanyRecord, OgCompanyUpsertPayload>({
+  const crud = useSetupCrud<OgCompanyRecord, OgCompanyUpsertUpsertPayload>({
     initialData: data,
     initialForm: INITIAL_FORM,
     idField: 'id',
-    searchFields: ['company_name', 'phone_number', 'tax_id'],
+    searchFields: ['company_os_name', 'phone_number', 'tax_id'],
     toFormData: (item) => ({
       prefix_id: item.prefix_id,
-      company_name: item.company_name,
-      address_line: item.address_line,
-      phone_number: item.phone_number,
-      tax_id: item.tax_id,
-      email: item.email,
+      company_os_name: item.company_os_name,
+      address_line: item.address_line ?? "",
+      phone_number: item.phone_number ?? "",
+      tax_id: item.tax_id ?? "",
+      email: item.email ?? "",
       is_active: item.is_active,
     }),
     toItem: (form, id) => ({ id, ...form }),

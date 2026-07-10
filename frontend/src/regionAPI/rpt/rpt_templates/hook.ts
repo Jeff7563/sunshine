@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { rptFoldersAPI, rptTemplatesAPI } from './api';
 import type {
   RptFolderRecord,
-  RptFolderUpsertPayload,
+  UpsertFolderUpsertPayload,
   RptListQuery,
   RptTemplateRecord,
   RptTemplateSummary,
-  RptTemplateUpsertPayload,
+  UpsertTemplateUpsertPayload,
 } from './types';
 
 export const useRptFolders = () => {
@@ -30,7 +30,7 @@ export const useRptFolders = () => {
   }, []);
 
   const saveFolder = useCallback(async (
-    payload: RptFolderUpsertPayload,
+    payload: UpsertFolderUpsertPayload,
     id?: number
   ): Promise<RptFolderRecord> => {
     const result = id
@@ -71,7 +71,7 @@ export const useRptTemplates = (query?: RptListQuery) => {
   }, [query]);
 
   const saveTemplate = useCallback(async (
-    payload: RptTemplateUpsertPayload,
+    payload: UpsertTemplateUpsertPayload,
     id?: number
   ): Promise<RptTemplateRecord> => {
     const result = id

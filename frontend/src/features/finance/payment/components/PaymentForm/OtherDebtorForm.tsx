@@ -32,8 +32,8 @@ export const OtherDebtorForm = ({ onBack, onSave }: OtherDebtorFormProps) => {
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false)
 
   const branchOptions = branches.map((b) => ({
-    code: b.branch_code || String(b.og_branch_id),
-    name: b.branch_name,
+    code: b.og_branch_code || String(b.og_branch_id),
+    name: b.og_branch_name,
     id: String(b.og_branch_id),
   }))
 

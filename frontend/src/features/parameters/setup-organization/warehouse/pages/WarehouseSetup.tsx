@@ -13,7 +13,7 @@ import type { ColumnDefinition } from '@/components';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 
-import type { StWarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
+import type { WarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
 import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";
 import { useOgBranch } from "@/regionAPI";
@@ -71,7 +71,7 @@ const WarehouseSetup = () => {
   const warehouseTypeLabel = (value: string) =>
     warehouseTypes.find(t => t.type_code === value)?.type_name ?? value;
 
-  const columns: ColumnDefinition<StWarehouseRecord>[] = [
+  const columns: ColumnDefinition<WarehouseRecord>[] = [
     { header: "รหัสคลัง", key: "warehouse_code", width: "15%" },
     { header: "ชื่อคลังสินค้า", key: "warehouse_name", width: "25%" },
     {
@@ -103,7 +103,7 @@ const WarehouseSetup = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
+          onDelete={() => handleDelete(item.st_warehouses_id)}
         />
       ),
     },
@@ -201,7 +201,7 @@ const WarehouseSetup = () => {
         />
       </FormSection>
 
-      <DashboardMainTable<StWarehouseRecord>
+      <DashboardMainTable<WarehouseRecord>
         title="รายการคลังสินค้า"
         subtitle="ข้อมูลคลังสินค้าทั้งหมด"
         icon={FaWarehouse}

@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import type { StAccessoryStockMovement } from './types';
+import type { AccessoryStockMovement } from './types';
 
 interface ApiResponse<T> {
     success?: boolean;
@@ -12,8 +12,8 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
     ((res as ApiResponse<T>)?.data ?? res) as T;
 
 export const stAccessoryStockMovementAPI = {
-    list: async (): Promise<StAccessoryStockMovement[]> => {
-        const res = await requestJson<ApiResponse<StAccessoryStockMovement[]> | StAccessoryStockMovement[]>(
+    list: async (): Promise<AccessoryStockMovement[]> => {
+        const res = await requestJson<ApiResponse<AccessoryStockMovement[]> | AccessoryStockMovement[]>(
             '/api/st/accessory-stock-movements',
             { method: 'GET' },
             'Failed to fetch accessory stock movements'

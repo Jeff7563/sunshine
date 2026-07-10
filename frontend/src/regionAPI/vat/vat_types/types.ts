@@ -1,16 +1,24 @@
-// RegionAPI: Type definitions
-// File: vat\vat_types\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
-
 export interface VatTypesRecord {
+  is_active?: boolean;
   id: number;
   name: string;
-  code: string | null;
-  is_active: boolean;
+  code?: string;
 }
 
+export type VatTypes = VatTypesRecord;
+
 export interface VatTypesUpsertPayload {
+  is_active?: boolean;
+  id?: number;
   name: string;
   code?: string;
-  is_active?: boolean;
 }
+
+export type VatTypesRequest = VatTypesUpsertPayload;
+
+export interface VatTypesResponse {
+  id: number;
+  name: string;
+  code?: string;
+}
+

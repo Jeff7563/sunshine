@@ -5,7 +5,7 @@
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type {
-  PdProductSegmentRecord,
+  PdProductsegmentRecord,
   PdProductSegmentUpsertPayload,
 } from './types';
 
@@ -21,7 +21,7 @@ interface BackendPdProductSegment {
 
 const toPdProductSegmentRecord = (
   item: BackendPdProductSegment,
-): PdProductSegmentRecord => ({
+): PdProductsegmentRecord => ({
   id: item.id ?? item.Segment_id ?? 0,
   code: item.code ?? item.Segment_code ?? "",
   name: item.name ?? item.Segment_name ?? "",
@@ -29,7 +29,7 @@ const toPdProductSegmentRecord = (
 });
 
 export const pdProductSegmentAPI = {
-  listSegments: async (): Promise<PdProductSegmentRecord[]> => {
+  listSegments: async (): Promise<PdProductsegmentRecord[]> => {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment[]> | BackendPdProductSegment[]
     >(
@@ -42,7 +42,7 @@ export const pdProductSegmentAPI = {
 
   createSegment: async (
     payload: PdProductSegmentUpsertPayload,
-  ): Promise<PdProductSegmentRecord> => {
+  ): Promise<PdProductsegmentRecord> => {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(
@@ -61,7 +61,7 @@ export const pdProductSegmentAPI = {
   updateSegment: async (
     id: number,
     payload: PdProductSegmentUpsertPayload,
-  ): Promise<PdProductSegmentRecord> => {
+  ): Promise<PdProductsegmentRecord> => {
     const res = await requestJson<
       PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
     >(

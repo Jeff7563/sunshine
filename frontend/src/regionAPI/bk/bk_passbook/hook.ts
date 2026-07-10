@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { BkPassbookAPI } from './api';
-import type { BkPassbookRecord, BkPassbookUpsertPayload } from './types';
+import type { BkPassbookRecord, BkPassbookUpsertUpsertPayload } from './types';
 
 export const useBkPassbook = () => {
   const [data, setData] = useState<BkPassbookRecord[]>([]);
@@ -21,7 +21,7 @@ export const useBkPassbook = () => {
     }
   }, []);
 
-  const createItem = useCallback(async (payload: BkPassbookUpsertPayload) => {
+  const createItem = useCallback(async (payload: BkPassbookUpsertUpsertPayload) => {
     try {
       const newItem = await BkPassbookAPI.createBkPassbook(payload);
       setData(prev => [...prev, newItem]);
@@ -32,10 +32,10 @@ export const useBkPassbook = () => {
     }
   }, []);
 
-  const updateItem = useCallback(async (id: number, payload: BkPassbookUpsertPayload) => {
+  const updateItem = useCallback(async (id: number, payload: BkPassbookUpsertUpsertPayload) => {
     try {
       const updatedItem = await BkPassbookAPI.updateBkPassbook(id, payload);
-      setData(prev => prev.map(item => (item.id === id ? updatedItem : item)));
+      setData(prev => prev.map(item => (item.bk_passbook_id === id ? updatedItem : item)));
       return updatedItem;
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to update passbook'));
@@ -46,7 +46,7 @@ export const useBkPassbook = () => {
   const deleteItem = useCallback(async (id: number) => {
     try {
       await BkPassbookAPI.deleteBkPassbook(id);
-      setData(prev => prev.filter(item => item.id !== id));
+      setData(prev => prev.filter(item => item.bk_passbook_id !== id));
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to delete passbook'));
       throw err;

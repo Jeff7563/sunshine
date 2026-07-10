@@ -1,12 +1,12 @@
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductDiscontinuedTypesRecord, PdProductDiscontinuedTypesUpsertPayload } from './types';
+import type { ProductDiscontinuedTypeRecord, ProductDiscontinuedTypeUpsertPayload } from './types';
 
 const ENDPOINT = '/api/pd-product-discontinued-types';
 
 export const pdProductDiscontinuedTypesAPI = {
-  listDiscontinuedTypes: async (): Promise<PdProductDiscontinuedTypesRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdProductDiscontinuedTypesRecord[]> | PdProductDiscontinuedTypesRecord[]>(
+  listDiscontinuedTypes: async (): Promise<ProductDiscontinuedTypeRecord[]> => {
+    const res = await requestJson<PdApiResponse<ProductDiscontinuedTypeRecord[]> | ProductDiscontinuedTypeRecord[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch discontinued type',
@@ -14,8 +14,8 @@ export const pdProductDiscontinuedTypesAPI = {
     return unwrapPdRows(res);
   },
 
-  createDiscontinuedType: async (payload: PdProductDiscontinuedTypesUpsertPayload): Promise<PdProductDiscontinuedTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductDiscontinuedTypesRecord> | PdProductDiscontinuedTypesRecord>(
+  createDiscontinuedType: async (payload: ProductDiscontinuedTypeUpsertPayload): Promise<ProductDiscontinuedTypeRecord> => {
+    const res = await requestJson<PdApiResponse<ProductDiscontinuedTypeRecord> | ProductDiscontinuedTypeRecord>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create discontinued type',
@@ -25,8 +25,8 @@ export const pdProductDiscontinuedTypesAPI = {
     return row;
   },
 
-  updateDiscontinuedType: async (id: number, payload: PdProductDiscontinuedTypesUpsertPayload): Promise<PdProductDiscontinuedTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductDiscontinuedTypesRecord> | PdProductDiscontinuedTypesRecord>(
+  updateDiscontinuedType: async (id: number, payload: ProductDiscontinuedTypeUpsertPayload): Promise<ProductDiscontinuedTypeRecord> => {
+    const res = await requestJson<PdApiResponse<ProductDiscontinuedTypeRecord> | ProductDiscontinuedTypeRecord>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update discontinued type',

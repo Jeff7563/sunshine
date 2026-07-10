@@ -315,7 +315,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
         columns={customerColumns}
         data={customers.map(c => ({
           ...c,
-          customer_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`
+          customer_name: `${c.og_prefixes_company_id || ''}${c.first_name || ''} ${c.last_name || ''}`
         }))}
         onClose={() => setIsCustomerLookupOpen(false)}
         onSelect={(row) => {

@@ -1,5 +1,5 @@
+import { OgSetInsurverseCompanyUpsertPayload } from '@/regionAPI/og/og_set_insurverse_company/types';
 // คำนวณและ sync วันเปิดใช้ / วันหมดอายุ / ระยะเวลาประกัน — ใช้ในฟอร์มและตาราง InsuranceTypesPage
-import type { OgSetInsurverseCompanyFormData } from "@/regionAPI/og/og_set_insurverse_company/types";
 
 const parseISODate = (value: string) => {
   const parts = value.split("-").map(Number);
@@ -63,16 +63,16 @@ export const formatInsuranceDuration = (item: {
 };
 
 // ค่าช่อง "ระยะเวลาประกัน (วัน)" แบบ read-only ในฟอร์ม
-export const getFormDurationDisplay = (form: OgSetInsurverseCompanyFormData): string => {
+export const getFormDurationDisplay = (form: OgSetInsurverseCompanyUpsertPayload): string => {
   const text = formatInsuranceDuration(form);
   return text === "-" ? "" : text;
 };
 
 // อัปเดตฟอร์มเมื่อเปลี่ยน "วันเปิดใช้" — sync วันหมดอายุหรือจำนวนวันอัตโนมัติ
 export const applyActivationDateChange = (
-  prev: OgSetInsurverseCompanyFormData,
+  prev: OgSetInsurverseCompanyUpsertPayload,
   activation: string,
-): OgSetInsurverseCompanyFormData => {
+): OgSetInsurverseCompanyUpsertPayload => {
   const expiry = prev.insurance_expiry_date || "";
 
   if (activation && expiry) {
@@ -103,9 +103,9 @@ export const applyActivationDateChange = (
 
 // อัปเดตฟอร์มเมื่อเปลี่ยน "วันหมดอายุ" — คำนวณจำนวนวันใหม่
 export const applyExpiryDateChange = (
-  prev: OgSetInsurverseCompanyFormData,
+  prev: OgSetInsurverseCompanyUpsertPayload,
   expiry: string,
-): OgSetInsurverseCompanyFormData => {
+): OgSetInsurverseCompanyUpsertPayload => {
   const activation = prev.insurance_activation_date || "";
 
   return {

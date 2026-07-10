@@ -1,9 +1,9 @@
 import { useState, useCallback } from 'react';
 import { stSparePartStockBalanceAPI } from './api';
-import type { StSparePartStockBalance } from './types';
+import type { SparePartStockBalance } from './types';
 
 export const useStSparePartStockBalance = () => {
-    const [data, setData] = useState<StSparePartStockBalance[]>([]);
+    const [data, setData] = useState<SparePartStockBalance[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

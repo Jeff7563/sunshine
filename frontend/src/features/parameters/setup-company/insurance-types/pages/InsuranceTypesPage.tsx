@@ -20,7 +20,7 @@ import {
   usePdProductSubmodel,
   useInsInsuranceTypes,
   type OgSetInsurverseCompanyRecord,
-  type InsInsuranceTypeUpsertPayload,
+  type InsInsuranceTypeUpsertUpsertPayload,
   type PdProductBrandUpsertPayload,
   type PdProductSubmodelUpsertPayload,
 } from "@/regionAPI";
@@ -75,7 +75,7 @@ const InsuranceTypesPage = () => {
   const [isInsuranceTypeModalOpen, setIsInsuranceTypeModalOpen] =
     useState(false);
   const [insuranceTypeForm, setInsuranceTypeForm] =
-    useState<InsInsuranceTypeUpsertPayload>(DEFAULT_INSURANCE_TYPE_FORM);
+    useState<InsInsuranceTypeUpsertUpsertPayload>(DEFAULT_INSURANCE_TYPE_FORM);
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [isSubmodelModalOpen, setIsSubmodelModalOpen] = useState(false);
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
@@ -91,9 +91,9 @@ const InsuranceTypesPage = () => {
   const prefixOptions = useMemo(
     () =>
       (prefixes || [])
-        .filter((p) => p.id != null)
+        .filter((p) => p.og_prefixes_company_id != null)
         .map((p) => ({
-          value: p.id as number,
+          value: p.og_prefixes_company_id as number,
           label: `${p.code_prefix} - ${p.prefix_name}`,
         })),
     [prefixes],
@@ -104,7 +104,7 @@ const InsuranceTypesPage = () => {
       insuranceTypeList
         .filter((t) => t.insurance_is_active !== false)
         .map((t) => ({
-          value: t.id,
+          value: t.ins_insurance_types_id,
           label: `${t.insurance_type_code} - ${t.insurance_type_name}`,
         })),
     [insuranceTypeList],
@@ -164,7 +164,7 @@ const InsuranceTypesPage = () => {
       });
       setFormData((prev) => ({
         ...prev,
-        insurance_type_id: created.id,
+        insurance_type_id: created.ins_insurance_types_id,
         insurance_type_code: created.insurance_type_code,
         insurance_type_name: created.insurance_type_name,
       }));
@@ -241,7 +241,7 @@ const InsuranceTypesPage = () => {
 
   const handleInsuranceTypeSelect = (val: string | number) => {
     const typeId = Number(val) || undefined;
-    const selected = insuranceTypeList.find((t) => t.id === typeId);
+    const selected = insuranceTypeList.find((t) => t.ins_insurance_types_id === typeId);
     setFormData((prev) => ({
       ...prev,
       insurance_type_id: typeId,
@@ -305,13 +305,13 @@ const InsuranceTypesPage = () => {
         header: "วันเปิดใช้",
         align: "center",
         width: "9%",
-        render: (item) => formatDateDMY(item.insurance_activation_date),
+        render: (item) => formatDateDMY(item.activation_date),
       },
       {
         header: "วันหมดอายุ",
         align: "center",
         width: "9%",
-        render: (item) => formatDateDMY(item.insurance_expiry_date),
+        render: (item) => formatDateDMY(item.expiry_date),
       },
       {
         header: "สถานะ",
@@ -471,7 +471,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_insurance_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_insurance_pct", v)
+              updateField("insurverse_commission_insurance_pct", Number(v))
             }
           />
           <FormInput
@@ -479,7 +479,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_compulsory_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_compulsory_pct", v)
+              updateField("insurverse_commission_compulsory_pct", Number(v))
             }
           />
           <FormInput
@@ -487,7 +487,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_insurance_sales_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_insurance_sales_pct", v)
+              updateField("insurverse_commission_insurance_sales_pct", Number(v))
             }
           />
           <FormInput
@@ -495,7 +495,7 @@ const InsuranceTypesPage = () => {
             type="number"
             value={formData.insurverse_commission_compulsory_sales_pct ?? ""}
             onChange={(v) =>
-              updateField("insurverse_commission_compulsory_sales_pct", v)
+              updateField("insurverse_commission_compulsory_sales_pct", Number(v))
             }
           />
         </FormSectionBlock>
@@ -567,7 +567,7 @@ const InsuranceTypesPage = () => {
             disabled
           />
           <IsActive
-            value={formData.insurance_is_active ?? true}
+            value={formData.insurverse_is_active ?? true}
             onChange={(v) => updateField("insurance_is_active", v)}
           />
         </FormSectionBlock>

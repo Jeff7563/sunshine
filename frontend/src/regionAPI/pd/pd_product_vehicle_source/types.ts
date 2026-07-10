@@ -1,23 +1,31 @@
-// RegionAPI: Type definitions
-// File: pd\pd_product_vehicle_source\types.ts
-// Purpose: Define request/response contracts and frontend data models for this module.
-
-export interface PdVehicleSourceRecord {
-  // source_id จาก backend
+export interface PdVehicleSourceItemRecord {
   id: number;
-  // source_code จาก backend
   code: string;
-  // source_name จาก backend
   name: string;
-  // สถานะการใช้งาน
   is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
 }
 
-export interface PdVehicleSourceUpsertPayload {
-  // map ไป backend field `code`
+export type PdVehicleSourceItem = PdVehicleSourceItemRecord;
+
+export interface UpsertUpsertPayload {
   code: string;
-  // map ไป backend field `name`
   name: string;
-  // map ไป backend field `is_active`
   is_active?: boolean;
 }
+
+export type UpsertRequest = UpsertUpsertPayload;
+
+export interface PdVehicleSourceResponse {
+  id: number;
+  code: string;
+  name: string;
+  is_active: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+
+
+export type PdVehicleSourceUpsertPayload = UpsertUpsertPayload;

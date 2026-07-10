@@ -59,7 +59,7 @@ export const ThailandAddressSelector: React.FC<ThailandAddressSelectorProps> = (
 
   const handleDistrictChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = Number(e.target.value) || undefined;
-    const selectedDistrict = districts.find(d => d.id === val);
+    const selectedDistrict = districts.find(d => d.districts_id === val);
     onChange({ 
       provinceId, 
       amphureId, 
@@ -78,7 +78,7 @@ export const ThailandAddressSelector: React.FC<ThailandAddressSelectorProps> = (
           disabled={disabled}
           options={[
             { value: '', label: '-- เลือกจังหวัด --' },
-            ...provinces.map(p => ({ value: String(p.id), label: p.name_th }))
+            ...provinces.map(p => ({ value: String(p.provinces_id), label: p.name_th }))
           ]}
         />
       </div>
@@ -90,7 +90,7 @@ export const ThailandAddressSelector: React.FC<ThailandAddressSelectorProps> = (
           disabled={disabled || !provinceId}
           options={[
             { value: '', label: '-- เลือกอำเภอ --' },
-            ...amphures.map(a => ({ value: String(a.id), label: a.name_th }))
+            ...amphures.map(a => ({ value: String(a.amphures_id), label: a.name_th }))
           ]}
         />
       </div>
@@ -102,7 +102,7 @@ export const ThailandAddressSelector: React.FC<ThailandAddressSelectorProps> = (
           disabled={disabled || !amphureId}
           options={[
             { value: '', label: '-- เลือกตำบล --' },
-            ...districts.map(d => ({ value: String(d.id), label: d.name_th }))
+            ...districts.map(d => ({ value: String(d.districts_id), label: d.name_th }))
           ]}
         />
       </div>

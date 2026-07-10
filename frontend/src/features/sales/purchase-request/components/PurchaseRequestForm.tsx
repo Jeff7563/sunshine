@@ -275,7 +275,7 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
       {/* Lookups */}
       <LookupModal open={isCustomerLookupOpen} title="ค้นหาลูกค้า"
         columns={[{ key: 'customer_code', label: 'รหัสลูกค้า', width: '20%' }, { key: 'full_name', label: 'ชื่อ-นามสกุล', width: '40%' }, { key: 'phone_number_1', label: 'เบอร์โทร', width: '40%' }]}
-        data={customers?.map(c => ({ ...c, full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}` })) || []}
+        data={customers?.map(c => ({ ...c, full_name: `${c.og_prefixes_company_id || ''}${c.first_name || ''} ${c.last_name || ''}` })) || []}
         onSelect={row => {
           setFormData(prev => ({ ...prev, customer_id: row.customer_id ?? null, customer_code: row.customer_code ?? '', customer_name: row.full_name ?? '', customer_address: row.current_address || '', tax_id: row.tax_id || '' }));
           setIsCustomerLookupOpen(false);

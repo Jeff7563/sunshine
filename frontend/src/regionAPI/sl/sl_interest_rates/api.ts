@@ -3,7 +3,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { SlInterestRateRecord, SlInterestRateUpsertPayload } from './types';
+import type { SlInterestRateRecord, CreateInterestRateUpsertPayload } from './types';
 
 export const slInterestRateAPI = {
   listRates: async (): Promise<SlInterestRateRecord[]> => {
@@ -24,7 +24,7 @@ export const slInterestRateAPI = {
     return unwrapRow(res);
   },
 
-  createRate: async (payload: SlInterestRateUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
+  createRate: async (payload: CreateInterestRateUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
     const res = await requestJson<ApiResponse<SlInterestRateRecord> | SlInterestRateRecord>(
       '/api/sl/interest-rates',
       { method: 'POST', body: JSON.stringify(payload) },
@@ -33,7 +33,7 @@ export const slInterestRateAPI = {
     return unwrapRow(res);
   },
 
-  updateRate: async (id: number, payload: SlInterestRateUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
+  updateRate: async (id: number, payload: CreateInterestRateUpsertPayload): Promise<SlInterestRateRecord | undefined> => {
     const res = await requestJson<ApiResponse<SlInterestRateRecord> | SlInterestRateRecord>(
       `/api/sl/interest-rates/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },

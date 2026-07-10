@@ -1,4 +1,4 @@
-import type { DocCreditRequestRecord } from '@/regionAPI/doc/doc_credit_request/types';
+import { DocCreditUpsertPayload } from '@/regionAPI/doc/doc_credit_request/types';
 
 export type CreditStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L' | 'WLP';
 
@@ -13,7 +13,7 @@ export interface CreditRequestRow {
   lockBy: string;
   lock: boolean;
   status: CreditStatus;
-  raw?: DocCreditRequestRecord;
+  raw?: DocCreditUpsertPayload;
 }
 
 export type TabKey = 'list' | 'conditions' | 'guarantor' | 'history' | 'result';

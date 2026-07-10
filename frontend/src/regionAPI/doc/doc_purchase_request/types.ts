@@ -1,73 +1,86 @@
-export interface DocPurchaseRequestItem {
-  itemId: number;
-  purchaseRequestId: number;
-  lineNo: number;
-  productType: string;
-  vehicleId: number | null;
-  stockBalanceId: number | null;
-  conditionId: number | null;
-  quantity: string;
-  unitPrice: string;
-  totalPrice: string;
-}
-
-export interface DocPurchaseRequestRecord {
-  purchaseRequestId: number;
-  requestCode: string;
-  requestDate: string;
+export interface DocPurchaseUpsertPayload {
+  purchaseRequestId?: any; // auto-injected
+  purchase_request_id: number;
+  request_code: string;
+  request_date: string;
   status: string;
-  branchCode: string | null;
-  branchName: string | null;
-  salespersonCode: string | null;
-  salespersonName: string | null;
-  customerId: number | null;
-  customerCode: string | null;
-  customerName: string | null;
-  customerAddress: string | null;
-  taxId: string | null;
-  quotationId: number | null;
-  quotationCode: string | null;
-  goodsValue: string;
-  vatAmount: string;
-  grandTotal: string;
-  remark: string | null;
-  companyOsId: number | null;
-  createdBy: string | null;
-  updatedBy: string | null;
-  createdAt: string;
-  updatedAt: string;
-  items: DocPurchaseRequestItem[];
+  branch_code?: string;
+  branch_name?: string;
+  salesperson_code?: string;
+  salesperson_name?: string;
+  customer_id?: number;
+  customer_code?: string;
+  customer_name?: string;
+  customer_address?: string;
+  tax_id?: string;
+  quotation_id?: number;
+  quotation_code?: string;
+  goods_value: number;
+  vat_amount: number;
+  grand_total: number;
+  remark?: string;
+  company_os_id?: number;
+  created_by?: string;
+  updated_by?: string;
+  created_at: string;
+  updated_at: string;
 }
 
-export interface DocPurchaseRequestItemPayload {
-  lineNo: number;
-  productType: string;
-  vehicleId?: number | null;
-  stockBalanceId?: number | null;
-  conditionId?: number | null;
-  quantity: string | number;
-  unitPrice: string | number;
-  totalPrice: string | number;
+export type DocPurchaseRequest = DocPurchaseUpsertPayload;
+
+export interface DocPurchaseRequestItemRecord {
+  item_id: number;
+  purchase_request_id: number;
+  line_no: number;
+  product_type: string;
+  vehicle_id?: number;
+  stock_balance_id?: number;
+  condition_id?: number;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
 }
 
-export interface DocPurchaseRequestCreatePayload {
-  requestCode: string;
-  requestDate: string;
+export type DocPurchaseRequestItem = DocPurchaseRequestItemRecord;
+
+export interface CreatePurchaseRequestInputRecord {
+  request_code: string;
+  request_date: string;
   status: string;
-  branchCode?: string | null;
-  branchName?: string | null;
-  salespersonCode?: string | null;
-  salespersonName?: string | null;
-  customerId?: number | null;
-  customerCode?: string | null;
-  customerName?: string | null;
-  customerAddress?: string | null;
-  taxId?: string | null;
-  quotationId?: number | null;
-  quotationCode?: string | null;
-  goodsValue: string | number;
-  vatAmount: string | number;
-  grandTotal: string | number;
-  remark?: string | null;
-  items: DocPurchaseRequestItemPayload[];
+  branch_code?: string;
+  branch_name?: string;
+  salesperson_code?: string;
+  salesperson_name?: string;
+  customer_id?: number;
+  customer_code?: string;
+  customer_name?: string;
+  customer_address?: string;
+  tax_id?: string;
+  quotation_id?: number;
+  quotation_code?: string;
+  goods_value: number;
+  vat_amount: number;
+  grand_total: number;
+  remark?: string;
+  items: CreatePurchaseRequestItemInput[];
+  actor: string;
 }
+
+export type CreatePurchaseRequestInput = CreatePurchaseRequestInputRecord;
+
+export interface CreatePurchaseRequestItemInputRecord {
+  line_no: number;
+  product_type: string;
+  vehicle_id?: number;
+  stock_balance_id?: number;
+  condition_id?: number;
+  quantity: number;
+  unit_price: number;
+  total_price: number;
+}
+
+export type CreatePurchaseRequestItemInput = CreatePurchaseRequestItemInputRecord;
+
+
+
+export type DocPurchaseRequestCreatePayload = CreatePurchaseRequestInput;

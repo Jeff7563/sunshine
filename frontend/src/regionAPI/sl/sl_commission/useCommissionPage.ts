@@ -30,8 +30,8 @@ export function useCommissionPage() {
       data.map((d) => ({
         id: d.id,
         commission_id: d.id,
-        brand_id: d.brand_id,
-        model_id: d.model_id,
+        brand_id: d.pd_product_brand_id,
+        model_id: d.pd_product_model_id,
         commission_amount: d.commission_amount,
         remark: d.remark,
         is_active: d.is_active,
@@ -67,8 +67,8 @@ export function useCommissionPage() {
     entityLabel: 'ค่าคอมมิชชัน',
     onSave: async (form, id) => {
       const payload = {
-        brand_id: form.brand_id,
-        model_id: form.model_id,
+        pd_product_brand_id: form.brand_id,
+        pd_product_model_id: form.model_id,
         commission_amount: Number(form.commission_amount),
         remark: form.remark,
         is_active: form.is_active,

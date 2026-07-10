@@ -27,7 +27,7 @@ export const recordToRateForm = (
 export const toRatePayload = (formData: RateFormData) => ({
   rate_value: Number(formData.rate_value),
   effective_start_date: formData.effective_start_date,
-  effective_end_date: formData.effective_end_date || null,
+  effective_end_date: formData.effective_end_date || undefined,
   is_active: formData.is_active,
 });
 

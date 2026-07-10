@@ -1,7 +1,8 @@
-import type { InsInsuranceTypeUpsertPayload } from '@/regionAPI/ins/ins_insurance_types/types';
+import { OgSetInsurverseCompanyUpsertPayload } from '@/regionAPI/og/og_set_insurverse_company/types';
+import type { InsInsuranceTypeUpsertUpsertPayload } from '@/regionAPI/ins/ins_insurance_types/types';
 import type { PdProductBrandUpsertPayload } from '@/regionAPI/pd/pd_product_brand/types';
 import type { PdProductSubmodelUpsertPayload } from '@/regionAPI/pd/pd_product_submodel/types';
-import type { OgSetInsurverseCompanyFormData, OgSetInsurverseCompanyRecord } from './types';
+import type { OgSetInsurverseCompanyRecord } from './types';
 
 export const FORM_GRID =
   'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-5 items-start';
@@ -13,7 +14,7 @@ export const ORG_TYPE_OPTIONS = [
 
 export const SEARCH_FIELDS: (keyof OgSetInsurverseCompanyRecord)[] = [
   'insurance_type_code',
-  'insurance_type_name',
+  'insurance_type_code',
   'insurverse_company_code',
   'insurverse_company_name',
   'brand_name',
@@ -21,7 +22,7 @@ export const SEARCH_FIELDS: (keyof OgSetInsurverseCompanyRecord)[] = [
   'insurverse_remark',
 ];
 
-export const INITIAL_FORM: OgSetInsurverseCompanyFormData = {
+export const INITIAL_FORM: OgSetInsurverseCompanyUpsertPayload = {
   insurance_type_id: undefined,
   insurance_type_code: '',
   insurance_type_name: '',
@@ -45,10 +46,10 @@ export const INITIAL_FORM: OgSetInsurverseCompanyFormData = {
   insurance_duration_days: undefined,
   insurance_activation_date: '',
   insurance_expiry_date: '',
-  insurance_is_active: true,
+  insurverse_is_active: true,
 };
 
-export const DEFAULT_INSURANCE_TYPE_FORM: InsInsuranceTypeUpsertPayload = {
+export const DEFAULT_INSURANCE_TYPE_FORM: InsInsuranceTypeUpsertUpsertPayload = {
   insurance_type_code: '',
   insurance_type_name: '',
   insurance_is_active: true,

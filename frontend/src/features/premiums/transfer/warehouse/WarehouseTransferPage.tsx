@@ -35,6 +35,7 @@ import {
 import InquiryModal from './components/InquiryModal';
 
 interface TransferVehicleItem {
+  st_warehouses_id?: number;
     id: number;
     chassis_no: string;
     brand: string;
@@ -95,7 +96,7 @@ const WarehouseTransferPage = () => {
     const [isToWHModalOpen, setIsToWHModalOpen] = useState(false);
 
     // Derived Data
-    const availableVehicles = stockBalance.filter(v => !selectedVehicles.find(sv => sv.id === v.accessory_id)).map(v => ({
+    const availableVehicles = stockBalance.filter(v => !selectedVehicles.find(sv => sv.st_warehouses_id === v.accessory_id)).map(v => ({
         id: v.accessory_id,
         chassis_no: `ACC-${v.accessory_id}`, // Mock chassis for accessory
         brand: 'Accessory',
@@ -106,18 +107,18 @@ const WarehouseTransferPage = () => {
     const toWarehouses = warehouses;
 
     const handleSelect = (v: TransferVehicleItem) => {
-        if (!selectedVehicles.find(item => item.id === v.id)) {
+        if (!selectedVehicles.find(item => item.st_warehouses_id === v.st_warehouses_id)) {
             setSelectedVehicles([...selectedVehicles, { ...v, price: 0 }]);
         }
     };
 
     const handleRemove = (id: number) => {
-        setSelectedVehicles(selectedVehicles.filter(v => v.id !== id));
+        setSelectedVehicles(selectedVehicles.filter(v => v.st_warehouses_id !== id));
     };
 
     const handlePriceChange = (id: number, price: number) => {
         setSelectedVehicles(prev =>
-            prev.map(v => (v.id === id ? { ...v, price } : v)),
+            prev.map(v => (v.st_warehouses_id === id ? { ...v, price } : v)),
         );
     };
 
@@ -540,7 +541,7 @@ const WarehouseTransferPage = () => {
                                                     type="number"
                                                     value={item.price ?? 0}
                                                     onChange={e =>
-                                                        handlePriceChange(item.id, Number(e.target.value) || 0)
+                                                        handlePriceChange(item.st_warehouses_id ?? 0, Number(e.target.value) || 0)
                                                     }
                                                     aria-label={`ราคาโอน ${item.chassis_no}`}
                                                     className="text-right w-28 ml-auto"
@@ -569,7 +570,7 @@ const WarehouseTransferPage = () => {
                                                     type="button"
                                                     onClick={e => {
                                                         e.stopPropagation();
-                                                        handleRemove(item.id);
+                                                        handleRemove(item.st_warehouses_id ?? 0);
                                                     }}
                                                     className="p-2 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm"
                                                     aria-label={`ลบรายการ ${item.chassis_no}`}

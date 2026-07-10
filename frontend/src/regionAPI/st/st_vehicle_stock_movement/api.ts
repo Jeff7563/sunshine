@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import type { StVehicleStockMovement, ReceiveVehiclesRequest, TransferVehicleRequest } from './types';
+import type { VehicleStockMovement, ReceiveVehiclesRequest, TransferVehicleRequest } from './types';
 
 interface ApiResponse<T> {
     success?: boolean;
@@ -12,8 +12,8 @@ const unwrap = <T>(res: ApiResponse<T> | T): T =>
     ((res as ApiResponse<T>)?.data ?? res) as T;
 
 export const stVehicleStockMovementAPI = {
-    list: async (): Promise<StVehicleStockMovement[]> => {
-        const res = await requestJson<ApiResponse<StVehicleStockMovement[]> | StVehicleStockMovement[]>(
+    list: async (): Promise<VehicleStockMovement[]> => {
+        const res = await requestJson<ApiResponse<VehicleStockMovement[]> | VehicleStockMovement[]>(
             '/api/st/vehicle-stock-movements',
             { method: 'GET' },
             'Failed to fetch vehicle stock movements'

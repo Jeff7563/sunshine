@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { vendorCompanyAPI } from './api';
-import type { OgVendorCompanyRecord, OgVendorCompanyUpsertPayload } from './types';
+import type { OgVendorCompanyRecord, OgVendorCompanyUpsertUpsertPayload } from './types';
 
 export const useVendorCompany = () => {
   const [data, setData] = useState<OgVendorCompanyRecord[]>([]);
@@ -25,7 +25,7 @@ export const useVendorCompany = () => {
     }
   };
 
-  const createVendorCompany = async (formData: OgVendorCompanyUpsertPayload) => {
+  const createVendorCompany = async (formData: OgVendorCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await vendorCompanyAPI.createVendorCompany(formData);
@@ -36,7 +36,7 @@ export const useVendorCompany = () => {
     }
   };
 
-  const updateVendorCompany = async (id: number, formData: OgVendorCompanyUpsertPayload) => {
+  const updateVendorCompany = async (id: number, formData: OgVendorCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await vendorCompanyAPI.updateVendorCompany(id, formData);

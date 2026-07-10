@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { financeCompanySetupAPI } from './api';
 import type {
   OgSetupFinanceCompanyRecord,
-  OgSetupFinanceCompanyUpsertPayload,
+  OgSetupFinanceCompanyUpsertUpsertPayload,
 } from './types';
 
 export const useFinanceCompanySetup = () => {
@@ -28,7 +28,7 @@ export const useFinanceCompanySetup = () => {
     }
   };
 
-  const createFinanceCompanySetup = async (formData: OgSetupFinanceCompanyUpsertPayload) => {
+  const createFinanceCompanySetup = async (formData: OgSetupFinanceCompanyUpsertUpsertPayload) => {
     setError(null);
     try {
       await financeCompanySetupAPI.createSetupFinanceCompany(formData);
@@ -41,7 +41,7 @@ export const useFinanceCompanySetup = () => {
 
   const updateFinanceCompanySetup = async (
     id: number,
-    formData: OgSetupFinanceCompanyUpsertPayload
+    formData: OgSetupFinanceCompanyUpsertUpsertPayload
   ) => {
     setError(null);
     try {

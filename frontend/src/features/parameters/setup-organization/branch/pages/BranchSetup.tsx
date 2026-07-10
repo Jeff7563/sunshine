@@ -45,9 +45,9 @@ const BranchSetup = () => {
     if (!provinceId || Number(provinceId) === 0) return "";
     const provList = provinces ?? [];
 
-    let found = provList.find((p) => p && String(p.id) === String(provinceId));
+    let found = provList.find((p) => p && String(p.provinces_id) === String(provinceId));
 
-    if (!found || found.id === 0) {
+    if (!found || found.provinces_id === 0) {
       found = provList.find(
         (p, index) => p && String(index + 1) === String(provinceId),
       );
@@ -177,7 +177,7 @@ const BranchSetup = () => {
             displayValue={getProvinceName(formData.og_branch_province_id)}
             onSelect={(item: ThProvince) => {
               if (item) {
-                let targetId = item.id;
+                let targetId = item.provinces_id;
 
                 if (!targetId || targetId === 0) {
                   const provList = provinces ?? [];

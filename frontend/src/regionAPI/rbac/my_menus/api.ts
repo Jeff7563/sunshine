@@ -10,6 +10,7 @@ interface BackendMenu {
   menu_id: number;
   parent_id: number | null;
   module_id: number | null;
+  ac_modules_id?: number | null;
   menu_code: string;
   menu_name: string;
   resource_type: string | null;
@@ -79,7 +80,7 @@ const buildUserMenus = (menus: BackendMenu[]): UserMenu[] => {
     const acts = m.actions || [];
     return {
       id: m.menu_id,
-      module_id: m.module_id,
+      module_id: m.module_id ?? m.ac_modules_id ?? null,
       module_name: undefined,
       name: m.menu_name,
       code: m.menu_code,

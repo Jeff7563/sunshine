@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { stWarehousesAPI } from './api';
-import type { StWarehouseRecord, StWarehouseUpsertPayload } from './types';
+import type { WarehouseRecord, WarehouseUpsertPayload } from './types';
 
 export const useStWarehouses = () => {
-  const [data, setData] = useState<StWarehouseRecord[]>([]);
+  const [data, setData] = useState<WarehouseRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,13 +21,13 @@ export const useStWarehouses = () => {
     }
   };
 
-  const createData = async (payload: StWarehouseUpsertPayload) => {
+  const createData = async (payload: WarehouseUpsertPayload) => {
     setError(null);
     await stWarehousesAPI.create(payload);
     await fetchData();
   };
 
-  const updateData = async (id: number, payload: StWarehouseUpsertPayload) => {
+  const updateData = async (id: number, payload: WarehouseUpsertPayload) => {
     setError(null);
     await stWarehousesAPI.update(id, payload);
     await fetchData();

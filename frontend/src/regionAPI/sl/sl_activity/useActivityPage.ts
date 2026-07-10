@@ -58,7 +58,7 @@ function toPayload(form: ActivityFormData, companyOsId: number | null): SlActivi
     score: Number(form.score),
     remark: form.remark.trim() || undefined,
     is_active: form.is_active,
-    company_os_id: companyOsId,
+    company_os_id: companyOsId ?? undefined,
   };
 }
 

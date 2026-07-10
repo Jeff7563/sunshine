@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { createSetupEntityPageHook } from '@/regionAPI/hooks/createSetupEntityPageHook';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
 import { useBkPassbook } from './hook';
-import type { BkPassbookRecord, BkPassbookUpsertPayload } from './types';
+import type { BkPassbookRecord, BkPassbookUpsertUpsertPayload } from './types';
 
 const passbookFormSchema = z.object({
   account_number: requiredText('กรุณากรอกเลขที่บัญชี ธนาคาร และชื่อบัญชี'),
@@ -11,7 +11,7 @@ const passbookFormSchema = z.object({
   description: requiredText('กรุณากรอกเลขที่บัญชี ธนาคาร และชื่อบัญชี'),
 });
 
-const INITIAL_FORM: BkPassbookUpsertPayload = {
+const INITIAL_FORM: BkPassbookUpsertUpsertPayload = {
   account_number: '',
   bank_code: '',
   bank_name: '',
@@ -32,7 +32,7 @@ function useBkPassbookCrud() {
   return { data, loading, createItem, updateItem, deleteItem };
 }
 
-const usePassbookPageBase = createSetupEntityPageHook<BkPassbookRecord, BkPassbookUpsertPayload>({
+const usePassbookPageBase = createSetupEntityPageHook<BkPassbookRecord, BkPassbookUpsertUpsertPayload>({
   useEntityHook: useBkPassbookCrud,
   initialForm: INITIAL_FORM,
   idField: 'id',

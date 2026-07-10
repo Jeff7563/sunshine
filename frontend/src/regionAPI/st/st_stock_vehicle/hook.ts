@@ -50,9 +50,9 @@ export const useStStockVehicle = () => {
 
     return stockBalances.map(stock => {
       const pdMaster = masterVehiclesRaw.find(m => m.vehicle_id === stock.vehicle_id);
-      const brand = brands.find(b => b.id === pdMaster?.brand_id);
-      const model = models.find(m => m.id === pdMaster?.model_id);
-      const color = colors.find(c => c.id === pdMaster?.color_id);
+      const brand = brands.find(b => b.id === pdMaster?.pd_product_brand_id);
+      const model = models.find(m => m.id === pdMaster?.pd_product_model_id);
+      const color = colors.find(c => c.id === pdMaster?.pd_product_color_id);
       const warehouse = warehouses.find(w => w.id === stock.warehouse_id);
       const branch = branches.find(b => b.og_branch_code === warehouse?.branch_code);
       const legacy = legacyVehicles.find(l => l.chassis_no === stock.chassis_number);

@@ -4,7 +4,7 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { BkBankCompanyRecord, BkBankCompanyUpsertPayload } from './types';
+import type { BkBankCompanyRecord, BkBankCompanyUpsertUpsertPayload } from './types';
 
 interface BackendBkBankCompany {
   id?: number;
@@ -15,7 +15,7 @@ interface BackendBkBankCompany {
 }
 
 const toBkBankCompanyRecord = (item: BackendBkBankCompany): BkBankCompanyRecord => ({
-  id: item.id ?? 0,
+  bk_bank_company_id: item.id ?? 0,
   bank_company_code: item.bank_company_code ?? '',
   bank_company_name: item.bank_company_name ?? '',
   description: item.description ?? '',
@@ -44,7 +44,7 @@ export const BkBankCompanyAPI = {
   },
 
   createBkBankCompany: async (
-    payload: BkBankCompanyUpsertPayload
+    payload: BkBankCompanyUpsertUpsertPayload
   ): Promise<BkBankCompanyRecord> => {
     const res = await requestJson<ApiResponse<BackendBkBankCompany> | BackendBkBankCompany>(
       '/api/bk-bank-company',
@@ -62,7 +62,7 @@ export const BkBankCompanyAPI = {
 
   updateBkBankCompany: async (
     id: number,
-    payload: BkBankCompanyUpsertPayload
+    payload: BkBankCompanyUpsertUpsertPayload
   ): Promise<BkBankCompanyRecord> => {
     const res = await requestJson<ApiResponse<BackendBkBankCompany> | BackendBkBankCompany>(
       `/api/bk-bank-company/${id}`,

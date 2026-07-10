@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { pdProductSubTypesAPI } from './api';
-import type { PdProductSubTypesRecord, PdProductSubTypesUpsertPayload } from './types';
+import type { ProductSubTypeRecord, ProductSubTypeUpsertPayload } from './types';
 
 export const usePdProductSubTypes = () => {
-  const [data, setData] = useState<PdProductSubTypesRecord[]>([]);
+  const [data, setData] = useState<ProductSubTypeRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +23,7 @@ export const usePdProductSubTypes = () => {
     }
   };
 
-  const createSubType = async (payload: PdProductSubTypesUpsertPayload) => {
+  const createSubType = async (payload: ProductSubTypeUpsertPayload) => {
     setError(null);
     try {
       const result = await pdProductSubTypesAPI.createSubType(payload);
@@ -36,7 +36,7 @@ export const usePdProductSubTypes = () => {
     }
   };
 
-  const updateSubType = async (id: number, payload: PdProductSubTypesUpsertPayload) => {
+  const updateSubType = async (id: number, payload: ProductSubTypeUpsertPayload) => {
     setError(null);
     try {
       await pdProductSubTypesAPI.updateSubType(id, payload);

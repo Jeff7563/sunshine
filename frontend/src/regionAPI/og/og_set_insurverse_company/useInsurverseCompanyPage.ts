@@ -1,3 +1,4 @@
+import { OgSetInsurverseCompanyUpsertPayload } from '@/regionAPI/og/og_set_insurverse_company/types';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
@@ -5,7 +6,6 @@ import { insuranceCompanySchema, validateForm } from '@/utils/schemas';
 import { useInsurverseCompany } from './hook';
 import { INITIAL_FORM, SEARCH_FIELDS } from './constants';
 import type {
-  OgSetInsurverseCompanyFormData,
   OgSetInsurverseCompanyRecord,
 } from './types';
 import { useInsInsuranceTypes } from '@/regionAPI/ins/ins_insurance_types/hook';
@@ -39,7 +39,7 @@ export function useInsurverseCompanyPage() {
 
   const crud = useSetupCrud<
     OgSetInsurverseCompanyRecord,
-    OgSetInsurverseCompanyFormData
+    OgSetInsurverseCompanyUpsertPayload
   >({
     initialData: enrichedItems,
     initialForm: INITIAL_FORM,

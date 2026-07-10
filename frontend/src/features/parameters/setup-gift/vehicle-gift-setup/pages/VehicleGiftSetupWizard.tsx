@@ -162,16 +162,16 @@ const VehicleGiftSetupWizard: React.FC = () => {
                           </div>
                         ) : (
                           searchedFreebies.map((f) => {
-                          const isChecked = formData.freebie_ids.includes(f.freebie_id);
+                          const isChecked = formData.freebie_ids.includes(f.pr_freebie_id);
                           return (
                             <label
-                              key={f.freebie_id}
+                              key={f.pr_freebie_id}
                               className="flex items-center gap-2.5 px-3 py-2 rounded text-sm hover:bg-slate-50 cursor-pointer select-none"
                             >
                               <input
                                 type="checkbox"
                                 checked={isChecked}
-                                onChange={() => toggleGiftSelection(f.freebie_id)}
+                                onChange={() => toggleGiftSelection(f.pr_freebie_id)}
                                 className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
                               />
                               <span className={`font-medium ${isChecked ? "text-primary-600 font-semibold" : "text-gray-700"}`}>
@@ -203,7 +203,7 @@ const VehicleGiftSetupWizard: React.FC = () => {
                 <h3 className="text-xs font-bold text-gray-600 mb-3">รายการของแถมที่เลือก</h3>
                 <div className="flex flex-wrap gap-2">
                   {formData.freebie_ids.map((id) => {
-                    const gift = freebies.find((f) => f.freebie_id === id);
+                    const gift = freebies.find((f) => f.pr_freebie_id === id);
                     if (!gift) return null;
                     return (
                       <span

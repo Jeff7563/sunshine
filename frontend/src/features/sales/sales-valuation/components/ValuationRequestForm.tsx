@@ -43,7 +43,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
     const { data: customerRecords, refetch: fetchCustomers } = useCtmCustomers();
 
     const branches = useMemo(
-      () => branchItems.map((b) => ({ id: String(b.id), name: b.branch_name })),
+      () => branchItems.map((b) => ({ id: String(b.id), name: b.og_branch_name })),
       [branchItems],
     );
 
@@ -60,8 +60,8 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
       () =>
         (customerRecords || []).map((c) => ({
           id: String(c.id),
-          code: c.customerCode || String(c.id),
-          name: (c.fullName as string) || (c.firstName as string) || c.customerCode || '-',
+          code: c.customer_code || String(c.id),
+          name: (c.full_name as string) || (c.first_name as string) || c.customer_code || '-',
         })),
       [customerRecords],
     );

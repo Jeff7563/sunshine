@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { docSetDocumentPrefixAPI, generateDocNo } from './api';
-import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixPayload } from './types';
+import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from './types';
 
 export const fetchDocNoByPurpose = async (
   purpose: string,
@@ -35,12 +35,12 @@ export const useDocSetDocumentPrefixes = () => {
     }
   };
 
-  const createItem = async (payload: DocSetDocumentPrefixPayload) => {
+  const createItem = async (payload: DocSetDocumentPrefixUpsertPayload) => {
     await docSetDocumentPrefixAPI.create(payload);
     await fetchItems();
   };
 
-  const updateItem = async (id: number, payload: DocSetDocumentPrefixPayload) => {
+  const updateItem = async (id: number, payload: DocSetDocumentPrefixUpsertPayload) => {
     await docSetDocumentPrefixAPI.update(id, payload);
     await fetchItems();
   };

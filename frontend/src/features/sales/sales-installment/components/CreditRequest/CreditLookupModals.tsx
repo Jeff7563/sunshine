@@ -60,7 +60,7 @@ export const CreditLookupModals = ({
   }, [bookings]);
 
   const branchOptions = useMemo(
-    () => branches.map((b) => ({ code: String(b.id), name: b.branch_name })),
+    () => branches.map((b) => ({ code: String(b.id), name: b.og_branch_name })),
     [branches],
   );
 
@@ -76,8 +76,8 @@ export const CreditLookupModals = ({
   const customerOptions = useMemo(
     () =>
       (customers || []).map((c) => ({
-        code: c.customerCode || String(c.id),
-        name: (c.fullName as string) || (c.firstName as string) || c.customerCode || '-',
+        code: c.customer_code || String(c.id),
+        name: (c.full_name as string) || (c.first_name as string) || c.customer_code || '-',
       })),
     [customers],
   );

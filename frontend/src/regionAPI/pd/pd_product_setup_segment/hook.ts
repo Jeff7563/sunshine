@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { pdProductSegmentAPI } from './api';
-import type { PdProductSegmentRecord, PdProductSegmentUpsertPayload } from './types';
+import type { PdProductsegmentRecord, PdProductSegmentUpsertPayload } from './types';
 
 export const usePdProductSegment = () => {
-  const [data, setData] = useState<PdProductSegmentRecord[]>([]);
+  const [data, setData] = useState<PdProductsegmentRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

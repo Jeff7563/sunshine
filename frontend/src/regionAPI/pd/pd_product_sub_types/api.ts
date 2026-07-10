@@ -1,12 +1,12 @@
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductSubTypesRecord, PdProductSubTypesUpsertPayload } from './types';
+import type { ProductSubTypeRecord, ProductSubTypeUpsertPayload } from './types';
 
 const ENDPOINT = '/api/pd/pd_product_setup_sub_type/sub-types';
 
 export const pdProductSubTypesAPI = {
-  listSubTypes: async (): Promise<PdProductSubTypesRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord[]> | PdProductSubTypesRecord[]>(
+  listSubTypes: async (): Promise<ProductSubTypeRecord[]> => {
+    const res = await requestJson<PdApiResponse<ProductSubTypeRecord[]> | ProductSubTypeRecord[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch sub type',
@@ -14,8 +14,8 @@ export const pdProductSubTypesAPI = {
     return unwrapPdRows(res);
   },
 
-  createSubType: async (payload: PdProductSubTypesUpsertPayload): Promise<PdProductSubTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord> | PdProductSubTypesRecord>(
+  createSubType: async (payload: ProductSubTypeUpsertPayload): Promise<ProductSubTypeRecord> => {
+    const res = await requestJson<PdApiResponse<ProductSubTypeRecord> | ProductSubTypeRecord>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create sub type',
@@ -25,8 +25,8 @@ export const pdProductSubTypesAPI = {
     return row;
   },
 
-  updateSubType: async (id: number, payload: PdProductSubTypesUpsertPayload): Promise<PdProductSubTypesRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductSubTypesRecord> | PdProductSubTypesRecord>(
+  updateSubType: async (id: number, payload: ProductSubTypeUpsertPayload): Promise<ProductSubTypeRecord> => {
+    const res = await requestJson<PdApiResponse<ProductSubTypeRecord> | ProductSubTypeRecord>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update sub type',

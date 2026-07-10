@@ -2,11 +2,11 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type {
   RptFolderRecord,
-  RptFolderUpsertPayload,
+  UpsertFolderUpsertPayload,
   RptListQuery,
   RptTemplateRecord,
   RptTemplateSummary,
-  RptTemplateUpsertPayload,
+  UpsertTemplateUpsertPayload,
 } from './types';
 
 const FOLDER_ENDPOINT = '/api/rpt/folders';
@@ -20,7 +20,7 @@ export const rptFoldersAPI = {
     return unwrapRows(res);
   },
 
-  create: async (payload: RptFolderUpsertPayload): Promise<RptFolderRecord> => {
+  create: async (payload: UpsertFolderUpsertPayload): Promise<RptFolderRecord> => {
     const res = await requestJson<ApiResponse<RptFolderRecord>>(
       FOLDER_ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
@@ -31,7 +31,7 @@ export const rptFoldersAPI = {
     return row;
   },
 
-  update: async (id: number, payload: RptFolderUpsertPayload): Promise<RptFolderRecord> => {
+  update: async (id: number, payload: UpsertFolderUpsertPayload): Promise<RptFolderRecord> => {
     const res = await requestJson<ApiResponse<RptFolderRecord>>(
       `${FOLDER_ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
@@ -68,7 +68,7 @@ export const rptTemplatesAPI = {
     return unwrapRow(res) ?? null;
   },
 
-  create: async (payload: RptTemplateUpsertPayload): Promise<RptTemplateRecord> => {
+  create: async (payload: UpsertTemplateUpsertPayload): Promise<RptTemplateRecord> => {
     const res = await requestJson<ApiResponse<RptTemplateRecord>>(
       TEMPLATE_ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
@@ -79,7 +79,7 @@ export const rptTemplatesAPI = {
     return row;
   },
 
-  update: async (id: number, payload: RptTemplateUpsertPayload): Promise<RptTemplateRecord> => {
+  update: async (id: number, payload: UpsertTemplateUpsertPayload): Promise<RptTemplateRecord> => {
     const res = await requestJson<ApiResponse<RptTemplateRecord>>(
       `${TEMPLATE_ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },

@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react';
 import { docImageAPI } from './api';
-import type { CreateDocImagePayload, DocImageListQuery, DocImageRecord } from './types';
+import type { CreateDocImageUpsertPayload, DocImageListQuery, DocImageRecord } from './types';
 
 export const useDocImages = (initialQuery?: DocImageListQuery) => {
   const [data, setData] = useState<DocImageRecord[]>([]);
@@ -25,7 +25,7 @@ export const useDocImages = (initialQuery?: DocImageListQuery) => {
     }
   };
 
-  const createItem = async (payload: CreateDocImagePayload) => {
+  const createItem = async (payload: CreateDocImageUpsertPayload) => {
     setError(null);
     try {
       await docImageAPI.createImage(payload);

@@ -1,6 +1,6 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from './types';
+import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
 
 interface BackendItem {
   id: number;
@@ -15,7 +15,7 @@ const toRecord = (item: BackendItem): DocContractStatusTypeRecord => ({
   code: item.code,
   name: item.name,
   remark: item.remark || '',
-  is_active: item.is_active,
+  is_active: item.is_active ?? true,
 });
 
 export const docContractStatusTypeAPI = {
@@ -28,7 +28,7 @@ export const docContractStatusTypeAPI = {
     return unwrapRows(res).map(toRecord);
   },
 
-  create: async (payload: DocContractStatusTypeUpsertPayload): Promise<DocContractStatusTypeRecord> => {
+  create: async (payload: DocContractStatusTypeUpsertUpsertPayload): Promise<DocContractStatusTypeRecord> => {
     const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
       '/api/doc/contract-status-types',
       { method: 'POST', body: JSON.stringify(payload) },
@@ -39,7 +39,7 @@ export const docContractStatusTypeAPI = {
     return toRecord(row);
   },
 
-  update: async (id: number, payload: DocContractStatusTypeUpsertPayload): Promise<DocContractStatusTypeRecord> => {
+  update: async (id: number, payload: DocContractStatusTypeUpsertUpsertPayload): Promise<DocContractStatusTypeRecord> => {
     const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
       `/api/doc/contract-status-types/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },

@@ -4,13 +4,13 @@
 
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdVehicleSourceRecord, PdVehicleSourceUpsertPayload } from './types';
+import type { PdVehicleSourceItemRecord, PdVehicleSourceUpsertPayload } from './types';
 
 const BASE = '/api/pd/pd_product_vehicle_source/sources';
 
 export const pdVehicleSourceAPI = {
-  list: async (): Promise<PdVehicleSourceRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdVehicleSourceRecord[]> | PdVehicleSourceRecord[]>(
+  list: async (): Promise<PdVehicleSourceItemRecord[]> => {
+    const res = await requestJson<PdApiResponse<PdVehicleSourceItemRecord[]> | PdVehicleSourceItemRecord[]>(
       BASE,
       { method: 'GET' },
       'Failed to fetch vehicle sources'
@@ -18,8 +18,8 @@ export const pdVehicleSourceAPI = {
     return unwrapPdRows(res);
   },
 
-  create: async (payload: PdVehicleSourceUpsertPayload): Promise<PdVehicleSourceRecord> => {
-    const res = await requestJson<PdApiResponse<PdVehicleSourceRecord> | PdVehicleSourceRecord>(
+  create: async (payload: PdVehicleSourceUpsertPayload): Promise<PdVehicleSourceItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdVehicleSourceItemRecord> | PdVehicleSourceItemRecord>(
       BASE,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create vehicle source'
@@ -29,8 +29,8 @@ export const pdVehicleSourceAPI = {
     return row;
   },
 
-  update: async (id: number, payload: PdVehicleSourceUpsertPayload): Promise<PdVehicleSourceRecord> => {
-    const res = await requestJson<PdApiResponse<PdVehicleSourceRecord> | PdVehicleSourceRecord>(
+  update: async (id: number, payload: PdVehicleSourceUpsertPayload): Promise<PdVehicleSourceItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdVehicleSourceItemRecord> | PdVehicleSourceItemRecord>(
       `${BASE}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update vehicle source'

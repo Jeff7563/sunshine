@@ -67,7 +67,7 @@ export const useProductTypeVehiclePage = createSetupEntityPageHook<
     group_code: item.group_code,
     group_name: item.group_name,
     group_remark: item.group_remark ?? '',
-    is_active: item.is_active ?? item.isActive !== false,
+    is_active: item.is_active ?? item.is_active !== false,
   }),
   toItem: (form, id) => ({
     id,

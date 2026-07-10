@@ -217,8 +217,8 @@ const TransferReceivingFormContainer = () => {
       return false;
     }
 
-    const fromBranchName = branches.find(b => b.id === formData.dispatch_branch_id || (b as { branch_id?: number }).branch_id === formData.dispatch_branch_id)?.branch_name || '-';
-    const toBranchName = branches.find(b => b.id === formData.receiving_branch_id || (b as { branch_id?: number }).branch_id === formData.receiving_branch_id)?.branch_name || '-';
+    const fromBranchName = branches.find(b => b.id === formData.dispatch_branch_id || (b as { branch_id?: number }).branch_id === formData.dispatch_branch_id)?.og_branch_name || '-';
+    const toBranchName = branches.find(b => b.id === formData.receiving_branch_id || (b as { branch_id?: number }).branch_id === formData.receiving_branch_id)?.og_branch_name || '-';
     const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
 
     return {

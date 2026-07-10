@@ -58,7 +58,7 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
             {/* Avatar stack */}
             <div className="flex -space-x-2">
                 {showUsers.map((u) => {
-                    const cfg = STATUS_CONFIG[u.status];
+                    const cfg = STATUS_CONFIG[u.status as UserStatus] ?? STATUS_CONFIG.viewing;
                     return (
                         <div key={u.id} className="relative group cursor-pointer transition-transform hover:scale-110 hover:z-20">
                             <div

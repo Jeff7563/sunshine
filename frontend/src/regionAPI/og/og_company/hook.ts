@@ -4,7 +4,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ogCompanyAPI } from './api';
-import type { OgCompanyRecord, OgCompanyUpsertPayload } from './types';
+import type { OgCompanyRecord, OgCompanyUpsertUpsertPayload } from './types';
 
 export const useOgCompany = () => {
 	const [data, setData] = useState<OgCompanyRecord[]>([]);
@@ -28,21 +28,21 @@ export const useOgCompany = () => {
 		fetchData();
 	}, [fetchData]);
 
-	const createOgCompany = async (payload: OgCompanyUpsertPayload) => {
+	const createOgCompany = async (payload: OgCompanyUpsertUpsertPayload) => {
 		const created = await ogCompanyAPI.create(payload);
 		setData((prev) => [...prev, created]);
 		return created;
 	};
 
-	const updateOgCompany = async (id: number, payload: OgCompanyUpsertPayload) => {
+	const updateOgCompany = async (id: number, payload: OgCompanyUpsertUpsertPayload) => {
 		const updated = await ogCompanyAPI.update(id, payload);
-		setData((prev) => prev.map((item) => (item.id === id ? updated : item)));
+		setData((prev) => prev.map((item) => (item.company_os_id === id ? updated : item)));
 		return updated;
 	};
 
 	const deleteOgCompany = async (id: number) => {
 		await ogCompanyAPI.delete(id);
-		setData((prev) => prev.filter((item) => item.id !== id));
+		setData((prev) => prev.filter((item) => item.company_os_id !== id));
 	};
 
 	return {

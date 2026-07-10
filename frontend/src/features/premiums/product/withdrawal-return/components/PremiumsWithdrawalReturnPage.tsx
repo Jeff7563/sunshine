@@ -348,8 +348,8 @@ const PremiumsWithdrawalReturnPage = () => {
                     { key: 'location', label: 'จังหวัด', width: '30%' },
                 ]}
                 data={(apiBranches || []).map(b => ({
-                    code: b.branch_code || '-',
-                    name: b.branch_name || '-',
+                    code: b.og_branch_code || '-',
+                    name: b.og_branch_name || '-',
                     location: '-',
                 }))}
                 onSelect={row => {

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
 import { useStWarehouses } from './hook';
-import type { StWarehouseRecord, StWarehouseUpsertPayload } from './types';
+import type { WarehouseRecord, WarehouseUpsertPayload } from './types';
 
 export interface WarehouseFormState {
   og_branch_id: number | null;
@@ -32,12 +32,12 @@ const warehouseFormSchema = z.object({
   warehouse_name: requiredText('กรุณาระบุรหัสคลังและชื่อคลังสินค้า'),
 });
 
-function toPayload(form: WarehouseFormState): StWarehouseUpsertPayload {
+function toPayload(form: WarehouseFormState): WarehouseUpsertPayload {
   return {
     warehouse_code: form.warehouse_code.trim(),
     warehouse_name: form.warehouse_name.trim(),
     main_warehouse_id: 0,
-    og_branch_id: form.og_branch_id,
+    og_branch_id: form.og_branch_id ?? undefined,
     branch_code: form.branch_code,
     branch_name: form.branch_name,
     location_text: form.location_text.trim(),
@@ -49,13 +49,13 @@ function toPayload(form: WarehouseFormState): StWarehouseUpsertPayload {
 export function useWarehousePage(initialForm: WarehouseFormState = EMPTY_WAREHOUSE_FORM) {
   const { data, loading, createData, updateData, deleteData } = useStWarehouses();
 
-  const crud = useSetupCrud<StWarehouseRecord, WarehouseFormState>({
+  const crud = useSetupCrud<WarehouseRecord, WarehouseFormState>({
     initialData: data,
     initialForm,
     idField: 'id',
     searchFields: ['warehouse_code', 'warehouse_name', 'branch_name'],
     toFormData: (item) => ({
-      og_branch_id: item.og_branch_id,
+      og_branch_id: item.og_branch_id ?? null,
       branch_code: item.branch_code,
       branch_name: item.branch_name,
       warehouse_code: item.warehouse_code,
@@ -64,22 +64,23 @@ export function useWarehousePage(initialForm: WarehouseFormState = EMPTY_WAREHOU
       warehouse_type: item.warehouse_type || '',
       is_active: item.is_active ?? true,
     }),
-    toItem: (form, id): StWarehouseRecord => {
+    toItem: (form, id): WarehouseRecord => {
       const payload = toPayload(form);
       return {
         id,
+        st_warehouses_id: id,
         warehouse_code: payload.warehouse_code,
         warehouse_name: payload.warehouse_name,
         main_warehouse_id: 0,
-        og_branch_id: payload.og_branch_id ?? null,
+        og_branch_id: payload.og_branch_id ?? undefined,
         branch_code: payload.branch_code,
         branch_name: payload.branch_name,
         location_text: payload.location_text,
         warehouse_type: payload.warehouse_type ?? '',
         is_active: payload.is_active ?? true,
-        company_os_id: null,
-        created_by: null,
-        updated_by: null,
+        company_os_id: undefined,
+        created_by: undefined,
+        updated_by: undefined,
       };
     },
     validate: (form) => getFirstValidationError(warehouseFormSchema, form),

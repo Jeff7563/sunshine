@@ -4,10 +4,10 @@
 
 import { useEffect, useState } from 'react';
 import { pdVehicleSourceAPI } from './api';
-import type { PdVehicleSourceRecord, PdVehicleSourceUpsertPayload } from './types';
+import type { PdVehicleSourceItemRecord, PdVehicleSourceUpsertPayload } from './types';
 
 export const usePdVehicleSource = () => {
-  const [data, setData] = useState<PdVehicleSourceRecord[]>([]);
+  const [data, setData] = useState<PdVehicleSourceItemRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

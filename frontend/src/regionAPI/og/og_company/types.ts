@@ -1,24 +1,39 @@
-// RegionAPI: Type definitions
-// File: og\og_company\types.ts
-// Purpose: Define request/response contracts and frontend data models for og_company (Setup Company Profile).
-
 export interface OgCompanyRecord {
-	id?: number;
-	prefix_id?: number;
-	company_name: string;
-	address_line: string;
-	phone_number: string;
-	tax_id: string;
-	email: string;
-	is_active: boolean;
+  id?: number;
+  company_os_id?: number;
+  prefix_id?: number;
+  company_os_name: string;
+  address_line?: string;
+  phone_number?: string;
+  tax_id?: string;
+  email?: string;
+  is_active?: boolean;
 }
 
-export interface OgCompanyUpsertPayload {
-	prefix_id?: number;
-	company_name: string;
-	address_line: string;
-	phone_number: string;
-	tax_id: string;
-	email: string;
-	is_active: boolean;
+export type OgCompany = OgCompanyRecord;
+
+export interface OgCompanyUpsertUpsertPayload {
+  company_name?: any; // auto-injected
+  prefix_id?: number;
+  company_os_name: string;
+  address_line?: string;
+  phone_number: string;
+  tax_id?: string;
+  email: string;
+  is_active?: boolean;
 }
+
+export type OgCompanyUpsertRequest = OgCompanyUpsertUpsertPayload;
+
+export interface OgCompanyResponse {
+  company_os_id?: number;
+  prefix_id?: number;
+  company_os_name: string;
+  address_line: string;
+  phone_number: string;
+  tax_id: string;
+  email: string;
+  is_active: boolean;
+}
+
+

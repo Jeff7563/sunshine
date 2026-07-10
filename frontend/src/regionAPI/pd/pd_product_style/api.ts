@@ -1,12 +1,12 @@
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductStyleRecord, PdProductStyleUpsertPayload } from './types';
+import type { PdProductStyleItemRecord, ProductStyleUpsertPayload } from './types';
 
 const ENDPOINT = '/api/pd-product-styles';
 
 export const pdProductStyleAPI = {
-  listStyles: async (): Promise<PdProductStyleRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdProductStyleRecord[]> | PdProductStyleRecord[]>(
+  listStyles: async (): Promise<PdProductStyleItemRecord[]> => {
+    const res = await requestJson<PdApiResponse<PdProductStyleItemRecord[]> | PdProductStyleItemRecord[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch style',
@@ -14,8 +14,8 @@ export const pdProductStyleAPI = {
     return unwrapPdRows(res);
   },
 
-  createStyle: async (payload: PdProductStyleUpsertPayload): Promise<PdProductStyleRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductStyleRecord> | PdProductStyleRecord>(
+  createStyle: async (payload: ProductStyleUpsertPayload): Promise<PdProductStyleItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductStyleItemRecord> | PdProductStyleItemRecord>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create style',
@@ -25,8 +25,8 @@ export const pdProductStyleAPI = {
     return row;
   },
 
-  updateStyle: async (id: number, payload: PdProductStyleUpsertPayload): Promise<PdProductStyleRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductStyleRecord> | PdProductStyleRecord>(
+  updateStyle: async (id: number, payload: ProductStyleUpsertPayload): Promise<PdProductStyleItemRecord> => {
+    const res = await requestJson<PdApiResponse<PdProductStyleItemRecord> | PdProductStyleItemRecord>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update style',
