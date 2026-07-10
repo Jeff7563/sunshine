@@ -1,8 +1,17 @@
+import { useMemo } from "react";
 import DatePicker from "@/components/forms/DatePicker";
-import { FormField as Field } from "@/components";
+import { FormField as Field, Button } from "@/components";
 import { LookupField } from "../../../../../stock/components";
-import { InputField } from "@/components/forms";
-import { TbUser, TbCar } from "react-icons/tb";
+import { InputField, LookupInput, SelectField } from "@/components/forms";
+import { useVatConfig } from "@/regionAPI/vat";
+
+type CustomerLookupRow = {
+  customerCode: string;
+  customerName: string;
+  prefix?: string;
+  firstName?: string;
+  lastName?: string;
+};
 
 export const CustomerTab = ({
   formData,
@@ -10,6 +19,7 @@ export const CustomerTab = ({
   activeBranches,
   setModal,
   hasCustomer,
+  customerLookupData,
   setCustomerDetailOpen,
   setChassisDetailOpen,
   navigate,
@@ -30,28 +40,66 @@ export const CustomerTab = ({
   setCashPaymentOpen: _setCashPaymentOpen,
   onNewCustomerClick,
 }: any) => {
-  return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-      {/* Col 1: ข้อมูลเอกสาร */}
-      <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2">
-          ข้อมูลเอกสาร
-        </h4>
+  const { data: vatConfigs } = useVatConfig();
+  const activeVatRates = useMemo(
+    () =>
+      (vatConfigs ?? [])
+        .filter((v) => v.is_active)
+        .map((v) => v.rate)
+        .sort((a, b) => a - b),
+    [vatConfigs],
+  );
+  const hasVatRateOptions = activeVatRates.length > 0;
+  const vatRateOptions = useMemo(
+    () =>
+      activeVatRates.map((rate) => ({
+        value: String(rate),
+        label: `${rate}%`,
+      })),
+    [activeVatRates],
+  );
+  const currentVatRate = Number(formData.vatRate ?? 7);
+  const selectedVatRate = hasVatRateOptions
+    ? activeVatRates.includes(currentVatRate)
+      ? currentVatRate
+      : activeVatRates[0]
+    : undefined;
 
+  const customerId =
+    (formData as { customerId?: string; customer_id?: string }).customerId ??
+    (formData as { customerId?: string; customer_id?: string }).customer_id ??
+    "";
+
+  const handleCustomerSelect = (row: CustomerLookupRow) => {
+    setField("customerId", row.customerCode);
+    setField("customerCode", row.customerCode);
+    setField("customerName", row.customerName ?? "");
+    setField("prefix", row.prefix ?? "");
+    setField("firstName", row.firstName ?? "");
+    setField("lastName", row.lastName ?? "");
+  };
+
+  const customerFullName = hasCustomer
+    ? formData.customerName ||
+      [formData.prefix, formData.firstName, formData.lastName]
+        .filter(Boolean)
+        .join(" ")
+        .trim()
+    : "";
+
+  return (
+    <div className="grid grid-cols-1 xl:grid-cols-[1fr_1fr_260px] gap-6 pb-6 border-b border-gray-200">
+      {/* ส่วนที่ 1 — ข้อมูลเอกสาร */}
+      <div className="space-y-4 min-w-0 xl:border-r xl:pr-6 xl:border-gray-100">
         <Field label="ทำสัญญาขายที่สาขา">
           <LookupField
             value={
-              activeBranches.find((b: any) => b.id === formData.branch_id)
-                ?.branch_name ?? ""
+              activeBranches.find(
+                (b: { id: number }) => b.id === formData.branch_id,
+              )?.branch_name ?? ""
             }
             placeholder="เลือกสาขา"
             onClick={() => setModal("branch", true)}
-          />
-        </Field>
-        <Field label="วันทำสัญญา" required>
-          <DatePicker
-            value={formData.contractDate ?? ""}
-            onChange={(val) => setField("contractDate", val)}
           />
         </Field>
         <Field label="เลขที่ใบจอง">
@@ -61,22 +109,24 @@ export const CustomerTab = ({
             onClick={() => setModal("booking", true)}
           />
         </Field>
-        <Field label="เลขที่สัญญา">
-          <InputField
-            hideLabel
-            type="text"
-            value={formData.saleDocumentNo ?? ""}
-            disabled
-            placeholder="18SC-225589896"
-          />
-        </Field>
-        <Field label="เลขที่ใบอนุมัติ">
-          <InputField
-            hideLabel
-            value={formData.creditApprovalNo ?? ""}
-            onChange={(e) => setField("creditApprovalNo", e.target.value)}
-          />
-        </Field>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Field label="เลขที่สัญญา">
+            <InputField
+              hideLabel
+              type="text"
+              value={formData.saleDocumentNo ?? ""}
+              disabled
+              placeholder="18SC-225589896"
+            />
+          </Field>
+          <Field label="เลขที่ใบอนุมัติ">
+            <InputField
+              hideLabel
+              value={formData.creditApprovalNo ?? ""}
+              onChange={(e) => setField("creditApprovalNo", e.target.value)}
+            />
+          </Field>
+        </div>
         <Field label="เลขที่ใบเสนอราคา">
           <LookupField
             value={formData.quotationNo ?? ""}
@@ -86,82 +136,76 @@ export const CustomerTab = ({
         </Field>
       </div>
 
-      {/* Col 2: ข้อมูลลูกค้า */}
-      <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2">
-          ข้อมูลลูกค้า
-        </h4>
+      {/* ส่วนที่ 2 — ลูกค้า + สินค้า */}
+      <div className="space-y-4 min-w-0 xl:border-r xl:pr-6 xl:border-gray-100 pt-4 xl:pt-0 border-t xl:border-t-0 border-gray-100">
+        <Field label="วันทำสัญญา" required>
+          <DatePicker
+            value={formData.contractDate ?? ""}
+            onChange={(val) => setField("contractDate", val)}
+          />
+        </Field>
+        <div className="w-full">
+          <div className="flex gap-2 items-stretch w-full">
+            <div className="flex-1">
+              <LookupInput<CustomerLookupRow>
+                label="รหัสลูกค้า"
+                placeholder="เลือกลูกค้า"
+                value={customerId}
+                displayValue={customerId}
+                onSelect={handleCustomerSelect}
+                lookupColumns={[
+                  { key: "customerCode", label: "รหัสลูกค้า", width: "30%" },
+                  {
+                    key: "customerName",
+                    label: "ชื่อ-สกุลลูกค้า",
+                    width: "70%",
+                  },
+                ]}
+                lookupData={customerLookupData ?? []}
+                lookupTitle="เลือกลูกค้า"
+                selectOnRowClick
+              />
+            </div>
 
-        <Field
-          label="รหัสลูกค้า"
-          labelRight={
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
+              className="self-end h-[42px] px-6 whitespace-nowrap shrink-0"
               onClick={
                 onNewCustomerClick ||
                 (() => navigate("/parameters/setup-sell/customer-profile"))
               }
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-green-200 bg-green-50 text-green-600 text-[10px] font-semibold hover:bg-green-100 transition-colors"
             >
-              <TbUser className="w-3 h-3" />
-              จัดการข้อมูลลูกค้า
-            </button>
-          }
-        >
-          <LookupField
-            value={
-              (formData as any).customerId ??
-              (formData as any).customer_id ??
-              ""
-            }
-            placeholder="เลือกลูกค้า"
-            onClick={() => setModal("customer", true)}
-          />
-        </Field>
-        <div className="flex items-center gap-2">
-          <Field label="คำนำหน้า">
-            <InputField
-              hideLabel
-              type="text"
-              value={formData.prefix ?? ""}
-              disabled
-              placeholder={hasCustomer ? "" : "เลือกรหัสลูกค้าก่อน"}
-            />
-          </Field>
-          <Field label="ชื่อจริง" required>
-            <InputField
-              hideLabel
-              type="text"
-              disabled
-              placeholder={hasCustomer ? "" : "เลือกรหัสลูกค้าก่อน"}
-              value={hasCustomer ? (formData.firstName ?? "") : ""}
-            />
-          </Field>
-          <Field label="นามสกุล" required>
-            <InputField
-              hideLabel
-              type="text"
-              disabled
-              placeholder={hasCustomer ? "" : "เลือกรหัสลูกค้าก่อน"}
-              value={hasCustomer ? (formData.lastName ?? "") : ""}
-            />
+              บันทึกลูกค้าใหม่
+            </Button>
+          </div>
+        </div>
+
+        <div className="w-full">
+          <Field label="คำนำหน้าชื่อ-นามสกุล">
+            <div className="flex gap-2 items-stretch w-full mt-1">
+              <div className="flex-1">
+                <InputField
+                  hideLabel
+                  type="text"
+                  value={customerFullName}
+                  disabled
+                  placeholder={hasCustomer ? "" : "เลือกรหัสลูกค้าก่อน"}
+                  className="w-full h-full"
+                />
+              </div>
+
+              <Button
+                variant="primary"
+                size="sm"
+                className="h-[42px] px-6 whitespace-nowrap shrink-0"
+                onClick={() => setCustomerDetailOpen(true)}
+              >
+                รายละเอียดลูกค้า
+              </Button>
+            </div>
           </Field>
         </div>
-        <button
-          type="button"
-          onClick={() => setCustomerDetailOpen(true)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-600 text-[10px] font-semibold hover:bg-indigo-100 transition-colors"
-        >
-          <TbUser className="w-3 h-3" />
-          รายละเอียดลูกค้า
-        </button>
-      </div>
-
-      {/* Col 3: ข้อมูลสินค้า + ตัวเลือกการขาย */}
-      <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2">
-          ข้อมูลสินค้า
-        </h4>
 
         <Field label="เลขตัวถัง">
           <LookupField
@@ -170,54 +214,63 @@ export const CustomerTab = ({
             onClick={() => setModal("chassis", true)}
           />
         </Field>
-        <Field
-          label="ทะเบียน"
-          labelRight={
-            <button
-              type="button"
-              onClick={() => setChassisDetailOpen(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary-200 bg-primary-50 text-primary-600 text-[10px] font-semibold hover:bg-primary-100 transition-colors"
-            >
-              <TbCar className="w-3 h-3" />
-              รายละเอียดตัวถัง
-            </button>
-          }
-        >
-          <InputField
-            hideLabel
-            type="text"
-            value={(formData as any).licensePlate ?? ""}
-            disabled
-            placeholder="ดึงจากเลขตัวถัง"
-          />
-        </Field>
-        <Field label="อัตราภาษี (%)">
-          <InputField
-            hideLabel
-            type="text"
-            value={formData.vatRate ?? 7}
-            onChange={(e) =>
-              setField(
-                "vatRate",
-                Number(String(e.target.value).replace(/[^0-9.]/g, "")),
-              )
-            }
-          />
-        </Field>
-        <Field label="รหัสสินค้า">
-          <InputField
-            hideLabel
-            value={formData.productCode ?? ""}
-            onChange={(e) => setField("productCode", e.target.value)}
-          />
-        </Field>
 
-        <h4 className="text-sm font-bold text-gray-700 border-b pb-2 pt-2">
-          ตัวเลือกการขาย
-        </h4>
+        <div className="flex items-end gap-3">
+          <div className="flex-1">
+            <Field label="ทะเบียน">
+              <InputField
+                hideLabel
+                type="text"
+                value={
+                  (formData as { licensePlate?: string }).licensePlate ?? ""
+                }
+                disabled
+                placeholder="ดึงจากเลขตัวถัง"
+              />
+            </Field>
+          </div>
 
+          <Button
+            variant="primary"
+            size="sm"
+            className="h-[42px] px-6 whitespace-nowrap shrink-0"
+            onClick={() => setChassisDetailOpen(true)}
+          >
+            รายละเอียดตัวถัง
+          </Button>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Field label="อัตราภาษี (%)">
+            {hasVatRateOptions ? (
+              <SelectField
+                hideLabel
+                value={String(selectedVatRate)}
+                onChange={(e) => setField("vatRate", Number(e.target.value))}
+                options={vatRateOptions}
+              />
+            ) : (
+              <InputField
+                hideLabel
+                disabled
+                value=""
+                placeholder="ไม่มีข้อมูล"
+              />
+            )}
+          </Field>
+          <Field label="รหัสสินค้า">
+            <InputField
+              hideLabel
+              value={formData.productCode ?? ""}
+              onChange={(e) => setField("productCode", e.target.value)}
+            />
+          </Field>
+        </div>
+      </div>
+
+      {/* ส่วนที่ 3 — ตัวเลือกการขาย */}
+      <div className="space-y-4 min-w-0 pt-4 xl:pt-0 border-t xl:border-t-0 border-gray-100">
         <Field label="ประเภทการขาย">
-          <div className="flex items-center gap-6 h-[42px]">
+          <div className="flex flex-col gap-3">
             {["cash", "credit"].map((v) => (
               <label
                 key={v}
@@ -237,7 +290,7 @@ export const CustomerTab = ({
           </div>
         </Field>
         <Field label="รูปแบบการป้อนจำนวนเงิน">
-          <div className="flex items-center gap-6 h-[42px]">
+          <div className="flex flex-col gap-3">
             {["include", "exclude"].map((v) => (
               <label
                 key={v}
