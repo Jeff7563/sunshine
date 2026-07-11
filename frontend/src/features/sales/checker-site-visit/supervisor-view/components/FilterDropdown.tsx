@@ -15,19 +15,26 @@ export function FilterDropdown<T extends string>({
 }: FilterDropdownProps<T>) {
   return (
     <div className="relative inline-flex items-center">
-      {icon && <span className="absolute left-2.5 text-gray-400 pointer-events-none">{icon}</span>}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
-        className={`appearance-none text-xs font-normal text-gray-700 bg-white border border-gray-200 rounded-xl
-                    pr-7 py-2 outline-none hover:border-gray-300 focus:border-primary-400 focus:ring-2
-                    focus:ring-primary-500/10 transition-all cursor-pointer ${icon ? 'pl-7' : 'pl-3'}`}
+      <div
+        className={`inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white py-2 pr-8 transition-all
+                    hover:border-gray-300 focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500/10
+                    ${icon ? 'pl-2.5' : 'pl-3'}`}
       >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-      <TbChevronDown size={12} className="absolute right-2 text-gray-400 pointer-events-none" />
+        {icon ? <span className="shrink-0 text-gray-400">{icon}</span> : null}
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value as T)}
+          className="appearance-none cursor-pointer border-0 bg-transparent p-0 text-xs font-normal text-gray-700 outline-none focus:ring-0"
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+      </div>
+      <TbChevronDown
+        size={12}
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400"
+      />
     </div>
   );
 }

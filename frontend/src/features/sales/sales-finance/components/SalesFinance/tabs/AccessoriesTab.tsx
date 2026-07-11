@@ -35,7 +35,7 @@ export const AccessoriesTab = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="pb-6 mb-6 border-b border-gray-200">
       <SharedAccessoriesForm
         accessories={accessories}
         setField={setField}

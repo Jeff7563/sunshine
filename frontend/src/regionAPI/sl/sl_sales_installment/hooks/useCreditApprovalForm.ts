@@ -26,7 +26,7 @@ export const useCreditApprovalForm = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabKey>('list');
   const [filters, setFilters] = useState<CreditApprovalFilters>(emptyFilters);
-  const [statusFilter, setStatusFilter] = useState<CreditStatus | ''>('WLP');
+  const [statusFilter, setStatusFilter] = useState<CreditStatus | ''>('');
   const [allRows, setAllRows] = useState<CreditRequestRow[]>([]);
   const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentCreditRequestFormData>(

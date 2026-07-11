@@ -76,7 +76,7 @@ const PricingDetailModal = ({ isOpen, onClose, formData }: any) => {
 
 export const OrderLookupModals = ({
   modals, setModal, formData, setField,
-  branchLookupData, customerLookupData, bookingLookupData, quotationLookupData,
+  branchLookupData, bookingLookupData, quotationLookupData,
   chassisLookupData, paymentMethodLookupData, salespersonLookupData,
   salesActivityLookupData, referrerLookupData, prefixLookupData: _prefixLookupData,
   customerDetailOpen, setCustomerDetailOpen,
@@ -96,21 +96,6 @@ export const OrderLookupModals = ({
         data={branchLookupData}
         columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
         onSelect={(row) => { setField('branch_id', row.id); close('branch'); }}
-      />
-
-      <LookupModal
-        open={modals.customer}
-        onClose={() => close('customer')}
-        title="เลือกลูกค้า"
-        data={customerLookupData}
-        columns={[{ key: 'customerCode', label: 'รหัสลูกค้า' }, { key: 'customerName', label: 'ชื่อ-สกุลลูกค้า' }]}
-        onSelect={(row) => { 
-          setField('customerId', row.customerCode);
-          setField('customer_id', row.customerCode);
-          setField('customerName', row.customerName);
-          setField('firstName', row.customerName);
-          close('customer'); 
-        }}
       />
 
       <LookupModal

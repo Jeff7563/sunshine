@@ -20,6 +20,7 @@ export interface CtmCustomerRecord {
   gps: any;
   created_at: string;
   updated_at: string;
+  phone: string;
 }
 
 export type CtmCustomer = CtmCustomerRecord;
