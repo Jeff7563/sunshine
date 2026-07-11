@@ -10,11 +10,15 @@ import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/sl_sa
 import type { useCreditApprovalForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditApprovalForm';
 
 type ApprovalForm = ReturnType<typeof useCreditApprovalForm>;
+import type { useCreditApprovalForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditApprovalForm';
+
+type ApprovalForm = ReturnType<typeof useCreditApprovalForm>;
 
 interface CreditApprovalDetailsProps {
   activeTab: TabKey;
   formData: SalesInstallmentCreditRequestFormData;
   setFormData: React.Dispatch<React.SetStateAction<SalesInstallmentCreditRequestFormData>>;
+  approvalForm: ApprovalForm;
   approvalForm: ApprovalForm;
   listRows: CreditRequestRow[];
   selectedRowId: number | null;
@@ -27,6 +31,7 @@ export const CreditApprovalDetails = ({
   activeTab,
   formData,
   setFormData,
+  approvalForm,
   approvalForm,
   listRows,
   selectedRowId,
@@ -43,6 +48,8 @@ export const CreditApprovalDetails = ({
   switch (activeTab) {
     case 'list':
       return (
+        <CreditApprovalListSection
+          form={approvalForm}
         <CreditApprovalListSection
           form={approvalForm}
           rows={listRows}

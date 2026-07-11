@@ -99,6 +99,21 @@ export const OrderLookupModals = ({
       />
 
       <LookupModal
+        open={modals.customer}
+        onClose={() => close('customer')}
+        title="เลือกลูกค้า"
+        data={customerLookupData}
+        columns={[{ key: 'customerCode', label: 'รหัสลูกค้า' }, { key: 'customerName', label: 'ชื่อ-สกุลลูกค้า' }]}
+        onSelect={(row) => { 
+          setField('customerId', row.customerCode);
+          setField('customer_id', row.customerCode);
+          setField('customerName', row.customerName);
+          setField('firstName', row.customerName);
+          close('customer'); 
+        }}
+      />
+
+      <LookupModal
         open={modals.booking}
         onClose={() => close('booking')}
         title="เลือกใบจอง"

@@ -46,17 +46,22 @@ export const VehicleTab = ({ formData, set, accessoryTotal, setModal }: VehicleT
       </Field>
       <Field label="ชำระเงินดาวน์แล้ว">
         <input type="text" value={numDisplay(formData.down_payment)} placeholder="0.00" onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
+        <input type="text" value={numDisplay(formData.down_payment)} placeholder="0.00" onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
       <Field label="รับชำระเงินแล้วทั้งหมด">
+        <input type="text" value={numDisplay(formData.down_payment)} placeholder="0.00" onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
         <input type="text" value={numDisplay(formData.down_payment)} placeholder="0.00" onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
       <Field label="ค่าคอมบุคคลนอก">
         <input type="text" value={numDisplay(formData.external_referrer_commission)} placeholder="0.00" onChange={(e) => set({ external_referrer_commission: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
+        <input type="text" value={numDisplay(formData.external_referrer_commission)} placeholder="0.00" onChange={(e) => set({ external_referrer_commission: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
       <Field label="ค่าของแถม">
         <input type="text" value={numDisplay(accessoryTotal)} readOnly className={readOnlyCls} />
+        <input type="text" value={numDisplay(accessoryTotal)} readOnly className={readOnlyCls} />
       </Field>
       <Field label="ค่าใช้จ่ายอื่นๆ">
+        <input type="text" value={numDisplay(formData.other_expenses)} placeholder="0.00" onChange={(e) => set({ other_expenses: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
         <input type="text" value={numDisplay(formData.other_expenses)} placeholder="0.00" onChange={(e) => set({ other_expenses: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
       </Field>
       <Field label="หมายเหตุ" className="md:col-span-2 lg:col-span-3">
