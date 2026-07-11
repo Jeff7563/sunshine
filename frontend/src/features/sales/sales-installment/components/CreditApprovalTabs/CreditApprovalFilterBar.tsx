@@ -1,8 +1,9 @@
-import { TbSearch } from 'react-icons/tb';
+import { TbBell } from 'react-icons/tb';
 import { FormField as Field } from '@/components';
 import { LookupField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
-import type { CreditApprovalFilters } from '@/regionAPI/sl/sl_sales_installment/types';
+import { CreditApprovalStatusPanel } from './CreditApprovalStatusPanel';
+import type { CreditApprovalFilters, CreditStatus } from '@/regionAPI/sl/sl_sales_installment/types';
 
 interface CreditApprovalFilterBarProps {
   filters: CreditApprovalFilters;
@@ -10,6 +11,9 @@ interface CreditApprovalFilterBarProps {
   onSearch: () => void;
   searching?: boolean;
   onOpenModal: (key: 'branch' | 'customer' | 'creditRequest') => void;
+  statusFilter: CreditStatus | '';
+  onStatusFilterChange: (value: CreditStatus | '') => void;
+  selectionHint?: string;
 }
 
 export const CreditApprovalFilterBar = ({
@@ -18,56 +22,90 @@ export const CreditApprovalFilterBar = ({
   onSearch,
   searching,
   onOpenModal,
+  statusFilter,
+  onStatusFilterChange,
+  selectionHint,
 }: CreditApprovalFilterBarProps) => (
-  <fieldset className="rounded-lg border border-slate-200 p-3 sm:p-4">
-    <legend className="px-2 text-xs font-semibold text-slate-600">เงื่อนไขการกรองข้อมูล</legend>
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-4 gap-y-3">
-      <Field label="รหัสสาขา">
-        <LookupField
-          compact
-          hideLabel
-          value={filters.branchCode}
-          placeholder="รหัสสาขา"
-          onClick={() => onOpenModal('branch')}
-        />
-      </Field>
-      <Field label="รหัสลูกค้า">
-        <LookupField
-          compact
-          hideLabel
-          value={filters.customerCode}
-          placeholder="รหัสลูกค้า"
-          onClick={() => onOpenModal('customer')}
-        />
-      </Field>
-      <Field label="วันที่ใบคำขอสินเชื่อ">
-        <DatePicker
-          compact
-          value={filters.requestDate}
-          onChange={(v) => onChange({ requestDate: v })}
-        />
-      </Field>
-      <Field label="เลขที่ใบคำขอสินเชื่อ">
-        <LookupField
-          compact
-          hideLabel
-          value={filters.creditRequestNo}
-          placeholder="เลขที่ใบคำขอ"
-          onClick={() => onOpenModal('creditRequest')}
-        />
-      </Field>
+  <fieldset className="p-6 pb-4 flex flex-col gap-4 shrink-0 border-b border-zinc-100">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="lg:col-span-9 space-y-4">
+        <div className="grid grid-cols-12 gap-4 items-end">
+          <Field label="รหัสสาขา" className="col-span-12 md:col-span-6">
+            <div className="flex gap-2">
+              <div className="w-2/5">
+                <LookupField
+                  compact
+                  hideLabel
+                  value={filters.branchCode}
+                  placeholder="รหัสสาขา"
+                  onClick={() => onOpenModal('branch')}
+                />
+              </div>
+              <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
+                {filters.branchName || '—'}
+              </div>
+            </div>
+          </Field>
+
+          <Field label="รหัสลูกค้า" className="col-span-12 md:col-span-6">
+            <div className="flex gap-2">
+              <div className="w-2/5">
+                <LookupField
+                  compact
+                  hideLabel
+                  value={filters.customerCode}
+                  placeholder="รหัสลูกค้า"
+                  onClick={() => onOpenModal('customer')}
+                />
+              </div>
+              <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
+                {filters.customerName || '—'}
+              </div>
+            </div>
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-12 gap-4 items-end">
+          <Field label="วันที่ใบคำขอสินเชื่อ" className="col-span-12 md:col-span-4">
+            <DatePicker
+              compact
+              value={filters.requestDate}
+              onChange={(v) => onChange({ requestDate: v })}
+            />
+          </Field>
+
+          <Field label="เลขที่ใบคำขอสินเชื่อ" className="col-span-12 md:col-span-4">
+            <LookupField
+              compact
+              hideLabel
+              value={filters.creditRequestNo}
+              placeholder="เลขที่ใบคำขอ"
+              onClick={() => onOpenModal('creditRequest')}
+            />
+          </Field>
+
+          <div className="col-span-12 md:col-span-4 flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={onSearch}
+              disabled={searching}
+              className="inline-flex items-center justify-center gap-2 h-[42px] px-4 rounded-lg bg-amber-400 text-amber-950 text-sm font-bold hover:bg-amber-500 transition-colors disabled:opacity-60 shadow-sm"
+            >
+              <TbBell size={18} />
+              {searching ? 'กำลังค้นหา...' : 'ค้นหาข้อมูล'}
+            </button>
+            <span className="text-xs text-slate-400 text-center">*** ว่างคือทั้งหมด</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="lg:col-span-3">
+        <CreditApprovalStatusPanel value={statusFilter} onChange={onStatusFilterChange} />
+      </div>
     </div>
-    <div className="mt-3 flex flex-wrap items-center gap-3">
-      <button
-        type="button"
-        onClick={onSearch}
-        disabled={searching}
-        className="inline-flex items-center gap-2 h-[38px] px-4 rounded-lg bg-primary-500 text-white text-sm font-semibold hover:bg-primary-600 transition-colors disabled:opacity-60"
-      >
-        <TbSearch size={16} />
-        {searching ? 'กำลังค้นหา...' : 'ค้นหาข้อมูล'}
-      </button>
-      <span className="text-xs text-slate-400">*** ว่างคือทั้งหมด</span>
-    </div>
+
+    {selectionHint ? (
+      <p className="text-xs text-red-500 font-medium">{selectionHint}</p>
+    ) : null}
   </fieldset>
 );

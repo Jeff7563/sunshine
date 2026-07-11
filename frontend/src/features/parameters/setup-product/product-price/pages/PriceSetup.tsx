@@ -3,7 +3,7 @@
  *
  * หน้าที่:
  * - แสดงตารางรายการราคา + ฟอร์มเพิ่ม/แก้ไข (แท็บ เงินสด / เงินผ่อน / ประกัน)
- * - นำเข้า/ดาวน์โหลด Excel template, drag-drop ไฟล์
+ * - นำเข้า/ดาวน์โหลด Excel template
  * - เปิด modal สร้างยี่ห้อ/รุ่น/แบบ inline จากฟอร์ม
  * - บันทึกฉบับร่าง / ส่งขออนุมัติ CEO
  *
@@ -12,7 +12,7 @@
  * - RegionAPI: useProductPricePage, pd_product_price (api, financeCalc)
  * - Components: CashPriceSection, FinancePriceSection, InsuranceSection, modals, excel
  */
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo } from "react";
 import { FaMoneyBillWave } from "react-icons/fa6";
 import { TbUpload, TbDownload } from "react-icons/tb";
 import * as XLSX from "xlsx";
@@ -50,7 +50,6 @@ import {
   DesignStyleModal,
   ExcelTemplatePreviewModal,
   ImportPreviewModal,
-  ImportExcelDropOverlay,
 } from "../components";
 import { buildProductPriceConfirmPreview } from "../components/buildConfirmPreview";
 import {
@@ -154,7 +153,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const [importFileName, setImportFileName] = useState("");
   const [showTemplatePreview, setShowTemplatePreview] = useState(false);
   const [showImportPreview, setShowImportPreview] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isImportParsing, setIsImportParsing] = useState(false);
 
   const [modalTarget, setModalTarget] = useState<ModalTarget | null>(null);
   const [brandModal, setBrandModal] = useState({
@@ -486,6 +485,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       Alert.warning("ไฟล์ไม่รองรับ", "กรุณาเลือกไฟล์ Excel (.xlsx หรือ .xls)");
       return;
     }
+    setIsImportParsing(true);
     try {
       const buffer = await file.arrayBuffer();
       const workbook = XLSX.read(buffer, { type: "array" });
@@ -554,18 +554,8 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     } catch (err) {
       console.error("Import excel failed", err);
       Alert.error("นำเข้าไฟล์ไม่สำเร็จ", "ไม่สามารถอ่านไฟล์ Excel ได้");
-    }
-  };
-
-  const handleImportExcel = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    try {
-      await importExcelFile(file);
     } finally {
-      event.target.value = "";
+      setIsImportParsing(false);
     }
   };
 
@@ -661,7 +651,6 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
   return (
     <div className="space-y-6">
-      <ImportExcelDropOverlay onFileDropped={importExcelFile} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SetupPageHeader
           title="ตั้งค่าราคามาตรฐาน"
@@ -679,19 +668,12 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
           </button>
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => setShowImportPreview(true)}
             className="inline-flex items-center gap-2 rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm font-semibold text-primary-700 hover:bg-primary-100 transition"
           >
             <TbUpload className="h-4 w-4" />
             นำเข้า Excel
           </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".xlsx,.xls"
-            className="hidden"
-            onChange={handleImportExcel}
-          />
         </div>
       </div>
 
@@ -707,6 +689,8 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         fileName={importFileName}
         importSheets={importSheets}
         hasErrors={hasImportErrors}
+        isParsing={isImportParsing}
+        onFileSelected={importExcelFile}
         onClear={resetImportPreview}
         onRemoveRow={removeImportRow}
         onSubmit={handleImportSubmit}

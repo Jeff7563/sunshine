@@ -123,6 +123,7 @@ const SalesInstallmentContractPage = () => {
               {...formMethods}
               activeBranches={activeBranches}
               freebieCatalog={freebieCatalog}
+              onNewCustomerClick={() => navigate('/parameters/setup-sell/customer-profile')}
             />
           </div>
         </div>

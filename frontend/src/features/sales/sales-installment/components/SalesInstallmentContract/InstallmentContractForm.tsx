@@ -14,12 +14,19 @@ export const InstallmentContractForm = ({
   guarantors, selectedG, updateGuarantor, addGuarantor, removeGuarantor, setSelectedG,
   collaterals, selectedC, updateCollateral, addCollateral, removeCollateral, setSelectedC,
   setModal, openAccessoryLookup, freebieCatalog, grandTotal,
+  onNewCustomerClick,
 }: any) => {
   return (
     <div className="space-y-8">
       <section className="space-y-4">
         <SectionTitle className="px-1">ข้อมูลผู้เช่าซื้อ</SectionTitle>
-        <CustomerTab formData={formData} set={set} activeBranches={activeBranches} setModal={setModal} />
+        <CustomerTab
+          formData={formData}
+          set={set}
+          activeBranches={activeBranches}
+          setModal={setModal}
+          onNewCustomerClick={onNewCustomerClick}
+        />
       </section>
 
       <section className="space-y-4">

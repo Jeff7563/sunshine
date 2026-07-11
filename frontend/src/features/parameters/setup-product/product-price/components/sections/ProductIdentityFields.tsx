@@ -93,7 +93,7 @@ export const parsePriceField = (value: string | number | ""): number | null => {
 };
 
 export const formatPriceWithDecimal = (price: number | null | undefined) =>
-  Number.isFinite(price)
+  price != null && price !== 0 && Number.isFinite(price)
     ? Number(price).toLocaleString("th-TH", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,

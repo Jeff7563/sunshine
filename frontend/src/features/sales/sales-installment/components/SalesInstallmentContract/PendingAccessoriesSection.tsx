@@ -92,7 +92,8 @@ export const PendingAccessoriesSection = ({
                 <td className="px-4 py-2 w-28">
                   <input
                     type="number"
-                    value={acc.unit_price || 0}
+                    value={acc.unit_price === 0 ? '' : acc.unit_price}
+                    placeholder="0.00"
                     onChange={(e) => updateAcc(acc.id, 'unit_price', Number(e.target.value))}
                     disabled={acc.is_gift === 'Y'}
                     className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm text-right outline-none focus:border-primary-500"
