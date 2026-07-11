@@ -4,5 +4,13 @@
 
 import type { PdLookupItem, PdNameCodeUpsertPayload } from '../pd_shared';
 
-export type PdProductColorRecord = PdLookupItem;
-export type PdProductColorUpsertPayload = PdNameCodeUpsertPayload;
+// สีผูกกับยี่ห้อรถ (Yamaha / Honda มีรหัสสีคนละชุด) จึงพก brand_id/brand_name เพิ่มจาก lookup มาตรฐาน
+export interface PdProductColorRecord extends PdLookupItem {
+  brand_id?: number | null;
+  brand_name?: string | null;
+}
+
+// payload create/update: brand_id จำเป็น (backend บังคับ)
+export interface PdProductColorUpsertPayload extends PdNameCodeUpsertPayload {
+  brand_id: number;
+}

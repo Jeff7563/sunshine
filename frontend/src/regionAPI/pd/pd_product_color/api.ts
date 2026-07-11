@@ -5,9 +5,10 @@ import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types'
 const ENDPOINT = '/api/pd/pd_product_setup_color/colors';
 
 export const pdProductColorAPI = {
-  listColors: async (): Promise<PdProductColorRecord[]> => {
+  listColors: async (brandId?: number): Promise<PdProductColorRecord[]> => {
+    const url = brandId ? `${ENDPOINT}?brand_id=${brandId}` : ENDPOINT;
     const res = await requestJson<PdApiResponse<PdProductColorRecord[]> | PdProductColorRecord[]>(
-      ENDPOINT,
+      url,
       { method: 'GET' },
       'Failed to fetch color',
     );
