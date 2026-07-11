@@ -465,7 +465,7 @@ const VendorPage = () => {
                           patchForm({
                             ...formValues,
                             org_type: t.code,
-                            branch_no: t.code !== "branch" ? "" : formValues.branch_no,
+                            branch_no: t.code?.toLowerCase() !== "branch" ? "" : formValues.branch_no,
                           })
                         }
                         className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
@@ -476,7 +476,7 @@ const VendorPage = () => {
                 </div>
               </div>
 
-              {formValues.org_type === "branch" && (
+              {formValues.org_type?.toLowerCase() === "branch" && (
                 <div>
                   <FormInput
                     label="รหัสสาขา"
