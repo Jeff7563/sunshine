@@ -113,7 +113,6 @@ export const CustomerTab = ({
             </button>
           }
         >
-<<<<<<< HEAD
           <div className="flex gap-2">
             <div className="w-2/5">
               <LookupField
@@ -126,17 +125,6 @@ export const CustomerTab = ({
               {customerName || '—'}
             </div>
           </div>
-=======
-          <LookupField
-            value={
-              (formData as any).customerId ??
-              (formData as any).customer_id ??
-              ""
-            }
-            placeholder="เลือกลูกค้า"
-            onClick={() => setModal("customer", true)}
-          />
->>>>>>> 5250d6c0ec7f57dc6a09f316285508c2bea5daa0
         </Field>
         <div className="flex items-center gap-2">
           <Field label="คำนำหน้า">
