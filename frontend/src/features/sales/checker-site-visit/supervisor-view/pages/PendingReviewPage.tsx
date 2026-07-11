@@ -1,10 +1,3 @@
-// ──────────────────────────────────────────────────────────────────────────────
-// supervisor-view / pages / PendingReviewPage.tsx
-// Menu 1 (Supervisor): รายการคำขอรอตรวจสอบ
-// - Desktop: Responsive Data Table via DashboardMainTable + pagination (10/page)
-// - Mobile: Compact Card layout (auto-switch via hidden/block)
-// - Filters: branch dropdown, sort (date/amount), search bar
-// ──────────────────────────────────────────────────────────────────────────────
 import { useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -15,10 +8,10 @@ import {
   TbCircleCheck,
   TbCircleX,
   TbSearch,
+  TbHourglass,
   TbEye,
-  TbDownload,
 } from "react-icons/tb";
-import type { ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
+import type { ProductSalesRequest } from "@/regionAPI/sl/sl_checker_site_visit/types";
 import {
   PageTitle,
   SectionTitle,
@@ -26,14 +19,15 @@ import {
 } from "@/components/data-display/Typography";
 import { MetricCard } from "@/components/dashboard/DashboardMetrics";
 import DashboardMainTable from "@/components/data-display/DashboardMainTable";
-import { formatDate } from '@/utils/core/format';
-import { useProductRequests } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
+import { formatDate } from "@/utils/core/format";
+import { useProductRequests } from "@/regionAPI/sl/sl_checker_site_visit/hooks";
 import { RequestMobileCard, FilterDropdown } from "../components";
+import { StatusBadge, RequestDetailModal } from "../../components";
 import {
   STATUS_CONFIG,
   type FilterStatus,
-} from '@/regionAPI/sl/sl_checker_site_visit/constants/statusConfigs';
-import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
+} from "@/regionAPI/sl/sl_checker_site_visit/constants/statusConfigs";
+import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
@@ -42,6 +36,9 @@ import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 const PAGE_SIZE = 10;
 
 type SortKey = "date_desc" | "date_asc" | "amount_desc" | "amount_asc";
+const DEFAULT_SORT: SortKey = "date_asc";
+const DEFAULT_STATUS: FilterStatus = "pending_review";
+
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "date_desc", label: "วันที่ (ล่าสุด)" },
   { value: "date_asc", label: "วันที่ (เก่าสุด)" },
@@ -57,7 +54,7 @@ export default function PendingReviewPage() {
   const { items: branchItems } = useSetupBranch();
 
   const branchNames = useMemo(
-    () => ['ทั้งหมด', ...branchItems.map(b => b.og_branch_name)],
+    () => ["ทั้งหมด", ...branchItems.map((b) => b.og_branch_name)],
     [branchItems],
   );
 
@@ -79,13 +76,16 @@ export default function PendingReviewPage() {
   // ── Filter & Sort state ─────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
   const [branch, setBranch] = useState("ทั้งหมด");
-  const [sort, setSort] = useState<SortKey>("date_asc");
-  const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
+  const [sort, setSort] = useState<SortKey>(DEFAULT_SORT);
+  const [statusFilter, setStatusFilter] = useState<FilterStatus>(DEFAULT_STATUS);
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewItem, setViewItem] = useState<ProductSalesRequest | null>(null);
 
   const counts = useMemo(
     () => ({
       all: requests.length,
+      pending_review: requests.filter((r) => r.status === "pending_review")
+        .length,
       pending_visit: requests.filter((r) => r.status === "pending_visit")
         .length,
       visit_approved: requests.filter((r) => r.status === "visit_approved")
@@ -144,6 +144,19 @@ export default function PendingReviewPage() {
     setStatusFilter(v);
     setCurrentPage(1);
   };
+  const handleResetFilters = () => {
+    setSearch("");
+    setBranch("ทั้งหมด");
+    setSort(DEFAULT_SORT);
+    setStatusFilter(DEFAULT_STATUS);
+    setCurrentPage(1);
+  };
+
+  const hasActiveFilters =
+    search !== "" ||
+    branch !== "ทั้งหมด" ||
+    sort !== DEFAULT_SORT ||
+    statusFilter !== DEFAULT_STATUS;
 
   const paginated = useMemo(
     () =>
@@ -156,12 +169,14 @@ export default function PendingReviewPage() {
       state: { request: item, from: `${location.pathname}${location.search}` },
     });
 
+  const handleView = (item: ProductSalesRequest) => setViewItem(item);
+
   // ── Table columns ────────────────────────────────────────────────────────────
   const columns = [
     {
       header: "เลขที่คำขอ",
       key: "requestNo",
-      width: "12%",
+      width: "11%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs font-medium text-primary-600">
           {item.requestNo}
@@ -181,7 +196,7 @@ export default function PendingReviewPage() {
     {
       header: "ชื่อลูกค้า / ร้านค้า",
       key: "customerName",
-      width: "18%",
+      width: "14%",
       render: (item: ProductSalesRequest) => (
         <div className="min-w-0">
           <SectionTitle as="p" className="text-xs text-gray-900 truncate">
@@ -203,7 +218,7 @@ export default function PendingReviewPage() {
     {
       header: "ประเภทการขาย",
       key: "saleType",
-      width: "12%",
+      width: "10%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-600 leading-snug">
           {item.saleType}
@@ -213,7 +228,7 @@ export default function PendingReviewPage() {
     {
       header: "บริษัทไฟแนนซ์",
       key: "financeCompany",
-      width: "12%",
+      width: "10%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-600 leading-snug">
           {item.saleType === "ขายสินเชื่อ" || item.saleType === "ไฟแนนซ์"
@@ -226,7 +241,7 @@ export default function PendingReviewPage() {
       header: "เงินดาวน์",
       key: "DownPayment",
       align: "right" as const,
-      width: "10%",
+      width: "9%",
       render: (item: ProductSalesRequest) => (
         <BodyText
           as="span"
@@ -240,7 +255,7 @@ export default function PendingReviewPage() {
       header: "คะแนนลูกค้า",
       key: "customerScore",
       align: "center" as const,
-      width: "10%",
+      width: "8%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs font-medium text-gray-700">
           {item.customerScore !== undefined ? item.customerScore : "-"}
@@ -250,7 +265,7 @@ export default function PendingReviewPage() {
     {
       header: "สาขา",
       key: "branch",
-      width: "10%",
+      width: "9%",
       render: (item: ProductSalesRequest) => (
         <BodyText as="span" className="text-xs text-gray-500">
           {item.branch}
@@ -260,62 +275,29 @@ export default function PendingReviewPage() {
     {
       header: "สถานะ",
       key: "status",
-      width: "11%",
-      render: (item: ProductSalesRequest) => {
-        let label = item.status as string;
-        let colorClass = "bg-gray-50 text-gray-600 border-gray-200";
-
-        if (item.status === "pending_review") {
-          label = "รอตรวจสอบ";
-          colorClass = "bg-amber-50 text-amber-600 border-amber-200";
-        } else if (item.status === "pending_visit") {
-          label = "รอลงพื้นที่";
-          colorClass = "bg-blue-50 text-blue-600 border-blue-200";
-        } else if (item.status === "visit_approved") {
-          label = "ลงพื้นที่ (อนุมัติ)";
-          colorClass = "bg-emerald-50 text-emerald-600 border-emerald-200";
-        } else if (item.status === "visit_rejected") {
-          label = "ลงพื้นที่ (ไม่ผ่าน)";
-          colorClass = "bg-red-50 text-red-600 border-red-200";
-        }
-
-        return (
-          <span
-            className={`px-2 py-1 text-[10px] rounded-full border whitespace-nowrap ${colorClass}`}
-          >
-            {label}
-          </span>
-        );
-      },
+      width: "10%",
+      render: (item: ProductSalesRequest) => (
+        <StatusBadge status={item.status} />
+      ),
     },
     {
       header: "ดำเนินการ",
       key: "action",
       align: "center" as const,
-      width: "14%",
+      width: "12%",
       render: (item: ProductSalesRequest) => (
         <div className="flex items-center justify-center gap-2">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              handleView(item);
             }}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200
                        text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
             title="ดูใบคำขอ"
           >
             <TbEye size={15} />
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200
-                       text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
-            title="ดาวน์โหลดใบคำขอ"
-          >
-            <TbDownload size={15} />
           </button>
           <button
             type="button"
@@ -335,7 +317,10 @@ export default function PendingReviewPage() {
   ];
 
   // ── Branch options for dropdown ───────────────────────────────────────────
-  const branchOptions = branchNames.map((b) => ({ value: b ?? "", label: b ?? "" }));
+  const branchOptions = branchNames.map((b) => ({
+    value: b ?? "",
+    label: b ?? "",
+  }));
   const sortOptions = SORT_OPTIONS;
 
   return (
@@ -368,30 +353,30 @@ export default function PendingReviewPage() {
       {/* ── Metric Cards ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <MetricCard
-          icon={<TbClipboardList size={20} />}
-          title="งานทั้งหมด"
-          value={`${requests.length} รายการ`}
-          trend="งานที่ได้รับมอบหมายทั้งหมด"
-          trendUp={true}
+          icon={<TbHourglass size={20} />}
+          title="รอตรวจสอบ"
+          value={`${counts.pending_review} รายการ`}
+          trend="ยื่นคำขอใหม่ รอประเมิน"
+          trendUp={false}
         />
         <MetricCard
           icon={<TbMapPin size={20} />}
           title="รอลงพื้นที่"
-          value={`${requests.filter((r) => r.status === "pending_visit").length} รายการ`}
+          value={`${counts.pending_visit} รายการ`}
           trend="รอพนักงานลงพื้นที่ตรวจสอบ"
           trendUp={false}
         />
         <MetricCard
           icon={<TbCircleCheck size={20} />}
           title="อนุมัติแล้ว"
-          value={`${requests.filter((r) => r.status === "visit_approved").length} รายการ`}
+          value={`${counts.visit_approved} รายการ`}
           trend="ลงพื้นที่เรียบร้อย - อนุมัติ"
           trendUp={true}
         />
         <MetricCard
           icon={<TbCircleX size={20} />}
           title="ไม่ผ่าน"
-          value={`${requests.filter((r) => r.status === "visit_rejected").length} รายการ`}
+          value={`${counts.visit_rejected} รายการ`}
           trend="ลงพื้นที่เรียบร้อย - ไม่ผ่าน"
           trendUp={false}
         />
@@ -429,14 +414,14 @@ export default function PendingReviewPage() {
 
           {/* Right: result count + search */}
           <div className="flex items-center gap-3 w-full xl:w-auto justify-between xl:justify-end mt-2 xl:mt-0">
-            <div className="relative w-full sm:w-64">
-              <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+            <div className="flex w-full sm:w-64 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm transition-all focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500/10">
+              <TbSearch className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
                 placeholder="ค้นหาเลขที่ / ลูกค้า / ร้านค้า..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 outline-none text-xs font-normal transition-all shadow-sm"
+                className="min-w-0 flex-1 border-0 bg-transparent p-0 text-xs font-normal text-gray-800 outline-none placeholder:text-gray-400 focus:ring-0"
               />
             </div>
           </div>
@@ -456,14 +441,10 @@ export default function PendingReviewPage() {
             onChange={handleSort}
             icon={<TbArrowsSort size={13} />}
           />
-          {(branch !== "ทั้งหมด" || sort !== "date_asc") && (
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => {
-                setBranch("ทั้งหมด");
-                setSort("date_asc");
-                setCurrentPage(1);
-              }}
+              onClick={handleResetFilters}
               className="text-xs font-normal text-gray-400 hover:text-gray-700 underline transition-colors"
             >
               รีเซ็ตตัวกรอง
@@ -511,6 +492,7 @@ export default function PendingReviewPage() {
                   key={item.id}
                   item={item}
                   onSelect={handleSelect}
+                  onView={handleView}
                 />
               ))}
             </div>
@@ -547,6 +529,12 @@ export default function PendingReviewPage() {
           </>
         )}
       </div>
+
+      <RequestDetailModal
+        open={viewItem !== null}
+        item={viewItem}
+        onClose={() => setViewItem(null)}
+      />
     </div>
   );
 }
