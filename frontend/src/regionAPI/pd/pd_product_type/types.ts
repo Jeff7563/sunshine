@@ -4,9 +4,9 @@
 
 export interface PdProductTypeRecord {
   // product_type_id จาก backend
-  pd_product_type_id: number;
+  category_id: number;
   // product_type_name จาก backend
-  pd_product_type_name: string;
+  category_name: string;
   // หมายเหตุของประเภทสินค้า
   remark?: string;
   // ยี่ห้อที่ผูก
