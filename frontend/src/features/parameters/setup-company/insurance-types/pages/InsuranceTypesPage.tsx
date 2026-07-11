@@ -1,6 +1,6 @@
 import { FaPencil, FaEye } from "react-icons/fa6";
 import { TbShieldCheck } from "react-icons/tb";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useEffect } from "react";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
@@ -24,6 +24,7 @@ import {
   type PdProductBrandUpsertPayload,
   type PdProductSubmodelUpsertPayload,
 } from "@/regionAPI";
+import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import { useInsurverseCompanyPage } from '@/regionAPI/og/og_set_insurverse_company/useInsurverseCompanyPage';
 import { pdProductSubmodelAPI } from "@/regionAPI/pd/pd_product_submodel/api";
 import {
@@ -31,7 +32,6 @@ import {
   DEFAULT_INSURANCE_TYPE_FORM,
   DEFAULT_SUBMODEL_FORM,
   FORM_GRID,
-  ORG_TYPE_OPTIONS,
 } from '@/regionAPI/og/og_set_insurverse_company/constants';
 import FormSectionBlock from "../components/FormSectionBlock";
 import InsuranceDetailModal from "../components/InsuranceDetailModal";
@@ -69,6 +69,28 @@ const InsuranceTypesPage = () => {
     searchTerm,
     setSearchTerm,
   } = useInsurverseCompanyPage();
+
+  const { data: orgTypes } = useOgOrgTypes();
+
+  // กำหนดค่าเริ่มต้นของประเภทองค์กรแบบ Dynamic จาก DB
+  useEffect(() => {
+    if (!editingId) {
+      if (!formData.insurverse_organization_type && orgTypes && orgTypes.length > 0) {
+        const defaultOrg = orgTypes.find((t: any) => t.code === 'head-office' || t.code === 'HO') || orgTypes[0];
+        if (defaultOrg) {
+          updateField("insurverse_organization_type", defaultOrg.code);
+        }
+      }
+    }
+  }, [orgTypes, editingId, formData.insurverse_organization_type, updateField]);
+
+  // เช็คว่าประเภทองค์กรที่เลือกคือประเภท "สาขา" หรือไม่ โดยดูจาก DB จริง
+  const isBranchSelected = useMemo(() => {
+    const selectedOrg = orgTypes?.find((t: any) => t.code === formData.insurverse_organization_type);
+    return selectedOrg 
+      ? (selectedOrg.code?.toLowerCase() === 'branch' || selectedOrg.name?.includes('สาขา'))
+      : false;
+  }, [formData.insurverse_organization_type, orgTypes]);
 
   const [detailItem, setDetailItem] =
     useState<OgSetInsurverseCompanyRecord | null>(null);
@@ -422,13 +444,18 @@ const InsuranceTypesPage = () => {
           <FormInput
             type="select"
             label="ประเภทองค์กร"
-            options={ORG_TYPE_OPTIONS}
+            options={orgTypes?.map((t: any) => ({ value: t.code, label: t.name })) || []}
             value={formData.insurverse_organization_type}
-            onChange={(v) =>
-              updateField("insurverse_organization_type", String(v))
-            }
+            onChange={(v) => {
+              const nextVal = String(v);
+              const isNextBranch = orgTypes?.find((t: any) => t.code === nextVal)?.code?.toLowerCase() === 'branch' || orgTypes?.find((t: any) => t.code === nextVal)?.name?.includes('สาขา');
+              updateField("insurverse_organization_type", nextVal);
+              if (!isNextBranch) {
+                updateField("insurverse_branch_no", "");
+              }
+            }}
           />
-          {formData.insurverse_organization_type === "BRANCH" && (
+          {isBranchSelected && (
             <FormInput
               label="เลขที่สาขา"
               placeholder="ระบุเลขที่สาขา"

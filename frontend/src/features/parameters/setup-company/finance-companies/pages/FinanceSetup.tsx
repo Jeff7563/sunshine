@@ -1,7 +1,7 @@
 import { OgMainCompanyUpsertPayload } from '@/regionAPI/og/og_main_company/types';
 import { SectionTitle, BodyText } from '@/components';
 // cspell:disable
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { TbBuildingBank, TbFolder } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -20,6 +20,7 @@ import {
   useCompanySetup,
   useOgPrefixesCompany,
 } from "@/regionAPI";
+import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import {
   useFinanceCompanyPage,
 } from '@/regionAPI/og/og_setup_finance_company/useFinanceCompanyPage';
@@ -54,6 +55,27 @@ const FinanceSetup = () => {
   const { data: companyList, createCompanySetup } = useCompanySetup();
   const { data: prefixes } = useOgPrefixesCompany();
   const { data: vendorList } = useVendorCompany();
+  const { data: orgTypes } = useOgOrgTypes();
+
+  // กำหนดค่าเริ่มต้นของประเภทองค์กรแบบ Dynamic จาก DB
+  useEffect(() => {
+    if (!editingId) {
+      if (!formData.type_company && orgTypes && orgTypes.length > 0) {
+        const defaultOrg = orgTypes.find((t: any) => t.code === 'head-office' || t.code === 'HO') || orgTypes[0];
+        if (defaultOrg) {
+          setFormData((prev: any) => ({ ...prev, type_company: defaultOrg.code }));
+        }
+      }
+    }
+  }, [orgTypes, editingId, formData.type_company, setFormData]);
+
+  // เช็คว่าประเภทองค์กรที่เลือกคือประเภท "สาขา" หรือไม่ โดยดูจาก DB จริง
+  const isBranchSelected = useMemo(() => {
+    const selectedOrg = orgTypes?.find((t: any) => t.code === formData.type_company);
+    return selectedOrg 
+      ? (selectedOrg.code?.toLowerCase() === 'branch' || selectedOrg.name?.includes('สาขา'))
+      : false;
+  }, [formData.type_company, orgTypes]);
 
   const prefixOptions = useMemo(
     () =>
@@ -114,16 +136,23 @@ const FinanceSetup = () => {
       render: (item) => item.email || "-",
     },
     {
-      header: "ประเภท",
-      key: "type_company",
-      width: "12%",
-      render: (item) => (
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.type_company === "HQ" ? "bg-primary-50 text-primary-700" : "bg-blue-50 text-blue-700"}`}
-        >
-          {item.type_company === "HQ" ? "สำนักงานใหญ่" : "สาขา"}
-        </span>
-      ),
+      header: "ประเภทบริษัท",
+      width: "15%",
+      align: "center",
+      render: (item: OgSetupFinanceCompanyRecord) => {
+        const orgTypeObj = orgTypes?.find((t: any) => t.code === item.type_company);
+        const displayName = orgTypeObj ? orgTypeObj.name : item.type_company;
+        const isHeadOffice = item.type_company === "head-office" || item.type_company === "HQ" || displayName?.includes("สำนักงานใหญ่");
+        return (
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              isHeadOffice ? "bg-primary-50 text-primary-700" : "bg-blue-50 text-blue-700"
+            }`}
+          >
+            {displayName}
+          </span>
+        );
+      },
     },
     {
       header: "จัดการ",
@@ -234,16 +263,26 @@ const FinanceSetup = () => {
                 <span className="text-sm font-medium text-gray-700">ประเภทบริษัท</span>
                 <select
                   value={formData.type_company}
-                  onChange={(e) =>
-                    setFormData({ ...formData, type_company: e.target.value })
-                  }
+                  onChange={(e) => {
+                    const nextVal = e.target.value;
+                    const isNextBranch = orgTypes?.find((t: any) => t.code === nextVal)?.code?.toLowerCase() === 'branch' || orgTypes?.find((t: any) => t.code === nextVal)?.name?.includes('สาขา');
+                    setFormData({
+                      ...formData,
+                      type_company: nextVal,
+                      branch_no: !isNextBranch ? "" : formData.branch_no,
+                    });
+                  }}
                   className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500  outline-none transition-all text-sm bg-white"
                 >
-                  <option value="HQ">สำนักงานใหญ่</option>
-                  <option value="BRANCH">สาขา</option>
+                  <option value="" disabled>เลือกประเภทบริษัท...</option>
+                  {orgTypes?.map((t: any) => (
+                    <option key={t.code} value={t.code}>
+                      {t.name}
+                    </option>
+                  ))}
                 </select>
               </div>
-              {formData.type_company === "BRANCH" && (
+              {isBranchSelected && (
                 <FormInput
                   label="เลขที่สาขา"
                   placeholder="ระบุเลขที่สาขา"
