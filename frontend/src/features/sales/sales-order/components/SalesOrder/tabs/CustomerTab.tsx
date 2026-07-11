@@ -3,7 +3,8 @@ import DatePicker from "@/components/forms/DatePicker";
 import { FormField as Field, Button } from "@/components";
 import { LookupField } from "../../../../../stock/components";
 import { InputField, LookupInput, SelectField } from "@/components/forms";
-import { useVatConfig } from "@/regionAPI/vat";
+import { useVatConfig, useVatTypes } from "@/regionAPI/vat";
+import { useSlTypesSell } from "@/regionAPI/sl/sl_types_sell";
 
 type CustomerLookupRow = {
   customerCode: string;
@@ -41,6 +42,8 @@ export const CustomerTab = ({
   onNewCustomerClick,
 }: any) => {
   const { data: vatConfigs } = useVatConfig();
+  const { data: vatTypes } = useVatTypes();
+  const { data: sellTypes } = useSlTypesSell();
   const activeVatRates = useMemo(
     () =>
       (vatConfigs ?? [])
@@ -63,6 +66,33 @@ export const CustomerTab = ({
     ? activeVatRates.includes(currentVatRate)
       ? currentVatRate
       : activeVatRates[0]
+    : undefined;
+
+  const optionValue = (t: { id: number; code?: string }) =>
+    t.code?.trim() ? t.code : String(t.id);
+
+  const activeSellTypes = useMemo(
+    () => (sellTypes ?? []).filter((t) => t.is_active),
+    [sellTypes],
+  );
+  const hasSellTypeOptions = activeSellTypes.length > 0;
+  const currentSaleType = String(formData.saleType ?? "");
+  const selectedSaleType = hasSellTypeOptions
+    ? activeSellTypes.some((t) => optionValue(t) === currentSaleType)
+      ? currentSaleType
+      : optionValue(activeSellTypes[0]!)
+    : undefined;
+
+  const activeVatTypes = useMemo(
+    () => (vatTypes ?? []).filter((t) => t.is_active !== false),
+    [vatTypes],
+  );
+  const hasVatTypeOptions = activeVatTypes.length > 0;
+  const currentVatType = String(formData.vatType ?? "");
+  const selectedVatType = hasVatTypeOptions
+    ? activeVatTypes.some((t) => optionValue(t) === currentVatType)
+      ? currentVatType
+      : optionValue(activeVatTypes[0]!)
     : undefined;
 
   const customerId =
@@ -270,44 +300,68 @@ export const CustomerTab = ({
       {/* ส่วนที่ 3 — ตัวเลือกการขาย */}
       <div className="space-y-4 min-w-0 pt-4 xl:pt-0 border-t xl:border-t-0 border-gray-100">
         <Field label="ประเภทการขาย">
-          <div className="flex flex-col gap-3">
-            {["cash", "credit"].map((v) => (
-              <label
-                key={v}
-                className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer font-medium"
-              >
-                <input
-                  type="radio"
-                  name="saleType"
-                  value={v}
-                  checked={formData.saleType === v}
-                  onChange={() => setField("saleType", v)}
-                  className="accent-gray-800"
-                />
-                {v === "cash" ? "เงินสด" : "เครดิต"}
-              </label>
-            ))}
-          </div>
+          {hasSellTypeOptions ? (
+            <div className="flex flex-col gap-3">
+              {activeSellTypes.map((t) => {
+                const value = optionValue(t);
+                return (
+                  <label
+                    key={t.id}
+                    className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer font-medium"
+                  >
+                    <input
+                      type="radio"
+                      name="saleType"
+                      value={value}
+                      checked={selectedSaleType === value}
+                      onChange={() => setField("saleType", value)}
+                      className="accent-gray-800"
+                    />
+                    {t.name}
+                  </label>
+                );
+              })}
+            </div>
+          ) : (
+            <InputField
+              hideLabel
+              disabled
+              value=""
+              placeholder="ไม่มีข้อมูล"
+            />
+          )}
         </Field>
         <Field label="รูปแบบการป้อนจำนวนเงิน">
-          <div className="flex flex-col gap-3">
-            {["include", "exclude"].map((v) => (
-              <label
-                key={v}
-                className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer font-medium"
-              >
-                <input
-                  type="radio"
-                  name="vatType"
-                  value={v}
-                  checked={formData.vatType === v}
-                  onChange={() => setField("vatType", v)}
-                  className="accent-gray-800"
-                />
-                {v === "include" ? "รวม VAT" : "แยก VAT"}
-              </label>
-            ))}
-          </div>
+          {hasVatTypeOptions ? (
+            <div className="flex flex-col gap-3">
+              {activeVatTypes.map((t) => {
+                const value = optionValue(t);
+                return (
+                  <label
+                    key={t.id}
+                    className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer font-medium"
+                  >
+                    <input
+                      type="radio"
+                      name="vatType"
+                      value={value}
+                      checked={selectedVatType === value}
+                      onChange={() => setField("vatType", value)}
+                      className="accent-gray-800"
+                    />
+                    {t.name}
+                  </label>
+                );
+              })}
+            </div>
+          ) : (
+            <InputField
+              hideLabel
+              disabled
+              value=""
+              placeholder="ไม่มีข้อมูล"
+            />
+          )}
         </Field>
         <Field label="วิธีการชำระเงิน">
           <LookupField
