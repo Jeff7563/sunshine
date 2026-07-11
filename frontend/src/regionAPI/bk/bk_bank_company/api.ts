@@ -8,6 +8,7 @@ import type { BkBankCompanyRecord, BkBankCompanyUpsertUpsertPayload } from './ty
 
 interface BackendBkBankCompany {
   id?: number;
+  bk_bank_company_id?: number;
   bank_company_code?: string;
   bank_company_name?: string;
   description?: string;
@@ -15,7 +16,7 @@ interface BackendBkBankCompany {
 }
 
 const toBkBankCompanyRecord = (item: BackendBkBankCompany): BkBankCompanyRecord => ({
-  bk_bank_company_id: item.id ?? 0,
+  bk_bank_company_id: (item as any).bk_bank_company_id ?? item.id ?? 0,
   bank_company_code: item.bank_company_code ?? '',
   bank_company_name: item.bank_company_name ?? '',
   description: item.description ?? '',

@@ -18,8 +18,8 @@ interface BackendPdProductBrand {
 
 // map โครงสร้างจาก backend -> โครงสร้างที่ใช้ใน frontend
 const toPdProductBrandRecord = (item: BackendPdProductBrand): PdProductBrandRecord => ({
-  id: item.id,
-  name: item.name,
+  id: (item as any).pd_product_brand_id ?? item.id,
+  name: (item as any).pd_product_brand_name ?? item.name,
   code: item.code,
   remark: item.remark,
   is_active: item.is_active,

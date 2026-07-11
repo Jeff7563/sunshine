@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows, mapPdDbRow } from '../pd_shared';
 import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
 
 const ENDPOINT = '/api/pd/pd_product_setup_color/colors';
@@ -12,7 +12,7 @@ export const pdProductColorAPI = {
       { method: 'GET' },
       'Failed to fetch color',
     );
-    return unwrapPdRows(res);
+    return unwrapPdRows(res).map((r) => mapPdDbRow(r, 'pd_product_color'));
   },
 
   createColor: async (payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
@@ -23,7 +23,7 @@ export const pdProductColorAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create color');
-    return row;
+    return mapPdDbRow(row, 'pd_product_color');
   },
 
   updateColor: async (id: number, payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
@@ -34,7 +34,7 @@ export const pdProductColorAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update color');
-    return row;
+    return mapPdDbRow(row, 'pd_product_color');
   },
 
   deleteColor: async (id: number): Promise<void> => {

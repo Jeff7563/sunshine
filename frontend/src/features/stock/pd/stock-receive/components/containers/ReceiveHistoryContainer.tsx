@@ -9,7 +9,7 @@ import { Alert } from '@/utils/alerts/sweetalert';
 import { useGlobalPresence } from '@/regionAPI/presence/hook';
 import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import { filterReceiveHistoryRows } from '../../lib/receiveFilters';
+import { filterReceiveHistoryRows } from '@/regionAPI/st/st_stock_receive/utils/receiveFilters';
 import {
   flattenReceiveToRows,
   buildReceiveFilterOptions,
@@ -17,7 +17,7 @@ import {
   sortReceiveHistoryRows,
   defaultReceiveHistoryFilters,
   type ReceiveHistoryFilters,
-} from '../../lib/receiveHistoryUtils';
+} from '@/regionAPI/st/st_stock_receive/utils/receiveHistoryUtils';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hook';
 import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';

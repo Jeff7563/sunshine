@@ -21,7 +21,7 @@ const INITIAL_FORM: PdProductTypeUpsertPayload = {
 
 const toProductTypeItem = (row: PdProductTypeRecord): ProductTypeItem => ({
   ...row,
-  id: row.category_id,
+  id: row.pd_product_type_id,
 });
 
 export function useProductTypePage() {
@@ -32,16 +32,16 @@ export function useProductTypePage() {
   const crud = useSetupCrud<ProductTypeItem, PdProductTypeUpsertPayload>({
     initialData: items,
     initialForm: INITIAL_FORM,
-    idField: 'category_id',
-    searchFields: ['category_name', 'remark'],
+    idField: 'pd_product_type_id',
+    searchFields: ['pd_product_type_name', 'remark'],
     toFormData: (item) => ({
-      name: item.category_name,
+      name: item.pd_product_type_name,
       remark: item.remark ?? '',
       is_active: item.is_active !== false,
     }),
     toItem: (form, id) => ({
-      category_id: id,
-      category_name: form.name,
+      pd_product_type_id: id,
+      pd_product_type_name: form.name,
       remark: form.remark,
       is_active: form.is_active ?? true,
       id,

@@ -37,7 +37,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
   const columns: ColumnDefinition<ProductTypeItem>[] = [
     {
       header: 'ชื่อประเภทสินค้า',
-      key: 'category_name',
+      key: 'pd_product_type_name',
     },
     {
       header: 'หมายเหตุ',
@@ -63,7 +63,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
       align: 'center',
       width: '120px',
       render: (item) => (
-        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.category_id)} />
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.pd_product_type_id)} />
       ),
     },
   ];

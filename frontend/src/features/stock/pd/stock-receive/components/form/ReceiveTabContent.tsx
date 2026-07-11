@@ -5,12 +5,14 @@ import { FormField, FormSection } from '@/components';
 import { LookupField, DatePicker, InlineCreateSelect } from '@/components/forms';
 import { BodyText } from '@/components/data-display/Typography';
 import type { StockReceiveFormData } from '@/regionAPI/st/st_stock_receive/types';
-import { GRADE_OPTIONS } from '../../lib/vehicleGradeOptions';
+import { GRADE_OPTIONS } from '@/regionAPI/st/st_stock_receive/utils/vehicleGradeOptions';
+import { NEW_VEHICLE_SOURCE_GROUP } from '@/regionAPI/st/st_stock_receive/constants';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
 type CreditorOption = { supplier_id: string; creditor_name: string; };
 type SelectOption = { value: string | number; label: string; };
+type ConditionOption = { value: string; label: string; isNew: boolean; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; remark?: string; };
 
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
@@ -26,6 +28,7 @@ type Props = {
   activeWarehouses: WarehouseOption[];
   creditorOptions: CreditorOption[];
   productGroupOptions: SelectOption[];
+  conditionOptions?: ConditionOption[];
   vehicleSourceOptions?: SelectOption[];
   isBranchLocked?: boolean;
   canEditReceiveDate?: boolean;
@@ -82,7 +85,7 @@ const InvoiceStatusBadge = ({
 
 const ReceiveTabContent = ({
   formData, setFormData, activeBranches, activeWarehouses, creditorOptions,
-  productGroupOptions, vehicleSourceOptions = [],
+  productGroupOptions, conditionOptions = [], vehicleSourceOptions = [],
   canEditReceiveDate = true,
   userBranchLabel = '',
   errors,
@@ -205,38 +208,28 @@ const ReceiveTabContent = ({
 
           <FormField label="สภาพรถ">
             <div className="flex items-center gap-4 mt-1.5 h-[38px]">
-              <label className="flex items-center gap-2 cursor-pointer group whitespace-nowrap">
-                <input
-                  type="checkbox"
-                  checked={formData.condition === 'รถใหม่'}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name?.includes('ใหม่'))?.id || activeWarehouses[0]?.id || formData.warehouse_id;
-                      setFormData((p) => ({ ...p, condition: 'รถใหม่', source_from: '900', warehouse_id: newWarehouse }));
-                    } else if (formData.condition === 'รถใหม่') {
-                      setFormData((p) => ({ ...p, condition: '' }));
-                    }
-                  }}
-                  className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">รถใหม่</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer group whitespace-nowrap">
-                <input
-                  type="checkbox"
-                  checked={formData.condition === 'รถมือสอง'}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      const newWarehouse = activeWarehouses.find(w => w.warehouse_name?.includes('มือสอง'))?.id || activeWarehouses[0]?.id || formData.warehouse_id;
-                      setFormData((p) => ({ ...p, condition: 'รถมือสอง', warehouse_id: newWarehouse }));
-                    } else if (formData.condition === 'รถมือสอง') {
-                      setFormData((p) => ({ ...p, condition: '' }));
-                    }
-                  }}
-                  className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 cursor-pointer"
-                />
-                <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">รถมือสอง</span>
-              </label>
+              {conditionOptions.map((opt) => (
+                <label key={opt.value} className="flex items-center gap-2 cursor-pointer group whitespace-nowrap">
+                  <input
+                    type="checkbox"
+                    checked={formData.condition === opt.value}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setFormData((p) => ({
+                          ...p,
+                          condition: opt.value,
+                          // รถใหม่ตั้ง source_from เป็นกลุ่มสินค้ารถใหม่โดยอัตโนมัติ
+                          ...(opt.isNew ? { source_from: NEW_VEHICLE_SOURCE_GROUP } : {}),
+                        }));
+                      } else if (formData.condition === opt.value) {
+                        setFormData((p) => ({ ...p, condition: '' }));
+                      }
+                    }}
+                    className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500 cursor-pointer"
+                  />
+                  <span className="text-sm font-medium text-gray-700 group-hover:text-primary-600 transition-colors">{opt.label}</span>
+                </label>
+              ))}
             </div>
           </FormField>
 
