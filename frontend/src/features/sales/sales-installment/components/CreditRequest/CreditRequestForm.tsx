@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MdCreditScore } from 'react-icons/md';
-import { TbCar, TbGift, TbPaperclip, TbUserShield } from 'react-icons/tb';
-import { StepFormLayout } from '@/components';
+import { TbCar, TbGift, TbPaperclip, TbUserShield, TbPrinter } from 'react-icons/tb';
+import { StepFormLayout, Button } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { TopSection } from './TopSection';
 import { PriceCalculationTab } from './tabs/PriceCalculationTab';
@@ -57,7 +57,17 @@ export const CreditRequestForm = ({
             recorderName="ผู้ใช้งานปัจจุบัน"
             recordDate={formData.requestDate || '-'}
             saveLabel="บันทึกข้อมูล"
-            leftActions={null}
+            leftActions={
+              <Button
+                variant="outline"
+                icon={TbPrinter}
+                onClick={() => {
+                  window.print();
+                }}
+              >
+                พิมพ์ใบคำขอสินเชื่อ
+              </Button>
+            }
           />
         }
       >

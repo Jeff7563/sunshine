@@ -9,7 +9,7 @@ export const INITIAL_DOCUMENTS: DocumentItem[] = [];
 
 export const initialFormatConfig: FormatConfig = {
   branchCode: FALLBACK_BRANCH_CODE,
-  separator: '-',
+  separator: '',
   yearFormat: '4',
   runningDigits: 5,
   includeMonth: true,

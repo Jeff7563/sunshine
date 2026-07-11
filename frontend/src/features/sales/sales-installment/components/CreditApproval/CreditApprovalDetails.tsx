@@ -3,15 +3,19 @@ import { INST_GRID, INST_INPUT, INST_TEXTAREA } from '../SalesInstallmentContrac
 import { ApprovalResultTab } from './tabs/ApprovalResultTab';
 import { CreditApprovalConditionsTab } from './tabs/CreditApprovalConditionsTab';
 import { CreditApprovalGuarantorTab } from './tabs/CreditApprovalGuarantorTab';
-import { CreditApprovalListTab } from './tabs/CreditApprovalListTab';
+import { CreditApprovalListSection } from './tabs/CreditApprovalListSection';
 import { ApprovalHistoryTab } from './tabs/ApprovalHistoryTab';
 import type { CreditRequestRow, TabKey } from '@/regionAPI/sl/sl_sales_installment/types';
 import type { SalesInstallmentCreditRequestFormData } from '@/regionAPI/sl/sl_sales_installment/type';
+import type { useCreditApprovalForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditApprovalForm';
+
+type ApprovalForm = ReturnType<typeof useCreditApprovalForm>;
 
 interface CreditApprovalDetailsProps {
   activeTab: TabKey;
   formData: SalesInstallmentCreditRequestFormData;
   setFormData: React.Dispatch<React.SetStateAction<SalesInstallmentCreditRequestFormData>>;
+  approvalForm: ApprovalForm;
   listRows: CreditRequestRow[];
   selectedRowId: number | null;
   onSelectRow: (row: CreditRequestRow) => void;
@@ -23,6 +27,7 @@ export const CreditApprovalDetails = ({
   activeTab,
   formData,
   setFormData,
+  approvalForm,
   listRows,
   selectedRowId,
   onSelectRow,
@@ -38,7 +43,8 @@ export const CreditApprovalDetails = ({
   switch (activeTab) {
     case 'list':
       return (
-        <CreditApprovalListTab
+        <CreditApprovalListSection
+          form={approvalForm}
           rows={listRows}
           selectedId={selectedRowId}
           onSelect={onSelectRow}

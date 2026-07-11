@@ -71,7 +71,7 @@ const WarehouseTransferHeaderForm = ({
                 <input
                   type="text"
                   readOnly
-                  value={activeBranches.find(b => b.og_branch_id === formData.from_branch_id)?.og_branch_name ?? ''}
+                  value={activeBranches.find(b => String(b.og_branch_id) === String(formData.from_branch_id))?.og_branch_name ?? ''}
                   placeholder="เลือกสาขา..."
                   onClick={isReadOnly ? undefined : () => setModal('branch', true)}
                   className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"

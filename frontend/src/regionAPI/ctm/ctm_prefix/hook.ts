@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { ctmPrefixAPI } from './api';
-import type { CtmPrefixRecord, CtmPrefixUpsertPayload } from './types';
+import type { CtmPrefixUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmPrefix = () => {
-  const [data, setData] = useState<CtmPrefixRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await ctmPrefixAPI.listPrefixes();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลคำนำหน้าชื่อได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['ctmPrefix'];
 
-  const createPrefix = async (payload: CtmPrefixUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await ctmPrefixAPI.createPrefix(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating prefix:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => ctmPrefixAPI.listPrefixes(),
+      });
 
-  const updatePrefix = async (id: number, payload: CtmPrefixUpsertPayload) => {
-    setError(null);
-    try {
-      await ctmPrefixAPI.updatePrefix(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating prefix:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createPrefixMutation = useMutation({
+        mutationFn: (payload: CtmPrefixUpsertPayload) => ctmPrefixAPI.createPrefix(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmPrefix'] }),
+      });
 
-  const deletePrefix = async (id: number) => {
-    setError(null);
-    try {
-      await ctmPrefixAPI.deletePrefix(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting prefix:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updatePrefixMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: CtmPrefixUpsertPayload }) => ctmPrefixAPI.updatePrefix(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmPrefix'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deletePrefixMutation = useMutation({
+        mutationFn: (id: number) => ctmPrefixAPI.deletePrefix(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmPrefix'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createPrefix,
-    updatePrefix,
-    deletePrefix,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createPrefix: (payload: CtmPrefixUpsertPayload) => createPrefixMutation.mutateAsync(payload),
+    updatePrefix: (id: number, payload: CtmPrefixUpsertPayload) => updatePrefixMutation.mutateAsync({ id, payload }),
+    deletePrefix: (id: number) => deletePrefixMutation.mutateAsync(id),
   };
 };

@@ -1,55 +1,39 @@
-import { useEffect, useState } from 'react';
 import { stTfStatusTypesAPI } from './api';
-import type { StTfStatusTypesRecord, StTfStatusTypesUpsertPayload } from './types';
+import type { StTfStatusTypesUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useStTfStatusTypes = () => {
-  const [data, setData] = useState<StTfStatusTypesRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await stTfStatusTypesAPI.list();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching tf status types:', err);
-      setError('ไม่สามารถดึงข้อมูลสถานะการโอนได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['stTfStatusTypes'];
 
-  const createData = async (payload: StTfStatusTypesUpsertPayload) => {
-    setError(null);
-    await stTfStatusTypesAPI.create(payload);
-    await fetchData();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => stTfStatusTypesAPI.list(),
+      });
 
-  const updateData = async (id: number, payload: StTfStatusTypesUpsertPayload) => {
-    setError(null);
-    await stTfStatusTypesAPI.update(id, payload);
-    await fetchData();
-  };
+      const createDataMutation = useMutation({
+        mutationFn: (payload: StTfStatusTypesUpsertPayload) => stTfStatusTypesAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stTfStatusTypes'] }),
+      });
 
-  const deleteData = async (id: number) => {
-    setError(null);
-    await stTfStatusTypesAPI.delete(id);
-    await fetchData();
-  };
+      const updateDataMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: StTfStatusTypesUpsertPayload }) => stTfStatusTypesAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stTfStatusTypes'] }),
+      });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+      const deleteDataMutation = useMutation({
+        mutationFn: (id: number) => stTfStatusTypesAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stTfStatusTypes'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchData,
-    createData,
-    updateData,
-    deleteData,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createData: (payload: StTfStatusTypesUpsertPayload) => createDataMutation.mutateAsync(payload),
+    updateData: (id: number, payload: StTfStatusTypesUpsertPayload) => updateDataMutation.mutateAsync({ id, payload }),
+    deleteData: (id: number) => deleteDataMutation.mutateAsync(id),
   };
 };

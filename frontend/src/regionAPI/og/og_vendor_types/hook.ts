@@ -1,18 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ogVendorTypesAPI } from './api';
-import type { OgVendorTypesRecord } from './types';
 
 export const useOgVendorTypes = () => {
-  const [data, setData] = useState<OgVendorTypesRecord[]>([]);
-  const [loading, setLoading] = useState(false);
+  const query = useQuery({
+    queryKey: ['ogVendorTypes'],
+    queryFn: () => ogVendorTypesAPI.list(),
+  });
 
-  useEffect(() => {
-    setLoading(true);
-    ogVendorTypesAPI.list()
-      .then(setData)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { data, loading };
+  return { data: query.data ?? [], loading: query.isLoading };
 };

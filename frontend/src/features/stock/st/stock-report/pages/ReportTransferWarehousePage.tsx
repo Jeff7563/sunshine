@@ -646,11 +646,12 @@ const ReportTransferWarehousePage = () => {
             { key: "warehouse_code", label: "รหัส" },
             { key: "warehouse_name", label: "ชื่อคลัง" },
           ]}
-          data={warehouses.filter(
-            (w) =>
-              !filters.from_branch_id ||
-              w.og_branch_id === Number(filters.from_branch_id),
-          )}
+          data={warehouses.filter((w) => {
+            const selectedBranchCode = branches.find((b) => String(b.og_branch_id) === filters.from_branch_id)?.og_branch_code;
+            return !filters.from_branch_id ||
+              w.og_branch_id === Number(filters.from_branch_id) ||
+              (selectedBranchCode && w.branch_code === selectedBranchCode);
+          })}
           onClose={() => setModal("from_warehouse", false)}
           onSelect={(w: any) => {
             setFilters((p) => ({

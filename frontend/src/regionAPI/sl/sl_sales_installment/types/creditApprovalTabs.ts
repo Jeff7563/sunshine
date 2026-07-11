@@ -17,3 +17,12 @@ export interface CreditRequestRow {
 }
 
 export type TabKey = 'list' | 'conditions' | 'guarantor' | 'history' | 'result';
+
+export interface CreditApprovalFilters {
+  branchCode: string;
+  branchName: string;
+  customerCode: string;
+  customerName: string;
+  requestDate: string;
+  creditRequestNo: string;
+}

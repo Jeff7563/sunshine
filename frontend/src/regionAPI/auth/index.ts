@@ -17,6 +17,7 @@ import type {
   UserCompanyDto,
 } from './types';
 import { normalizeRoleCodes } from './roleCodes';
+import { resolveMenuDisplayName } from './menuDisplayLabels';
 
 const unwrapData = <T>(payload: ApiResponse<T> | T): T => {
   if (payload && typeof payload === 'object' && 'data' in (payload as Record<string, unknown>)) {
@@ -50,6 +51,7 @@ const toPermissions = (codes: string[]): UserModule['permissions'] => {
 
 const mapBackendModule = (module: UserModule): UserModule => ({
   ...module,
+  name: resolveMenuDisplayName(module.name, module.path),
   children: Array.isArray(module.children) ? module.children.map(mapBackendModule) : undefined,
 });
 
@@ -106,13 +108,14 @@ const buildUserModules = (menus: AccessibleMenuItem[]): UserModule[] => {
 
   const nodes: UserModule[] = visibleMenus.map((m, i) => {
     const parentIndex = m.parent_menu_code ? codeToIndex.get(m.parent_menu_code) : undefined;
+    const path = normalizeRoutePath(m.route_path, m.menu_name, m.menu_code);
     return {
       id: i + 1,
       group_id: null,
       group_name: m.module_name ?? undefined,
-      name: m.menu_name,
+      name: resolveMenuDisplayName(m.menu_name, path),
       code: m.menu_code,
-      path: normalizeRoutePath(m.route_path, m.menu_name, m.menu_code),
+      path,
       icon: m.icon || 'TbLayoutGrid',
       order_num: m.sort_order ?? i + 1,
       parent_id: parentIndex !== undefined ? parentIndex + 1 : null,

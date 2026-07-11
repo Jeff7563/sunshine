@@ -1,57 +1,42 @@
 // RegionAPI: og_company hook
 // File: og\og_company\hook.ts
-// Purpose: React hook for og_company CRUD operations (Setup Company Profile page).
+// Purpose: React Query hook for og_company CRUD operations (Setup Company Profile page).
 
-import { useState, useEffect, useCallback } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ogCompanyAPI } from './api';
-import type { OgCompanyRecord, OgCompanyUpsertUpsertPayload } from './types';
+import type { OgCompanyUpsertUpsertPayload } from './types';
 
 export const useOgCompany = () => {
-	const [data, setData] = useState<OgCompanyRecord[]>([]);
-	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ['ogCompany'];
 
-	const fetchData = useCallback(async () => {
-		setLoading(true);
-		setError(null);
-		try {
-			const result = await ogCompanyAPI.list();
-			setData(result);
-		} catch (err) {
-			setError(err instanceof Error ? err.message : 'Failed to load data');
-		} finally {
-			setLoading(false);
-		}
-	}, []);
+  const query = useQuery({
+    queryKey,
+    queryFn: () => ogCompanyAPI.list(),
+  });
 
-	useEffect(() => {
-		fetchData();
-	}, [fetchData]);
+  const createMutation = useMutation({
+    mutationFn: (payload: OgCompanyUpsertUpsertPayload) => ogCompanyAPI.create(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
-	const createOgCompany = async (payload: OgCompanyUpsertUpsertPayload) => {
-		const created = await ogCompanyAPI.create(payload);
-		setData((prev) => [...prev, created]);
-		return created;
-	};
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: OgCompanyUpsertUpsertPayload }) => ogCompanyAPI.update(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
-	const updateOgCompany = async (id: number, payload: OgCompanyUpsertUpsertPayload) => {
-		const updated = await ogCompanyAPI.update(id, payload);
-		setData((prev) => prev.map((item) => (item.company_os_id === id ? updated : item)));
-		return updated;
-	};
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => ogCompanyAPI.delete(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
-	const deleteOgCompany = async (id: number) => {
-		await ogCompanyAPI.delete(id);
-		setData((prev) => prev.filter((item) => item.company_os_id !== id));
-	};
-
-	return {
-		data,
-		loading,
-		error,
-		refetch: fetchData,
-		createOgCompany,
-		updateOgCompany,
-		deleteOgCompany,
-	};
+  return {
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.isError ? 'Failed to load data' : null,
+    refetch: query.refetch,
+    createOgCompany: (payload: OgCompanyUpsertUpsertPayload) => createMutation.mutateAsync(payload),
+    updateOgCompany: (id: number, payload: OgCompanyUpsertUpsertPayload) => updateMutation.mutateAsync({ id, payload }),
+    deleteOgCompany: (id: number) => deleteMutation.mutateAsync(id),
+  };
 };

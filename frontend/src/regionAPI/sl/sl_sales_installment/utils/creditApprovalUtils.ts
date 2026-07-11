@@ -115,6 +115,12 @@ export function mapRecordToForm(record: DocCreditUpsertPayload): SalesInstallmen
   };
 }
 
+export function matchesStatusFilter(status: CreditStatus, filter: CreditStatus | ''): boolean {
+  if (!filter) return true;
+  if (filter === 'WLP') return status === 'W' || status === 'L' || status === 'P';
+  return status === filter;
+}
+
 export const fmtMoney = (n: number) =>
   Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 

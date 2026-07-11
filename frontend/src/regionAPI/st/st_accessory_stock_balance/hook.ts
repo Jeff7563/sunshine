@@ -1,24 +1,14 @@
-import { AccessoryStockBalanceRecord } from '@/regionAPI/st/st_accessory_stock_balance/types';
-import { useState, useCallback } from 'react';
 import { stAccessoryStockBalanceAPI } from './api';
+import { useQuery } from "@tanstack/react-query";
 
 export const useStAccessoryStockBalance = () => {
-    const [data, setData] = useState<AccessoryStockBalanceRecord[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await stAccessoryStockBalanceAPI.list();
-            setData(result);
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลสต็อกของแถม');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      const queryKey = ['stAccessoryStockBalance'];
 
-    return { data, loading, error, loadData };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => stAccessoryStockBalanceAPI.list(),
+      });
+
+    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData: query.refetch };
 };

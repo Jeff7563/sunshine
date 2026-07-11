@@ -298,7 +298,7 @@ const SalesOrderPage = () => {
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title="บันทึกใบสั่งขาย"
+          title=""
           icon={TbReceipt2}
           onBack={handleGoBack}
           onInquiry={() => navigate("/sales/order/dashboard")}
@@ -315,10 +315,6 @@ const SalesOrderPage = () => {
           }}
           isNew={!editingId}
           saveLabel="บันทึกข้อมูล"
-          docNo={formData.saleDocumentNo || "--"}
-          docLabel="เลขที่เอกสาร"
-          recorderName={"-"}
-          recordDate={formData.booking_date || "-"}
           leftActions={null}
         />
       }

@@ -1,23 +1,48 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { docCreditRequestAPI } from '@/regionAPI/doc/doc_credit_request';
 import {
   SalesInstallmentCreditRequestFormData,
   createEmptySalesInstallmentCreditRequestForm,
 } from '@/regionAPI/sl/sl_sales_installment/type';
 import { Alert } from '@/utils/alerts/sweetalert';
-import type { CreditRequestRow, CreditStatus, TabKey } from '../types';
-import { mapRecordToForm, mapRecordToRow } from '../utils/creditApprovalUtils';
+import type { CreditApprovalFilters, CreditRequestRow, CreditStatus, TabKey } from '../types';
+import {
+  mapRecordToForm,
+  mapRecordToRow,
+  matchesStatusFilter,
+} from '../utils/creditApprovalUtils';
+
+const emptyFilters = (): CreditApprovalFilters => ({
+  branchCode: '',
+  branchName: '',
+  customerCode: '',
+  customerName: '',
+  requestDate: '',
+  creditRequestNo: '',
+});
 
 export const useCreditApprovalForm = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<TabKey>('list');
+  const [filters, setFilters] = useState<CreditApprovalFilters>(emptyFilters);
+  const [statusFilter, setStatusFilter] = useState<CreditStatus | ''>('');
   const [allRows, setAllRows] = useState<CreditRequestRow[]>([]);
   const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentCreditRequestFormData>(
     createEmptySalesInstallmentCreditRequestForm(),
   );
   const [listLoading, setListLoading] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [modals, setModalsState] = useState({ branch: false, customer: false, creditRequest: false });
+
+  const setModal = (key: 'branch' | 'customer' | 'creditRequest', open: boolean) =>
+    setModalsState((prev) => ({ ...prev, [key]: open }));
+
+  const setFiltersPatch = (patch: Partial<CreditApprovalFilters>) =>
+    setFilters((prev) => ({ ...prev, ...patch }));
 
   const loadAll = useCallback(async () => {
     setListLoading(true);
@@ -35,11 +60,37 @@ export const useCreditApprovalForm = () => {
     void loadAll();
   }, [loadAll]);
 
+  const filteredRows = useMemo(() => {
+    return allRows.filter((row) => {
+      if (filters.branchCode && row.branchCode !== filters.branchCode) return false;
+      if (filters.customerCode && row.raw?.customer_code !== filters.customerCode) return false;
+      if (filters.creditRequestNo && row.creditRequestNo !== filters.creditRequestNo) return false;
+      if (filters.requestDate && row.requestDate?.split('T')[0] !== filters.requestDate) return false;
+      if (!matchesStatusFilter(row.status, statusFilter)) return false;
+      return true;
+    });
+  }, [allRows, filters, statusFilter]);
+
+  const customerLookupData = useMemo(() => {
+    const map = new Map<string, string>();
+    allRows.forEach((r) => {
+      const code = r.raw?.customer_code;
+      if (code) map.set(code, r.customerName);
+    });
+    return Array.from(map.entries()).map(([code, name]) => ({ code, name }));
+  }, [allRows]);
+
   const selectRow = (row: CreditRequestRow) => {
     setSelectedRowId(row.id);
     setEditingId(row.id);
     setIsTransactionActive(true);
     if (row.raw) setFormData(mapRecordToForm(row.raw));
+  };
+
+  const handleSearch = async () => {
+    setSearching(true);
+    await loadAll();
+    setSearching(false);
   };
 
   const resetForm = () => {
@@ -104,20 +155,65 @@ export const useCreditApprovalForm = () => {
     }
   };
 
+  const handleUnlock = async () => {
+    if (!selectedRowId) {
+      Alert.warning('กรุณาเลือกรายการ', 'เลือกใบคำขอที่ถูก Lock ก่อน');
+      return;
+    }
+    const row = allRows.find((r) => r.id === selectedRowId);
+    if (!row?.lock) {
+      Alert.warning('ไม่สามารถยกเลิก Lock', 'รายการนี้ไม่ได้อยู่ในสถานะ Lock');
+      return;
+    }
+    const confirm = await Alert.confirm('ยกเลิกการ Lock?', 'ยืนยันยกเลิกการ Lock ใบคำขอนี้', 'warning');
+    if (!confirm.isConfirmed) return;
+    try {
+      await docCreditRequestAPI.updateStatus(selectedRowId, { status: 'W' });
+    } catch {
+      /* offline */
+    }
+    setFormData((prev) => ({ ...prev, approvalStatus: 'W' }));
+    setAllRows((prev) =>
+      prev.map((r) => (r.id === selectedRowId ? { ...r, status: 'W', lock: false, lockBy: '' } : r)),
+    );
+    Alert.success('สำเร็จ', 'ยกเลิกการ Lock เรียบร้อยแล้ว');
+  };
+
+  const handleClose = () => navigate('/sales/installment/dashboard');
+
+  const selectionHint =
+    selectedRowId && formData.creditRequestNo
+      ? `*** เลขที่ใบคำขอสินเชื่อ ${formData.creditRequestNo}  รหัสลูกค้า : ${formData.customerCode || '-'} : ${formData.customerName || '-'}`
+      : '*** เลขที่ใบคำขอสินเชื่อ  รหัสลูกค้า : :';
+
   return {
     activeTab,
     setActiveTab,
-    filteredRows: allRows,
+    filters,
+    setFilters: setFiltersPatch,
+    statusFilter,
+    setStatusFilter,
+    filteredRows,
+    allRows,
     selectedRowId,
     selectRow,
     formData,
     setFormData,
     listLoading,
+    searching,
+    handleSearch,
     handleSave,
+    handleUnlock,
+    handleClose,
     handleNew,
     resetForm,
     isTransactionActive,
     editingId,
     setIsTransactionActive,
+    modals,
+    setModal,
+    customerLookupData,
+    selectionHint,
+    canUnlock: Boolean(allRows.find((r) => r.id === selectedRowId)?.lock),
   };
 };

@@ -1,104 +1,54 @@
 // RegionAPI: Hook layer
 // File: pr\pr_promotion\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { prPromotionAPI } from './api';
-import type {
-  PrPromotionRecord,
-  PrPromotionUpsertPayload,
-} from './types';
+import type { PrPromotionUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePrPromotion = () => {
-  const [data, setData] = useState<PrPromotionRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchPromotions = async (includeInactive = false) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await prPromotionAPI.listPromotions(includeInactive);
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching promotions:', err);
-      setError('ไม่สามารถดึงข้อมูลโปรโมชันได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['prPromotion'];
 
-  const fetchActivePromotions = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await prPromotionAPI.listActivePromotions();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching active promotions:', err);
-      setError('ไม่สามารถดึงข้อมูลโปรโมชันที่ใช้งานได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => prPromotionAPI.listActivePromotions(),
+      });
 
-  const getPromotion = async (id: number) => {
-    setLoading(true);
-    setError(null);
-    try {
-      return await prPromotionAPI.getPromotion(id);
-    } catch (err) {
-      console.error('Error fetching promotion:', err);
-      setError('ไม่สามารถดึงข้อมูลโปรโมชันได้');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
+      const getPromotionMutation = useMutation({
+        mutationFn: (id: number) => prPromotionAPI.getPromotion(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prPromotion'] }),
+      });
 
-  const createPromotion = async (
-    payload: PrPromotionUpsertPayload,
-  ) => {
-    setError(null);
-    await prPromotionAPI.createPromotion(payload);
-    await fetchPromotions();
-  };
+      const createPromotionMutation = useMutation({
+        mutationFn: (payload: PrPromotionUpsertPayload) => prPromotionAPI.createPromotion(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prPromotion'] }),
+      });
 
-  const updatePromotion = async (
-    id: number,
-    payload: PrPromotionUpsertPayload,
-  ) => {
-    setError(null);
-    await prPromotionAPI.updatePromotion(id, payload);
-    await fetchPromotions();
-  };
+      const updatePromotionMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PrPromotionUpsertPayload }) => prPromotionAPI.updatePromotion(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prPromotion'] }),
+      });
 
-  const deletePromotion = async (id: number) => {
-    setError(null);
-    await prPromotionAPI.deletePromotion(id);
-    await fetchPromotions();
-  };
+      const deletePromotionMutation = useMutation({
+        mutationFn: (id: number) => prPromotionAPI.deletePromotion(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prPromotion'] }),
+      });
 
-  const restorePromotion = async (id: number) => {
-    setError(null);
-    await prPromotionAPI.restorePromotion(id);
-    await fetchPromotions();
-  };
-
-  useEffect(() => {
-    fetchPromotions();
-  }, []);
+      const restorePromotionMutation = useMutation({
+        mutationFn: (id: number) => prPromotionAPI.restorePromotion(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['prPromotion'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchPromotions,
-    refetchActive: fetchActivePromotions,
-    getPromotion,
-    createPromotion,
-    updatePromotion,
-    deletePromotion,
-    restorePromotion,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    getPromotion: (id: number) => getPromotionMutation.mutateAsync(id),
+    createPromotion: (payload: PrPromotionUpsertPayload) => createPromotionMutation.mutateAsync(payload),
+    updatePromotion: (id: number, payload: PrPromotionUpsertPayload) => updatePromotionMutation.mutateAsync({ id, payload }),
+    deletePromotion: (id: number) => deletePromotionMutation.mutateAsync(id),
+    restorePromotion: (id: number) => restorePromotionMutation.mutateAsync(id),
   };
 };
