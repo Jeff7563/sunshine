@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmActivityRecord, CtmActivityUpsertPayload } from './types';
 
 interface BackendCtmActivity {
@@ -21,7 +21,7 @@ interface BackendCtmActivity {
 }
 
 const toCtmActivityRecord = (item: BackendCtmActivity): CtmActivityRecord => ({
-  id: item.id,
+  id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
   score: item.score,

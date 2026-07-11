@@ -5,7 +5,7 @@ import { LookupField, InlineCreateSelect } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText } from '@/components/data-display/Typography';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
-import { GRADE_OPTIONS } from '../../lib/vehicleGradeOptions';
+import { GRADE_OPTIONS } from '@/regionAPI/st/st_stock_receive/utils/vehicleGradeOptions';
 
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));

@@ -3,7 +3,7 @@
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmCardCitizenTypeRecord, CtmCardCitizenTypeUpsertPayload } from './types';
 
 interface BackendCtmCardCitizenType {
@@ -13,7 +13,7 @@ interface BackendCtmCardCitizenType {
 }
 
 const toCtmCardCitizenTypeRecord = (item: BackendCtmCardCitizenType): CtmCardCitizenTypeRecord => ({
-  id: item.id,
+  id: pickId(item as unknown as Record<string, unknown>),
   citizen_type_code: item.citizen_type_code,
   citizen_type_name: item.citizen_type_name,
 });

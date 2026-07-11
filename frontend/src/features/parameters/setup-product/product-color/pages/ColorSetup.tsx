@@ -33,13 +33,15 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
     handleDelete,
     resetForm,
     loading,
+    brandOptions,
   } = useProductColorPage();
 
   const [detailItem, setDetailItem] = useState<ColorItem | null>(null);
 
   const columns: ColumnDefinition<ColorItem>[] = [
-    { header: "Color ID", key: "color_id", width: "25%" },
+    { header: "Color ID", key: "color_id", width: "15%" },
     { header: "ชื่อสี", key: "color_name" },
+    { header: "ยี่ห้อ", key: "brand_name", render: (item) => item.brand_name || "-" },
     { header: "หมายเหตุ", key: "remark", render: (item) => item.remark || "-" },
     {
       header: "สถานะ",
@@ -83,7 +85,20 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <FormInput
+              label="ยี่ห้อ"
+              type="select"
+              required
+              value={formData.brand_id ?? ""}
+              onChange={(v) =>
+                updateField("brand_id", v === "" ? null : Number(v))
+              }
+              options={[
+                { value: "", label: "-- เลือกยี่ห้อ --" },
+                ...brandOptions.map((b) => ({ value: b.id, label: b.name })),
+              ]}
+            />
             <FormInput
               label="ชื่อสี"
               placeholder="เช่น สีแดง"
@@ -147,6 +162,10 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
           subtitle={`รหัส: ${detailItem.color_id}`}
         >
           <div className="space-y-4">
+            <div>
+              <label className="text-sm text-slate-500">ยี่ห้อ</label>
+              <p className="font-medium text-slate-900">{detailItem.brand_name || "-"}</p>
+            </div>
             <div>
               <label className="text-sm text-slate-500">ชื่อสี</label>
               <p className="font-medium text-slate-900">{detailItem.color_name}</p>

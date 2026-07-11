@@ -8,7 +8,7 @@ import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/compo
 import { formatDateDMY } from '@/utils/core/format';
 import ReceiveTabContent from '../form/ReceiveTabContent';
 import VehicleListTable from '../form/VehicleListTable';
-import { mapStockReceiveItemToFormData } from '../../lib/receiveFormDefaults';
+import { mapStockReceiveItemToFormData } from '@/regionAPI/st/st_stock_receive/utils/receiveFormDefaults';
 import type { StockReceiveItem, StockReceiveFormData } from '@/regionAPI/st/st_stock_receive/types';
 import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
 import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';

@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows, mapPdDbRow } from '../pd_shared';
 import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from './types';
 
 const ENDPOINT = '/api/pd/pd_product_setup_size/sizes';
@@ -11,7 +11,7 @@ export const pdProductSizeAPI = {
       { method: 'GET' },
       'Failed to fetch size',
     );
-    return unwrapPdRows(res);
+    return unwrapPdRows(res).map((r) => mapPdDbRow(r, 'pd_product_size'));
   },
 
   createSize: async (payload: PdProductSizeUpsertPayload): Promise<PdProductSizeRecord> => {
@@ -22,7 +22,7 @@ export const pdProductSizeAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create size');
-    return row;
+    return mapPdDbRow(row, 'pd_product_size');
   },
 
   updateSize: async (id: number, payload: PdProductSizeUpsertPayload): Promise<PdProductSizeRecord> => {
@@ -33,7 +33,7 @@ export const pdProductSizeAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update size');
-    return row;
+    return mapPdDbRow(row, 'pd_product_size');
   },
 
   deleteSize: async (id: number): Promise<void> => {
