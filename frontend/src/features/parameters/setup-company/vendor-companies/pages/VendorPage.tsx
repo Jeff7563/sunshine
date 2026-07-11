@@ -64,7 +64,6 @@ const defaultFormData: VendorCompanyFormData = {
   bank_account_name: "",
   bank_branch: "",
   vendor_company_types_id: null,
-  typesell: [],
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -592,7 +591,7 @@ const VendorPage = () => {
             </div>
           </div>
 
-          <div className="mb-6 border-t border-gray-200 pt-6">
+          <div className="mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <FormInput

@@ -24,7 +24,6 @@ export interface OgVendorCompanyRecord {
   bank_account_name: string;
   bank_branch: string;
   og_vendor_company_types_id?: number;
-  typesell: string[];
 }
 
 export type OgVendorCompany = OgVendorCompanyRecord;
@@ -53,7 +52,6 @@ export interface OgVendorCompanyUpsertPayload {
   bank_account_name?: string;
   bank_branch?: string;
   og_vendor_company_types_id?: number;
-  typesell?: string[];
 }
 
 export type OgVendorCompanyUpsertRequest = OgVendorCompanyUpsertPayload;
@@ -81,7 +79,6 @@ export interface OgVendorCompanyResponse {
   bank_account_name: string;
   bank_branch: string;
   og_vendor_company_types_id?: number;
-  typesell: string[];
 }
 
 
