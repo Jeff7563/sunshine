@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { TbPhone, TbFolder, TbDownload } from 'react-icons/tb'
+import { TbFolder, TbDownload } from 'react-icons/tb'
 import { InputField, LookupInput } from '@/components/forms'
 import type { LookupColumn } from '@/components/forms/LookupModal'
 import DashboardMainTable, { type DateFilterValue } from '@/components/data-display/DashboardMainTable'
@@ -161,13 +161,7 @@ const OutstandingBalanceTab = ({ state }: OutstandingBalanceTabProps) => {
                 />
                 (*) แสดงหนี้สูญ,แลกเปลี่ยน,รถยึดเปลี่ยนสภาพ
               </label>
-              <button
-                type="button"
-                className="w-9 h-9 flex items-center justify-center rounded-lg border border-rose-200 text-rose-500 hover:bg-rose-50"
-                title="โทร"
-              >
-                <TbPhone size={18} />
-              </button>
+
             </div>
           </div>
         </div>

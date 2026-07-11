@@ -78,6 +78,7 @@ export const OtherDebtorForm = ({ onBack, onSave, onNavigate }: OtherDebtorFormP
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
+        collapsibleSidebar={true}
         tools={
           onNavigate ? (
             <PaymentToolsButtons

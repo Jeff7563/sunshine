@@ -229,6 +229,7 @@ const OutstandingContractPage = lazy(() => import('@/features/finance/inquiry/ou
 const PaymentStatusPage = lazy(() => import('@/features/finance/inquiry/payment-status/pages/PaymentStatusPage'));
 const EmailStatusPage = lazy(() => import('@/features/finance/inquiry/email-status/pages/EmailStatusPage'));
 const EmailStatusReportPage = lazy(() => import('@/features/finance/reports/email-status/pages/EmailStatusReportPage'));
+const PaymentByReceiptDateReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByReceiptDateReport'));
 
 const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
 const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
@@ -585,7 +586,7 @@ const AppRoutes = () => {
             <Route path="inquiry/outstanding-contract" element={<OutstandingContractPage />} />
             <Route path="inquiry/payment-status" element={<PaymentStatusPage />} />
             <Route path="inquiry/email-status" element={<EmailStatusPage />} />
-            <Route path="reports/payment" element={<FinanceRoutePlaceholderPage />} />
+            <Route path="reports/payment/by-receipt-date" element={<PaymentByReceiptDateReport />} />
             <Route path="reports/cashier" element={<FinanceRoutePlaceholderPage />} />
             <Route path="reports/email-status" element={<EmailStatusReportPage />} />
             <Route path="account-receivable-setup" element={<AccountReceivableSetupPage />} />

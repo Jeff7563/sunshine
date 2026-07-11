@@ -14,7 +14,7 @@ export const FINANCE_ROUTE_TITLES: Record<string, string> = {
   '/finance/inquiry/outstanding-contract': 'ยอดค้างชำระ และ รายละเอียดสัญญา',
   '/finance/inquiry/payment-status': 'สอบถาม Status การรับเงิน',
   '/finance/inquiry/email-status': 'สอบถาม Status การส่ง E-mail',
-  '/finance/reports/payment': 'รายงานการรับชำระ',
+  '/finance/reports/payment/by-receipt-date': 'รับชำระตามวันที่รับเงิน',
   '/finance/reports/cashier': 'รายงาน Cashier',
   '/finance/reports/email-status': 'รายงาน Status การส่ง Email',
 }

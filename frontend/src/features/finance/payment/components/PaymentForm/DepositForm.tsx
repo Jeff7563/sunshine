@@ -163,6 +163,7 @@ export const DepositForm = ({ onBack, onSave, onNavigate }: DepositFormProps) =>
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
+        collapsibleSidebar={true}
         tools={
           onNavigate ? (
             <PaymentToolsButtons

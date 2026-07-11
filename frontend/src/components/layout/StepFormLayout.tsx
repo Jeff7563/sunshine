@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
 
 export interface StepItem {
@@ -18,6 +19,8 @@ export interface StepFormLayoutProps {
   children: React.ReactNode;
   /** When true, content spans the full viewport width (no max-w-[1600px] cap). */
   fullWidth?: boolean;
+  collapsibleSidebar?: boolean;
+  defaultSidebarCollapsed?: boolean;
 }
 
 export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
@@ -26,7 +29,11 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
   tools,
   children,
   fullWidth = false,
+  collapsibleSidebar = false,
+  defaultSidebarCollapsed = false,
 }) => {
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(defaultSidebarCollapsed);
+
   return (
     <div className="min-h-0 relative">
       <div className="flex flex-col h-full bg-white">
@@ -37,10 +44,23 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
         >
           {/* Left Column (Steps & Tools) */}
           {(steps.length > 0 || tools) && (
-            <div className="w-full shrink-0 flex flex-col gap-4 md:w-[280px] lg:w-[300px] lg:sticky lg:top-24 lg:h-max lg:pb-6 lg:pr-2">
+            <div className={`shrink-0 flex flex-col gap-4 md:w-[280px] ${isSidebarCollapsed ? 'lg:w-[60px]' : 'lg:w-[300px] w-full'} lg:sticky lg:top-24 lg:h-max lg:pb-6 lg:pr-2 transition-all duration-300`}>
               
-              {/* Step Card */}
-              {steps.length > 0 && (
+              {/* Collapse Button */}
+              {collapsibleSidebar && (
+                <button
+                  type="button"
+                  onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+                  className="hidden lg:flex w-full items-center justify-center p-2 bg-white rounded-xl shadow-sm border border-zinc-200 text-zinc-500 hover:bg-zinc-50 hover:text-primary-600 transition-colors"
+                  title={isSidebarCollapsed ? 'ขยายเมนูเครื่องมือ' : 'พับเมนูเครื่องมือ'}
+                >
+                  {isSidebarCollapsed ? <TbChevronRight size={20} /> : <TbChevronLeft size={20} />}
+                </button>
+              )}
+
+              <div className={`flex-col gap-4 ${isSidebarCollapsed ? 'hidden lg:hidden' : 'flex'}`}>
+                {/* Step Card */}
+                {steps.length > 0 && (
                 <div className="bg-white rounded-xl shadow-sm border border-zinc-200 p-5">
                   <BodyText as="h3" className="text-xs font-bold text-zinc-800 mb-4 uppercase tracking-wider">ขั้นตอนการทำงาน</BodyText>
                   
@@ -87,6 +107,7 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
                   </div>
                 </div>
               )}
+              </div>
             </div>
           )}
 
