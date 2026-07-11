@@ -126,15 +126,17 @@ const StatusBadge = ({ status }: { status: string }) => {
 };
 
 // ─── StatCard ─────────────────────────────────────────────────────────────────
-const StatCard = ({ title, value, icon: Icon, trend, colorClass }: any) => (
-  <div className="bg-white p-5 rounded-lg border border-zinc-200 flex flex-col justify-between hover:border-zinc-300 transition-colors shadow-sm">
-    <div className="flex justify-between items-start mb-4">
-      <div className={`p-2 rounded-md ${colorClass.bg}`}><Icon className={`w-5 h-5 ${colorClass.text}`} /></div>
-      {trend && <span className={`text-[10px] font-medium px-2 py-0.5 rounded border uppercase tracking-wider ${colorClass.trendClass ?? 'bg-zinc-50 text-zinc-500 border-zinc-200'}`}>{trend}</span>}
+const StatCard = ({ title, value, icon: Icon, trend, colorClass, gradientClass }: any) => (
+  <div className={`p-6 rounded-2xl border border-zinc-200/80 bg-gradient-to-br ${gradientClass ?? 'from-white to-zinc-50/50'} flex flex-col justify-between hover:border-zinc-300/80 hover:-translate-y-1 hover:shadow-md transition-all duration-300 shadow-sm relative overflow-hidden group`}>
+    <div className={`absolute -right-6 -bottom-6 w-20 h-20 rounded-full opacity-5 group-hover:opacity-10 transition-opacity blur-xl ${colorClass.text}`} />
+    
+    <div className="flex justify-between items-start mb-5">
+      <div className={`p-2.5 rounded-xl ${colorClass.bg} shadow-inner transition-transform group-hover:scale-105 duration-300`}><Icon className={`w-5 h-5 ${colorClass.text}`} /></div>
+      {trend && <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ${colorClass.trendClass ?? 'bg-zinc-50 text-zinc-400 border-zinc-200'}`}>{trend}</span>}
     </div>
     <div>
-      <Typo v="h1" w="semibold" className="block mb-1">{value}</Typo>
-      <Typo v="body" color="text-zinc-500">{title}</Typo>
+      <Typo v="h1" w="bold" className="block mb-1.5 text-zinc-800 tracking-tight">{value}</Typo>
+      <Typo v="body" w="medium" color="text-zinc-500">{title}</Typo>
     </div>
   </div>
 );
@@ -651,25 +653,49 @@ export default function AuditLogsPage() {
       <style>{`.custom-scrollbar::-webkit-scrollbar{width:8px;height:8px}.custom-scrollbar::-webkit-scrollbar-track{background:transparent}.custom-scrollbar::-webkit-scrollbar-thumb{background:#d4d4d8;border-radius:4px}.custom-scrollbar::-webkit-scrollbar-thumb:hover{background:#a1a1aa}`}</style>
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8">
         <div className="max-w-[1600px] mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-white p-6 rounded-lg border border-zinc-200 shadow-sm">
-            <div className="space-y-1">
-              <Typo v="caption" w="semibold" color="text-primary-600" className="uppercase tracking-wider">ความปลอดภัยและการตรวจสอบระบบ</Typo>
-              <Typo v="h1" w="semibold">แดชบอร์ดตรวจสอบประวัติ (Audit Logs)</Typo>
-              <Typo v="body" color="text-zinc-500" className="block max-w-xl mt-1">บันทึกการดำเนินการทั้งหมดในระบบ อัปเดต Real-time ทุก 30 วินาที</Typo>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white p-6 sm:p-8 rounded-2xl border border-zinc-800 shadow-xl relative overflow-hidden group">
+            {/* Ambient decorative glow */}
+            <div className="absolute top-0 right-0 w-80 h-80 bg-primary-600/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+            <div className="absolute bottom-0 left-0 w-80 h-80 bg-purple-600/5 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20" />
+
+            <div className="space-y-1.5 relative z-10">
+              <Typo v="caption" w="bold" color="text-primary-400" className="uppercase tracking-wider text-[10px] bg-primary-500/10 px-2.5 py-1 rounded-full border border-primary-500/20 w-fit block mb-1">ความปลอดภัยและการตรวจสอบระบบ</Typo>
+              <Typo v="h1" w="bold" className="text-white tracking-tight leading-none">แดชบอร์ดตรวจสอบประวัติ (Audit Logs)</Typo>
+              <Typo v="body" color="text-zinc-400" className="block max-w-xl mt-1.5 text-xs sm:text-sm">บันทึกการดำเนินการและการเปลี่ยนแปลงข้อมูลสำคัญในระบบ อัปเดตสด Real-time</Typo>
             </div>
-            <div className="flex items-center gap-3">
-              <button onClick={()=>setIsLive(!isLive)} className={`inline-flex items-center px-4 py-2 text-sm font-medium rounded-md transition-all border ${isLive?'bg-emerald-50 border-emerald-300 text-emerald-700 shadow-sm':'bg-white border-zinc-300 text-zinc-600 hover:bg-zinc-50'}`}>
-                {isLive?<><Activity className="w-4 h-4 mr-2 animate-pulse text-emerald-600"/>อัปเดตสด: เปิด</>:<><Play className="w-4 h-4 mr-2"/>อัปเดตสด: ปิด</>}
+            <div className="flex items-center gap-3 relative z-10">
+              <button 
+                onClick={()=>setIsLive(!isLive)} 
+                className={`inline-flex items-center px-4 py-2.5 text-sm font-semibold rounded-xl transition-all duration-300 border ${
+                  isLive 
+                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.25)] hover:bg-emerald-500/20' 
+                    : 'bg-zinc-800 border-zinc-700 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-300'
+                }`}
+              >
+                {isLive ? (
+                  <>
+                    <span className="relative flex h-2 w-2 mr-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    อัปเดตสด: เปิด
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 mr-2.5 text-zinc-500" />
+                    อัปเดตสด: ปิด
+                  </>
+                )}
               </button>
-              <button onClick={()=>setIsExportOpen(true)} className="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-md shadow-sm"><Download className="w-4 h-4 mr-2"/>ส่งออก CSV</button>
+              <button onClick={()=>setIsExportOpen(true)} className="inline-flex items-center px-4 py-2.5 bg-primary-600 hover:bg-primary-500 active:scale-95 text-white text-sm font-semibold rounded-xl shadow-[0_4px_14px_rgba(37,99,235,0.3)] transition-all"><Download className="w-4 h-4 mr-2"/>ส่งออก CSV</button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard title="เหตุการณ์ทั้งหมด" value={isLoading?'-':stats.All} icon={BarChart3} colorClass={{bg:'bg-primary-100',text:'text-primary-600',trendClass:'bg-primary-50 text-primary-600 border-primary-200'}} trend={isLive?'อัปเดตทุก 30 วินาที':'ทั้งหมด'}/>
-            <StatCard title="สร้างข้อมูล (CREATE)" value={isLoading?'-':stats.CREATE} icon={PlusCircle} colorClass={{bg:'bg-emerald-100',text:'text-emerald-600'}}/>
-            <StatCard title="แก้ไขข้อมูล (UPDATE)" value={isLoading?'-':stats.UPDATE} icon={RefreshCw} colorClass={{bg:'bg-blue-100',text:'text-blue-600'}}/>
-            <StatCard title="ลบข้อมูล (DELETE)" value={isLoading?'-':stats.DELETE} icon={Trash2} colorClass={{bg:'bg-rose-100',text:'text-rose-600'}}/>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <StatCard title="เหตุการณ์ทั้งหมด" value={isLoading?'-':stats.All} icon={BarChart3} colorClass={{bg:'bg-primary-100/80',text:'text-primary-600',trendClass:'bg-primary-50/50 text-primary-600 border-primary-100'}} trend={isLive?'Live':'ทั้งหมด'} gradientClass="from-white to-zinc-50/50"/>
+            <StatCard title="สร้างข้อมูล (CREATE)" value={isLoading?'-':stats.CREATE} icon={PlusCircle} colorClass={{bg:'bg-emerald-100/80',text:'text-emerald-600'}} gradientClass="from-white to-emerald-50/20"/>
+            <StatCard title="แก้ไขข้อมูล (UPDATE)" value={isLoading?'-':stats.UPDATE} icon={RefreshCw} colorClass={{bg:'bg-blue-100/80',text:'text-blue-600'}} gradientClass="from-white to-blue-50/20"/>
+            <StatCard title="ลบข้อมูล (DELETE)" value={isLoading?'-':stats.DELETE} icon={Trash2} colorClass={{bg:'bg-rose-100/80',text:'text-rose-600'}} gradientClass="from-white to-rose-50/20"/>
           </div>
 
           <div className="flex flex-col xl:flex-row gap-6">
@@ -728,46 +754,55 @@ export default function AuditLogsPage() {
                 {isLoading?<div className="p-12 text-center text-zinc-500"><Loader2 className="w-8 h-8 mx-auto mb-4 animate-spin text-primary-500"/><Typo v="body" w="medium">กำลังโหลดข้อมูล...</Typo></div>
                 :paginated.length===0?<div className="p-12 text-center text-zinc-500"><Activity className="w-12 h-12 mx-auto mb-4 opacity-20"/><Typo v="body" w="medium">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</Typo></div>
                 : viewLayout === 'pipeline' ? (
-                  <div className="relative pl-6 sm:pl-16 pr-4 py-8 space-y-6 before:absolute before:left-10 sm:before:left-20 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-primary-200 before:via-zinc-200 before:to-zinc-100">
+                  <div className="relative pl-6 sm:pl-16 pr-4 py-8 space-y-8 before:absolute before:left-10 sm:before:left-20 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-emerald-400 before:via-primary-500 before:to-rose-400">
                     {paginated.map((log: any) => {
                       const badge = BADGE_CFG[log.action?.toUpperCase()] ?? { bg:'bg-zinc-100', text:'text-zinc-700', border:'border-zinc-300', icon:<Activity className="w-3 h-3 mr-1"/> };
+                      const glowMap: Record<string, string> = {
+                        CREATE: 'shadow-[0_0_12px_rgba(16,185,129,0.25)] hover:shadow-[0_0_18px_rgba(16,185,129,0.45)] border-emerald-300',
+                        UPDATE: 'shadow-[0_0_12px_rgba(59,130,246,0.25)] hover:shadow-[0_0_18px_rgba(59,130,246,0.45)] border-blue-300',
+                        DELETE: 'shadow-[0_0_12px_rgba(244,63,94,0.25)] hover:shadow-[0_0_18px_rgba(244,63,94,0.45)] border-rose-300',
+                      };
+                      const glowCls = glowMap[log.action?.toUpperCase()] ?? 'shadow-md border-zinc-300';
+                      
                       return (
-                        <div key={log.id} className="relative flex flex-col sm:flex-row gap-4 items-start hover:bg-zinc-50/50 p-3 rounded-xl transition-all duration-300 group cursor-pointer border border-transparent hover:border-zinc-100" onClick={() => setSelectedLog(log)}>
+                        <div key={log.id} className="relative flex flex-col sm:flex-row gap-4 items-start p-1.5 rounded-2xl transition-all duration-300 group cursor-pointer" onClick={() => setSelectedLog(log)}>
                           {/* Timeline Point */}
-                          <div className={`absolute left-[5px] sm:left-[14px] top-5 w-7 h-7 rounded-full border-4 border-white z-10 flex items-center justify-center shadow-md transition-transform group-hover:scale-110 ${badge.bg} ${badge.border} ${badge.text}`}>
+                          <div className={`absolute left-[5px] sm:left-[14px] top-6.5 w-7 h-7 rounded-full border-2 bg-white z-10 flex items-center justify-center transition-all duration-300 group-hover:scale-110 ${glowCls} ${badge.text}`}>
                             {badge.icon}
                           </div>
                           
                           {/* Log details box */}
-                          <div className="flex-1 bg-white p-4 rounded-xl border border-zinc-200 shadow-sm hover:shadow-md transition-all w-full relative">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-1">
-                              <div className="flex items-center gap-2">
-                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${badge.bg} ${badge.text} ${badge.border}`}>
+                          <div className="flex-1 bg-white/95 hover:bg-white backdrop-blur-sm p-5 rounded-2xl border border-zinc-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.07)] hover:border-zinc-300/80 hover:-translate-y-0.5 transition-all duration-300 w-full relative group/card">
+                            <div className="hidden sm:block absolute right-full top-6.5 w-4 h-px bg-zinc-200 group-hover/card:bg-primary-300 transition-colors -mr-px" />
+                            
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2.5 gap-1.5">
+                              <div className="flex items-center gap-2.5">
+                                <span className={`text-[9px] font-extrabold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${badge.bg} ${badge.text} ${badge.border}`}>
                                   {log.action}
                                 </span>
-                                <span className="text-sm font-semibold text-zinc-800">
+                                <span className="text-sm font-bold text-zinc-800 tracking-tight">
                                   {log.module}
                                 </span>
                               </div>
-                              <span className="text-xs text-zinc-400 font-medium flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5" />
+                              <span className="text-xs text-zinc-400 font-semibold flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5 text-zinc-400" />
                                 {new Date(log.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} น.
                               </span>
                             </div>
 
-                            <p className="text-sm text-zinc-600 font-medium mb-3">
+                            <p className="text-[13px] text-zinc-600 font-medium leading-relaxed mb-3.5">
                               {log.details?.reason || `บันทึกการทำรายการ ${log.action} ในโมดูล ${log.module}`}
                             </p>
 
-                            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-100 text-xs text-zinc-500">
+                            <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-zinc-100 text-xs text-zinc-500">
                               <div className="flex items-center gap-2">
-                                <span className="font-mono text-primary-600 bg-primary-50 px-2 py-0.5 rounded border border-primary-200">
+                                <span className="font-mono text-primary-600 bg-primary-50 px-2 py-0.5 rounded border border-primary-200 text-[10px] font-bold">
                                   {log.id}
                                 </span>
                                 <span>·</span>
-                                <span className="text-zinc-700 font-semibold">{log.user}</span>
+                                <span className="text-zinc-700 font-bold">{log.user}</span>
                               </div>
-                              <span className="text-[11px] bg-zinc-50 text-zinc-400 px-2 py-0.5 rounded-md font-medium">
+                              <span className="text-[11px] bg-zinc-50 text-zinc-400 px-2.5 py-1 rounded-md font-semibold">
                                 {timeAgo(log.timestamp)}
                               </span>
                             </div>
