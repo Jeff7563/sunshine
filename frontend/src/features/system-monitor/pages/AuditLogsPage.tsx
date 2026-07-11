@@ -5,6 +5,7 @@ import {
   ShieldCheck, Clock, PenLine, CalendarDays,
   ListTree, FolderOpen, FileText, MoreVertical, Copy, PanelLeft,
   ChevronsUpDown, FoldVertical, Settings2, CheckSquare, Square,
+  List, GitCommit,
 } from 'lucide-react';
 import { useActionLogs } from '@/regionAPI/audit/audit_action_log/hook';
 import type { AuditFieldChange } from '@/regionAPI/audit/audit_action_log/types';
@@ -582,6 +583,7 @@ const mapLog = (item: any) => ({
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function AuditLogsPage() {
   const [isLive, setIsLive] = useState(true);
+  const [viewLayout, setViewLayout] = useState<'list' | 'pipeline'>('list');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<ActionTab>('All');
@@ -616,7 +618,7 @@ export default function AuditLogsPage() {
     else if(timeframe==='month'){setDpText('12 เดือนล่าสุด');s.setMonth(t.getMonth()-11);s.setDate(1);}
     else{setDpText('7 วันล่าสุด');s.setDate(t.getDate()-6);}
     setStartDate(s);setEndDate(e);
-    setBarLabel(timeframe==='realtime'?'วันนี้ (Live)':null);
+    setBarLabel(null);
   },[timeframe]);
 
   const stats = useMemo(()=>({ All:logs.length, CREATE:logs.filter((l:any)=>l.action==='CREATE').length, UPDATE:logs.filter((l:any)=>l.action==='UPDATE').length, DELETE:logs.filter((l:any)=>l.action==='DELETE').length }),[logs]);
@@ -687,6 +689,26 @@ export default function AuditLogsPage() {
                   <div className="relative hidden sm:block"><select className="appearance-none bg-zinc-50 border border-zinc-300 text-zinc-900 text-sm rounded-md pl-9 pr-8 py-2 focus:outline-none focus:border-primary-500 cursor-pointer shadow-sm" value={filterModule} onChange={e=>setFilterModule(e.target.value)}><option value="All">ทุกโมดูล</option>{modulesList.map((m:string)=><option key={m} value={m}>{m}</option>)}</select><Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none"/><ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none"/></div>
                 </div>
                 <div className="flex w-full sm:w-auto items-center gap-2 relative">
+                  {/* View Layout Switcher */}
+                  <div className="flex bg-zinc-100 p-0.5 rounded-md border border-zinc-200 shadow-sm mr-1">
+                    <button
+                      onClick={() => setViewLayout('list')}
+                      className={`px-2.5 py-1.5 text-xs font-semibold rounded flex items-center gap-1 transition-all ${viewLayout === 'list' ? 'bg-white text-primary-600 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`}
+                      title="แสดงผลแบบรายการ"
+                    >
+                      <List className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">รายการ</span>
+                    </button>
+                    <button
+                      onClick={() => setViewLayout('pipeline')}
+                      className={`px-2.5 py-1.5 text-xs font-semibold rounded flex items-center gap-1 transition-all ${viewLayout === 'pipeline' ? 'bg-white text-primary-600 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'}`}
+                      title="แสดงผลแบบไพป์ไลน์"
+                    >
+                      <GitCommit className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">ไพป์ไลน์</span>
+                    </button>
+                  </div>
+
                   {barLabel&&<span className="hidden sm:inline-flex items-center text-[11px] font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded-md border border-primary-200">กรองตาม: {barLabel}<button onClick={()=>setBarLabel(null)} className="ml-1 text-primary-400 hover:text-primary-600 rounded-full p-0.5"><X className="w-3 h-3"/></button></span>}
                   <div className="w-full sm:w-64 bg-white border border-zinc-300 rounded-md px-3 py-2 text-sm flex justify-between items-center cursor-pointer hover:border-primary-400 shadow-sm" onClick={()=>setShowDP(!showDP)}><span className="text-zinc-900 truncate">{dpText}</span><ChevronDown className="w-4 h-4 text-zinc-400 flex-shrink-0"/></div>
                   {showDP&&(
@@ -705,27 +727,78 @@ export default function AuditLogsPage() {
               <div className="flex-1">
                 {isLoading?<div className="p-12 text-center text-zinc-500"><Loader2 className="w-8 h-8 mx-auto mb-4 animate-spin text-primary-500"/><Typo v="body" w="medium">กำลังโหลดข้อมูล...</Typo></div>
                 :paginated.length===0?<div className="p-12 text-center text-zinc-500"><Activity className="w-12 h-12 mx-auto mb-4 opacity-20"/><Typo v="body" w="medium">ไม่พบข้อมูลที่ตรงกับเงื่อนไขการค้นหา</Typo></div>
-                :<div className="divide-y divide-zinc-100">
-                  {paginated.map((log:any)=>(
-                    <div key={log.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-zinc-50 transition-colors group cursor-pointer" onClick={()=>setSelectedLog(log)}>
-                      <div className="flex items-start gap-4">
-                        <StatusBadge status={log.action}/>
-                        <div className="flex flex-col">
-                          <div className="flex flex-wrap items-center gap-2 mb-1"><span className="font-semibold text-zinc-900 text-sm group-hover:text-primary-600">{log.action} · {log.module}</span></div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-                            <span className="font-mono text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-200">{log.id}</span>
-                            <span>·</span><strong className="text-zinc-700 font-medium">{log.user}</strong>
-                            {log.details?.reason&&<><span>·</span><span className="truncate max-w-[200px]">{log.details.reason}</span></>}
-                            <span>·</span><span className={timeAgo(log.timestamp)==='เมื่อสักครู่'?'text-emerald-600 font-medium':''}>{timeAgo(log.timestamp)}</span>
+                : viewLayout === 'pipeline' ? (
+                  <div className="relative pl-6 sm:pl-16 pr-4 py-8 space-y-6 before:absolute before:left-10 sm:before:left-20 before:top-4 before:bottom-4 before:w-0.5 before:bg-gradient-to-b before:from-primary-200 before:via-zinc-200 before:to-zinc-100">
+                    {paginated.map((log: any) => {
+                      const badge = BADGE_CFG[log.action?.toUpperCase()] ?? { bg:'bg-zinc-100', text:'text-zinc-700', border:'border-zinc-300', icon:<Activity className="w-3 h-3 mr-1"/> };
+                      return (
+                        <div key={log.id} className="relative flex flex-col sm:flex-row gap-4 items-start hover:bg-zinc-50/50 p-3 rounded-xl transition-all duration-300 group cursor-pointer border border-transparent hover:border-zinc-100" onClick={() => setSelectedLog(log)}>
+                          {/* Timeline Point */}
+                          <div className={`absolute left-[5px] sm:left-[14px] top-5 w-7 h-7 rounded-full border-4 border-white z-10 flex items-center justify-center shadow-md transition-transform group-hover:scale-110 ${badge.bg} ${badge.border} ${badge.text}`}>
+                            {badge.icon}
+                          </div>
+                          
+                          {/* Log details box */}
+                          <div className="flex-1 bg-white p-4 rounded-xl border border-zinc-200 shadow-sm hover:shadow-md transition-all w-full relative">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-2 gap-1">
+                              <div className="flex items-center gap-2">
+                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${badge.bg} ${badge.text} ${badge.border}`}>
+                                  {log.action}
+                                </span>
+                                <span className="text-sm font-semibold text-zinc-800">
+                                  {log.module}
+                                </span>
+                              </div>
+                              <span className="text-xs text-zinc-400 font-medium flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5" />
+                                {new Date(log.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} น.
+                              </span>
+                            </div>
+
+                            <p className="text-sm text-zinc-600 font-medium mb-3">
+                              {log.details?.reason || `บันทึกการทำรายการ ${log.action} ในโมดูล ${log.module}`}
+                            </p>
+
+                            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-100 text-xs text-zinc-500">
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-primary-600 bg-primary-50 px-2 py-0.5 rounded border border-primary-200">
+                                  {log.id}
+                                </span>
+                                <span>·</span>
+                                <span className="text-zinc-700 font-semibold">{log.user}</span>
+                              </div>
+                              <span className="text-[11px] bg-zinc-50 text-zinc-400 px-2 py-0.5 rounded-md font-medium">
+                                {timeAgo(log.timestamp)}
+                              </span>
+                            </div>
                           </div>
                         </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-zinc-100">
+                    {paginated.map((log:any)=>(
+                      <div key={log.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-zinc-50 transition-colors group cursor-pointer" onClick={()=>setSelectedLog(log)}>
+                        <div className="flex items-start gap-4">
+                          <StatusBadge status={log.action}/>
+                          <div className="flex flex-col">
+                            <div className="flex flex-wrap items-center gap-2 mb-1"><span className="font-semibold text-zinc-900 text-sm group-hover:text-primary-600">{log.action} · {log.module}</span></div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+                              <span className="font-mono text-primary-600 bg-primary-50 px-1.5 py-0.5 rounded border border-primary-200">{log.id}</span>
+                              <span>·</span><strong className="text-zinc-700 font-medium">{log.user}</strong>
+                              {log.details?.reason&&<><span>·</span><span className="truncate max-w-[200px]">{log.details.reason}</span></>}
+                              <span>·</span><span className={timeAgo(log.timestamp)==='เมื่อสักครู่'?'text-emerald-600 font-medium':''}>{timeAgo(log.timestamp)}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="mt-3 sm:mt-0 flex items-center gap-2 sm:opacity-0 group-hover:opacity-100 pl-11 sm:pl-0">
+                          <button className="px-3 py-1.5 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-medium rounded-md border border-zinc-300 inline-flex items-center shadow-sm" onClick={e=>{e.stopPropagation();setSelectedLog(log);}}><FileCode2 className="w-3.5 h-3.5 mr-1.5"/>ดูรายละเอียด</button>
+                        </div>
                       </div>
-                      <div className="mt-3 sm:mt-0 flex items-center gap-2 sm:opacity-0 group-hover:opacity-100 pl-11 sm:pl-0">
-                        <button className="px-3 py-1.5 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-medium rounded-md border border-zinc-300 inline-flex items-center shadow-sm" onClick={e=>{e.stopPropagation();setSelectedLog(log);}}><FileCode2 className="w-3.5 h-3.5 mr-1.5"/>ดูรายละเอียด</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>}
+                    ))}
+                  </div>
+                )}
               </div>
               <div className="bg-zinc-50 px-4 py-3 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between rounded-b-lg gap-4">
                 <Typo v="caption" color="text-zinc-500">แสดง {filtered.length===0?0:(page-1)*perPage+1}–{Math.min(page*perPage,filtered.length)} จาก <strong className="text-zinc-900">{filtered.length}</strong> รายการ</Typo>
