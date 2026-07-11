@@ -6,13 +6,13 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmCardCitizenTypeRecord, CtmCardCitizenTypeUpsertPayload } from './types';
 
-interface BackendCtmCardCitizenType {
+interface CtmCardCitizenTypeResponse {
   id: number;
   citizen_type_code: string;
   citizen_type_name: string;
 }
 
-const toCtmCardCitizenTypeRecord = (item: BackendCtmCardCitizenType): CtmCardCitizenTypeRecord => ({
+const toCtmCardCitizenTypeRecord = (item: CtmCardCitizenTypeResponse): CtmCardCitizenTypeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   citizen_type_code: item.citizen_type_code,
   citizen_type_name: item.citizen_type_name,
@@ -20,7 +20,7 @@ const toCtmCardCitizenTypeRecord = (item: BackendCtmCardCitizenType): CtmCardCit
 
 export const ctmCardCitizenTypeAPI = {
   listCardCitizenTypes: async (): Promise<CtmCardCitizenTypeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmCardCitizenType[]> | BackendCtmCardCitizenType[]>(
+    const res = await requestJson<ApiResponse<CtmCardCitizenTypeResponse[]> | CtmCardCitizenTypeResponse[]>(
       '/api/ctm/citizen-card-types',
       { method: 'GET' },
       'Failed to fetch customer citizen card types'
@@ -29,7 +29,7 @@ export const ctmCardCitizenTypeAPI = {
   },
 
   createCardCitizenType: async (payload: CtmCardCitizenTypeUpsertPayload): Promise<CtmCardCitizenTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCardCitizenType> | BackendCtmCardCitizenType>(
+    const res = await requestJson<ApiResponse<CtmCardCitizenTypeResponse> | CtmCardCitizenTypeResponse>(
       '/api/ctm/citizen-card-types',
       {
         method: 'POST',
@@ -43,7 +43,7 @@ export const ctmCardCitizenTypeAPI = {
   },
 
   updateCardCitizenType: async (id: number, payload: CtmCardCitizenTypeUpsertPayload): Promise<CtmCardCitizenTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCardCitizenType> | BackendCtmCardCitizenType>(
+    const res = await requestJson<ApiResponse<CtmCardCitizenTypeResponse> | CtmCardCitizenTypeResponse>(
       `/api/ctm/citizen-card-types/${id}`,
       {
         method: 'PUT',

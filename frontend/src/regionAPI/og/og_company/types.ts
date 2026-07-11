@@ -12,7 +12,7 @@ export interface OgCompanyRecord {
 
 export type OgCompany = OgCompanyRecord;
 
-export interface OgCompanyUpsertUpsertPayload {
+export interface OgCompanyUpsertPayload {
   company_name?: any; // auto-injected
   prefix_id?: number;
   company_os_name: string;
@@ -23,7 +23,7 @@ export interface OgCompanyUpsertUpsertPayload {
   is_active?: boolean;
 }
 
-export type OgCompanyUpsertRequest = OgCompanyUpsertUpsertPayload;
+export type OgCompanyUpsertRequest = OgCompanyUpsertPayload;
 
 export interface OgCompanyResponse {
   company_os_id?: number;

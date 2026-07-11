@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmGradeRecord, CtmGradeUpsertPayload } from './types';
 
-interface BackendCtmGrade {
+interface CtmGradeResponse {
   id: number;
   code: string;
   name: string;
@@ -15,7 +15,7 @@ interface BackendCtmGrade {
   is_active: boolean;
 }
 
-const toCtmGradeRecord = (item: BackendCtmGrade): CtmGradeRecord => ({
+const toCtmGradeRecord = (item: CtmGradeResponse): CtmGradeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -26,7 +26,7 @@ const toCtmGradeRecord = (item: BackendCtmGrade): CtmGradeRecord => ({
 
 export const ctmGradeAPI = {
   listGrades: async (): Promise<CtmGradeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmGrade[]> | BackendCtmGrade[]>(
+    const res = await requestJson<ApiResponse<CtmGradeResponse[]> | CtmGradeResponse[]>(
       '/api/ctm/customer-grades',
       { method: 'GET' },
       'Failed to fetch customer grades'
@@ -35,7 +35,7 @@ export const ctmGradeAPI = {
   },
 
   createGrade: async (payload: CtmGradeUpsertPayload): Promise<CtmGradeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmGrade> | BackendCtmGrade>(
+    const res = await requestJson<ApiResponse<CtmGradeResponse> | CtmGradeResponse>(
       '/api/ctm/customer-grades',
       {
         method: 'POST',
@@ -49,7 +49,7 @@ export const ctmGradeAPI = {
   },
 
   updateGrade: async (id: number, payload: CtmGradeUpsertPayload): Promise<CtmGradeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmGrade> | BackendCtmGrade>(
+    const res = await requestJson<ApiResponse<CtmGradeResponse> | CtmGradeResponse>(
       `/api/ctm/customer-grades/${id}`,
       {
         method: 'PUT',

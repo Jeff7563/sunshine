@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { unwrapRows, type ApiResponse } from '../shared';
 import type { OgZoneListParams, OgZoneRecord } from './types';
 
-interface BackendZoneRecord {
+interface ZoneResponse {
   ZoneID?: number;
   ZoneName?: string | null;
 }
@@ -23,7 +23,7 @@ const buildQuery = (params?: OgZoneListParams): string => {
 
 export const ogZoneAPI = {
   list: async (params?: OgZoneListParams): Promise<OgZoneRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendZoneRecord[]> | BackendZoneRecord[]>(
+    const res = await requestJson<ApiResponse<ZoneResponse[]> | ZoneResponse[]>(
       `/api/og-zone?${buildQuery(params)}`,
       { method: 'GET' },
       'Failed to fetch zone list'

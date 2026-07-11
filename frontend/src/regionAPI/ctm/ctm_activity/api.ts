@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmActivityRecord, CtmActivityUpsertPayload } from './types';
 
-interface BackendCtmActivity {
+interface CtmActivityResponse {
   id: number;
   code: string;
   name: string;
@@ -20,7 +20,7 @@ interface BackendCtmActivity {
   updated_by?: string | null;
 }
 
-const toCtmActivityRecord = (item: BackendCtmActivity): CtmActivityRecord => ({
+const toCtmActivityRecord = (item: CtmActivityResponse): CtmActivityRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -42,7 +42,7 @@ const ENDPOINT = '/api/ctm/customer-activities';
 
 export const ctmActivityAPI = {
   listActivities: async (): Promise<CtmActivityRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmActivity[]> | BackendCtmActivity[]>(
+    const res = await requestJson<ApiResponse<CtmActivityResponse[]> | CtmActivityResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer activities',
@@ -51,7 +51,7 @@ export const ctmActivityAPI = {
   },
 
   createActivity: async (payload: CtmActivityUpsertPayload): Promise<CtmActivityRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmActivity> | BackendCtmActivity>(
+    const res = await requestJson<ApiResponse<CtmActivityResponse> | CtmActivityResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer activities',
@@ -62,7 +62,7 @@ export const ctmActivityAPI = {
   },
 
   updateActivity: async (id: number, payload: CtmActivityUpsertPayload): Promise<CtmActivityRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmActivity> | BackendCtmActivity>(
+    const res = await requestJson<ApiResponse<CtmActivityResponse> | CtmActivityResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer activities',

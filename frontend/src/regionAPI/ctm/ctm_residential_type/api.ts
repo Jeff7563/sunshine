@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from './types';
 
-interface BackendCtmResidentialType {
+interface CtmResidentialTypeResponse {
   id: number;
   code: string;
   name: string;
@@ -20,7 +20,7 @@ interface BackendCtmResidentialType {
   updated_by?: string | null;
 }
 
-const toCtmResidentialTypeRecord = (item: BackendCtmResidentialType): CtmResidentialTypeRecord => ({
+const toCtmResidentialTypeRecord = (item: CtmResidentialTypeResponse): CtmResidentialTypeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -42,7 +42,7 @@ const ENDPOINT = '/api/ctm/customer-residential-types';
 
 export const ctmResidentialTypeAPI = {
   listResidentialTypes: async (): Promise<CtmResidentialTypeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmResidentialType[]> | BackendCtmResidentialType[]>(
+    const res = await requestJson<ApiResponse<CtmResidentialTypeResponse[]> | CtmResidentialTypeResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer residential types',
@@ -51,7 +51,7 @@ export const ctmResidentialTypeAPI = {
   },
 
   createResidentialType: async (payload: CtmResidentialTypeUpsertPayload): Promise<CtmResidentialTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmResidentialType> | BackendCtmResidentialType>(
+    const res = await requestJson<ApiResponse<CtmResidentialTypeResponse> | CtmResidentialTypeResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer residential types',
@@ -62,7 +62,7 @@ export const ctmResidentialTypeAPI = {
   },
 
   updateResidentialType: async (id: number, payload: CtmResidentialTypeUpsertPayload): Promise<CtmResidentialTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmResidentialType> | BackendCtmResidentialType>(
+    const res = await requestJson<ApiResponse<CtmResidentialTypeResponse> | CtmResidentialTypeResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer residential types',

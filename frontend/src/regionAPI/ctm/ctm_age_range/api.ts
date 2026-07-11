@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmAgeRangeRecord, CtmAgeRangeUpsertPayload } from './types';
 
-interface BackendCtmAgeRange {
+interface CtmAgeRangeResponse {
   id: number;
   code: string;
   name: string;
@@ -20,7 +20,7 @@ interface BackendCtmAgeRange {
   updated_by?: string | null;
 }
 
-const toCtmAgeRangeRecord = (item: BackendCtmAgeRange): CtmAgeRangeRecord => ({
+const toCtmAgeRangeRecord = (item: CtmAgeRangeResponse): CtmAgeRangeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -42,7 +42,7 @@ const ENDPOINT = '/api/ctm/customer-age-ranges';
 
 export const ctmAgeRangeAPI = {
   listAgeRanges: async (): Promise<CtmAgeRangeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmAgeRange[]> | BackendCtmAgeRange[]>(
+    const res = await requestJson<ApiResponse<CtmAgeRangeResponse[]> | CtmAgeRangeResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer age ranges',
@@ -51,7 +51,7 @@ export const ctmAgeRangeAPI = {
   },
 
   createAgeRange: async (payload: CtmAgeRangeUpsertPayload): Promise<CtmAgeRangeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmAgeRange> | BackendCtmAgeRange>(
+    const res = await requestJson<ApiResponse<CtmAgeRangeResponse> | CtmAgeRangeResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer age ranges',
@@ -62,7 +62,7 @@ export const ctmAgeRangeAPI = {
   },
 
   updateAgeRange: async (id: number, payload: CtmAgeRangeUpsertPayload): Promise<CtmAgeRangeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmAgeRange> | BackendCtmAgeRange>(
+    const res = await requestJson<ApiResponse<CtmAgeRangeResponse> | CtmAgeRangeResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer age ranges',

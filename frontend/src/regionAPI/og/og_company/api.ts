@@ -4,9 +4,9 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgCompanyRecord, OgCompanyUpsertUpsertPayload } from './types';
+import type { OgCompanyRecord, OgCompanyUpsertPayload } from './types';
 
-interface BackendOgCompany {
+interface OgCompanyResponse {
 	OgCompanyId?: number;
 	PrefixId?: number;
 	OgCompanyName?: string;
@@ -17,7 +17,7 @@ interface BackendOgCompany {
 	IsActive?: boolean;
 }
 
-const toOgCompanyRecord = (item: BackendOgCompany): OgCompanyRecord => ({
+const toOgCompanyRecord = (item: OgCompanyResponse): OgCompanyRecord => ({
 	company_os_id: item.OgCompanyId,
 	prefix_id: item.PrefixId ?? undefined,
 	company_os_name: item.OgCompanyName ?? '',
@@ -28,7 +28,7 @@ const toOgCompanyRecord = (item: BackendOgCompany): OgCompanyRecord => ({
 	is_active: item.IsActive ?? true,
 });
 
-const toBackendPayload = (payload: OgCompanyUpsertUpsertPayload) => ({
+const toRequest = (payload: OgCompanyUpsertPayload) => ({
 	PrefixId: payload.prefix_id || null,
 	OgCompanyName: payload.company_name,
 	OgAddressLine: payload.address_line || '',
@@ -40,7 +40,7 @@ const toBackendPayload = (payload: OgCompanyUpsertUpsertPayload) => ({
 
 export const ogCompanyAPI = {
 	list: async (): Promise<OgCompanyRecord[]> => {
-		const res = await requestJson<ApiResponse<BackendOgCompany[]> | BackendOgCompany[]>(
+		const res = await requestJson<ApiResponse<OgCompanyResponse[]> | OgCompanyResponse[]>(
 			'/api/og-company',
 			{ method: 'GET' },
 			'Failed to fetch og company list'
@@ -48,12 +48,12 @@ export const ogCompanyAPI = {
 		return unwrapRows(res).map(toOgCompanyRecord);
 	},
 
-	create: async (payload: OgCompanyUpsertUpsertPayload): Promise<OgCompanyRecord> => {
-		const res = await requestJson<ApiResponse<BackendOgCompany> | BackendOgCompany>(
+	create: async (payload: OgCompanyUpsertPayload): Promise<OgCompanyRecord> => {
+		const res = await requestJson<ApiResponse<OgCompanyResponse> | OgCompanyResponse>(
 			'/api/og-company',
 			{
 				method: 'POST',
-				body: JSON.stringify(toBackendPayload(payload)),
+				body: JSON.stringify(toRequest(payload)),
 			},
 			'Failed to create og company'
 		);
@@ -62,12 +62,12 @@ export const ogCompanyAPI = {
 		return toOgCompanyRecord(row);
 	},
 
-	update: async (id: number, payload: OgCompanyUpsertUpsertPayload): Promise<OgCompanyRecord> => {
-		const res = await requestJson<ApiResponse<BackendOgCompany> | BackendOgCompany>(
+	update: async (id: number, payload: OgCompanyUpsertPayload): Promise<OgCompanyRecord> => {
+		const res = await requestJson<ApiResponse<OgCompanyResponse> | OgCompanyResponse>(
 			`/api/og-company/${id}`,
 			{
 				method: 'PUT',
-				body: JSON.stringify(toBackendPayload(payload)),
+				body: JSON.stringify(toRequest(payload)),
 			},
 			'Failed to update og company'
 		);

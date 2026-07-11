@@ -2,7 +2,7 @@
 // File: og\og_setup_finance_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { financeCompanySetupAPI } from './api';
-import type { OgSetupFinanceCompanyUpsertUpsertPayload } from './types';
+import type { OgSetupFinanceCompanyUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useFinanceCompanySetup = () => {
@@ -16,12 +16,12 @@ export const useFinanceCompanySetup = () => {
       });
 
       const createFinanceCompanySetupMutation = useMutation({
-        mutationFn: (formData: OgSetupFinanceCompanyUpsertUpsertPayload) => financeCompanySetupAPI.createSetupFinanceCompany(formData),
+        mutationFn: (formData: OgSetupFinanceCompanyUpsertPayload) => financeCompanySetupAPI.createSetupFinanceCompany(formData),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['financeCompanySetup'] }),
       });
 
       const updateFinanceCompanySetupMutation = useMutation({
-        mutationFn: ({ id, formData }: { id: number, formData: OgSetupFinanceCompanyUpsertUpsertPayload }) => financeCompanySetupAPI.updateSetupFinanceCompany(id, formData),
+        mutationFn: ({ id, formData }: { id: number, formData: OgSetupFinanceCompanyUpsertPayload }) => financeCompanySetupAPI.updateSetupFinanceCompany(id, formData),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['financeCompanySetup'] }),
       });
 
@@ -35,8 +35,8 @@ export const useFinanceCompanySetup = () => {
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,
-    createFinanceCompanySetup: (formData: OgSetupFinanceCompanyUpsertUpsertPayload) => createFinanceCompanySetupMutation.mutateAsync(formData),
-    updateFinanceCompanySetup: (id: number, formData: OgSetupFinanceCompanyUpsertUpsertPayload) => updateFinanceCompanySetupMutation.mutateAsync({ id, formData }),
+    createFinanceCompanySetup: (formData: OgSetupFinanceCompanyUpsertPayload) => createFinanceCompanySetupMutation.mutateAsync(formData),
+    updateFinanceCompanySetup: (id: number, formData: OgSetupFinanceCompanyUpsertPayload) => updateFinanceCompanySetupMutation.mutateAsync({ id, formData }),
     deleteFinanceCompanySetup: (id: number) => deleteFinanceCompanySetupMutation.mutateAsync(id),
   };
 };

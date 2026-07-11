@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmCareerRecord, CtmCareerUpsertPayload } from './types';
 
-interface BackendCtmCareer {
+interface CtmCareerResponse {
   id: number;
   code: string;
   name: string;
@@ -17,7 +17,7 @@ interface BackendCtmCareer {
   occupation_group_id?: number | null;
 }
 
-const toCtmCareerRecord = (item: BackendCtmCareer): CtmCareerRecord => ({
+const toCtmCareerRecord = (item: CtmCareerResponse): CtmCareerRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -36,7 +36,7 @@ const ENDPOINT = '/api/ctm/customer-careers';
 
 export const ctmCareerAPI = {
   listCareers: async (): Promise<CtmCareerRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmCareer[]> | BackendCtmCareer[]>(
+    const res = await requestJson<ApiResponse<CtmCareerResponse[]> | CtmCareerResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer careers',
@@ -45,7 +45,7 @@ export const ctmCareerAPI = {
   },
 
   createCareer: async (payload: CtmCareerUpsertPayload): Promise<CtmCareerRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCareer> | BackendCtmCareer>(
+    const res = await requestJson<ApiResponse<CtmCareerResponse> | CtmCareerResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer careers',
@@ -56,7 +56,7 @@ export const ctmCareerAPI = {
   },
 
   updateCareer: async (id: number, payload: CtmCareerUpsertPayload): Promise<CtmCareerRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCareer> | BackendCtmCareer>(
+    const res = await requestJson<ApiResponse<CtmCareerResponse> | CtmCareerResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer careers',

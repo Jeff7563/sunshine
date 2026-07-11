@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { prFreebieAPI } from './api';
-import type { PrFreebieUpsertUpsertPayload } from './types';
+import type { PrFreebieUpsertPayload } from './types';
 
 export const usePrFreebie = () => {
   const queryClient = useQueryClient();
@@ -30,12 +30,12 @@ export const usePrFreebie = () => {
   };
 
   const createMutation = useMutation({
-    mutationFn: (formData: PrFreebieUpsertUpsertPayload) => prFreebieAPI.createPrFreebie(formData),
+    mutationFn: (formData: PrFreebieUpsertPayload) => prFreebieAPI.createPrFreebie(formData),
     onSuccess: invalidate,
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, formData }: { id: number; formData: PrFreebieUpsertUpsertPayload }) => prFreebieAPI.updatePrFreebie(id, formData),
+    mutationFn: ({ id, formData }: { id: number; formData: PrFreebieUpsertPayload }) => prFreebieAPI.updatePrFreebie(id, formData),
     onSuccess: invalidate,
   });
 
@@ -55,8 +55,8 @@ export const usePrFreebie = () => {
     error: query.isError ? 'ไม่สามารถดึงข้อมูลของแถมได้' : null,
     includeInactive,
     refetch,
-    createPrFreebie: (formData: PrFreebieUpsertUpsertPayload) => createMutation.mutateAsync(formData),
-    updatePrFreebie: (id: number, formData: PrFreebieUpsertUpsertPayload) => updateMutation.mutateAsync({ id, formData }),
+    createPrFreebie: (formData: PrFreebieUpsertPayload) => createMutation.mutateAsync(formData),
+    updatePrFreebie: (id: number, formData: PrFreebieUpsertPayload) => updateMutation.mutateAsync({ id, formData }),
     deletePrFreebie: (id: number) => deleteMutation.mutateAsync(id),
     restorePrFreebie: (id: number) => restoreMutation.mutateAsync(id),
   };

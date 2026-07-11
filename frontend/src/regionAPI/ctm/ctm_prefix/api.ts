@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmPrefixRecord, CtmPrefixUpsertPayload } from './types';
 
-interface BackendCtmPrefix {
+interface CtmPrefixResponse {
   id: number;
   code: string;
   name: string;
@@ -14,7 +14,7 @@ interface BackendCtmPrefix {
   is_active: boolean;
 }
 
-const toCtmPrefixRecord = (item: BackendCtmPrefix): CtmPrefixRecord => ({
+const toCtmPrefixRecord = (item: CtmPrefixResponse): CtmPrefixRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -24,7 +24,7 @@ const toCtmPrefixRecord = (item: BackendCtmPrefix): CtmPrefixRecord => ({
 
 export const ctmPrefixAPI = {
   listPrefixes: async (): Promise<CtmPrefixRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmPrefix[]> | BackendCtmPrefix[]>(
+    const res = await requestJson<ApiResponse<CtmPrefixResponse[]> | CtmPrefixResponse[]>(
       '/api/ctm/name-prefixes',
       { method: 'GET' },
       'Failed to fetch customer name prefixes'
@@ -33,7 +33,7 @@ export const ctmPrefixAPI = {
   },
 
   createPrefix: async (payload: CtmPrefixUpsertPayload): Promise<CtmPrefixRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmPrefix> | BackendCtmPrefix>(
+    const res = await requestJson<ApiResponse<CtmPrefixResponse> | CtmPrefixResponse>(
       '/api/ctm/name-prefixes',
       {
         method: 'POST',
@@ -47,7 +47,7 @@ export const ctmPrefixAPI = {
   },
 
   updatePrefix: async (id: number, payload: CtmPrefixUpsertPayload): Promise<CtmPrefixRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmPrefix> | BackendCtmPrefix>(
+    const res = await requestJson<ApiResponse<CtmPrefixResponse> | CtmPrefixResponse>(
       `/api/ctm/name-prefixes/${id}`,
       {
         method: 'PUT',

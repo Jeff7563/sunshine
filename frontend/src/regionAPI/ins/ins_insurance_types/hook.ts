@@ -5,10 +5,7 @@ import {
   updateInsInsuranceType as apiUpdate,
   deleteInsInsuranceType as apiDelete,
 } from './api';
-import type {
-  InsInsuranceTypeRecord,
-  InsInsuranceTypeUpsertUpsertPayload,
-} from './types';
+import type { InsInsuranceTypeUpsertPayload } from './types';
 
 export const useInsInsuranceTypes = () => {
   const queryClient = useQueryClient();
@@ -22,12 +19,12 @@ export const useInsInsuranceTypes = () => {
   const invalidate = () => queryClient.invalidateQueries({ queryKey });
 
   const createMutation = useMutation({
-    mutationFn: (payload: InsInsuranceTypeUpsertUpsertPayload) => apiCreate(payload),
+    mutationFn: (payload: InsInsuranceTypeUpsertPayload) => apiCreate(payload),
     onSuccess: invalidate,
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: InsInsuranceTypeUpsertUpsertPayload }) => apiUpdate(id, payload),
+    mutationFn: ({ id, payload }: { id: number; payload: InsInsuranceTypeUpsertPayload }) => apiUpdate(id, payload),
     onSuccess: invalidate,
   });
 
@@ -43,8 +40,8 @@ export const useInsInsuranceTypes = () => {
     loading: query.isLoading,
     error: query.error instanceof Error ? query.error : null,
     refetch: query.refetch,
-    createItem: (payload: InsInsuranceTypeUpsertUpsertPayload) => createMutation.mutateAsync(payload),
-    updateItem: (id: number, payload: InsInsuranceTypeUpsertUpsertPayload) => updateMutation.mutateAsync({ id, payload }),
+    createItem: (payload: InsInsuranceTypeUpsertPayload) => createMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: InsInsuranceTypeUpsertPayload) => updateMutation.mutateAsync({ id, payload }),
     deleteItem: (id: number) => deleteMutation.mutateAsync(id),
   };
 };

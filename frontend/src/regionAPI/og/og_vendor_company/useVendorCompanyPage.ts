@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { filterItems } from '@/utils/core/filterUtils';
 import { useVendorCompany } from './hook';
-import type { OgVendorCompanyRecord, OgVendorCompanyUpsertUpsertPayload } from './types';
+import type { OgVendorCompanyRecord, OgVendorCompanyUpsertPayload } from './types';
 
-export const VENDOR_COMPANY_INITIAL_FORM: OgVendorCompanyUpsertUpsertPayload = {
+export const VENDOR_COMPANY_INITIAL_FORM: OgVendorCompanyUpsertPayload = {
   prefix_id: undefined,
   vendor_name: '',
   address: '',
@@ -41,7 +41,7 @@ export function useVendorCompanyPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
 
   const saveVendor = async (
-    formData: OgVendorCompanyUpsertUpsertPayload,
+    formData: OgVendorCompanyUpsertPayload,
     id: number | null = editingId,
   ) => {
     if (id !== null) {
@@ -108,7 +108,7 @@ export function useVendorCompanyPage() {
       bank_branch: item.bank_branch || '',
       og_vendor_company_types_id: item.og_vendor_company_types_id ?? undefined,
       typesell: item.typesell || [],
-    } satisfies OgVendorCompanyUpsertUpsertPayload;
+    } satisfies OgVendorCompanyUpsertPayload;
   };
 
   const resetEditing = () => {
@@ -130,5 +130,5 @@ export function useVendorCompanyPage() {
 
 export type {
   OgVendorCompanyRecord as VendorCompany,
-  OgVendorCompanyUpsertUpsertPayload as VendorCompanyFormData,
+  OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 };

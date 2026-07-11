@@ -1,4 +1,4 @@
-import { OgMainCompanyUpsertUpsertPayload } from '@/regionAPI/og/og_main_company/types';
+import { OgMainCompanyUpsertPayload } from '@/regionAPI/og/og_main_company/types';
 import { SectionTitle, BodyText } from '@/components';
 // cspell:disable
 import { useMemo, useState } from "react";
@@ -65,7 +65,7 @@ const FinanceSetup = () => {
 
   const [showDebtorLookup, setShowDebtorLookup] = useState(false);
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
-  const [companyForm, setCompanyForm] = useState<OgMainCompanyUpsertUpsertPayload>({
+  const [companyForm, setCompanyForm] = useState<OgMainCompanyUpsertPayload>({
     License_Key: "",
     company_name: "",
     address_line: "",

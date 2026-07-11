@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { API_URL, requestJson } from '@/regionAPI/shared';
 import { type ApiResponse, unwrapRows } from '@/regionAPI/og/shared';
 
-interface BackendDocImage {
+interface DocImageResponse {
   id: number;
   fileName: string;
   mimeType: string;
@@ -38,7 +38,7 @@ const resolveContentUrl = (contentUrl: string): string => {
   return `${API_URL}${normalizedPath}`;
 };
 
-const mapImage = (row: BackendDocImage): DocImageLibraryItem => ({
+const mapImage = (row: DocImageResponse): DocImageLibraryItem => ({
   id: row.id,
   fileName: row.fileName,
   mimeType: row.mimeType,
@@ -82,7 +82,7 @@ export const useDocImageLibrary = ({ ownerType, ownerId }: UseDocImageLibraryOpt
     setError(null);
 
     try {
-      const payload = await requestJson<ApiResponse<BackendDocImage[]> | BackendDocImage[]>(
+      const payload = await requestJson<ApiResponse<DocImageResponse[]> | DocImageResponse[]>(
         '/api/doc/images',
         { method: 'GET' },
         'Failed to load image library'
@@ -112,7 +112,7 @@ export const useDocImageLibrary = ({ ownerType, ownerId }: UseDocImageLibraryOpt
       const normalizedOwnerType = ownerType?.trim() || 'report_builder';
       const normalizedOwnerId = ownerId?.trim() || 'default';
 
-      await requestJson<ApiResponse<BackendDocImage> | BackendDocImage>(
+      await requestJson<ApiResponse<DocImageResponse> | DocImageResponse>(
         '/api/doc/images',
         {
           method: 'POST',

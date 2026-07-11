@@ -1,6 +1,6 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '@/regionAPI/shared/apiResponse';
-import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertUpsertPayload } from './types';
+import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from './types';
 
 const BASE = '/api/v1/ins-insurance-types';
 export const getInsInsuranceTypes = async (): Promise<InsInsuranceTypeRecord[]> => {
@@ -13,7 +13,7 @@ export const getInsInsuranceTypes = async (): Promise<InsInsuranceTypeRecord[]> 
 };
 
 export const createInsInsuranceType = async (
-  payload: InsInsuranceTypeUpsertUpsertPayload,
+  payload: InsInsuranceTypeUpsertPayload,
 ): Promise<InsInsuranceTypeRecord> => {
   const response = await requestJson<ApiResponse<InsInsuranceTypeRecord>>(
     BASE,
@@ -30,7 +30,7 @@ export const createInsInsuranceType = async (
 
 export const updateInsInsuranceType = async (
   id: number,
-  payload: InsInsuranceTypeUpsertUpsertPayload,
+  payload: InsInsuranceTypeUpsertPayload,
 ): Promise<InsInsuranceTypeRecord> => {
   const response = await requestJson<ApiResponse<InsInsuranceTypeRecord>>(
     `${BASE}/${id}`,

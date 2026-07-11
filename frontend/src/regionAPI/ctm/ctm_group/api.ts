@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmGroupRecord, CtmGroupUpsertPayload } from './types';
 
-interface BackendCtmGroup {
+interface CtmGroupResponse {
   id: number;
   code: string;
   name: string;
@@ -15,7 +15,7 @@ interface BackendCtmGroup {
   is_active: boolean;
 }
 
-const toCtmGroupRecord = (item: BackendCtmGroup): CtmGroupRecord => ({
+const toCtmGroupRecord = (item: CtmGroupResponse): CtmGroupRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -26,7 +26,7 @@ const toCtmGroupRecord = (item: BackendCtmGroup): CtmGroupRecord => ({
 
 export const ctmGroupAPI = {
   listGroups: async (): Promise<CtmGroupRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmGroup[]> | BackendCtmGroup[]>(
+    const res = await requestJson<ApiResponse<CtmGroupResponse[]> | CtmGroupResponse[]>(
       '/api/ctm/customer-groups',
       { method: 'GET' },
       'Failed to fetch customer groups'
@@ -35,7 +35,7 @@ export const ctmGroupAPI = {
   },
 
   createGroup: async (payload: CtmGroupUpsertPayload): Promise<CtmGroupRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmGroup> | BackendCtmGroup>(
+    const res = await requestJson<ApiResponse<CtmGroupResponse> | CtmGroupResponse>(
       '/api/ctm/customer-groups',
       {
         method: 'POST',
@@ -49,7 +49,7 @@ export const ctmGroupAPI = {
   },
 
   updateGroup: async (id: number, payload: CtmGroupUpsertPayload): Promise<CtmGroupRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmGroup> | BackendCtmGroup>(
+    const res = await requestJson<ApiResponse<CtmGroupResponse> | CtmGroupResponse>(
       `/api/ctm/customer-groups/${id}`,
       {
         method: 'PUT',

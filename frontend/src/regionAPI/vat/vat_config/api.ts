@@ -4,23 +4,23 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { VatConfigRecord, VatConfigUpsertUpsertPayload } from './types';
+import type { VatConfigRecord, VatConfigUpsertPayload } from './types';
 
-interface BackendVatConfig {
-  id?: number;
+interface VatConfigResponse {
+  vat_config_id?: number;
   rate?: number;
   is_active?: boolean;
 }
 
-const toVatConfigRecord = (item: BackendVatConfig): VatConfigRecord => ({
-  vat_config_id: item.id ?? 0,
+const toVatConfigRecord = (item: VatConfigResponse): VatConfigRecord => ({
+  vat_config_id: item.vat_config_id ?? 0,
   rate: item.rate ?? 0,
   is_active: item.is_active ?? true,
 });
 
 export const vatConfigAPI = {
   listVatConfig: async (): Promise<VatConfigRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendVatConfig[]> | BackendVatConfig[]>(
+    const res = await requestJson<ApiResponse<VatConfigResponse[]> | VatConfigResponse[]>(
       '/api/vat-config',
       { method: 'GET' },
       'Failed to fetch vat config list'
@@ -30,7 +30,7 @@ export const vatConfigAPI = {
   },
 
   listActiveVatConfig: async (): Promise<VatConfigRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendVatConfig[]> | BackendVatConfig[]>(
+    const res = await requestJson<ApiResponse<VatConfigResponse[]> | VatConfigResponse[]>(
       '/api/vat-config/active',
       { method: 'GET' },
       'Failed to fetch active vat config list'
@@ -39,8 +39,8 @@ export const vatConfigAPI = {
     return unwrapRows(res).map(toVatConfigRecord);
   },
 
-  createVatConfig: async (payload: VatConfigUpsertUpsertPayload): Promise<VatConfigRecord> => {
-    const res = await requestJson<ApiResponse<BackendVatConfig> | BackendVatConfig>(
+  createVatConfig: async (payload: VatConfigUpsertPayload): Promise<VatConfigRecord> => {
+    const res = await requestJson<ApiResponse<VatConfigResponse> | VatConfigResponse>(
       '/api/vat-config',
       {
         method: 'POST',
@@ -54,8 +54,8 @@ export const vatConfigAPI = {
     return toVatConfigRecord(row);
   },
 
-  updateVatConfig: async (id: number, payload: VatConfigUpsertUpsertPayload): Promise<VatConfigRecord> => {
-    const res = await requestJson<ApiResponse<BackendVatConfig> | BackendVatConfig>(
+  updateVatConfig: async (id: number, payload: VatConfigUpsertPayload): Promise<VatConfigRecord> => {
+    const res = await requestJson<ApiResponse<VatConfigResponse> | VatConfigResponse>(
       `/api/vat-config/${id}`,
       {
         method: 'PUT',
