@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { TbFile, TbFolder, TbPrinter, TbPlus, TbTrash } from 'react-icons/tb';
-import { INST_INLINE_INPUT, INST_TAB_ROOT, INST_SECTION_TITLE } from '../installmentFormStyles';
+import { TbFolder, TbPrinter, TbPlus, TbTrash } from 'react-icons/tb';
+import { INST_INLINE_INPUT } from '../installmentFormStyles';
 
 interface DocumentItem {
   id: number;
@@ -41,12 +41,7 @@ export const DocumentsTab = () => {
   };
 
   return (
-    <div className={INST_TAB_ROOT}>
-      <h3 className={INST_SECTION_TITLE}>
-        <TbFile className="text-slate-500" size={18} />
-        เอกสารทำสัญญา
-      </h3>
-
+    <div className="pb-6 space-y-4">
       <div className="rounded-lg border border-slate-200 overflow-hidden flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[640px]">

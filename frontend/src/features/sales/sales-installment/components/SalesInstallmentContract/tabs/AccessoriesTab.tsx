@@ -1,5 +1,27 @@
 import { SharedAccessoriesForm } from '../../../../components/SharedAccessoriesForm';
 import { PendingAccessoriesSection } from '../PendingAccessoriesSection';
+import type {
+  ContractFormSetField,
+  ContractOpenAccessoryLookup,
+  ContractSetModal,
+  SalesInstallmentContractFormData,
+} from '../contractFormTypes';
+import type { PrFreebieRecord } from '@/regionAPI/pr/pr_freebie/types';
+
+type AccessoriesTabProps = {
+  formData: SalesInstallmentContractFormData;
+  setField: ContractFormSetField;
+  removeAccessory: (id: number) => void;
+  accessoryTotal: number;
+  giftTotal: number;
+  giftVat: number;
+  nonGiftTotal: number;
+  paidOnBehalf: number;
+  totalWithGift: number;
+  setModal: ContractSetModal;
+  openAccessoryLookup: ContractOpenAccessoryLookup;
+  freebieCatalog?: PrFreebieRecord[];
+};
 
 export const AccessoriesTab = ({
   formData,
@@ -14,14 +36,16 @@ export const AccessoriesTab = ({
   setModal,
   openAccessoryLookup,
   freebieCatalog,
-}: any) => {
+}: AccessoriesTabProps) => {
   const accessories = formData.accessories || [];
+  const setFieldLoose = (field: string, value: unknown) =>
+    setField(field as keyof SalesInstallmentContractFormData, value as never);
 
   return (
-    <div className="space-y-8">
+    <div className="pb-6 mb-6 border-b border-gray-200 space-y-8">
       <SharedAccessoriesForm
         accessories={accessories}
-        setField={setField}
+        setField={setFieldLoose}
         removeAccessory={removeAccessory}
         accessoryTotal={accessoryTotal}
         giftTotal={giftTotal}
@@ -40,7 +64,7 @@ export const AccessoriesTab = ({
 
       <PendingAccessoriesSection
         accessories={accessories}
-        setField={setField}
+        setField={setFieldLoose}
         removeAccessory={removeAccessory}
         freebieCatalog={freebieCatalog}
       />

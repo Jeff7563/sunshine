@@ -20,7 +20,7 @@ export function GPSCheckin({ lat, lng, loading, error, onCheckin }: GPSCheckinPr
              ตำแหน่ง GPS (Check-in)
           </SectionTitle>
           <BodyText as="p" className="text-xs text-gray-500 mt-0.5">
-            ระบบจะดึงตำแหน่งจากอุปกรณ์อัตโนมัติ
+            ระบบจะดึงตำแหน่งจากอุปกรณ์อัตโนมัติ  (โชว์ภาพแผนที่)
           </BodyText>
         </div>
         <button
@@ -59,7 +59,7 @@ export function GPSCheckin({ lat, lng, loading, error, onCheckin }: GPSCheckinPr
                 as="p"
                 className="text-xs font-medium text-emerald-700"
               >
-                ตำแหน่งที่บันทึก
+                ตำแหน่งที่บันทึก โชว์ภาพแผนที่ ดึ่งแผนที่มาโชว์ แต่ยังไม่ได้ดึงมา เพราะไม่รู้ว่าแผนที่จะใช้ API ของอะไร
               </BodyText>
               <BodyText
                 as="p"

@@ -12,7 +12,6 @@ import {
   TbCircleX,
   TbArrowRight,
   TbEye,
-  TbDownload,
   TbFileExport,
 } from "react-icons/tb";
 import type { SiteVisitTask } from '@/regionAPI/sl/sl_checker_site_visit/types';
@@ -27,9 +26,10 @@ import { formatDate } from '@/utils/core/format';
 import { useSiteVisitTasks } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 import {
   STATUS_CONFIG,
+  FIELD_STAFF_FILTER_KEYS,
   type FilterStatus,
 } from '@/regionAPI/sl/sl_checker_site_visit/constants/statusConfigs';
-import { StatusBadge, RiskBadge } from "../../components";
+import { StatusBadge, RiskBadge, RequestDetailModal, ExportFormatModal } from "../../components";
 import { TaskCard } from "../components";
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
@@ -43,6 +43,8 @@ export default function MySiteVisitTasksPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<FilterStatus>("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewItem, setViewItem] = useState<SiteVisitTask | null>(null);
+  const [exportItem, setExportItem] = useState<SiteVisitTask | null>(null);
 
   const { myTasks } = useSiteVisitTasks(MY_STAFF_ID);
 
@@ -79,6 +81,7 @@ export default function MySiteVisitTasksPage() {
   const counts = useMemo(
     () => ({
       all: myTasks.length,
+      pending_review: 0,
       pending_visit: myTasks.filter((t) => t.status === "pending_visit")
         .length,
       visit_approved: myTasks.filter((t) => t.status === "visit_approved")
@@ -97,6 +100,9 @@ export default function MySiteVisitTasksPage() {
       handleStartVisit(item);
     }
   };
+
+  const handleView = (item: SiteVisitTask) => setViewItem(item);
+  const handleExport = (item: SiteVisitTask) => setExportItem(item);
 
   const handleSearch = (v: string) => {
     setSearch(v);
@@ -221,6 +227,7 @@ export default function MySiteVisitTasksPage() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                handleView(item);
               }}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
               title="ดูใบคำขอ"
@@ -231,16 +238,7 @@ export default function MySiteVisitTasksPage() {
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-              }}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
-              title="ดาวน์โหลดใบคำขอ"
-            >
-              <TbDownload size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
+                handleExport(item);
               }}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gray-50 border border-gray-200 text-gray-600 hover:bg-gray-100 transition-all active:scale-95"
               title="Export"
@@ -249,7 +247,7 @@ export default function MySiteVisitTasksPage() {
             </button>
             {isDone ? (
               <span
-                className={`inline-flex h-8 min-w-[82px] items-center justify-center gap-1 rounded-lg border px-3 text-[10px] font-normal ${item.status === "visit_approved" ? "bg-emerald-50 text-emerald-600 border-emerald-150" : "bg-red-50 text-red-600 border-red-150"}`}
+                className={`inline-flex h-8 min-w-[82px] items-center justify-center gap-1 rounded-lg border px-3 text-[10px] font-normal ${item.status === "visit_approved" ? "bg-emerald-50 text-emerald-600 border-emerald-200" : "bg-red-50 text-red-600 border-red-200"}`}
               >
                 เสร็จสิ้น
               </span>
@@ -338,7 +336,7 @@ export default function MySiteVisitTasksPage() {
       <div className="flex flex-wrap items-center gap-2 justify-between">
         {/* Left: filter pills */}
         <div className="flex items-center gap-2 flex-wrap">
-          {(Object.keys(STATUS_CONFIG) as FilterStatus[]).map((key) => {
+          {FIELD_STAFF_FILTER_KEYS.map((key) => {
             const cfg = STATUS_CONFIG[key];
             const active = statusFilter === key;
             return (
@@ -370,14 +368,14 @@ export default function MySiteVisitTasksPage() {
           >
             {filtered.length} รายการ
           </BodyText>
-          <div className="relative w-full sm:w-64">
-            <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
+          <div className="flex w-full sm:w-64 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 shadow-sm transition-all focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500/10">
+            <TbSearch className="h-4 w-4 shrink-0 text-gray-400" aria-hidden />
             <input
               type="text"
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
               placeholder="ค้นหาเลขที่ / ลูกค้า / ร้านค้า..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 outline-none text-xs font-normal transition-all shadow-sm"
+              className="min-w-0 flex-1 border-0 bg-transparent p-0 text-xs font-normal text-gray-800 outline-none placeholder:text-gray-400 focus:ring-0"
             />
           </div>
         </div>
@@ -422,6 +420,8 @@ export default function MySiteVisitTasksPage() {
                   key={task.id}
                   task={task}
                   onStart={handleStartVisit}
+                  onView={handleView}
+                  onExport={handleExport}
                 />
               ))}
             </div>
@@ -458,6 +458,17 @@ export default function MySiteVisitTasksPage() {
           </>
         )}
       </div>
+
+      <RequestDetailModal
+        open={viewItem !== null}
+        item={viewItem}
+        onClose={() => setViewItem(null)}
+      />
+      <ExportFormatModal
+        open={exportItem !== null}
+        item={exportItem}
+        onClose={() => setExportItem(null)}
+      />
     </div>
   );
 }

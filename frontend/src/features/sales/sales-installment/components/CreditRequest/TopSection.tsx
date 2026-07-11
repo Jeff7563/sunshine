@@ -7,8 +7,6 @@ export const TopSection = ({
   formState,
   setModalOpen,
   readOnly,
-  isHirePurchase,
-  isFinance,
   onNewCustomer,
 }: any) => {
   const { formData, setField, setShowCustomerLookup } = formState;
@@ -101,28 +99,6 @@ export const TopSection = ({
                 onClick={() => setModalOpen?.('previousCreditRequest', true)}
               />
             </Field>
-
-            {(isHirePurchase || isFinance) && (
-              <Field label="บริษัท" className="col-span-12 md:col-span-3" required>
-                <LookupField
-                  label=""
-                  value={formData.company}
-                  placeholder="เลือกบริษัท"
-                  onClick={() => setModalOpen?.('company', true)}
-                />
-              </Field>
-            )}
-
-            {isFinance && (
-              <Field label="บริษัทไฟแนนซ์" className="col-span-12 md:col-span-3" required>
-                <LookupField
-                  label=""
-                  value={formData.financeCompany}
-                  placeholder="เลือกไฟแนนซ์"
-                  onClick={() => setModalOpen?.('financeCompany', true)}
-                />
-              </Field>
-            )}
           </div>
         </div>
 

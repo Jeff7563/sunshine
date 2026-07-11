@@ -9,7 +9,7 @@ import {
 } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useCreditApprovalForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditApprovalForm';
-import { CreditApprovalDetails } from '../components/CreditApprovalTabs/CreditApprovalDetails';
+import { CreditApprovalDetails } from '../components/CreditApproval/CreditApprovalDetails';
 import { CREDIT_APPROVAL_TABS } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
 import { useStaffAssignment } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 
