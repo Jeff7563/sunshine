@@ -87,10 +87,7 @@ const parametersMenuItems: SubNavbarItem[] = [
         path: "/parameters/setup-company/insurance-companies",
         label: "บริษัทประกันภัย",
       },
-      {
-        path: "/parameters/setup-company/insurance-types",
-        label: "ประเภทประกันภัย",
-      },
+
       {
         path: "/parameters/setup-company/finance-companies",
         label: "บริษัทไฟแนนซ์",
@@ -167,10 +164,6 @@ const parametersMenuItems: SubNavbarItem[] = [
     label: "Setup Scoring",
     icon: TbPackage,
     children: [
-      {
-        path: "/parameters/setup-scoring/occupation-group",
-        label: "กลุ่มอาชีพ",
-      },
       { path: "/parameters/setup-scoring/careers", label: "อาชีพ" },
 
       {
@@ -209,10 +202,6 @@ const parametersMenuItems: SubNavbarItem[] = [
         label: "ข้อมูลลูกค้า",
       },
       { path: "/parameters/setup-sell/nationality", label: "สัญชาติ" },
-      {
-        path: "/parameters/setup-sell/residential-types",
-        label: "ลักษณะที่อยู่อาศัย",
-      },
       {
         path: "/parameters/setup-sell/identification-cards",
         label: "บัตรประจำตัว",

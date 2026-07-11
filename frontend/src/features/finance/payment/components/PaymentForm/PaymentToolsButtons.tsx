@@ -1,12 +1,15 @@
-import { TbCash, TbReceipt, TbReportMoney } from 'react-icons/tb'
+import { TbCash, TbFolder, TbReceipt, TbReportMoney } from 'react-icons/tb'
 import { BodyText } from '@/components/data-display/Typography'
 
 interface PaymentToolsButtonsProps {
+  onOpenDeposit?: () => void
+  onOpenOtherDebtor?: () => void
   onOpenAd: () => void
   onOpenPayment: () => void
   onOpenOutstanding: () => void
   onOpenVat: () => void
   onOpenTaxInvoice: () => void
+  activeTool?: 'payment' | 'deposit' | 'other_debtor'
 }
 
 const ToolButton = ({
@@ -46,24 +49,51 @@ const ToolButton = ({
 
 /** ปุ่มเครื่องมือแถบซ้าย — โครง UI ตาม premiums/receive */
 export const PaymentToolsButtons = ({
+  onOpenDeposit,
+  onOpenOtherDebtor,
   onOpenAd,
   onOpenPayment,
   onOpenOutstanding,
   onOpenVat,
   onOpenTaxInvoice,
+  activeTool = 'payment',
 }: PaymentToolsButtonsProps) => (
   <>
-    <ToolButton
-      icon={TbReportMoney}
-      title="AD"
-      subtitle="สอบถามลูกหนี้ค้างชำระอื่นๆ"
-      onClick={onOpenAd}
-    />
+    {onOpenDeposit && (
+      <ToolButton
+        icon={TbCash}
+        title="บันทึกรับเงินมัดจำ"
+        subtitle="บันทึกรับเงินมัดจำจากลูกหนี้"
+        onClick={onOpenDeposit}
+        disabled={activeTool === 'deposit'}
+      />
+    )}
+    {onOpenOtherDebtor && (
+      <div className="mt-2">
+        <ToolButton
+          icon={TbFolder}
+          title="บันทึกตั้งลูกหนี้อื่น"
+          subtitle="บันทึกตั้งยอดค้างชำระลูกหนี้อื่น"
+          onClick={onOpenOtherDebtor}
+          disabled={activeTool === 'other_debtor'}
+        />
+      </div>
+    )}
+    <div className={onOpenDeposit || onOpenOtherDebtor ? 'mt-4 pt-4 border-t border-zinc-200' : ''}>
+      <ToolButton
+        icon={TbReportMoney}
+        title="AD"
+        subtitle="สอบถามลูกหนี้ค้างชำระอื่นๆ"
+        onClick={onOpenAd}
+        disabled={activeTool !== 'payment'}
+      />
+    </div>
     <ToolButton
       icon={TbCash}
       title="การชำระ"
       subtitle="List การชำระค่างวดตามใบรับชั่วคราว"
       onClick={onOpenPayment}
+      disabled={activeTool !== 'payment'}
     />
     <div className="mt-2">
       <ToolButton
@@ -71,10 +101,17 @@ export const PaymentToolsButtons = ({
         title="ยอดค้าง"
         subtitle="รายละเอียดการค้างชำระ"
         onClick={onOpenOutstanding}
+        disabled={activeTool !== 'payment'}
       />
     </div>
     <div className="mt-2">
-      <ToolButton icon={TbReceipt} title="VAT" subtitle="แก้ไขอัตราภาษีในตารางสัญญา" onClick={onOpenVat} />
+      <ToolButton
+        icon={TbReceipt}
+        title="VAT"
+        subtitle="แก้ไขอัตราภาษีในตารางสัญญา"
+        onClick={onOpenVat}
+        disabled={activeTool !== 'payment'}
+      />
     </div>
     <div className="mt-2">
       <ToolButton
@@ -82,6 +119,7 @@ export const PaymentToolsButtons = ({
         title="ใบกำกับ"
         subtitle="จัดการใบกำกับภาษี"
         onClick={onOpenTaxInvoice}
+        disabled={activeTool !== 'payment'}
       />
     </div>
   </>

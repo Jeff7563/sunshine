@@ -1,6 +1,6 @@
 import { formatMoney } from '../../constants'
 import type { UseOutstandingContractReturn } from '../../view/useOutstandingContract'
-import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH } from '../shared'
+import { ReadOnlyField, SectionBlock, TABLE_EMPTY, TABLE_TD, TABLE_TH, TABLE_TR } from '../shared'
 import type { AccessoryRow } from '../../types'
 
 interface ProductDetailsTabProps {
@@ -60,7 +60,7 @@ const ProductDetailsTab = ({ state }: ProductDetailsTabProps) => {
 
       <SectionBlock title="อุปกรณ์เสริม">
         <div className="overflow-x-auto rounded-lg border border-gray-200 shadow-sm">
-          <table className="w-full text-sm text-left">
+          <table className="w-full text-sm text-left border-collapse whitespace-nowrap">
             <thead>
               <tr>
                 <th className={`${TABLE_TH} w-8`} />
@@ -78,7 +78,7 @@ const ProductDetailsTab = ({ state }: ProductDetailsTabProps) => {
                 </tr>
               ) : (
                 accessories.map((row: AccessoryRow) => (
-                  <tr key={row.id} className="hover:bg-gray-50/80">
+                  <tr key={row.id} className={TABLE_TR}>
                     <td className={`${TABLE_TD} text-center text-zinc-400`}>▶</td>
                     <td className={TABLE_TD}>{row.code}</td>
                     <td className={TABLE_TD}>{row.name}</td>

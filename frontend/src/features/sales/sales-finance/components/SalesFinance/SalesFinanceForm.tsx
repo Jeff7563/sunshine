@@ -8,9 +8,11 @@ import { PaymentTab } from './tabs/PaymentTab';
 export const SalesFinanceForm = ({
   formData, setField, setModalOpen,
   newAcc, setNewAcc, addAccessory, removeAccessory,
+  activeBranches, hasCustomer, navigate, onNewCustomerClick,
 }: any) => {
   const tabProps = {
     formData, setField, setModalOpen, newAcc, setNewAcc, addAccessory, removeAccessory,
+    activeBranches, hasCustomer, navigate, onNewCustomerClick,
   };
 
   return (

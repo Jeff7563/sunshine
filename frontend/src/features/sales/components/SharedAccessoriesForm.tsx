@@ -178,9 +178,10 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
                 <td className="px-4 py-2 w-28">
                   <input
                     type="number"
-                    value={acc.unit_price || 0}
-                    onChange={(e) => updateAcc(acc.id, 'unit_price', Number(e.target.value))}
-                    className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm text-right outline-none focus:border-primary-500"
+                    placeholder="0.00"
+                    value={acc.unit_price === 0 ? '' : acc.unit_price}
+                    onChange={(e) => updateAcc(acc.id, 'unit_price', Number(e.target.value) || 0)}
+                    className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm text-right outline-none focus:border-primary-500 placeholder:text-gray-300"
                   />
                 </td>
                 <td className="px-4 py-2 w-24 text-right text-gray-600 tabular-nums">

@@ -73,13 +73,17 @@ export const PaymentForm = ({ formState, onBack }: PaymentFormProps) => {
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <StepFormLayout
+        collapsibleSidebar={true}
         tools={
           <PaymentToolsButtons
+            onOpenDeposit={() => setViewMode('deposit_form')}
+            onOpenOtherDebtor={() => setViewMode('other_debtor_form')}
             onOpenAd={openAdInquiry}
             onOpenPayment={openPaymentList}
             onOpenOutstanding={openOutstandingBalance}
             onOpenVat={openVatSchedule}
             onOpenTaxInvoice={openTaxInvoice}
+            activeTool="payment"
           />
         }
         header={

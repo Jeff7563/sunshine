@@ -24,11 +24,11 @@ const FinancePaymentPage = () => {
   }
 
   if (viewMode === 'deposit_form') {
-    return <DepositForm onBack={() => setViewMode('dashboard')} />
+    return <DepositForm onBack={() => setViewMode('dashboard')} onNavigate={setViewMode} />
   }
 
   if (viewMode === 'other_debtor_form') {
-    return <OtherDebtorForm onBack={() => setViewMode('dashboard')} />
+    return <OtherDebtorForm onBack={() => setViewMode('dashboard')} onNavigate={setViewMode} />
   }
 
   return <PaymentDashboard formState={formState} />

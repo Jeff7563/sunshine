@@ -56,7 +56,7 @@ const MaritalStatusPage: React.FC = () => {
         id="form-section"
         title={isEditing ? "แก้ไขข้อมูลสถานภาพ" : "เพิ่มข้อมูลสถานภาพใหม่"}
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <FormInput
             label="รหัสสถานภาพ"
             placeholder="เช่น A, B, C"
@@ -81,14 +81,13 @@ const MaritalStatusPage: React.FC = () => {
               updateFieldWithNameSync("score", val === "" ? 0 : Number(val))
             }
           />
-        </div>
-
-        <div className="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-t pt-6">
           <IsActive
             value={Boolean(formData.is_active ?? true)}
             onChange={(val) => updateFieldWithNameSync("is_active", val)}
           />
+        </div>
 
+        <div className="mt-6 flex flex-col md:flex-row md:items-center justify-end gap-4 border-t pt-6">
           <div className="flex items-center gap-3">
             <button
               onClick={onSaveClick}

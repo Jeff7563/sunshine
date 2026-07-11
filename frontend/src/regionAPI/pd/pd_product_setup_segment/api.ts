@@ -10,12 +10,15 @@ import type {
 } from './types';
 
 interface BackendPdProductSegment {
-  id: number;
+  id?: number;
   Segment_id?: number;
-  code: string;
+  pd_product_segment_id?: number;
+  code?: string;
   Segment_code?: string;
-  name: string;
+  pd_product_segment_code?: string;
+  name?: string;
   Segment_name?: string;
+  pd_product_segment_name?: string;
   is_active?: boolean;
 }
 
