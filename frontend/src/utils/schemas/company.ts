@@ -88,7 +88,7 @@ export const vendorCompanySchema = z.object({
   account_code: z.string().optional(),
   customer_ref_id: z.number().optional().nullable(),
   tax_id: optionalTaxId,
-  org_type: z.enum(['head-office', 'branch']),
+  org_type: z.string().min(1, 'กรุณาระบุประเภทองค์กร'),
   branch_no: z.string().optional(),
   default_payment_method: z.string().min(1, 'กรุณาระบุวิธีการชำระเงินหลัก'),
   remark: z.string().optional(),
