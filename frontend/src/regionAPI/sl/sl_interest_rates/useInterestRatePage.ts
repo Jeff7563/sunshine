@@ -28,9 +28,9 @@ type RateEntityHook = () => {
   data: RateRecord[];
   loading: boolean;
   error: string | null;
-  createRate: (payload: ReturnType<typeof toRatePayload>) => Promise<void>;
-  updateRate: (id: number, payload: ReturnType<typeof toRatePayload>) => Promise<void>;
-  deleteRate: (id: number) => Promise<void>;
+  createRate: (payload: ReturnType<typeof toRatePayload>) => Promise<unknown>;
+  updateRate: (id: number, payload: ReturnType<typeof toRatePayload>) => Promise<unknown>;
+  deleteRate: (id: number) => Promise<unknown>;
 };
 
 const rateFormSchema = z.object({

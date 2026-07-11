@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductTypeAPI } from './api';
-import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';
+import type { PdProductTypeUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductType = () => {
-  const [data, setData] = useState<PdProductTypeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductTypeAPI.listProductTypes();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทสินค้าได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductType'];
 
-  const createProductType = async (payload: PdProductTypeUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductTypeAPI.createProductType(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating producttype:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductTypeAPI.listProductTypes(),
+      });
 
-  const updateProductType = async (id: number, payload: PdProductTypeUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductTypeAPI.updateProductType(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating producttype:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createProductTypeMutation = useMutation({
+        mutationFn: (payload: PdProductTypeUpsertPayload) => pdProductTypeAPI.createProductType(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductType'] }),
+      });
 
-  const deleteProductType = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductTypeAPI.deleteProductType(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting producttype:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateProductTypeMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductTypeUpsertPayload }) => pdProductTypeAPI.updateProductType(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductType'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteProductTypeMutation = useMutation({
+        mutationFn: (id: number) => pdProductTypeAPI.deleteProductType(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductType'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createProductType,
-    updateProductType,
-    deleteProductType,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createProductType: (payload: PdProductTypeUpsertPayload) => createProductTypeMutation.mutateAsync(payload),
+    updateProductType: (id: number, payload: PdProductTypeUpsertPayload) => updateProductTypeMutation.mutateAsync({ id, payload }),
+    deleteProductType: (id: number) => deleteProductTypeMutation.mutateAsync(id),
   };
 };

@@ -126,10 +126,12 @@ export default function RecallFormContainer() {
   const stockVehicles = useMemo(() => {
     if (!form.from_branch_id) return [];
 
+    const selectedBranchCode = branches.find((b) => String(b.og_branch_id) === form.from_branch_id)?.og_branch_code;
     const branchWarehouses = warehouses.filter(
       (w) =>
         String((w as any).branch_id) === form.from_branch_id ||
-        (w as any).og_branch_code === branches.find((b) => String(b.id) === form.from_branch_id)?.og_branch_code,
+        String(w.og_branch_id) === form.from_branch_id ||
+        (selectedBranchCode && w.branch_code === selectedBranchCode),
     );
     const branchWarehouseIds = new Set(branchWarehouses.map((w) => w.id));
 

@@ -1,24 +1,14 @@
-import { useState, useCallback } from 'react';
 import { stAccessoryStockMovementAPI } from './api';
-import type { AccessoryStockMovement } from './types';
+import { useQuery } from "@tanstack/react-query";
 
 export const useStAccessoryStockMovement = () => {
-    const [data, setData] = useState<AccessoryStockMovement[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await stAccessoryStockMovementAPI.list();
-            setData(result);
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลการเคลื่อนไหวสต็อกของแถม');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      const queryKey = ['stAccessoryStockMovement'];
 
-    return { data, loading, error, loadData };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => stAccessoryStockMovementAPI.list(),
+      });
+
+    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData: query.refetch };
 };

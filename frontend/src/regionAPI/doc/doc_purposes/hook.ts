@@ -1,43 +1,31 @@
-import { useEffect, useState } from 'react';
 import { docPurposeAPI } from './api';
-import type { DocPurposeRecord, DocPurposePayload } from './types';
+import type { DocPurposePayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useDocPurposes = () => {
-  const [data, setData] = useState<DocPurposeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setData(await docPurposeAPI.list());
-    } catch (err) {
-      console.error('Error fetching doc purposes:', err);
-      setError('Failed to fetch data');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['docPurposes'];
 
-  const createItem = async (payload: DocPurposePayload) => {
-    await docPurposeAPI.create(payload);
-    await fetchItems();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => docPurposeAPI.list(),
+      });
 
-  const updateItem = async (purposeId: number, payload: DocPurposePayload) => {
-    await docPurposeAPI.update(purposeId, payload);
-    await fetchItems();
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: DocPurposePayload) => docPurposeAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docPurposes'] }),
+      });
 
-  const deleteItem = async (purposeId: number) => {
-    await docPurposeAPI.delete(purposeId);
-    await fetchItems();
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ purposeId, payload }: { purposeId: number, payload: DocPurposePayload }) => docPurposeAPI.update(purposeId, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docPurposes'] }),
+      });
 
-  useEffect(() => {
-    fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (purposeId: number) => docPurposeAPI.delete(purposeId),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docPurposes'] }),
+      });
 
-  return { data, loading, error, refetch: fetchItems, createItem, updateItem, deleteItem };
+  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch, createItem: (payload: DocPurposePayload) => createItemMutation.mutateAsync(payload), updateItem: (purposeId: number, payload: DocPurposePayload) => updateItemMutation.mutateAsync({ purposeId, payload }), deleteItem: (purposeId: number) => deleteItemMutation.mutateAsync(purposeId) };
 };

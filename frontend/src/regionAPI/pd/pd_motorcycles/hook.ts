@@ -1,121 +1,58 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { motorcyclesAPI } from './api';
-import type {
-  Motorcycle,
-  MotorcycleBrand,
-  MotorcycleColer,
-  MotorcycleModel,
-  MotorcycleSearchParams,
-  MotorcycleType,
-} from './types';
+import type { MotorcycleSearchParams } from './types';
 
 export const useMotorcycles = (_searchParams?: MotorcycleSearchParams) => {
-  const [motorcycles, setMotorcycles] = useState<Motorcycle[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchMotorcycles = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const data = await motorcyclesAPI.getAll();
-      setMotorcycles(data);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch motorcycles');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchMotorcycles();
-  }, []);
+  const query = useQuery({
+    queryKey: ['pdMotorcycles'],
+    queryFn: () => motorcyclesAPI.getAll(),
+  });
 
   return {
-    motorcycles,
-    loading,
-    error,
-    refetch: fetchMotorcycles,
+    motorcycles: query.data ?? [],
+    loading: query.isLoading,
+    error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
   };
 };
 
 export const useMotorcycle = (id: number) => {
-  const [motorcycle, setMotorcycle] = useState<Motorcycle | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchMotorcycle = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const data = await motorcyclesAPI.getById(id);
-      setMotorcycle(data);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch motorcycle');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (id) {
-      fetchMotorcycle();
-    }
-  }, [id]);
+  const query = useQuery({
+    queryKey: ['pdMotorcycle', id],
+    queryFn: () => motorcyclesAPI.getById(id),
+    enabled: !!id,
+  });
 
   return {
-    motorcycle,
-    loading,
-    error,
-    refetch: fetchMotorcycle,
+    motorcycle: query.data ?? null,
+    loading: query.isLoading,
+    error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
   };
 };
 
 export const useMotorcycleCategories = () => {
-  const [brands, setBrands] = useState<MotorcycleBrand[]>([]);
-  const [types, setTypes] = useState<MotorcycleType[]>([]);
-  const [models, setModels] = useState<MotorcycleModel[]>([]);
-  const [colors, setColors] = useState<MotorcycleColer[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchCategories = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const [brandsData, typesData, modelsData, colorsData] = await Promise.all([
+  const query = useQuery({
+    queryKey: ['pdMotorcycleCategories'],
+    queryFn: async () => {
+      const [brands, types, models, colors] = await Promise.all([
         motorcyclesAPI.getBrands(),
         motorcyclesAPI.getTypes(),
         motorcyclesAPI.getModels(),
         motorcyclesAPI.getColors(),
       ]);
-
-      setBrands(brandsData);
-      setTypes(typesData);
-      setModels(modelsData);
-      setColors(colorsData);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch categories');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchCategories();
-  }, []);
+      return { brands, types, models, colors };
+    },
+  });
 
   return {
-    brands,
-    types,
-    models,
-    colors,
-    loading,
-    error,
-    refetch: fetchCategories,
+    brands: query.data?.brands ?? [],
+    types: query.data?.types ?? [],
+    models: query.data?.models ?? [],
+    colors: query.data?.colors ?? [],
+    loading: query.isLoading,
+    error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
   };
 };
 

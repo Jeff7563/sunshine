@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductSizeAPI } from './api';
-import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from './types';
+import type { PdProductSizeUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductSize = () => {
-  const [data, setData] = useState<PdProductSizeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductSizeAPI.listSizes();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลขนาดได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductSize'];
 
-  const createSize = async (payload: PdProductSizeUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductSizeAPI.createSize(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating size:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductSizeAPI.listSizes(),
+      });
 
-  const updateSize = async (id: number, payload: PdProductSizeUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductSizeAPI.updateSize(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating size:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createSizeMutation = useMutation({
+        mutationFn: (payload: PdProductSizeUpsertPayload) => pdProductSizeAPI.createSize(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSize'] }),
+      });
 
-  const deleteSize = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductSizeAPI.deleteSize(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting size:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateSizeMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductSizeUpsertPayload }) => pdProductSizeAPI.updateSize(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSize'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteSizeMutation = useMutation({
+        mutationFn: (id: number) => pdProductSizeAPI.deleteSize(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSize'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createSize,
-    updateSize,
-    deleteSize,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createSize: (payload: PdProductSizeUpsertPayload) => createSizeMutation.mutateAsync(payload),
+    updateSize: (id: number, payload: PdProductSizeUpsertPayload) => updateSizeMutation.mutateAsync({ id, payload }),
+    deleteSize: (id: number) => deleteSizeMutation.mutateAsync(id),
   };
 };

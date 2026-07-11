@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { ctmIdentificationCardTypeAPI } from './api';
-import type { CtmIdentificationCardTypeRecord, CtmIdentificationCardTypeUpsertPayload } from './types';
+import type { CtmIdentificationCardTypeUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmIdentificationCardType = () => {
-  const [data, setData] = useState<CtmIdentificationCardTypeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await ctmIdentificationCardTypeAPI.listIdentificationCardTypes();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('Failed to fetch data');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['ctmIdentificationCardType'];
 
-  const createItem = async (payload: CtmIdentificationCardTypeUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await ctmIdentificationCardTypeAPI.createIdentificationCardType(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating item:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => ctmIdentificationCardTypeAPI.listIdentificationCardTypes(),
+      });
 
-  const updateItem = async (id: number, payload: CtmIdentificationCardTypeUpsertPayload) => {
-    setError(null);
-    try {
-      await ctmIdentificationCardTypeAPI.updateIdentificationCardType(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating item:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: CtmIdentificationCardTypeUpsertPayload) => ctmIdentificationCardTypeAPI.createIdentificationCardType(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmIdentificationCardType'] }),
+      });
 
-  const deleteItem = async (id: number) => {
-    setError(null);
-    try {
-      await ctmIdentificationCardTypeAPI.deleteIdentificationCardType(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting item:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: CtmIdentificationCardTypeUpsertPayload }) => ctmIdentificationCardTypeAPI.updateIdentificationCardType(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmIdentificationCardType'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => ctmIdentificationCardTypeAPI.deleteIdentificationCardType(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmIdentificationCardType'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createItem: (payload: CtmIdentificationCardTypeUpsertPayload) => createItemMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: CtmIdentificationCardTypeUpsertPayload) => updateItemMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteItemMutation.mutateAsync(id),
   };
 };

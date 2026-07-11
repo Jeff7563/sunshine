@@ -1,18 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ogVendorPaymentTypesAPI } from './api';
-import type { OgVendorPaymentTypesRecord } from './types';
 
 export const useOgVendorPaymentTypes = () => {
-  const [data, setData] = useState<OgVendorPaymentTypesRecord[]>([]);
-  const [loading, setLoading] = useState(false);
+  const query = useQuery({
+    queryKey: ['ogVendorPaymentTypes'],
+    queryFn: () => ogVendorPaymentTypesAPI.list(),
+  });
 
-  useEffect(() => {
-    setLoading(true);
-    ogVendorPaymentTypesAPI.list()
-      .then(setData)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { data, loading };
+  return { data: query.data ?? [], loading: query.isLoading };
 };

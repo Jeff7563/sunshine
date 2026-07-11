@@ -1,40 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { slBookingRefundParametersAPI } from './api';
-import type {
-  SlBookingRefundApprovalRemarkItem,
-  SlBookingRefundApprovalStatusItem,
-} from './types';
 
 export const useSlBookingRefundParameters = () => {
-  const [statusOptions, setStatusOptions] = useState<SlBookingRefundApprovalStatusItem[]>([]);
-  const [remarkOptions, setRemarkOptions] = useState<SlBookingRefundApprovalRemarkItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const refetch = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slBookingRefundParametersAPI.getAll();
-      setStatusOptions(result.statuses.filter((item) => item.is_active));
-      setRemarkOptions(result.remarks.filter((item) => item.is_active));
-    } catch {
-      setError('ไม่สามารถโหลดพารามิเตอร์การอนุมัติคืนเงินมัดจำได้');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void refetch();
-  }, []);
+  const query = useQuery({
+    queryKey: ['slBookingRefundParameters'],
+    queryFn: () => slBookingRefundParametersAPI.getAll(),
+  });
 
   return {
-    statusOptions,
-    remarkOptions,
-    loading,
-    error,
-    refetch,
+    statusOptions: (query.data?.statuses ?? []).filter((item) => item.is_active),
+    remarkOptions: (query.data?.remarks ?? []).filter((item) => item.is_active),
+    loading: query.isLoading,
+    error: query.isError ? 'ไม่สามารถโหลดพารามิเตอร์การอนุมัติคืนเงินมัดจำได้' : null,
+    refetch: query.refetch,
   };
 };
 

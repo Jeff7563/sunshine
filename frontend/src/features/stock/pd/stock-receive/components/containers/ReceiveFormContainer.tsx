@@ -174,10 +174,15 @@ export default function ReceiveFormContainer() {
   }, [isFormOpen, refreshMasterVehicles]);
 
   useEffect(() => {
-    if (isFormOpen && !editingId && account?.branch_id && formData.branch_id !== account.branch_id) {
-      setFormData((prev) => ({ ...prev, branch_id: account.branch_id! }));
+    if (isFormOpen && !editingId && account) {
+      const branchFromCode = account.branch_code ? branches.find((b) => b.og_branch_code === account.branch_code) : null;
+      const correctBranchId = branchFromCode ? branchFromCode.og_branch_id : account.branch_id;
+
+      if (correctBranchId && formData.branch_id !== correctBranchId) {
+        setFormData((prev) => ({ ...prev, branch_id: correctBranchId }));
+      }
     }
-  }, [isFormOpen, editingId, account?.branch_id, formData.branch_id]);
+  }, [isFormOpen, editingId, account, branches, formData.branch_id]);
 
   useEffect(() => {
     if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
@@ -186,12 +191,17 @@ export default function ReceiveFormContainer() {
       const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
 
       let defaultWarehouseId = 0;
-      if (formData.condition === 'รถใหม่') {
-        const wh = warehouses.find((w) => w.warehouse_name === 'คลังรถใหม่' && w.branch_code === branchCode);
-        if (wh) defaultWarehouseId = wh.id;
-      } else {
-        const wh = warehouses.find((w) => w.warehouse_name === 'คลังมือสอง' && w.branch_code === branchCode);
-        if (wh) defaultWarehouseId = wh.id;
+      const branchWarehouses = warehouses.filter((w) => w.branch_code === branchCode && w.is_active);
+      if (branchWarehouses.length > 0) {
+        if (formData.condition === 'รถใหม่') {
+          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes('ใหม่'));
+          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
+        } else if (formData.condition === 'รถมือสอง') {
+          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes('มือสอง'));
+          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
+        } else {
+          defaultWarehouseId = branchWarehouses[0]?.id || 0;
+        }
       }
 
       // gen เลขที่ใบรับรถจาก prefix ที่ตั้งไว้ใน Prefix Doc OS (purpose = stock_receive)
@@ -204,7 +214,8 @@ export default function ReceiveFormContainer() {
           ...prev,
           receive_id: docNo ?? prev.receive_id,
           branch_id: defaultBranchId || 0,
-          warehouse_id: defaultWarehouseId,
+          // auto เลือกคลังให้ตอนเริ่มเท่านั้น ถ้าผู้ใช้เลือกคลังเองแล้ว (>0) ไม่เขียนทับ
+          warehouse_id: prev.warehouse_id || defaultWarehouseId,
           source_from: formData.condition === 'รถใหม่' ? 'พร้อมขาย' : prev.source_from,
         }));
       });
@@ -756,19 +767,34 @@ export default function ReceiveFormContainer() {
     }))
     .filter((b: any) => b.is_active);
 
-  const activeWarehouses = warehouses
-    .map((w: any) => ({
+  const mappedWarehouses = warehouses.map((w: any) => ({
       id: w.id,
       warehouse_code: w.warehouse_code,
       warehouse_name: w.warehouse_name,
-      // Prefer the warehouse's own og_branch_id from the backend; fall back to
-      // matching branch_code only when it is missing.
       branch_id:
         w.og_branch_id ??
         branches.find((b: any) => b.og_branch_code === w.branch_code)?.og_branch_id,
+      branch_code: w.branch_code,
+      branch_name: w.branch_name,
       is_active: w.is_active,
-    }))
-    .filter((w: any) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
+  }));
+
+  const selectedBranch = branches.find((b: any) => String(b.og_branch_id) === String(formData.branch_id));
+  const selectedBranchCode = selectedBranch?.og_branch_code;
+  const selectedBranchName = selectedBranch?.og_branch_name;
+
+  // จับคู่คลังกับสาขาแบบยืดหยุ่น: ข้อมูลบางคลังมี og_branch_id/branch_code ไม่ครบ
+  // จึง match เพิ่มด้วย branch_name ด้วย เพื่อไม่ให้คลังของสาขาเดียวกันหายจาก dropdown
+  const activeWarehouses = mappedWarehouses.filter((w: any) => {
+    if (!w.is_active) return false;
+    // ยังไม่เลือกสาขา → แสดงทุกคลัง active
+    if (!formData.branch_id || Number(formData.branch_id) === 0) return true;
+    return (
+      Number(w.branch_id) === Number(formData.branch_id) ||
+      (!!w.branch_code && w.branch_code === selectedBranchCode) ||
+      (!!w.branch_name && !!selectedBranchName && w.branch_name === selectedBranchName)
+    );
+  });
 
   // usePdProductModel() คืน PdLookupItem = { id, name, code } (ไม่มี model_id/model_name/brand_id)
   // จึงต้อง map จาก id/name/code ให้ตรง แล้วคงชื่อคีย์เดิม (model_code/model_name) ไว้ให้ lookup modal ใช้ต่อได้
@@ -907,6 +933,9 @@ export default function ReceiveFormContainer() {
     masterVehicles,
     allItems,
     defaultLocation: defaultImportLocation,
+    masterBrands: brands,
+    masterModels: models,
+    masterColors: colors,
   };
 
   return (

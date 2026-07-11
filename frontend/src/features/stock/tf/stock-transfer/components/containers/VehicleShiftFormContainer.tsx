@@ -63,12 +63,12 @@ const VehicleShiftFormContainer = () => {
 
   const homeWarehouseName = useMemo(() => {
     const homeWarehouse = warehouses.find(
-      (w) => w.is_active && w.og_branch_id === account?.branch_id,
+      (w) => w.is_active && (w.og_branch_id === account?.branch_id || (account?.branch_code && w.branch_code === account?.branch_code))
     );
     return homeWarehouse
       ? `${homeWarehouse.warehouse_code} - ${homeWarehouse.warehouse_name}`
       : '';
-  }, [warehouses, account?.branch_id]);
+  }, [warehouses, account?.branch_id, account?.branch_code]);
 
   const [formData, setFormData] = useState({
     transfer_no: '',

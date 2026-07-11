@@ -1,44 +1,31 @@
-import { useState } from 'react';
 import { bkPaymentAPI } from './api';
-import type { BkPaymentFormData, BkPaymentRecord } from './types';
+import type { BkPaymentFormData } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkPayment = () => {
-  const [data, setData] = useState<BkPaymentRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const refetch = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const rows = await bkPaymentAPI.list();
-      setData(rows);
-      return rows;
-    } catch (err) {
-      console.error('Error fetching payments:', err);
-      setError('ไม่สามารถดึงข้อมูลการรับชำระได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['bkPayment'];
 
-  const create = async (form: BkPaymentFormData) => {
-    const row = await bkPaymentAPI.create(form);
-    await refetch();
-    return row;
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => bkPaymentAPI.list(),
+      });
 
-  const update = async (id: number, form: BkPaymentFormData) => {
-    const row = await bkPaymentAPI.update(id, form);
-    await refetch();
-    return row;
-  };
+      const createMutation = useMutation({
+        mutationFn: (form: BkPaymentFormData) => bkPaymentAPI.create(form),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkPayment'] }),
+      });
 
-  const remove = async (id: number) => {
-    await bkPaymentAPI.delete(id);
-    await refetch();
-  };
+      const updateMutation = useMutation({
+        mutationFn: ({ id, form }: { id: number, form: BkPaymentFormData }) => bkPaymentAPI.update(id, form),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkPayment'] }),
+      });
 
-  return { data, loading, error, refetch, create, update, delete: remove };
+      const removeMutation = useMutation({
+        mutationFn: (id: number) => bkPaymentAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkPayment'] }),
+      });
+
+  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch, create: (form: BkPaymentFormData) => createMutation.mutateAsync(form), update: (id: number, form: BkPaymentFormData) => updateMutation.mutateAsync({ id, form }), delete: (id: number) => removeMutation.mutateAsync(id) };
 };

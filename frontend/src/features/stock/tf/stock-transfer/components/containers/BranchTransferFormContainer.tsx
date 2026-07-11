@@ -47,8 +47,8 @@ const RECALL_LOOKUP_COLUMNS = [
   { key: 'status', label: 'สถานะ' },
 ];
 
-const filterWarehousesByBranch = <T extends WarehouseRecord>(warehouses: T[], branchId: number) =>
-  warehouses.filter((w) => w.is_active && (branchId === 0 || w.og_branch_id === branchId));
+const filterWarehousesByBranch = <T extends WarehouseRecord & { branch_code?: string }>(warehouses: T[], branchId: number, branchCode?: string) =>
+  warehouses.filter((w) => w.is_active && (branchId === 0 || w.og_branch_id === branchId || (branchCode && w.branch_code === branchCode)));
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -180,8 +180,10 @@ const BranchTransferFormContainer = () => {
   );
 
   const activeBranches = (branches || []).filter((b: BranchItem) => b.is_active);
-  const fromWarehouses = filterWarehousesByBranch(warehouses || [], formData.from_branch_id);
-  const toWarehouses = filterWarehousesByBranch(warehouses || [], formData.to_branch_id ?? 0);
+  const fromBranchCode = branches?.find((b: BranchItem) => String(b.og_branch_id) === String(formData.from_branch_id))?.og_branch_code;
+  const toBranchCode = branches?.find((b: BranchItem) => String(b.og_branch_id) === String(formData.to_branch_id))?.og_branch_code;
+  const fromWarehouses = filterWarehousesByBranch(warehouses || [], formData.from_branch_id, fromBranchCode);
+  const toWarehouses = filterWarehousesByBranch(warehouses || [], formData.to_branch_id ?? 0, toBranchCode);
 
   const recallLookupData = useMemo(() => {
     return recallItems.map((r) => ({
@@ -588,7 +590,7 @@ const BranchTransferFormContainer = () => {
                 else setModal(key, val);
               }}
               activeBranches={activeBranches}
-              branchWarehouses={filterWarehousesByBranch(warehouses || [], formData.from_branch_id)}
+              branchWarehouses={filterWarehousesByBranch(warehouses || [], formData.from_branch_id, fromBranchCode)}
               isReadOnly={isLocked}
             />
           ) : (
