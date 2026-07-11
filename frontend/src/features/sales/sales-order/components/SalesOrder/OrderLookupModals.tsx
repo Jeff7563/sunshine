@@ -76,7 +76,7 @@ const PricingDetailModal = ({ isOpen, onClose, formData }: any) => {
 
 export const OrderLookupModals = ({
   modals, setModal, formData, setField,
-  branchLookupData, bookingLookupData, quotationLookupData,
+  branchLookupData, customerLookupData, bookingLookupData, quotationLookupData,
   chassisLookupData, paymentMethodLookupData, salespersonLookupData,
   salesActivityLookupData, referrerLookupData, prefixLookupData: _prefixLookupData,
   customerDetailOpen, setCustomerDetailOpen,
