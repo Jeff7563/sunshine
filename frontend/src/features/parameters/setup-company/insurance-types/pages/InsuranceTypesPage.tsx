@@ -24,6 +24,7 @@ import {
   type PdProductBrandUpsertPayload,
   type PdProductModelRecord,
   type PdProductSubmodelUpsertPayload,
+  OgPrefixesCompanyRecord,
 } from "@/regionAPI";
 import { useInsurverseCompanyPage } from '@/regionAPI/og/og_set_insurverse_company/useInsurverseCompanyPage';
 import { pdProductSubmodelAPI } from "@/regionAPI/pd/pd_product_submodel/api";
