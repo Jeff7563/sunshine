@@ -25,7 +25,6 @@ export const VENDOR_COMPANY_INITIAL_FORM: OgVendorCompanyUpsertPayload = {
   bank_account_name: '',
   bank_branch: '',
   vendor_company_types_id: null,
-  typesell: [],
 };
 
 export function useVendorCompanyPage() {
@@ -107,7 +106,6 @@ export function useVendorCompanyPage() {
       bank_account_name: item.bank_account_name || '',
       bank_branch: item.bank_branch || '',
       og_vendor_company_types_id: item.og_vendor_company_types_id ?? undefined,
-      typesell: item.typesell || [],
     } satisfies OgVendorCompanyUpsertPayload;
   };
 
