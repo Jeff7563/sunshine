@@ -1,5 +1,5 @@
 import { docContractStatusTypeAPI } from './api';
-import type { DocContractStatusTypeUpsertUpsertPayload } from './types';
+import type { DocContractStatusTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useDocContractStatusType = () => {
@@ -13,12 +13,12 @@ export const useDocContractStatusType = () => {
       });
 
       const createItemMutation = useMutation({
-        mutationFn: (payload: DocContractStatusTypeUpsertUpsertPayload) => docContractStatusTypeAPI.create(payload),
+        mutationFn: (payload: DocContractStatusTypeUpsertPayload) => docContractStatusTypeAPI.create(payload),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docContractStatusType'] }),
       });
 
       const updateItemMutation = useMutation({
-        mutationFn: ({ id, payload }: { id: number, payload: DocContractStatusTypeUpsertUpsertPayload }) => docContractStatusTypeAPI.update(id, payload),
+        mutationFn: ({ id, payload }: { id: number, payload: DocContractStatusTypeUpsertPayload }) => docContractStatusTypeAPI.update(id, payload),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docContractStatusType'] }),
       });
 
@@ -27,5 +27,5 @@ export const useDocContractStatusType = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['docContractStatusType'] }),
       });
 
-  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch, createItem: (payload: DocContractStatusTypeUpsertUpsertPayload) => createItemMutation.mutateAsync(payload), updateItem: (id: number, payload: DocContractStatusTypeUpsertUpsertPayload) => updateItemMutation.mutateAsync({ id, payload }), deleteItem: (id: number) => deleteItemMutation.mutateAsync(id) };
+  return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, refetch: query.refetch, createItem: (payload: DocContractStatusTypeUpsertPayload) => createItemMutation.mutateAsync(payload), updateItem: (id: number, payload: DocContractStatusTypeUpsertPayload) => updateItemMutation.mutateAsync({ id, payload }), deleteItem: (id: number) => deleteItemMutation.mutateAsync(id) };
 };

@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { SlRejectionReasonFormData, SlRejectionReasonRecord } from './types';
 
-interface BackendRejectionReason {
+interface RejectionReasonResponse {
   id?: number;
   reason_code?: string;
   name?: string;
@@ -10,7 +10,7 @@ interface BackendRejectionReason {
   is_active?: boolean;
 }
 
-const mapRecord = (item: BackendRejectionReason): SlRejectionReasonRecord => ({
+const mapRecord = (item: RejectionReasonResponse): SlRejectionReasonRecord => ({
   id: item.id ?? 0,
   reason_code: item.reason_code ?? '',
   name: item.name ?? '',
@@ -29,7 +29,7 @@ const ENDPOINT = '/parameters/rejection-reasons';
 
 export const slRejectionReasonAPI = {
   getAll: async (): Promise<SlRejectionReasonRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendRejectionReason[]> | BackendRejectionReason[]>(
+    const res = await requestJson<ApiResponse<RejectionReasonResponse[]> | RejectionReasonResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch rejection reasons',
@@ -38,7 +38,7 @@ export const slRejectionReasonAPI = {
   },
 
   create: async (data: SlRejectionReasonFormData): Promise<SlRejectionReasonRecord> => {
-    const res = await requestJson<ApiResponse<BackendRejectionReason> | BackendRejectionReason>(
+    const res = await requestJson<ApiResponse<RejectionReasonResponse> | RejectionReasonResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(mapPayload(data)) },
       'Failed to create rejection reason',
@@ -49,7 +49,7 @@ export const slRejectionReasonAPI = {
   },
 
   update: async (id: number, data: SlRejectionReasonFormData): Promise<SlRejectionReasonRecord> => {
-    const res = await requestJson<ApiResponse<BackendRejectionReason> | BackendRejectionReason>(
+    const res = await requestJson<ApiResponse<RejectionReasonResponse> | RejectionReasonResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(mapPayload(data)) },
       'Failed to update rejection reason',

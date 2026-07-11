@@ -6,13 +6,13 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmPartyTypeRecord, CtmPartyTypeUpsertPayload } from './types';
 
-interface BackendCtmPartyType {
+interface CtmPartyTypeResponse {
   id: number;
   code: string;
   name: string;
 }
 
-const toCtmPartyTypeRecord = (item: BackendCtmPartyType): CtmPartyTypeRecord => ({
+const toCtmPartyTypeRecord = (item: CtmPartyTypeResponse): CtmPartyTypeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -20,7 +20,7 @@ const toCtmPartyTypeRecord = (item: BackendCtmPartyType): CtmPartyTypeRecord => 
 
 export const ctmPartyTypeAPI = {
   listPartyTypes: async (): Promise<CtmPartyTypeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmPartyType[]> | BackendCtmPartyType[]>(
+    const res = await requestJson<ApiResponse<CtmPartyTypeResponse[]> | CtmPartyTypeResponse[]>(
       '/api/ctm/party-types',
       { method: 'GET' },
       'Failed to fetch party types'
@@ -29,7 +29,7 @@ export const ctmPartyTypeAPI = {
   },
 
   createPartyType: async (payload: CtmPartyTypeUpsertPayload): Promise<CtmPartyTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmPartyType> | BackendCtmPartyType>(
+    const res = await requestJson<ApiResponse<CtmPartyTypeResponse> | CtmPartyTypeResponse>(
       '/api/ctm/party-types',
       {
         method: 'POST',
@@ -43,7 +43,7 @@ export const ctmPartyTypeAPI = {
   },
 
   updatePartyType: async (id: number, payload: CtmPartyTypeUpsertPayload): Promise<CtmPartyTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmPartyType> | BackendCtmPartyType>(
+    const res = await requestJson<ApiResponse<CtmPartyTypeResponse> | CtmPartyTypeResponse>(
       `/api/ctm/party-types/${id}`,
       {
         method: 'PUT',

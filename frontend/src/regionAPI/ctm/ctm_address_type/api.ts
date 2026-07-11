@@ -6,13 +6,13 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmAddressTypeRecord, CtmAddressTypeUpsertPayload } from './types';
 
-interface BackendCtmAddressType {
+interface CtmAddressTypeResponse {
   id: number;
   code: string;
   name: string;
 }
 
-const toCtmAddressTypeRecord = (item: BackendCtmAddressType): CtmAddressTypeRecord => ({
+const toCtmAddressTypeRecord = (item: CtmAddressTypeResponse): CtmAddressTypeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -20,7 +20,7 @@ const toCtmAddressTypeRecord = (item: BackendCtmAddressType): CtmAddressTypeReco
 
 export const ctmAddressTypeAPI = {
   listAddressTypes: async (): Promise<CtmAddressTypeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmAddressType[]> | BackendCtmAddressType[]>(
+    const res = await requestJson<ApiResponse<CtmAddressTypeResponse[]> | CtmAddressTypeResponse[]>(
       '/api/ctm/customer-address-types',
       { method: 'GET' },
       'Failed to fetch customer address types'
@@ -29,7 +29,7 @@ export const ctmAddressTypeAPI = {
   },
 
   createAddressType: async (payload: CtmAddressTypeUpsertPayload): Promise<CtmAddressTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmAddressType> | BackendCtmAddressType>(
+    const res = await requestJson<ApiResponse<CtmAddressTypeResponse> | CtmAddressTypeResponse>(
       '/api/ctm/customer-address-types',
       {
         method: 'POST',
@@ -43,7 +43,7 @@ export const ctmAddressTypeAPI = {
   },
 
   updateAddressType: async (id: number, payload: CtmAddressTypeUpsertPayload): Promise<CtmAddressTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmAddressType> | BackendCtmAddressType>(
+    const res = await requestJson<ApiResponse<CtmAddressTypeResponse> | CtmAddressTypeResponse>(
       `/api/ctm/customer-address-types/${id}`,
       {
         method: 'PUT',

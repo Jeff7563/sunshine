@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from './types';
 
-interface BackendCtmCollateral {
+interface CtmCollateralResponse {
   id: number;
   code: string;
   name: string;
@@ -20,7 +20,7 @@ interface BackendCtmCollateral {
   updated_by?: string | null;
 }
 
-const toCtmCollateralRecord = (item: BackendCtmCollateral): CtmCollateralRecord => ({
+const toCtmCollateralRecord = (item: CtmCollateralResponse): CtmCollateralRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -42,7 +42,7 @@ const ENDPOINT = '/api/ctm/customer-collaterals';
 
 export const ctmCollateralAPI = {
   listCollaterals: async (): Promise<CtmCollateralRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmCollateral[]> | BackendCtmCollateral[]>(
+    const res = await requestJson<ApiResponse<CtmCollateralResponse[]> | CtmCollateralResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer collaterals',
@@ -51,7 +51,7 @@ export const ctmCollateralAPI = {
   },
 
   createCollateral: async (payload: CtmCollateralUpsertPayload): Promise<CtmCollateralRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCollateral> | BackendCtmCollateral>(
+    const res = await requestJson<ApiResponse<CtmCollateralResponse> | CtmCollateralResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer collaterals',
@@ -62,7 +62,7 @@ export const ctmCollateralAPI = {
   },
 
   updateCollateral: async (id: number, payload: CtmCollateralUpsertPayload): Promise<CtmCollateralRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCollateral> | BackendCtmCollateral>(
+    const res = await requestJson<ApiResponse<CtmCollateralResponse> | CtmCollateralResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer collaterals',

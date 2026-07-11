@@ -9,13 +9,13 @@ export interface PdVehicleSourceItemRecord {
 
 export type PdVehicleSourceItem = PdVehicleSourceItemRecord;
 
-export interface UpsertUpsertPayload {
+export interface UpsertPayload {
   code: string;
   name: string;
   is_active?: boolean;
 }
 
-export type UpsertRequest = UpsertUpsertPayload;
+export type UpsertRequest = UpsertPayload;
 
 export interface PdVehicleSourceResponse {
   id: number;
@@ -28,4 +28,4 @@ export interface PdVehicleSourceResponse {
 
 
 
-export type PdVehicleSourceUpsertPayload = UpsertUpsertPayload;
+export type PdVehicleSourceUpsertPayload = UpsertPayload;

@@ -9,14 +9,14 @@ export interface BkBankCompanyRecord {
 
 export type BkBankCompany = BkBankCompanyRecord;
 
-export interface BkBankCompanyUpsertUpsertPayload {
+export interface BkBankCompanyUpsertPayload {
   bank_company_code: string;
   bank_company_name: string;
   description?: string;
   is_active?: boolean;
 }
 
-export type BkBankCompanyUpsertRequest = BkBankCompanyUpsertUpsertPayload;
+export type BkBankCompanyUpsertRequest = BkBankCompanyUpsertPayload;
 
 export interface BkBankCompanyListQuery {
   include_inactive?: boolean;
@@ -33,4 +33,4 @@ export interface BkBankCompanyResponse {
 
 
 export type BankItem = BkBankCompanyRecord;
-export type BankFormData = BkBankCompanyUpsertUpsertPayload;
+export type BankFormData = BkBankCompanyUpsertPayload;

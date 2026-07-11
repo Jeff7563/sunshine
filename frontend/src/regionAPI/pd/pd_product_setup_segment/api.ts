@@ -9,7 +9,7 @@ import type {
   PdProductSegmentUpsertPayload,
 } from './types';
 
-interface BackendPdProductSegment {
+interface PdProductSegmentResponse {
   id: number;
   Segment_id?: number;
   code: string;
@@ -20,7 +20,7 @@ interface BackendPdProductSegment {
 }
 
 const toPdProductSegmentRecord = (
-  item: BackendPdProductSegment,
+  item: PdProductSegmentResponse,
 ): PdProductsegmentRecord => ({
   id: (item as any).pd_product_segment_id ?? item.id ?? item.Segment_id ?? 0,
   code: (item as any).pd_product_segment_code ?? item.code ?? item.Segment_code ?? "",
@@ -31,7 +31,7 @@ const toPdProductSegmentRecord = (
 export const pdProductSegmentAPI = {
   listSegments: async (): Promise<PdProductsegmentRecord[]> => {
     const res = await requestJson<
-      PdApiResponse<BackendPdProductSegment[]> | BackendPdProductSegment[]
+      PdApiResponse<PdProductSegmentResponse[]> | PdProductSegmentResponse[]
     >(
       '/api/pd/pd_product_setup_segment/segments',
       { method: 'GET' },
@@ -44,7 +44,7 @@ export const pdProductSegmentAPI = {
     payload: PdProductSegmentUpsertPayload,
   ): Promise<PdProductsegmentRecord> => {
     const res = await requestJson<
-      PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
+      PdApiResponse<PdProductSegmentResponse> | PdProductSegmentResponse
     >(
       '/api/pd/pd_product_setup_segment/segments',
       {
@@ -63,7 +63,7 @@ export const pdProductSegmentAPI = {
     payload: PdProductSegmentUpsertPayload,
   ): Promise<PdProductsegmentRecord> => {
     const res = await requestJson<
-      PdApiResponse<BackendPdProductSegment> | BackendPdProductSegment
+      PdApiResponse<PdProductSegmentResponse> | PdProductSegmentResponse
     >(
       `/api/pd/pd_product_setup_segment/segments/${id}`,
       {

@@ -11,7 +11,7 @@ import { filterItems } from '@/utils/core/filterUtils';
 import { useCompanySetup } from "@/regionAPI/og/og_main_company/hook";
 import type {
   OgMainCompanyRecord,
-  OgMainCompanyUpsertUpsertPayload,
+  OgMainCompanyUpsertPayload,
 } from "@/regionAPI/og/og_main_company/types";
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
@@ -28,7 +28,7 @@ const generateLicenseKey = () => {
   return `ENT-${year}-${s1}-${s2}-${s3}-${s4}`;
 };
 
-const getInitialFormData = (): OgMainCompanyUpsertUpsertPayload => ({
+const getInitialFormData = (): OgMainCompanyUpsertPayload => ({
   License_Key: generateLicenseKey(),
   company_name: "",
   address_line: "",
@@ -48,7 +48,7 @@ const CompanyLicensePage = () => {
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
-    useState<OgMainCompanyUpsertUpsertPayload>(getInitialFormData);
+    useState<OgMainCompanyUpsertPayload>(getInitialFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);

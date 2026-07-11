@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from './types';
 
-interface BackendCtmIncomeRange {
+interface CtmIncomeRangeResponse {
   id: number;
   code: string;
   name: string;
@@ -20,7 +20,7 @@ interface BackendCtmIncomeRange {
   updated_by?: string | null;
 }
 
-const toCtmIncomeRangeRecord = (item: BackendCtmIncomeRange): CtmIncomeRangeRecord => ({
+const toCtmIncomeRangeRecord = (item: CtmIncomeRangeResponse): CtmIncomeRangeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -42,7 +42,7 @@ const ENDPOINT = '/api/ctm/customer-income-ranges';
 
 export const ctmIncomeRangeAPI = {
   listIncomeRanges: async (): Promise<CtmIncomeRangeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmIncomeRange[]> | BackendCtmIncomeRange[]>(
+    const res = await requestJson<ApiResponse<CtmIncomeRangeResponse[]> | CtmIncomeRangeResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer income ranges',
@@ -51,7 +51,7 @@ export const ctmIncomeRangeAPI = {
   },
 
   createIncomeRange: async (payload: CtmIncomeRangeUpsertPayload): Promise<CtmIncomeRangeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmIncomeRange> | BackendCtmIncomeRange>(
+    const res = await requestJson<ApiResponse<CtmIncomeRangeResponse> | CtmIncomeRangeResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer income ranges',
@@ -62,7 +62,7 @@ export const ctmIncomeRangeAPI = {
   },
 
   updateIncomeRange: async (id: number, payload: CtmIncomeRangeUpsertPayload): Promise<CtmIncomeRangeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmIncomeRange> | BackendCtmIncomeRange>(
+    const res = await requestJson<ApiResponse<CtmIncomeRangeResponse> | CtmIncomeRangeResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer income ranges',

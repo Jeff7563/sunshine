@@ -4,9 +4,9 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { BkBankCompanyRecord, BkBankCompanyUpsertUpsertPayload } from './types';
+import type { BkBankCompanyRecord, BkBankCompanyUpsertPayload } from './types';
 
-interface BackendBkBankCompany {
+interface BkBankCompanyResponse {
   id?: number;
   bk_bank_company_id?: number;
   bank_company_code?: string;
@@ -15,7 +15,7 @@ interface BackendBkBankCompany {
   is_active?: boolean;
 }
 
-const toBkBankCompanyRecord = (item: BackendBkBankCompany): BkBankCompanyRecord => ({
+const toBkBankCompanyRecord = (item: BkBankCompanyResponse): BkBankCompanyRecord => ({
   bk_bank_company_id: (item as any).bk_bank_company_id ?? item.id ?? 0,
   bank_company_code: item.bank_company_code ?? '',
   bank_company_name: item.bank_company_name ?? '',
@@ -25,7 +25,7 @@ const toBkBankCompanyRecord = (item: BackendBkBankCompany): BkBankCompanyRecord 
 
 export const BkBankCompanyAPI = {
   listBkBankCompany: async (): Promise<BkBankCompanyRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendBkBankCompany[]> | BackendBkBankCompany[]>(
+    const res = await requestJson<ApiResponse<BkBankCompanyResponse[]> | BkBankCompanyResponse[]>(
       '/api/bk-bank-company',
       { method: 'GET' },
       'Failed to fetch bk bank company type list'
@@ -35,7 +35,7 @@ export const BkBankCompanyAPI = {
   },
 
   listActiveBkBankCompany: async (): Promise<BkBankCompanyRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendBkBankCompany[]> | BackendBkBankCompany[]>(
+    const res = await requestJson<ApiResponse<BkBankCompanyResponse[]> | BkBankCompanyResponse[]>(
       '/api/bk-bank-company/active',
       { method: 'GET' },
       'Failed to fetch active bk bank company type list'
@@ -45,9 +45,9 @@ export const BkBankCompanyAPI = {
   },
 
   createBkBankCompany: async (
-    payload: BkBankCompanyUpsertUpsertPayload
+    payload: BkBankCompanyUpsertPayload
   ): Promise<BkBankCompanyRecord> => {
-    const res = await requestJson<ApiResponse<BackendBkBankCompany> | BackendBkBankCompany>(
+    const res = await requestJson<ApiResponse<BkBankCompanyResponse> | BkBankCompanyResponse>(
       '/api/bk-bank-company',
       {
         method: 'POST',
@@ -63,9 +63,9 @@ export const BkBankCompanyAPI = {
 
   updateBkBankCompany: async (
     id: number,
-    payload: BkBankCompanyUpsertUpsertPayload
+    payload: BkBankCompanyUpsertPayload
   ): Promise<BkBankCompanyRecord> => {
-    const res = await requestJson<ApiResponse<BackendBkBankCompany> | BackendBkBankCompany>(
+    const res = await requestJson<ApiResponse<BkBankCompanyResponse> | BkBankCompanyResponse>(
       `/api/bk-bank-company/${id}`,
       {
         method: 'PUT',

@@ -6,7 +6,7 @@ interface ApiResponse<T> {
   message?: string | null;
 }
 
-interface BackendMenu {
+interface MenuResponse {
   menu_id: number;
   parent_id: number | null;
   module_id: number | null;
@@ -24,7 +24,7 @@ interface BackendMenu {
 }
 
 interface MyMenusResponse {
-  menus: BackendMenu[];
+  menus: MenuResponse[];
   role_codes: string[];
 }
 
@@ -75,7 +75,7 @@ const toPermissions = (codes: string[]): UserMenu['permissions'] => {
   };
 };
 
-const buildUserMenus = (menus: BackendMenu[]): UserMenu[] => {
+const buildUserMenus = (menus: MenuResponse[]): UserMenu[] => {
   return menus.map((m, i) => {
     const acts = m.actions || [];
     return {
@@ -101,7 +101,7 @@ export const myMenusAPI = {
     try {
       const res = await http.get<ApiResponse<MyMenusResponse>>('/api/rbac/my-menus');
       const payload = res.data?.data;
-      const menus: BackendMenu[] = payload?.menus ?? [];
+      const menus: MenuResponse[] = payload?.menus ?? [];
       const roleCodes = Array.isArray(payload?.role_codes)
         ? payload.role_codes.map((code) => String(code).trim().toUpperCase()).filter(Boolean)
         : [];

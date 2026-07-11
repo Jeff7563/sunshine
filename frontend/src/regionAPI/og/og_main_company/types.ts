@@ -14,7 +14,7 @@ export interface OgMainCompanyRecord {
 
 export type OgMainCompany = OgMainCompanyRecord;
 
-export interface OgMainCompanyUpsertUpsertPayload {
+export interface OgMainCompanyUpsertPayload {
   License_Key?: any; // auto-injected
   company_name?: any; // auto-injected
   company_os_name?: string;
@@ -25,7 +25,7 @@ export interface OgMainCompanyUpsertUpsertPayload {
   license_key?: string;
 }
 
-export type OgMainCompanyUpsertRequest = OgMainCompanyUpsertUpsertPayload;
+export type OgMainCompanyUpsertRequest = OgMainCompanyUpsertPayload;
 
 export interface OgMainCompanyResponse {
   company_os_id?: number;

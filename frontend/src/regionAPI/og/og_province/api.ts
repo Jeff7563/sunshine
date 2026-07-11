@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { unwrapRows, type ApiResponse } from '../shared';
 import type { OgProvinceListParams, OgProvinceRecord } from './types';
 
-interface BackendProvinceRecord {
+interface ProvinceResponse {
   ProvinceID?: number;
   ProvinceName?: string | null;
 }
@@ -26,7 +26,7 @@ const buildQuery = (params?: OgProvinceListParams): string => {
 
 export const ogProvinceAPI = {
   list: async (params?: OgProvinceListParams): Promise<OgProvinceRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendProvinceRecord[]> | BackendProvinceRecord[]>(
+    const res = await requestJson<ApiResponse<ProvinceResponse[]> | ProvinceResponse[]>(
       `/api/og-province?${buildQuery(params)}`,
       { method: 'GET' },
       'Failed to fetch province list'

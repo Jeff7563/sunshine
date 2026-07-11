@@ -6,13 +6,13 @@ import { requestJson } from '../../shared';
 import { unwrapRows, type ApiResponse } from '../../og/shared';
 import type { BkBankPaymentTypeRecord } from './types';
 
-interface BackendBkBankPaymentType {
+interface BkBankPaymentTypeResponse {
   id: number;
   code: string;
   name: string;
 }
 
-const toBkBankPaymentTypeRecord = (item: BackendBkBankPaymentType): BkBankPaymentTypeRecord => ({
+const toBkBankPaymentTypeRecord = (item: BkBankPaymentTypeResponse): BkBankPaymentTypeRecord => ({
   payment_type_id: item.id,
   payment_type_code: item.code,
   payment_type_name: item.name,
@@ -20,7 +20,7 @@ const toBkBankPaymentTypeRecord = (item: BackendBkBankPaymentType): BkBankPaymen
 
 export const bkBankPaymentTypeAPI = {
   listBkBankPaymentType: async (): Promise<BkBankPaymentTypeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendBkBankPaymentType[]> | BackendBkBankPaymentType[]>(
+    const res = await requestJson<ApiResponse<BkBankPaymentTypeResponse[]> | BkBankPaymentTypeResponse[]>(
       '/api/payment_types',
       { method: 'GET' },
       'Failed to fetch bk bank payment type list'

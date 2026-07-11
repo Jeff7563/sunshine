@@ -2,7 +2,7 @@
 // File: vat\vat_config\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { vatConfigAPI } from './api';
-import type { VatConfigUpsertUpsertPayload } from './types';
+import type { VatConfigUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useVatConfig = () => {
@@ -16,12 +16,12 @@ export const useVatConfig = () => {
       });
 
       const createVatConfigMutation = useMutation({
-        mutationFn: (formData: VatConfigUpsertUpsertPayload) => vatConfigAPI.createVatConfig(formData),
+        mutationFn: (formData: VatConfigUpsertPayload) => vatConfigAPI.createVatConfig(formData),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
       });
 
       const updateVatConfigMutation = useMutation({
-        mutationFn: ({ id, formData }: { id: number, formData: VatConfigUpsertUpsertPayload }) => vatConfigAPI.updateVatConfig(id, formData),
+        mutationFn: ({ id, formData }: { id: number, formData: VatConfigUpsertPayload }) => vatConfigAPI.updateVatConfig(id, formData),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
       });
 
@@ -40,8 +40,8 @@ export const useVatConfig = () => {
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,
-    createVatConfig: (formData: VatConfigUpsertUpsertPayload) => createVatConfigMutation.mutateAsync(formData),
-    updateVatConfig: (id: number, formData: VatConfigUpsertUpsertPayload) => updateVatConfigMutation.mutateAsync({ id, formData }),
+    createVatConfig: (formData: VatConfigUpsertPayload) => createVatConfigMutation.mutateAsync(formData),
+    updateVatConfig: (id: number, formData: VatConfigUpsertPayload) => updateVatConfigMutation.mutateAsync({ id, formData }),
     deleteVatConfig: (id: number) => deleteVatConfigMutation.mutateAsync(id),
     restoreVatConfig: (id: number) => restoreVatConfigMutation.mutateAsync(id),
   };

@@ -12,7 +12,7 @@ export interface AccessoryRecord {
 
 export type Accessory = AccessoryRecord;
 
-export interface AccessoryUpsertUpsertPayload {
+export interface AccessoryUpsertPayload {
   product_code: string;
   brand_id: number;
   design_style_id?: number;
@@ -21,7 +21,7 @@ export interface AccessoryUpsertUpsertPayload {
   unit_item_id: number;
 }
 
-export type AccessoryUpsertRequest = AccessoryUpsertUpsertPayload;
+export type AccessoryUpsertRequest = AccessoryUpsertPayload;
 
 export interface AccessoryResponse {
   accessory_id: number;
@@ -37,4 +37,4 @@ export interface AccessoryResponse {
 
 
 export type PdMasterAccessory = AccessoryRecord;
-export type CreateAccessoryRequest = AccessoryUpsertUpsertPayload;
+export type CreateAccessoryRequest = AccessoryUpsertPayload;

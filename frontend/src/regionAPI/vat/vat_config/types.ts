@@ -7,12 +7,12 @@ export interface VatConfigRecord {
 
 export type VatConfig = VatConfigRecord;
 
-export interface VatConfigUpsertUpsertPayload {
+export interface VatConfigUpsertPayload {
   rate: number;
   is_active?: boolean;
 }
 
-export type VatConfigUpsertRequest = VatConfigUpsertUpsertPayload;
+export type VatConfigUpsertRequest = VatConfigUpsertPayload;
 
 export interface VatConfigListQuery {
   include_inactive?: boolean;

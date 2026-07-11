@@ -7,7 +7,7 @@ import type {
   BacklogFormData,
 } from './types';
 
-interface BackendBacklogRecord {
+interface BacklogResponse {
   OgGiftBacklogId?: number;
   OgGiftBacklogDocNo?: string;
   OgGiftBacklogDate?: string;
@@ -17,7 +17,7 @@ interface BackendBacklogRecord {
   OgStatus?: string;
 }
 
-const mapToBacklogRecord = (item: BackendBacklogRecord): BacklogRecord => ({
+const mapToBacklogRecord = (item: BacklogResponse): BacklogRecord => ({
   id: item.OgGiftBacklogId ?? 0,
   docNo: item.OgGiftBacklogDocNo ?? '',
   date: item.OgGiftBacklogDate ?? '',
@@ -27,7 +27,7 @@ const mapToBacklogRecord = (item: BackendBacklogRecord): BacklogRecord => ({
   status: item.OgStatus ?? '',
 });
 
-const mapToBackendPayload = (data: BacklogFormData, items: BacklogItem[]) => ({
+const mapToRequest = (data: BacklogFormData, items: BacklogItem[]) => ({
   og_gift_backlog_doc_no: data.docNo,
   og_gift_backlog_date: data.date,
   og_chassis_no: data.chassis,
@@ -48,7 +48,7 @@ const BACKLOG_ENDPOINT = '/premiums/gift-spare/backlog';
 
 export const prGiftBacklogAPI = {
   getAll: async (): Promise<BacklogRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendBacklogRecord[]> | BackendBacklogRecord[]>(
+    const res = await requestJson<ApiResponse<BacklogResponse[]> | BacklogResponse[]>(
       BACKLOG_ENDPOINT,
       { method: 'GET' },
       'Failed to fetch gift backlog records',
@@ -84,9 +84,9 @@ export const prGiftBacklogAPI = {
   },
 
   create: async (data: BacklogFormData, items: BacklogItem[]): Promise<BacklogRecord> => {
-    const res = await requestJson<ApiResponse<BackendBacklogRecord> | BackendBacklogRecord>(
+    const res = await requestJson<ApiResponse<BacklogResponse> | BacklogResponse>(
       BACKLOG_ENDPOINT,
-      { method: 'POST', body: JSON.stringify(mapToBackendPayload(data, items)) },
+      { method: 'POST', body: JSON.stringify(mapToRequest(data, items)) },
       'Failed to create backlog record',
     );
     const row = unwrapRow(res);

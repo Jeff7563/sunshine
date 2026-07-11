@@ -4,35 +4,34 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgMainCompanyRecord, OgMainCompanyUpsertUpsertPayload } from './types';
+import type { OgMainCompanyRecord, OgMainCompanyUpsertPayload } from './types';
 
-interface BackendOgMainCompany {
-	company_os_id?: number;
-	company_os_name?: string;
-	company_name?: string;
-	address_line?: string;
-	phone_number?: string;
-	tax_id?: string;
-	email?: string;
-	license_key?: string;
-	License_Key?: string;
+// ตรงกับ backend OgMainCompanyResponse ที่ serialize เป็น PascalCase (serde rename)
+interface OgMainCompanyResponse {
+	OgMainCompanyId: number;
+	OgCompanyName: string;
+	OgAddressLine: string | null;
+	OgPhoneNumber: string | null;
+	OgTaxId: string | null;
+	OgEmail: string | null;
+	OgLicenseKey: string | null;
 }
 
-const toOgMainCompanyRecord = (item: BackendOgMainCompany): OgMainCompanyRecord => ({
-	id: item.company_os_id,
-	og_main_company_id: item.company_os_id,
-	company_os_id: item.company_os_id,
-	company_os_name: item.company_os_name ?? '',
-	company_name: item.company_os_name ?? item.company_name ?? '',
-	address_line: item.address_line ?? '',
-	phone_number: item.phone_number ?? '',
-	tax_id: item.tax_id ?? '',
-	email: item.email ?? '',
-	license_key: item.license_key ?? item.License_Key ?? '',
-	License_Key: item.license_key ?? item.License_Key ?? '',
+const toOgMainCompanyRecord = (item: OgMainCompanyResponse): OgMainCompanyRecord => ({
+	id: item.OgMainCompanyId,
+	og_main_company_id: item.OgMainCompanyId,
+	company_os_id: item.OgMainCompanyId,
+	company_os_name: item.OgCompanyName,
+	company_name: item.OgCompanyName,
+	address_line: item.OgAddressLine ?? '',
+	phone_number: item.OgPhoneNumber ?? '',
+	tax_id: item.OgTaxId ?? '',
+	email: item.OgEmail ?? '',
+	license_key: item.OgLicenseKey ?? '',
+	License_Key: item.OgLicenseKey ?? '',
 });
 
-const toOgMainCompanyBackendPayload = (payload: OgMainCompanyUpsertUpsertPayload) => ({
+const toOgMainCompanyRequest = (payload: OgMainCompanyUpsertPayload) => ({
 	company_os_name: payload.company_name ?? payload.company_os_name ?? '',
 	address_line: payload.address_line || '',
 	phone_number: payload.phone_number ?? '',
@@ -44,7 +43,7 @@ const toOgMainCompanyBackendPayload = (payload: OgMainCompanyUpsertUpsertPayload
 export const companySetupAPI = {
 	// list ทุกบริษัทในระบบ (สำหรับแท็บบริษัทลิขสิทธิ์ของ DevOps — ไม่ filter ตาม company scope)
 	listSetupCompany: async (): Promise<OgMainCompanyRecord[]> => {
-		const res = await requestJson<ApiResponse<BackendOgMainCompany[]> | BackendOgMainCompany[]>(
+		const res = await requestJson<ApiResponse<OgMainCompanyResponse[]> | OgMainCompanyResponse[]>(
 			'/api/og_main_company/all',
 			{ method: 'GET' },
 			'Failed to fetch og setup company list'
@@ -52,12 +51,12 @@ export const companySetupAPI = {
 		return unwrapRows(res).map(toOgMainCompanyRecord);
 	},
 
-	createSetupCompany: async (payload: OgMainCompanyUpsertUpsertPayload): Promise<OgMainCompanyRecord> => {
-		const res = await requestJson<ApiResponse<BackendOgMainCompany> | BackendOgMainCompany>(
+	createSetupCompany: async (payload: OgMainCompanyUpsertPayload): Promise<OgMainCompanyRecord> => {
+		const res = await requestJson<ApiResponse<OgMainCompanyResponse> | OgMainCompanyResponse>(
 			'/api/og_main_company',
 			{
 				method: 'POST',
-				body: JSON.stringify(toOgMainCompanyBackendPayload(payload)),
+				body: JSON.stringify(toOgMainCompanyRequest(payload)),
 			},
 			'Failed to create og setup company'
 		);
@@ -66,12 +65,12 @@ export const companySetupAPI = {
 		return toOgMainCompanyRecord(row);
 	},
 
-	updateSetupCompany: async (id: number, payload: OgMainCompanyUpsertUpsertPayload): Promise<OgMainCompanyRecord> => {
-		const res = await requestJson<ApiResponse<BackendOgMainCompany> | BackendOgMainCompany>(
+	updateSetupCompany: async (id: number, payload: OgMainCompanyUpsertPayload): Promise<OgMainCompanyRecord> => {
+		const res = await requestJson<ApiResponse<OgMainCompanyResponse> | OgMainCompanyResponse>(
 			`/api/og_main_company/${id}`,
 			{
 				method: 'PUT',
-				body: JSON.stringify(toOgMainCompanyBackendPayload(payload)),
+				body: JSON.stringify(toOgMainCompanyRequest(payload)),
 			},
 			'Failed to update og setup company'
 		);

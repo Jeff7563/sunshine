@@ -7,7 +7,7 @@ import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';
 
 // backend ส่งชื่อ column จริงของ DB → map เป็น category_id/category_name ที่หน้าใช้
-interface BackendProductType {
+interface ProductTypeResponse {
   pd_product_type_id?: number;
   pd_product_type_name?: string;
   remark?: string;
@@ -15,7 +15,7 @@ interface BackendProductType {
   brand_name?: string;
   is_active?: boolean;
 }
-const toRecord = (r: BackendProductType): PdProductTypeRecord => ({
+const toRecord = (r: ProductTypeResponse): PdProductTypeRecord => ({
   category_id: r.pd_product_type_id ?? 0,
   category_name: r.pd_product_type_name ?? '',
   remark: r.remark,
@@ -26,7 +26,7 @@ const toRecord = (r: BackendProductType): PdProductTypeRecord => ({
 
 export const pdProductTypeAPI = {
   listProductTypes: async (): Promise<PdProductTypeRecord[]> => {
-    const res = await requestJson<PdApiResponse<BackendProductType[]> | BackendProductType[]>(
+    const res = await requestJson<PdApiResponse<ProductTypeResponse[]> | ProductTypeResponse[]>(
       '/api/pd/pd_product_setup_product_type/product-types',
       { method: 'GET' },
       'Failed to fetch product types'
@@ -35,7 +35,7 @@ export const pdProductTypeAPI = {
   },
 
   createProductType: async (payload: PdProductTypeUpsertPayload): Promise<PdProductTypeRecord> => {
-    const res = await requestJson<PdApiResponse<BackendProductType> | BackendProductType>(
+    const res = await requestJson<PdApiResponse<ProductTypeResponse> | ProductTypeResponse>(
       '/api/pd/pd_product_setup_product_type/product-types',
       {
         method: 'POST',
@@ -49,7 +49,7 @@ export const pdProductTypeAPI = {
   },
 
   updateProductType: async (id: number, payload: PdProductTypeUpsertPayload): Promise<PdProductTypeRecord> => {
-    const res = await requestJson<PdApiResponse<BackendProductType> | BackendProductType>(
+    const res = await requestJson<PdApiResponse<ProductTypeResponse> | ProductTypeResponse>(
       `/api/pd/pd_product_setup_product_type/product-types/${id}`,
       {
         method: 'PUT',

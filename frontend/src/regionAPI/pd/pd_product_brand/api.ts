@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductBrandRecord, PdProductBrandUpsertPayload } from './types';
 
-interface BackendPdProductBrand {
+interface PdProductBrandResponse {
   id: number;
   name: string;
   code?: string;
@@ -17,7 +17,7 @@ interface BackendPdProductBrand {
 }
 
 // map โครงสร้างจาก backend -> โครงสร้างที่ใช้ใน frontend
-const toPdProductBrandRecord = (item: BackendPdProductBrand): PdProductBrandRecord => ({
+const toPdProductBrandRecord = (item: PdProductBrandResponse): PdProductBrandRecord => ({
   id: (item as any).pd_product_brand_id ?? item.id,
   name: (item as any).pd_product_brand_name ?? item.name,
   code: item.code,
@@ -29,7 +29,7 @@ const toPdProductBrandRecord = (item: BackendPdProductBrand): PdProductBrandReco
 
 export const pdProductBrandAPI = {
   listBrands: async (): Promise<PdProductBrandRecord[]> => {
-    const res = await requestJson<PdApiResponse<BackendPdProductBrand[]> | BackendPdProductBrand[]>(
+    const res = await requestJson<PdApiResponse<PdProductBrandResponse[]> | PdProductBrandResponse[]>(
       '/api/pd/pd_product_setup_brand/brands',
       { method: 'GET' },
       'Failed to fetch product brands'
@@ -47,7 +47,7 @@ export const pdProductBrandAPI = {
   },
 
   createBrand: async (payload: PdProductBrandUpsertPayload): Promise<PdProductBrandRecord> => {
-    const res = await requestJson<PdApiResponse<BackendPdProductBrand> | BackendPdProductBrand>(
+    const res = await requestJson<PdApiResponse<PdProductBrandResponse> | PdProductBrandResponse>(
       '/api/pd/pd_product_setup_brand/brands',
       {
         method: 'POST',
@@ -61,7 +61,7 @@ export const pdProductBrandAPI = {
   },
 
   updateBrand: async (id: number, payload: PdProductBrandUpsertPayload): Promise<PdProductBrandRecord> => {
-    const res = await requestJson<PdApiResponse<BackendPdProductBrand> | BackendPdProductBrand>(
+    const res = await requestJson<PdApiResponse<PdProductBrandResponse> | PdProductBrandResponse>(
       `/api/pd/pd_product_setup_brand/brands/${id}`,
       {
         method: 'PUT',
