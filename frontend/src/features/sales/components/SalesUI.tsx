@@ -73,11 +73,19 @@ export const Field = ({
 export const UnitInput = ({
   unit,
   readOnly,
+  type,
+  value,
   ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { unit: string; readOnly?: boolean }) => (
+}: React.InputHTMLAttributes<HTMLInputElement> & { unit: string; readOnly?: boolean }) => {
+  const displayValue =
+    type === 'number' && (value === 0 || value === '0') ? '' : value;
+
+  return (
   <div className="relative flex items-center group">
     <input
       {...props}
+      type={type}
+      value={displayValue}
       readOnly={readOnly}
       className={readOnly ? readOnlyCls : inputCls}
       style={{ paddingRight: 46 }}
@@ -86,7 +94,8 @@ export const UnitInput = ({
       {unit}
     </span>
   </div>
-);
+  );
+};
 
 export const Divider = () => <div className="my-4 h-px bg-gray-100" />;
 

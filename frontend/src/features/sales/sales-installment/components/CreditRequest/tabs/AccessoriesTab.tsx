@@ -68,7 +68,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       header: 'ราคาต่อหน่วย', 
       width: '140px',
       render: (acc: any) => (
-        <UnitInput type="text" value={acc.price} onChange={(e) => updateAccessory(acc.id, 'price', e.target.value)} unit="บาท" className="!h-[36px]" />
+        <UnitInput type="text" value={acc.price === 0 || acc.price === '0' ? '' : acc.price} placeholder="0.00" onChange={(e) => updateAccessory(acc.id, 'price', e.target.value)} unit="บาท" className="!h-[36px]" />
       )
     },
     { 
@@ -76,7 +76,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       header: 'ราคารวม', 
       width: '140px',
       render: (acc: any) => (
-        <UnitInput type="text" className="!bg-gray-50 font-bold text-gray-600 !h-[36px]" value={acc.total} readOnly unit="บาท" />
+        <UnitInput type="text" className="!bg-gray-50 font-bold text-gray-600 !h-[36px]" value={acc.total === 0 || acc.total === '0' ? '' : acc.total} readOnly unit="บาท" />
       )
     },
     ...(readOnly ? [] : [{ 

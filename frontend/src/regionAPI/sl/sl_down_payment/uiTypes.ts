@@ -30,7 +30,7 @@ export interface DownPaymentFormData {
 export const DOWN_PAYMENT_INITIAL_FORM: DownPaymentFormData = {
   brand_id: 0,
   model_id: 0,
-  min_down_payment: 0,
+  min_down_payment: '',
   setup_category: 'event',
   condition_type: 'brand_new',
   remark: '',

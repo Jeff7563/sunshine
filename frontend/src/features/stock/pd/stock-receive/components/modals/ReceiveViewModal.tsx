@@ -5,6 +5,7 @@ import { DetailModalShell } from '@/components/modals/DetailModalShell';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { Button, StatusBadge } from '@/components';
 import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
+import { formatDateDMY } from '@/utils/core/format';
 import ReceiveTabContent from '../form/ReceiveTabContent';
 import VehicleListTable from '../form/VehicleListTable';
 import { mapStockReceiveItemToFormData } from '../../lib/receiveFormDefaults';
@@ -20,9 +21,7 @@ type ViewTab = 'receive' | 'vehicles';
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '';
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return dateStr;
-  return d.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return formatDateDMY(dateStr);
 };
 
 const statusLabel = (status: StockReceiveItem['status']) => {

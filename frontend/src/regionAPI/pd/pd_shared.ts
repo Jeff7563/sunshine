@@ -13,6 +13,8 @@ export interface PdLookupItem {
   st_warehouses_id?: any; // auto-injected
   id: number;
   name: string;
+  // รหัสอ้างอิงจาก backend (เช่น รหัสรุ่น/รหัสสี) ใช้ตอนนำเข้า Excel ที่ส่งรหัสมาแทนชื่อ
+  code?: string;
   remark?: string;
   is_active?: boolean;
 }

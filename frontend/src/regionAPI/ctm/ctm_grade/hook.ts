@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { ctmGradeAPI } from './api';
-import type { CtmGradeRecord, CtmGradeUpsertPayload } from './types';
+import type { CtmGradeUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmGrade = () => {
-  const [data, setData] = useState<CtmGradeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await ctmGradeAPI.listGrades();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลเกรดลูกค้าได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['ctmGrade'];
 
-  const createGrade = async (payload: CtmGradeUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await ctmGradeAPI.createGrade(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating grade:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => ctmGradeAPI.listGrades(),
+      });
 
-  const updateGrade = async (id: number, payload: CtmGradeUpsertPayload) => {
-    setError(null);
-    try {
-      await ctmGradeAPI.updateGrade(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating grade:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createGradeMutation = useMutation({
+        mutationFn: (payload: CtmGradeUpsertPayload) => ctmGradeAPI.createGrade(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmGrade'] }),
+      });
 
-  const deleteGrade = async (id: number) => {
-    setError(null);
-    try {
-      await ctmGradeAPI.deleteGrade(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting grade:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateGradeMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: CtmGradeUpsertPayload }) => ctmGradeAPI.updateGrade(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmGrade'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteGradeMutation = useMutation({
+        mutationFn: (id: number) => ctmGradeAPI.deleteGrade(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmGrade'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createGrade,
-    updateGrade,
-    deleteGrade,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createGrade: (payload: CtmGradeUpsertPayload) => createGradeMutation.mutateAsync(payload),
+    updateGrade: (id: number, payload: CtmGradeUpsertPayload) => updateGradeMutation.mutateAsync({ id, payload }),
+    deleteGrade: (id: number) => deleteGradeMutation.mutateAsync(id),
   };
 };

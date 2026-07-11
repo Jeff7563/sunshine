@@ -108,21 +108,26 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
     ? () => document.getElementById(saveTriggerId)?.click()
     : onSave;
 
+  const mobileBtnClass = '!px-2.5 sm:!px-4';
+  const nonScrolledWidthClass = fullWidth
+    ? 'w-full px-4 sm:px-5 lg:px-6 rounded-none'
+    : 'w-full max-w-[1600px] mx-auto px-4 sm:px-5 rounded-xl sm:rounded-2xl';
+
   return (
     <>
-      {isScrolled && <div className="h-[76px] w-full shrink-0" />}
+      {isScrolled && <div className="h-[108px] sm:h-[76px] w-full shrink-0" />}
       <div 
         className={`
           ${isScrolled 
-            ? 'fixed top-0 left-[72px] right-0 z-[100] px-6 rounded-none animate-in slide-in-from-top-2' 
-            : 'relative z-30 ' + (fullWidth ? 'w-full px-6 rounded-none' : 'max-w-[calc(1600px-3rem)] mx-auto w-[calc(100%-3rem)] px-5 rounded-2xl')
+            ? 'fixed top-0 left-0 lg:left-[72px] right-0 z-[100] px-4 sm:px-5 lg:px-6 rounded-none animate-in slide-in-from-top-2' 
+            : `relative z-30 ${nonScrolledWidthClass}`
           } 
           bg-white/90 backdrop-blur-xl border border-zinc-200 shadow-sm 
-          py-3.5 flex items-center justify-between gap-4 shrink-0 transition-all duration-300
+          py-3 sm:py-3.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shrink-0 transition-all duration-300
         `}
       >
         {/* Left: Back + Title */}
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0 [&_h2]:text-base sm:[&_h2]:text-xl">
           <button
             type="button"
             onClick={(e) => {
@@ -136,13 +141,13 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
             <TbArrowLeft size={16} />
           </button>
 
-          <div className="h-5 w-px bg-gray-200 shrink-0" />
+          <div className="hidden sm:block h-5 w-px bg-gray-200 shrink-0" />
           <PageHeader icon={icon} title={title} />
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="pr-4 mr-2 border-r border-gray-200">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 justify-end w-full sm:w-auto">
+          <div className="hidden sm:flex pr-4 mr-2 border-r border-gray-200">
             <ActiveUserPresence 
               users={displayActiveUsers || []} 
               myId={displayMyId} 
@@ -155,8 +160,11 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
               variant="outline"
               onClick={onInquiry}
               icon={TbSearch}
+              title="สอบถาม"
+              aria-label="สอบถาม"
+              className={mobileBtnClass}
             >
-              สอบถาม
+              <span className="hidden sm:inline">สอบถาม</span>
             </Button>
           )}
 
@@ -167,8 +175,11 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
               variant="dark-danger"
               onClick={onCancel}
               icon={TbX}
+              title="ยกเลิก"
+              aria-label="ยกเลิก"
+              className={mobileBtnClass}
             >
-              ยกเลิก
+              <span className="hidden sm:inline">ยกเลิก</span>
             </Button>
           )}
 
@@ -176,8 +187,12 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
             <Button
               variant="danger"
               onClick={onVoid}
+              title={voidLabel}
+              aria-label={voidLabel}
+              className={mobileBtnClass}
             >
-              {voidLabel}
+              <span className="sm:hidden">ปิด</span>
+              <span className="hidden sm:inline">{voidLabel}</span>
             </Button>
           )}
 
@@ -188,8 +203,11 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
               variant="outline"
               onClick={onReceivePayment}
               icon={TbCreditCard}
+              title="รับชำระ"
+              aria-label="รับชำระ"
+              className={mobileBtnClass}
             >
-              รับชำระ
+              <span className="hidden sm:inline">รับชำระ</span>
             </Button>
           )}
 
@@ -198,20 +216,26 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
               variant="outline"
               onClick={onPrintTaxInvoice}
               icon={TbPrinter}
+              title="พิมพ์ใบกำกับภาษี"
+              aria-label="พิมพ์ใบกำกับภาษี"
+              className={mobileBtnClass}
             >
-              พิมพ์ใบกำกับภาษี
+              <span className="hidden sm:inline">พิมพ์ใบกำกับภาษี</span>
             </Button>
           )}
 
-          <div className="w-px h-5 bg-gray-200" />
+          <div className="hidden sm:block w-px h-5 bg-gray-200" />
 
           {onNew && (
             <Button
               variant={newLabel === 'ยกเลิกรายการ' ? 'danger-solid' : 'dark'}
               onClick={onNew}
               icon={newIcon}
+              title={newLabel}
+              aria-label={newLabel}
+              className={mobileBtnClass}
             >
-              {newLabel}
+              <span className="hidden sm:inline">{newLabel}</span>
             </Button>
           )}
 
@@ -220,8 +244,11 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
               variant="dark"
               onClick={handleHeaderSave}
               icon={TbDeviceFloppy}
+              title={saveLabel}
+              aria-label={saveLabel}
+              className={mobileBtnClass}
             >
-              {saveLabel}
+              <span className="hidden sm:inline">{saveLabel}</span>
             </Button>
           )}
         </div>

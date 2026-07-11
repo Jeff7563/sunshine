@@ -1,77 +1,40 @@
-import { useEffect, useState } from 'react';
 import { slDepositTypeAPI } from './api';
-import type { SlDepositTypeRecord, SlDepositTypeFormData } from './types';
+import type { SlDepositTypeFormData } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlDepositType = () => {
-  const [data, setData] = useState<SlDepositTypeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slDepositTypeAPI.getAll();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทมัดจำได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['slDepositType'];
 
-  const createItem = async (payload: SlDepositTypeFormData) => {
-    setError(null);
-    try {
-      const result = await slDepositTypeAPI.create(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating item:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => slDepositTypeAPI.getAll(),
+      });
 
-  const updateItem = async (id: number, payload: SlDepositTypeFormData) => {
-    setError(null);
-    try {
-      await slDepositTypeAPI.update(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating item:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: SlDepositTypeFormData) => slDepositTypeAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slDepositType'] }),
+      });
 
-  const deleteItem = async (id: number) => {
-    setError(null);
-    try {
-      await slDepositTypeAPI.delete(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting item:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: SlDepositTypeFormData }) => slDepositTypeAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slDepositType'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => slDepositTypeAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slDepositType'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createItem: (payload: SlDepositTypeFormData) => createItemMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: SlDepositTypeFormData) => updateItemMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteItemMutation.mutateAsync(id),
   };
 };
 

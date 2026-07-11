@@ -1,55 +1,39 @@
-import { useEffect, useState } from 'react';
 import { slCommissionAPI } from './api';
-import type { SlCommissionRecord, SlCommissionUpsertPayload } from './types';
+import type { SlCommissionUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlCommission = () => {
-  const [data, setData] = useState<SlCommissionRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slCommissionAPI.list();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching commissions:', err);
-      setError('ไม่สามารถดึงข้อมูลคอมมิชชั่นได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['slCommission'];
 
-  const createData = async (payload: SlCommissionUpsertPayload) => {
-    setError(null);
-    await slCommissionAPI.create(payload);
-    await fetchData();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => slCommissionAPI.list(),
+      });
 
-  const updateData = async (id: number, payload: SlCommissionUpsertPayload) => {
-    setError(null);
-    await slCommissionAPI.update(id, payload);
-    await fetchData();
-  };
+      const createDataMutation = useMutation({
+        mutationFn: (payload: SlCommissionUpsertPayload) => slCommissionAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slCommission'] }),
+      });
 
-  const deleteData = async (id: number) => {
-    setError(null);
-    await slCommissionAPI.delete(id);
-    await fetchData();
-  };
+      const updateDataMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: SlCommissionUpsertPayload }) => slCommissionAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slCommission'] }),
+      });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+      const deleteDataMutation = useMutation({
+        mutationFn: (id: number) => slCommissionAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slCommission'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchData,
-    createData,
-    updateData,
-    deleteData,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createData: (payload: SlCommissionUpsertPayload) => createDataMutation.mutateAsync(payload),
+    updateData: (id: number, payload: SlCommissionUpsertPayload) => updateDataMutation.mutateAsync({ id, payload }),
+    deleteData: (id: number) => deleteDataMutation.mutateAsync(id),
   };
 };

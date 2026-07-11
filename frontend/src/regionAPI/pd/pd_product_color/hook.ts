@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductColorAPI } from './api';
-import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
+import type { PdProductColorUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductColor = () => {
-  const [data, setData] = useState<PdProductColorRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductColorAPI.listColors();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลสีได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductColor'];
 
-  const createColor = async (payload: PdProductColorUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductColorAPI.createColor(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating color:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductColorAPI.listColors(),
+      });
 
-  const updateColor = async (id: number, payload: PdProductColorUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductColorAPI.updateColor(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating color:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createColorMutation = useMutation({
+        mutationFn: (payload: PdProductColorUpsertPayload) => pdProductColorAPI.createColor(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'] }),
+      });
 
-  const deleteColor = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductColorAPI.deleteColor(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting color:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateColorMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductColorUpsertPayload }) => pdProductColorAPI.updateColor(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteColorMutation = useMutation({
+        mutationFn: (id: number) => pdProductColorAPI.deleteColor(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createColor,
-    updateColor,
-    deleteColor,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createColor: (payload: PdProductColorUpsertPayload) => createColorMutation.mutateAsync(payload),
+    updateColor: (id: number, payload: PdProductColorUpsertPayload) => updateColorMutation.mutateAsync({ id, payload }),
+    deleteColor: (id: number) => deleteColorMutation.mutateAsync(id),
   };
 };

@@ -1,24 +1,20 @@
 // RegionAPI: Hook layer
 // File: qrmc/motorcycle/hook.ts
-// Purpose: React state wrappers around the motorcycle API (list w/ pagination + filters).
+// Purpose: React Query wrappers around the motorcycle API (list w/ pagination + filters).
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { motorcycleAPI } from './api';
-import type { ApproveStatus, Motorcycle, MotorcycleListParams } from './types';
+import type { MotorcycleListParams } from './types';
 
 const PAGE_SIZE = 50;
 
 export const useMotorcycles = (defaultStatus?: string) => {
-  const [motorcycles, setMotorcycles] = useState<Motorcycle[]>([]);
-  const [total, setTotal] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
   const [page, setPage] = useState(1);
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState('created_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const params = useMemo<MotorcycleListParams>(
     () => ({
@@ -33,25 +29,10 @@ export const useMotorcycles = (defaultStatus?: string) => {
     [page, searchTerm, sortBy, sortDir, duplicatesOnly, defaultStatus]
   );
 
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await motorcycleAPI.listPaged(params);
-      setMotorcycles(res.data);
-      setTotal(res.total);
-      setTotalPages(res.total_pages);
-    } catch (err) {
-      console.error('Error fetching motorcycles:', err);
-      setError('ไม่สามารถดึงข้อมูลรถจักรยานยนต์ได้');
-    } finally {
-      setLoading(false);
-    }
-  }, [params]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+  const query = useQuery({
+    queryKey: ['motorcycles', params],
+    queryFn: () => motorcycleAPI.listPaged(params),
+  });
 
   const handleSort = useCallback((col: string) => {
     setSortBy((prevBy) => {
@@ -68,9 +49,9 @@ export const useMotorcycles = (defaultStatus?: string) => {
   const hasActiveFilters = Boolean(searchTerm) || duplicatesOnly;
 
   return {
-    motorcycles,
-    total,
-    totalPages,
+    motorcycles: query.data?.data ?? [],
+    total: query.data?.total ?? 0,
+    totalPages: query.data?.total_pages ?? 0,
     page,
     setPage,
     searchTerm,
@@ -79,24 +60,20 @@ export const useMotorcycles = (defaultStatus?: string) => {
     sortDir,
     duplicatesOnly,
     setDuplicatesOnly,
-    loading,
-    error,
+    loading: query.isLoading,
+    error: query.isError ? 'ไม่สามารถดึงข้อมูลรถจักรยานยนต์ได้' : null,
     handleSort,
     hasActiveFilters,
-    refetch: fetchData,
+    refetch: query.refetch,
     PAGE_SIZE,
   };
 };
 
 export const useApproveStatuses = () => {
-  const [statuses, setStatuses] = useState<ApproveStatus[]>([]);
+  const query = useQuery({
+    queryKey: ['motorcycleApproveStatuses'],
+    queryFn: () => motorcycleAPI.getApproveStatuses(),
+  });
 
-  useEffect(() => {
-    motorcycleAPI
-      .getApproveStatuses()
-      .then(setStatuses)
-      .catch((err) => console.error('Error fetching approve statuses:', err));
-  }, []);
-
-  return statuses;
+  return query.data ?? [];
 };

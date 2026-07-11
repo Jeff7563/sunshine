@@ -1,80 +1,42 @@
 // RegionAPI: Hook layer
 // File: og\og_setup_finance_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { financeCompanySetupAPI } from './api';
-import type {
-  OgSetupFinanceCompanyRecord,
-  OgSetupFinanceCompanyUpsertUpsertPayload,
-} from './types';
+import type { OgSetupFinanceCompanyUpsertUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useFinanceCompanySetup = () => {
-  const [data, setData] = useState<OgSetupFinanceCompanyRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchFinanceCompanySetup = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await financeCompanySetupAPI.listSetupFinanceCompany();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching finance company setup:', err);
-      setError('ไม่สามารถดึงข้อมูลบริษัทไฟแนนซ์ได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['financeCompanySetup'];
 
-  const createFinanceCompanySetup = async (formData: OgSetupFinanceCompanyUpsertUpsertPayload) => {
-    setError(null);
-    try {
-      await financeCompanySetupAPI.createSetupFinanceCompany(formData);
-      await fetchFinanceCompanySetup();
-    } catch (err) {
-      console.error('Error creating finance company setup:', err);
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => financeCompanySetupAPI.listSetupFinanceCompany(),
+      });
 
-  const updateFinanceCompanySetup = async (
-    id: number,
-    formData: OgSetupFinanceCompanyUpsertUpsertPayload
-  ) => {
-    setError(null);
-    try {
-      await financeCompanySetupAPI.updateSetupFinanceCompany(id, formData);
-      await fetchFinanceCompanySetup();
-    } catch (err) {
-      console.error('Error updating finance company setup:', err);
-      throw err;
-    }
-  };
+      const createFinanceCompanySetupMutation = useMutation({
+        mutationFn: (formData: OgSetupFinanceCompanyUpsertUpsertPayload) => financeCompanySetupAPI.createSetupFinanceCompany(formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['financeCompanySetup'] }),
+      });
 
-  const deleteFinanceCompanySetup = async (id: number) => {
-    setError(null);
-    try {
-      await financeCompanySetupAPI.deleteSetupFinanceCompany(id);
-      await fetchFinanceCompanySetup();
-    } catch (err) {
-      console.error('Error deleting finance company setup:', err);
-      throw err;
-    }
-  };
+      const updateFinanceCompanySetupMutation = useMutation({
+        mutationFn: ({ id, formData }: { id: number, formData: OgSetupFinanceCompanyUpsertUpsertPayload }) => financeCompanySetupAPI.updateSetupFinanceCompany(id, formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['financeCompanySetup'] }),
+      });
 
-  useEffect(() => {
-    fetchFinanceCompanySetup();
-  }, []);
+      const deleteFinanceCompanySetupMutation = useMutation({
+        mutationFn: (id: number) => financeCompanySetupAPI.deleteSetupFinanceCompany(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['financeCompanySetup'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchFinanceCompanySetup,
-    createFinanceCompanySetup,
-    updateFinanceCompanySetup,
-    deleteFinanceCompanySetup,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createFinanceCompanySetup: (formData: OgSetupFinanceCompanyUpsertUpsertPayload) => createFinanceCompanySetupMutation.mutateAsync(formData),
+    updateFinanceCompanySetup: (id: number, formData: OgSetupFinanceCompanyUpsertUpsertPayload) => updateFinanceCompanySetupMutation.mutateAsync({ id, formData }),
+    deleteFinanceCompanySetup: (id: number) => deleteFinanceCompanySetupMutation.mutateAsync(id),
   };
 };

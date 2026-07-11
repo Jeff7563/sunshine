@@ -1,76 +1,39 @@
-import { useEffect, useState } from 'react';
 import { pdProductSubTypesAPI } from './api';
-import type { ProductSubTypeRecord, ProductSubTypeUpsertPayload } from './types';
+import type { ProductSubTypeUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductSubTypes = () => {
-  const [data, setData] = useState<ProductSubTypeRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductSubTypesAPI.listSubTypes();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทสินค้าย่อยได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductSubTypes'];
 
-  const createSubType = async (payload: ProductSubTypeUpsertPayload) => {
-    setError(null);
-    try {
-      const result = await pdProductSubTypesAPI.createSubType(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating subtype:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductSubTypesAPI.listSubTypes(),
+      });
 
-  const updateSubType = async (id: number, payload: ProductSubTypeUpsertPayload) => {
-    setError(null);
-    try {
-      await pdProductSubTypesAPI.updateSubType(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating subtype:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createSubTypeMutation = useMutation({
+        mutationFn: (payload: ProductSubTypeUpsertPayload) => pdProductSubTypesAPI.createSubType(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSubTypes'] }),
+      });
 
-  const deleteSubType = async (id: number) => {
-    setError(null);
-    try {
-      await pdProductSubTypesAPI.deleteSubType(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting subtype:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateSubTypeMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: ProductSubTypeUpsertPayload }) => pdProductSubTypesAPI.updateSubType(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSubTypes'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteSubTypeMutation = useMutation({
+        mutationFn: (id: number) => pdProductSubTypesAPI.deleteSubType(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSubTypes'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createSubType,
-    updateSubType,
-    deleteSubType,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createSubType: (payload: ProductSubTypeUpsertPayload) => createSubTypeMutation.mutateAsync(payload),
+    updateSubType: (id: number, payload: ProductSubTypeUpsertPayload) => updateSubTypeMutation.mutateAsync({ id, payload }),
+    deleteSubType: (id: number) => deleteSubTypeMutation.mutateAsync(id),
   };
 };

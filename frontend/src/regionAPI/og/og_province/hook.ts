@@ -1,36 +1,21 @@
 // RegionAPI: Hook layer
 // File: og\og_province\hook.ts
-// Purpose: Wrap API calls with React state (data/loading/error) and helper methods.
+// Purpose: Wrap API calls with React Query (data/loading/error) and helper methods.
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ogProvinceAPI } from './api';
-import type { OgProvinceListParams, OgProvinceRecord } from './types';
+import type { OgProvinceListParams } from './types';
 
 export const useOgProvince = (initialParams?: OgProvinceListParams) => {
-  const [data, setData] = useState<OgProvinceRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const query = useQuery({
+    queryKey: ['ogProvince', initialParams],
+    queryFn: () => ogProvinceAPI.list(initialParams),
+  });
 
-  const refetch = async (params?: OgProvinceListParams) => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const rows = await ogProvinceAPI.list(params ?? initialParams);
-      setData(rows);
-      return rows;
-    } catch (err) {
-      console.error('Error fetching province list:', err);
-      setError('ไม่สามารถดึงข้อมูลจังหวัดได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
+  return {
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.isError ? 'ไม่สามารถดึงข้อมูลจังหวัดได้' : null,
+    refetch: query.refetch,
   };
-
-  useEffect(() => {
-    refetch(initialParams);
-  }, []);
-
-  return { data, loading, error, refetch };
 };

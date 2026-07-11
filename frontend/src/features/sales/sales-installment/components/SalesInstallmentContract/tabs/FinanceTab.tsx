@@ -69,7 +69,8 @@ export const FinanceTab = ({ formData, set, paymentItems, updatePaymentItem }: a
                 <input
                   type="text"
                   className={`${INST_TABLE_INPUT} text-right`}
-                  value={row.amount}
+                  value={row.amount === 0 ? '' : row.amount}
+                  placeholder="0.00"
                   onChange={(e) =>
                     updatePaymentItem(idx, 'amount', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)
                   }
@@ -79,7 +80,8 @@ export const FinanceTab = ({ formData, set, paymentItems, updatePaymentItem }: a
                 <input
                   type="text"
                   className={`${INST_TABLE_INPUT} text-right`}
-                  value={row.discount}
+                  value={row.discount === 0 ? '' : row.discount}
+                  placeholder="0.00"
                   onChange={(e) =>
                     updatePaymentItem(idx, 'discount', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)
                   }

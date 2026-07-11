@@ -1,74 +1,42 @@
 // RegionAPI: Hook layer
 // File: og\og_vendor_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { vendorCompanyAPI } from './api';
-import type { OgVendorCompanyRecord, OgVendorCompanyUpsertUpsertPayload } from './types';
+import type { OgVendorCompanyUpsertUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useVendorCompany = () => {
-  const [data, setData] = useState<OgVendorCompanyRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchVendorCompanies = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await vendorCompanyAPI.listVendorCompany();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching vendor companies:', err);
-      setError('ไม่สามารถดึงข้อมูลผู้ขายได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['vendorCompany'];
 
-  const createVendorCompany = async (formData: OgVendorCompanyUpsertUpsertPayload) => {
-    setError(null);
-    try {
-      await vendorCompanyAPI.createVendorCompany(formData);
-      await fetchVendorCompanies();
-    } catch (err) {
-      console.error('Error creating vendor company:', err);
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => vendorCompanyAPI.listVendorCompany(),
+      });
 
-  const updateVendorCompany = async (id: number, formData: OgVendorCompanyUpsertUpsertPayload) => {
-    setError(null);
-    try {
-      await vendorCompanyAPI.updateVendorCompany(id, formData);
-      await fetchVendorCompanies();
-    } catch (err) {
-      console.error('Error updating vendor company:', err);
-      throw err;
-    }
-  };
+      const createVendorCompanyMutation = useMutation({
+        mutationFn: (formData: OgVendorCompanyUpsertUpsertPayload) => vendorCompanyAPI.createVendorCompany(formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vendorCompany'] }),
+      });
 
-  const deleteVendorCompany = async (id: number) => {
-    setError(null);
-    try {
-      await vendorCompanyAPI.deleteVendorCompany(id);
-      await fetchVendorCompanies();
-    } catch (err) {
-      console.error('Error deleting vendor company:', err);
-      throw err;
-    }
-  };
+      const updateVendorCompanyMutation = useMutation({
+        mutationFn: ({ id, formData }: { id: number, formData: OgVendorCompanyUpsertUpsertPayload }) => vendorCompanyAPI.updateVendorCompany(id, formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vendorCompany'] }),
+      });
 
-  useEffect(() => {
-    fetchVendorCompanies();
-  }, []);
+      const deleteVendorCompanyMutation = useMutation({
+        mutationFn: (id: number) => vendorCompanyAPI.deleteVendorCompany(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vendorCompany'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchVendorCompanies,
-    createVendorCompany,
-    updateVendorCompany,
-    deleteVendorCompany,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createVendorCompany: (formData: OgVendorCompanyUpsertUpsertPayload) => createVendorCompanyMutation.mutateAsync(formData),
+    updateVendorCompany: (id: number, formData: OgVendorCompanyUpsertUpsertPayload) => updateVendorCompanyMutation.mutateAsync({ id, formData }),
+    deleteVendorCompany: (id: number) => deleteVendorCompanyMutation.mutateAsync(id),
   };
 };

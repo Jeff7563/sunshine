@@ -1,74 +1,42 @@
 // RegionAPI: Hook layer
 // File: og\og_prefixes_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { ogPrefixesCompanyAPI } from './api';
-import type { OgPrefixesCompanyRecord, OgPrefixesCompanyUpsertUpsertPayload } from './types';
+import type { OgPrefixesCompanyUpsertUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useOgPrefixesCompany = () => {
-  const [data, setData] = useState<OgPrefixesCompanyRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchPrefixesCompany = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await ogPrefixesCompanyAPI.listPrefixesCompany();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching prefixes company:', err);
-      setError('ไม่สามารถดึงข้อมูลคำนำหน้าบริษัทได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['ogPrefixesCompany'];
 
-  const createPrefixesCompany = async (formData: OgPrefixesCompanyUpsertUpsertPayload) => {
-    setError(null);
-    try {
-      await ogPrefixesCompanyAPI.createPrefixesCompany(formData);
-      await fetchPrefixesCompany();
-    } catch (err) {
-      console.error('Error creating prefixes company:', err);
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => ogPrefixesCompanyAPI.listPrefixesCompany(),
+      });
 
-  const updatePrefixesCompany = async (id: number, formData: OgPrefixesCompanyUpsertUpsertPayload) => {
-    setError(null);
-    try {
-      await ogPrefixesCompanyAPI.updatePrefixesCompany(id, formData);
-      await fetchPrefixesCompany();
-    } catch (err) {
-      console.error('Error updating prefixes company:', err);
-      throw err;
-    }
-  };
+      const createPrefixesCompanyMutation = useMutation({
+        mutationFn: (formData: OgPrefixesCompanyUpsertUpsertPayload) => ogPrefixesCompanyAPI.createPrefixesCompany(formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ogPrefixesCompany'] }),
+      });
 
-  const deletePrefixesCompany = async (id: number) => {
-    setError(null);
-    try {
-      await ogPrefixesCompanyAPI.deletePrefixesCompany(id);
-      await fetchPrefixesCompany();
-    } catch (err) {
-      console.error('Error deleting prefixes company:', err);
-      throw err;
-    }
-  };
+      const updatePrefixesCompanyMutation = useMutation({
+        mutationFn: ({ id, formData }: { id: number, formData: OgPrefixesCompanyUpsertUpsertPayload }) => ogPrefixesCompanyAPI.updatePrefixesCompany(id, formData),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ogPrefixesCompany'] }),
+      });
 
-  useEffect(() => {
-    fetchPrefixesCompany();
-  }, []);
+      const deletePrefixesCompanyMutation = useMutation({
+        mutationFn: (id: number) => ogPrefixesCompanyAPI.deletePrefixesCompany(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ogPrefixesCompany'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchPrefixesCompany,
-    createPrefixesCompany,
-    updatePrefixesCompany,
-    deletePrefixesCompany,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createPrefixesCompany: (formData: OgPrefixesCompanyUpsertUpsertPayload) => createPrefixesCompanyMutation.mutateAsync(formData),
+    updatePrefixesCompany: (id: number, formData: OgPrefixesCompanyUpsertUpsertPayload) => updatePrefixesCompanyMutation.mutateAsync({ id, formData }),
+    deletePrefixesCompany: (id: number) => deletePrefixesCompanyMutation.mutateAsync(id),
   };
 };
