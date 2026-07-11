@@ -131,8 +131,7 @@ import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDa
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
-import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
-import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
+import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage, SalesHirePurchaseRequestPage } from '@/features/sales/sales-installment';
 import PurchaseRequestPage from '@/features/sales/purchase-request/pages/PurchaseRequestPage';
 
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
@@ -230,6 +229,11 @@ const PaymentStatusPage = lazy(() => import('@/features/finance/inquiry/payment-
 const EmailStatusPage = lazy(() => import('@/features/finance/inquiry/email-status/pages/EmailStatusPage'));
 const EmailStatusReportPage = lazy(() => import('@/features/finance/reports/email-status/pages/EmailStatusReportPage'));
 const PaymentByReceiptDateReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByReceiptDateReport'));
+const PaymentByRecordDateReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByRecordDateReport'));
+const PaymentByContractNoReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByContractNoReport'));
+const PaymentByCustomerReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByCustomerReport'));
+const PaymentAfterCurrentDateReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentAfterCurrentDateReport'));
+const PaymentByBillReceiptDateReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByBillReceiptDateReport'));
 
 const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
 const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
@@ -587,6 +591,11 @@ const AppRoutes = () => {
             <Route path="inquiry/payment-status" element={<PaymentStatusPage />} />
             <Route path="inquiry/email-status" element={<EmailStatusPage />} />
             <Route path="reports/payment/by-receipt-date" element={<PaymentByReceiptDateReport />} />
+            <Route path="reports/payment/by-record-date" element={<PaymentByRecordDateReport />} />
+            <Route path="reports/payment/by-contract-no" element={<PaymentByContractNoReport />} />
+            <Route path="reports/payment/by-customer" element={<PaymentByCustomerReport />} />
+            <Route path="reports/payment/after-current-date" element={<PaymentAfterCurrentDateReport />} />
+            <Route path="reports/payment/by-bill-receipt-date" element={<PaymentByBillReceiptDateReport />} />
             <Route path="reports/cashier" element={<FinanceRoutePlaceholderPage />} />
             <Route path="reports/email-status" element={<EmailStatusReportPage />} />
             <Route path="account-receivable-setup" element={<AccountReceivableSetupPage />} />

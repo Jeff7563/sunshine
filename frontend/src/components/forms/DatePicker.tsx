@@ -35,9 +35,14 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
   ];
   const daysShort = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 
-  //  เจนรายการปีล่วงหน้า-ย้อนหลัง 
+  // เจนรายการปีย้อนหลัง 200 ปี และล่วงหน้า 50 ปี
   const currentSystemYear = new Date().getFullYear();
-  const years = Array.from({ length: 201 }, (_, i) => currentSystemYear - 200 + i);
+  const yearsPast = 200;
+  const yearsFuture = 50;
+  const years = Array.from(
+    { length: yearsPast + yearsFuture + 1 },
+    (_, i) => currentSystemYear - yearsPast + i
+  );
 
   // ปิดหน้าต่างปฏิทินเมื่อคลิกข้างนอก
   useEffect(() => {

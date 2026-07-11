@@ -5,7 +5,7 @@ import {
   updateInsInsuranceType as apiUpdate,
   deleteInsInsuranceType as apiDelete,
 } from './api';
-import type { InsInsuranceTypeUpsertPayload } from './types';
+import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from './types';
 
 export const useInsInsuranceTypes = () => {
   const queryClient = useQueryClient();
@@ -33,8 +33,10 @@ export const useInsInsuranceTypes = () => {
     onSuccess: invalidate,
   });
 
+  const data: InsInsuranceTypeRecord[] = query.data ?? [];
+
   return {
-    data: query.data ?? [],
+    data,
     loading: query.isLoading,
     error: query.error instanceof Error ? query.error : null,
     refetch: query.refetch,

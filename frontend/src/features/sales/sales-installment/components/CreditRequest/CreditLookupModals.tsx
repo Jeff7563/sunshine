@@ -8,8 +8,8 @@ import { usePdProductSubmodel } from '@/regionAPI/pd/pd_product_submodel/hook';
 import { useEffect, useMemo, useState } from 'react';
 import { salesBookingAPI } from '@/regionAPI/sl/sl_sales_booking';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { PREFIX_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 
-const PREFIX_OPTIONS = [{ code: 'นาย', name: 'นาย' }, { code: 'นาง', name: 'นาง' }, { code: 'นางสาว', name: 'นางสาว' }];
 const MARITAL_STATUS_OPTIONS = [{ code: 'single', name: 'โสด' }, { code: 'married', name: 'สมรส' }, { code: 'divorced', name: 'หย่าร้าง' }, { code: 'widowed', name: 'หม้าย' }];
 const RELATION_OPTIONS = [{ code: 'parent', name: 'บิดา/มารดา' }, { code: 'sibling', name: 'พี่/น้อง' }, { code: 'relative', name: 'ญาติ' }, { code: 'friend', name: 'เพื่อน' }, { code: 'colleague', name: 'เพื่อนร่วมงาน' }, { code: 'other', name: 'อื่นๆ' }];
 const HOUSING_TYPE_OPTIONS = [{ code: 'own', name: 'บ้านตนเอง' }, { code: 'parent', name: 'บ้านบิดามารดา' }, { code: 'rent', name: 'บ้านเช่า / หอพัก' }, { code: 'welfare', name: 'บ้านสวัสดิการ / แฟลต' }];

@@ -1,6 +1,12 @@
 import { LookupModal } from '../../../../stock/components';
 import { CustomerDetailModal, VehicleDetailModal } from '@/components';
-import { PREFIX_OPTIONS, PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, FINANCE_COMPANY_OPTIONS, LEASE_TERM_OPTIONS } from '../../pages/SalesInstallmentContractPage';
+import {
+  PREFIX_OPTIONS,
+  PRODUCT_TYPE_OPTIONS,
+  VEHICLE_STATUS_OPTIONS,
+  FINANCE_COMPANY_OPTIONS,
+  LEASE_TERM_OPTIONS,
+} from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { useCtmCustomers, useCtmPrefix } from '@/regionAPI/ctm';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
@@ -76,7 +82,11 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.branch} title="เลือกสาขา"
         columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
-        data={activeBranches.map((b: any) => ({ branch_id: b.branch_id, branch_code: b.branch_code ?? `BR-${b.branch_id}`, branch_name: b.branch_name }))}
+        data={activeBranches.map((b: any) => ({
+          branch_id: b.id ?? b.branch_id,
+          branch_code: b.branch_code ?? `BR-${b.id ?? b.branch_id}`,
+          branch_name: b.branch_name,
+        }))}
         onClose={() => setModal('branch', false)}
         onSelect={(row) => { set({ branch_id: Number(row.branch_id ?? 0) }); setModal('branch', false); }}
       />
@@ -85,9 +95,9 @@ export const InstallmentLookupModals = ({
         columns={[{ key: 'customer_id', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'phone', label: 'โทรศัพท์' }]}
         data={customerLookupData.length > 0 ? customerLookupData : customers.map((c: any) => ({
           customer_id: c.customer_code ?? c.customerCode ?? '',
-          full_name: c.fullName || `${c.prefix_name || ''}${c.first_name || c.firstName || ''} ${c.last_name || c.lastName || ''}`.trim(),
+          full_name: c.fullName || `${c.name_prefix || c.prefix_name || ''}${c.first_name || c.firstName || ''} ${c.last_name || c.lastName || ''}`.trim(),
           phone: c.mobile_phone || c.mobilePhone || c.phone || '',
-          prefix: c.prefix_name || '',
+          prefix: c.name_prefix || c.prefix_name || '',
           first_name: c.first_name || c.firstName || '',
           last_name: c.last_name || c.lastName || '',
           id_card_no: c.id_card_no || c.idCardNo || '',

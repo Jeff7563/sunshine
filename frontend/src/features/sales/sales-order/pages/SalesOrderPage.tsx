@@ -7,6 +7,8 @@ import SalesOrderForm from "../components/SalesOrderForm";
 import { OrderLookupModals } from "../components/SalesOrder/OrderLookupModals";
 
 import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
+import { useCtmCustomers } from "@/regionAPI/ctm/ctm_customers";
+import type { CtmCustomerRecord } from "@/regionAPI/ctm/ctm_customers";
 import { useLeaveConfirmation } from "@/regionAPI/hooks/useLeaveConfirmation";
 import { StepFormLayout, Button } from "@/components";
 import { SalesStickyFormHeader } from "@/features/sales/components";
@@ -64,6 +66,7 @@ const SalesOrderPage = () => {
     React.useState(false);
 
   const { items: branches } = useSetupBranch();
+  const { data: customers } = useCtmCustomers();
   const activeBranches = branches.filter((b) => b.is_active);
 
   const fireOnTop = (
@@ -260,16 +263,34 @@ const SalesOrderPage = () => {
   const prefixLookupData = makeLookup("prefix").map((v) => ({
     prefix: v.prefix,
   }));
-  const customerLookupData = Array.from(
+  const customerLookupDataFromItems = Array.from(
     new Map(
       (items as any[])
         .filter((i: any) => i.customerCode || i.customerName)
         .map((i: any) => [
           i.customerCode,
-          { customerCode: i.customerCode, customerName: i.customerName },
+          {
+            customerCode: i.customerCode,
+            customerName: i.customerName,
+            prefix: i.prefix ?? "",
+            firstName: i.firstName ?? "",
+            lastName: i.lastName ?? "",
+          },
         ]),
     ).values(),
   );
+  const customerLookupDataFromApi = customers.map((c: CtmCustomerRecord) => ({
+    customerCode: c.customer_code,
+    customerName:
+      `${c.name_prefix || ""}${c.first_name || ""} ${c.last_name || ""}`.trim(),
+    prefix: c.name_prefix || "",
+    firstName: c.first_name || "",
+    lastName: c.last_name || "",
+  }));
+  const customerLookupData =
+    customerLookupDataFromItems.length > 0
+      ? customerLookupDataFromItems
+      : customerLookupDataFromApi;
 
   const hasCustomer =
     !!(formData as any).customerId || !!(formData as any).customer_id;
@@ -278,7 +299,7 @@ const SalesOrderPage = () => {
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title=""
+          title="บันทึกขายสด"
           icon={TbReceipt2}
           onBack={handleGoBack}
           onInquiry={() => navigate("/sales/order/dashboard")}
@@ -354,6 +375,7 @@ const SalesOrderPage = () => {
             activeBranches={activeBranches}
             setModal={setModal}
             hasCustomer={hasCustomer}
+            customerLookupData={customerLookupData}
             setCustomerDetailOpen={setCustomerDetailOpen}
             setChassisDetailOpen={setChassisDetailOpen}
             navigate={navigate}

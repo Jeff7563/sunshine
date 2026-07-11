@@ -2,18 +2,17 @@
 // File: vat\vat_config\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { vatConfigAPI } from './api';
-import type { VatConfigUpsertPayload } from './types';
+import type { VatConfigRecord, VatConfigUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useVatConfig = () => {
+  const queryClient = useQueryClient();
+  const queryKey = ['vatConfig'] as const;
 
-      const queryClient = useQueryClient();
-      const queryKey = ['vatConfig'];
-
-      const query = useQuery({
-        queryKey,
-        queryFn: () => vatConfigAPI.listVatConfig(),
-      });
+  const query = useQuery<VatConfigRecord[]>({
+    queryKey,
+    queryFn: () => vatConfigAPI.listVatConfig(),
+  });
 
       const createVatConfigMutation = useMutation({
         mutationFn: (formData: VatConfigUpsertPayload) => vatConfigAPI.createVatConfig(formData),
@@ -25,18 +24,18 @@ export const useVatConfig = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
       });
 
-      const deleteVatConfigMutation = useMutation({
-        mutationFn: (id: number) => vatConfigAPI.deleteVatConfig(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
-      });
+  const deleteVatConfigMutation = useMutation({
+    mutationFn: (id: number) => vatConfigAPI.deleteVatConfig(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
+  });
 
-      const restoreVatConfigMutation = useMutation({
-        mutationFn: (id: number) => vatConfigAPI.restoreVatConfig(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
-      });
+  const restoreVatConfigMutation = useMutation({
+    mutationFn: (id: number) => vatConfigAPI.restoreVatConfig(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
+  });
 
   return {
-    data: query.data || [],
+    data: query.data ?? [],
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

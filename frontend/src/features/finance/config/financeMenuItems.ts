@@ -42,6 +42,26 @@ export const FINANCE_SUB_NAV_ITEMS: SubNavbarItem[] = [
             label: 'รับชำระตามวันที่รับเงิน',
             path: '/finance/reports/payment/by-receipt-date',
           },
+          {
+            label: 'การรับชำระเงินตามวันที่บันทึก',
+            path: '/finance/reports/payment/by-record-date',
+          },
+          {
+            label: 'การรับชำระตามเลขที่สัญญา',
+            path: '/finance/reports/payment/by-contract-no',
+          },
+          {
+            label: 'รับชำระตามรหัสลูกค้า',
+            path: '/finance/reports/payment/by-customer',
+          },
+          {
+            label: 'รายงานการรับหลังวันที่ปัจจุบัน',
+            path: '/finance/reports/payment/after-current-date',
+          },
+          {
+            label: 'รายงานการรับชำระเงินตามวันที่รับเงิน',
+            path: '/finance/reports/payment/by-bill-receipt-date',
+          },
         ],
       },
       { label: 'รายงาน Cashier', path: '/finance/reports/cashier' },
@@ -64,6 +84,11 @@ export const FINANCE_PLACEHOLDER_ROUTES = [
   '/finance/inquiry/payment-status',
   '/finance/inquiry/email-status',
   '/finance/reports/payment/by-receipt-date',
+  '/finance/reports/payment/by-record-date',
+  '/finance/reports/payment/by-contract-no',
+  '/finance/reports/payment/by-customer',
+  '/finance/reports/payment/after-current-date',
+  '/finance/reports/payment/by-bill-receipt-date',
   '/finance/reports/cashier',
   '/finance/reports/email-status',
 ] as const
