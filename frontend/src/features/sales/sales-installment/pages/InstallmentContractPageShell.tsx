@@ -6,6 +6,7 @@ import { TbFileText } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '@/regionAPI/sl/sl_sales_installment/hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers';
+import type { CtmCustomerRecord } from '@/regionAPI/ctm/ctm_customers';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -42,6 +43,15 @@ const MODE_CONFIG: Record<
 
 type CodeNameRow = { code: string; name: string };
 
+type CustomerLookupRow = {
+  customerCode: string;
+  customerName: string;
+  prefix: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+};
+
 type InstallmentContractPageShellProps = {
   mode?: InstallmentContractPageMode;
 };
@@ -77,7 +87,7 @@ export function InstallmentContractPageShell({
     freebieCatalog,
   );
 
-  const customerLookupDataFromItems = Array.from(
+  const customerLookupDataFromItems: CustomerLookupRow[] = Array.from(
     new Map(
       items
         .filter((i) => i.customer_id)
@@ -94,7 +104,8 @@ export function InstallmentContractPageShell({
         ]),
     ).values(),
   );
-  const customerLookupDataFromApi = customers.map((c) => ({
+  const customerList: CtmCustomerRecord[] = customers;
+  const customerLookupDataFromApi: CustomerLookupRow[] = customerList.map((c) => ({
     customerCode: c.customer_code,
     customerName: `${c.name_prefix || ''}${c.first_name || ''} ${c.last_name || ''}`.trim(),
     prefix: c.name_prefix || '',
@@ -102,7 +113,7 @@ export function InstallmentContractPageShell({
     lastName: c.last_name || '',
     phone: '',
   }));
-  const customerLookupData =
+  const customerLookupData: CustomerLookupRow[] =
     customerLookupDataFromItems.length > 0
       ? customerLookupDataFromItems
       : customerLookupDataFromApi;

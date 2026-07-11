@@ -35,7 +35,6 @@ import { useAuth } from "@/regionAPI/auth/useAuth";
 import { usePresence } from "@/regionAPI/presence/hook";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
-const MY_STAFF_ID = "EMP001";
 const PAGE_SIZE = 10;
 
 export default function MySiteVisitTasksPage() {
@@ -46,14 +45,15 @@ export default function MySiteVisitTasksPage() {
   const [viewItem, setViewItem] = useState<SiteVisitTask | null>(null);
   const [exportItem, setExportItem] = useState<SiteVisitTask | null>(null);
 
-  const { myTasks } = useSiteVisitTasks(MY_STAFF_ID);
-
   const { account } = useAuth();
   const currentUser = account
     ? `${account.acc_fname || ""} ${account.acc_lname || ""}`.trim()
     : localStorage.getItem("userName") ||
       localStorage.getItem("user_name") ||
       "ผู้ใช้งาน";
+  const myStaffId =
+    account?.acc_id != null ? String(account.acc_id) : undefined;
+  const { myTasks } = useSiteVisitTasks(myStaffId);
   const pageKey =
     typeof window !== "undefined"
       ? window.location.pathname
@@ -286,7 +286,7 @@ export default function MySiteVisitTasksPage() {
           <BodyText as="p" className="text-sm text-gray-500">
             รายการงานลงพื้นที่ที่ได้รับมอบหมาย — สำหรับพนักงาน:{" "}
             <BodyText as="strong" className="text-gray-700 font-medium">
-              {MY_STAFF_ID}
+              {currentUser}
             </BodyText>
           </BodyText>
         </div>
