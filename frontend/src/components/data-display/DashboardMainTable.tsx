@@ -16,9 +16,10 @@
  * - Row Click
  * - Custom Row Style
  *
- * UI Theme:
- * - McLaren Design System
- * - White / Orange / Black / Gray
+ * UI Theme (default):
+ * - White ERP card สอดคล้อง FormSection / หน้า setup
+ * - icon chip primary-50 + border primary-100
+ * - ส่ง isWhiteHeader={false} เมื่อต้องการ header ดำแบบเดิม
  *
  * เหมาะสำหรับ:
  * - หน้ารายการข้อมูล
@@ -290,7 +291,7 @@ function DashboardMainTable<T extends object>({
   onRowDoubleClick,
   pagination,
   footer,
-  isWhiteHeader = false,
+  isWhiteHeader = true,
   error = null,
   rowClassName,
   getRowStyle,
@@ -305,7 +306,7 @@ function DashboardMainTable<T extends object>({
   const activeDateLabel = dateFilter ? getFilterLabel(dateFilter.value) : null;
 
   return (
-    <section className={containerClassName ?? "bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm"}>
+    <section className={containerClassName ?? "bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm"}>
 
       {/* ── Header Bar ──────────────────────────────────────────────────────── */}
       <div className={`
@@ -315,16 +316,18 @@ function DashboardMainTable<T extends object>({
         {/* Left: Icon + Title */}
         <div className="flex items-center gap-3">
           {Icon && (
-            <div className={`p-2.5 rounded-lg shrink-0
-              ${isWhiteHeader ? 'bg-primary-50 text-primary-500' : 'bg-white/10 text-primary-400'}
+            <div className={`shrink-0
+              ${isWhiteHeader
+                ? 'p-1.5 rounded-lg bg-primary-50 border border-primary-100 text-primary-500'
+                : 'p-2.5 rounded-lg bg-white/10 text-primary-400'}
             `}>
-              <Icon size={22} />
+              <Icon size={isWhiteHeader ? 16 : 22} />
             </div>
           )}
           <div>
             {title && (
-              <SectionTitle as="h3" className={`text-base font-semibold leading-tight
-                ${isWhiteHeader ? 'text-gray-900' : 'text-white'}
+              <SectionTitle as="h3" className={`font-semibold leading-tight tracking-tight
+                ${isWhiteHeader ? 'text-[15px] text-gray-900' : 'text-base text-white'}
               `}>
                 {title}
               </SectionTitle>
