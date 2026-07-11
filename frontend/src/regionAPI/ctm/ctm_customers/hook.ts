@@ -6,14 +6,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ctmCustomersAPI } from './api';
 import type {
   CtmCustomerPhotoUploadPayload,
+  CtmCustomerRecord,
   CtmCustomerUpsertPayload,
 } from './types';
 
 export const useCtmCustomers = () => {
   const queryClient = useQueryClient();
-  const queryKey = ['ctmCustomers'];
+  const queryKey = ['ctmCustomers'] as const;
 
-  const listCustomers = async (customerCode?: string) => {
+  const listCustomers = async (customerCode?: string): Promise<CtmCustomerRecord[]> => {
     try {
       return await ctmCustomersAPI.listCustomers(customerCode);
     } catch (err) {
@@ -25,7 +26,7 @@ export const useCtmCustomers = () => {
     }
   };
 
-  const query = useQuery({
+  const query = useQuery<CtmCustomerRecord[]>({
     queryKey,
     queryFn: () => listCustomers(),
   });

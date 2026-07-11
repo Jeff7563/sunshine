@@ -8,6 +8,7 @@ import { OrderLookupModals } from "../components/SalesOrder/OrderLookupModals";
 
 import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { useCtmCustomers } from "@/regionAPI/ctm/ctm_customers";
+import type { CtmCustomerRecord } from "@/regionAPI/ctm/ctm_customers";
 import { useLeaveConfirmation } from "@/regionAPI/hooks/useLeaveConfirmation";
 import { StepFormLayout, Button } from "@/components";
 import { SalesStickyFormHeader } from "@/features/sales/components";
@@ -278,7 +279,7 @@ const SalesOrderPage = () => {
         ]),
     ).values(),
   );
-  const customerLookupDataFromApi = customers.map((c) => ({
+  const customerLookupDataFromApi = customers.map((c: CtmCustomerRecord) => ({
     customerCode: c.customer_code,
     customerName:
       `${c.name_prefix || ""}${c.first_name || ""} ${c.last_name || ""}`.trim(),
@@ -298,7 +299,7 @@ const SalesOrderPage = () => {
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title=""
+          title="บันทึกขายสด"
           icon={TbReceipt2}
           onBack={handleGoBack}
           onInquiry={() => navigate("/sales/order/dashboard")}
