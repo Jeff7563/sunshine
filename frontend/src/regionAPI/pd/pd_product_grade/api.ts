@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows, mapPdDbRow } from '../pd_shared';
 import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from './types';
 
 const ENDPOINT = '/api/pd/pd_product_setup_grade/grades';
@@ -11,7 +11,7 @@ export const pdProductGradeAPI = {
       { method: 'GET' },
       'Failed to fetch grade',
     );
-    return unwrapPdRows(res);
+    return unwrapPdRows(res).map((r) => mapPdDbRow(r, 'pd_product_grades'));
   },
 
   createGrade: async (payload: PdProductGradeUpsertPayload): Promise<PdProductGradeRecord> => {
@@ -22,7 +22,7 @@ export const pdProductGradeAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create grade');
-    return row;
+    return mapPdDbRow(row, 'pd_product_grades');
   },
 
   updateGrade: async (id: number, payload: PdProductGradeUpsertPayload): Promise<PdProductGradeRecord> => {
@@ -33,7 +33,7 @@ export const pdProductGradeAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update grade');
-    return row;
+    return mapPdDbRow(row, 'pd_product_grades');
   },
 
   deleteGrade: async (id: number): Promise<void> => {

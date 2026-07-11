@@ -468,6 +468,22 @@ const ProductSetupWizard: React.FC = () => {
                     />
                   )}
 
+                  {activeModal === "color" && (
+                    <FormInput
+                      type="select"
+                      label="ยี่ห้อ (Brand)"
+                      required
+                      value={formData.brand_id || ""}
+                      onChange={(val) =>
+                        updateField("brand_id", val === "" ? 0 : Number(val))
+                      }
+                      options={[
+                        { label: "-- เลือกยี่ห้อ --", value: "" },
+                        ...brands.map((b) => ({ label: b.name, value: b.id })),
+                      ]}
+                    />
+                  )}
+
                   <FormInput
                     label="ชื่อ / รายละเอียด"
                     placeholder="กรอกชื่อที่ต้องการเพิ่ม..."

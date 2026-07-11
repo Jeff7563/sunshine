@@ -2,29 +2,29 @@ import { pdProductColorAPI } from './api';
 import type { PdProductColorUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-export const usePdProductColor = () => {
+export const usePdProductColor = (brandId?: number) => {
 
       const queryClient = useQueryClient();
-      const queryKey = ['pdProductColor'];
+      const queryKey = ['pdProductColor', brandId ?? null];
 
       const query = useQuery({
         queryKey,
-        queryFn: () => pdProductColorAPI.listColors(),
+        queryFn: () => pdProductColorAPI.listColors(brandId),
       });
 
       const createColorMutation = useMutation({
         mutationFn: (payload: PdProductColorUpsertPayload) => pdProductColorAPI.createColor(payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'] }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'], exact: false }),
       });
 
       const updateColorMutation = useMutation({
         mutationFn: ({ id, payload }: { id: number, payload: PdProductColorUpsertPayload }) => pdProductColorAPI.updateColor(id, payload),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'] }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'], exact: false }),
       });
 
       const deleteColorMutation = useMutation({
         mutationFn: (id: number) => pdProductColorAPI.deleteColor(id),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'] }),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'], exact: false }),
       });
 
   return {

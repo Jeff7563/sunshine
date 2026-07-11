@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmNationalityRecord, CtmNationalityUpsertPayload } from './types';
 
 interface BackendCtmNationality {
@@ -16,7 +16,7 @@ interface BackendCtmNationality {
 }
 
 const toCtmNationalityRecord = (item: BackendCtmNationality): CtmNationalityRecord => ({
-  id: item.id,
+  id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
   score: item.score,

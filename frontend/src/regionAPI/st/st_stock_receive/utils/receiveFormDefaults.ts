@@ -1,3 +1,4 @@
+import { VEHICLE_CONDITION, READY_TO_SELL, SYSTEM_USER } from '../constants';
 import type { StockReceiveFormData, ReceiveVehicleFormData, StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 
 const currentYear = new Date().getFullYear();
@@ -14,14 +15,14 @@ export const emptyReceiveForm: StockReceiveFormData = {
   invoice_no: '', 
   invoice_date: '', 
   invoice_issuer_name: '',
-  condition: 'รถใหม่',
-  source_from: 'พร้อมขาย',
+  condition: VEHICLE_CONDITION.NEW,
+  source_from: READY_TO_SELL,
   vehicle_source: '',
   incoming_condition: '',
   outgoing_grade: '',
   status: 'pending', 
   remark: '',
-  created_by: 'ผู้ดูแลระบบ',
+  created_by: SYSTEM_USER.ADMIN,
   created_date: new Date().toISOString().split('T')[0],
 };
 
@@ -48,9 +49,9 @@ export const emptyVehicleForm: ReceiveVehicleFormData = {
   outgoing_grade: '',
   accessories: [],
   remark: '',
-  stock_status: 'พร้อมขาย',
+  stock_status: READY_TO_SELL,
   aging_days: 0, 
-  created_by: 'ผู้ดูแลระบบ', 
+  created_by: SYSTEM_USER.ADMIN, 
   created_date: new Date().toISOString(),
   cost_before_vat: 0, 
   cost_vat: 0, 
@@ -96,7 +97,7 @@ export function mapStockReceiveItemToFormData(item: StockReceiveItem): StockRece
     invoice_issuer_name: item.invoice_issuer_name ?? '',
     is_separate_invoice: item.is_separate_invoice,
     condition: item.condition,
-    source_from: item.source_from || 'พร้อมขาย',
+    source_from: item.source_from || READY_TO_SELL,
     vehicle_source: item.vehicle_source || '',
     incoming_condition: item.incoming_condition || '',
     outgoing_grade: item.outgoing_grade || '',
@@ -105,7 +106,7 @@ export function mapStockReceiveItemToFormData(item: StockReceiveItem): StockRece
     cancel_reason: item.cancel_reason,
     cancelled_by: item.cancelled_by,
     cancelled_date: item.cancelled_date,
-    created_by: item.created_by ?? 'ไม่ระบุ',
+    created_by: item.created_by ?? SYSTEM_USER.UNKNOWN,
     created_date: item.created_date ?? item.receive_date,
   };
 }

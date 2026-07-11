@@ -28,23 +28,25 @@ import ReceiveLookupModals from '../form/ReceiveLookupModals';
 import VehicleListTable from '../form/VehicleListTable';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import ImportExcelModal from '../form/ImportExcelModal';
-import { useVendorCompany } from '@/regionAPI';
 import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
-import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
-import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
-import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
-import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
-import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hook';
-import { useChassisEngineValidation } from '../../lib/chassisEngineValidation';
-import { useVehicleFormSync } from '../../lib/vehicleFormSync';
+import {
+  VEHICLE_CONDITION,
+  READY_TO_SELL,
+  SYSTEM_USER,
+  PLACEHOLDER_CREATORS,
+  DEFAULT_BRANCH_CODE,
+  RECEIVE_DOC_PURPOSE,
+  RECEIVE_DOC_DATE_FORMAT,
+} from '@/regionAPI/st/st_stock_receive/constants';
+import { useReceiveMasterData } from '@/regionAPI/st/st_stock_receive/hooks/useReceiveMasterData';
+import { useChassisEngineValidation } from '@/regionAPI/st/st_stock_receive/hooks/chassisEngineValidation';
+import { useVehicleFormSync } from '@/regionAPI/st/st_stock_receive/hooks/vehicleFormSync';
 import {
   emptyVehicleForm,
   createReceiveFormWithUser,
   createVehicleFormWithUser,
-} from '../../lib/receiveFormDefaults';
+} from '@/regionAPI/st/st_stock_receive/utils/receiveFormDefaults';
 import { BodyText } from '@/components/data-display/Typography';
 import { formatDateTimeCE } from '@/utils/core/format';
 
@@ -74,37 +76,26 @@ export default function ReceiveFormContainer() {
   const [isNewCreditorModalOpen, setIsNewCreditorModalOpen] = useState(false);
 
   const { allItems, addItem, updateItem } = useStStockReceive();
-  const { data: branches = [] } = useOgBranch();
-  const { data: warehousesRaw = [] } = useStWarehouses();
-  const warehouses = warehousesRaw.map((w) => ({ ...w, id: w.st_warehouses_id }));
-  const { data: brands = [] } = usePdProductBrand();
-  const { data: models = [] } = usePdProductModel();
-  const { data: colors = [] } = usePdProductColor();
-  const { data: productTypes = [] } = usePdProductTypeVehicle();
-  const { data: vehicleSources = [] } = usePdVehicleSource();
   const { account, isAdmin } = useAuth();
-  const { data: vendors } = useVendorCompany();
 
-  const productTypeOptions = productTypes
-    .filter((pt) => pt.is_active)
-    .map((pt) => ({
-      value: pt.code || '',
-      label: pt.code ? `${pt.code} - ${pt.name}` : pt.name,
-    }));
-
-  const vehicleSourceOptions = vehicleSources
-    .filter((s) => s.is_active)
-    .map((s) => ({
-      value: s.code,
-      label: s.code ? `${s.code} - ${s.name}` : s.name,
-    }));
+  const {
+    branches,
+    warehouses,
+    brands,
+    models,
+    colors,
+    vendors,
+    productTypeOptions,
+    vehicleSourceOptions,
+    conditionOptions,
+  } = useReceiveMasterData();
 
   const canEditReceiveDate = isAdmin();
   const isBranchLocked = Boolean(account?.branch_id);
 
   const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
-    : 'ไม่ระบุ';
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || SYSTEM_USER.UNKNOWN
+    : SYSTEM_USER.UNKNOWN;
 
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -188,35 +179,20 @@ export default function ReceiveFormContainer() {
     if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
       const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.og_branch_id;
       const branchInfo = branches.find((b) => b.og_branch_id === defaultBranchId);
-      const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
-
-      let defaultWarehouseId = 0;
-      const branchWarehouses = warehouses.filter((w) => w.branch_code === branchCode && w.is_active);
-      if (branchWarehouses.length > 0) {
-        if (formData.condition === 'รถใหม่') {
-          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes('ใหม่'));
-          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
-        } else if (formData.condition === 'รถมือสอง') {
-          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes('มือสอง'));
-          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
-        } else {
-          defaultWarehouseId = branchWarehouses[0]?.id || 0;
-        }
-      }
+      const branchCode = branchInfo?.og_branch_code || account?.branch_code || DEFAULT_BRANCH_CODE;
 
       // gen เลขที่ใบรับรถจาก prefix ที่ตั้งไว้ใน Prefix Doc OS (purpose = stock_receive)
       // running นับจากเลขบิลที่มีอยู่แล้วใน DB (allItems) ไม่พึ่ง localStorage
       let cancelled = false;
       const existingCodes = allItems.map((i) => i.receive_id).filter(Boolean);
-      fetchDocNoByPurpose('receive_vehicle', existingCodes, branchCode, 'dmy').then((docNo) => {
+      fetchDocNoByPurpose(RECEIVE_DOC_PURPOSE, existingCodes, branchCode, RECEIVE_DOC_DATE_FORMAT).then((docNo) => {
         if (cancelled) return;
         setFormData((prev) => ({
           ...prev,
           receive_id: docNo ?? prev.receive_id,
           branch_id: defaultBranchId || 0,
-          // auto เลือกคลังให้ตอนเริ่มเท่านั้น ถ้าผู้ใช้เลือกคลังเองแล้ว (>0) ไม่เขียนทับ
-          warehouse_id: prev.warehouse_id || defaultWarehouseId,
-          source_from: formData.condition === 'รถใหม่' ? 'พร้อมขาย' : prev.source_from,
+          // ไม่ auto เลือกคลังให้ — ผู้ใช้เลือกเอง
+          source_from: formData.condition === VEHICLE_CONDITION.NEW ? READY_TO_SELL : prev.source_from,
         }));
       });
       return () => {
@@ -238,12 +214,12 @@ export default function ReceiveFormContainer() {
   ]);
 
   useEffect(() => {
-    if (userName !== 'ไม่ระบุ' && !editingId) {
+    if (userName !== SYSTEM_USER.UNKNOWN && !editingId) {
       setFormData((p) =>
-        ['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
+        PLACEHOLDER_CREATORS.includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
       );
       setVehicleForm((p) =>
-        ['ไม่ระบุ', 'ผู้ดูแลระบบ'].includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
+        PLACEHOLDER_CREATORS.includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
       );
     }
   }, [userName, editingId]);
@@ -298,7 +274,7 @@ export default function ReceiveFormContainer() {
       invoice_date: item.invoice_date ?? '',
       invoice_issuer_name: item.invoice_issuer_name ?? '',
       condition: item.condition,
-      source_from: item.source_from || 'พร้อมขาย',
+      source_from: item.source_from || READY_TO_SELL,
       vehicle_source: item.vehicle_source || '',
       incoming_condition: item.incoming_condition || '',
       outgoing_grade: item.outgoing_grade || '',
@@ -307,7 +283,7 @@ export default function ReceiveFormContainer() {
       cancel_reason: item.cancel_reason,
       cancelled_by: item.cancelled_by,
       cancelled_date: item.cancelled_date,
-      created_by: item.created_by ?? 'ไม่ระบุ',
+      created_by: item.created_by ?? SYSTEM_USER.UNKNOWN,
       created_date: item.created_date ?? item.receive_date,
     });
     setVehicleList([...item.vehicles]);
@@ -532,7 +508,7 @@ export default function ReceiveFormContainer() {
     setVehicleForm({
       ...emptyVehicleForm,
       created_by: userName,
-      source_from: formData.source_from || 'พร้อมขาย',
+      source_from: formData.source_from || READY_TO_SELL,
       vehicle_source: formData.vehicle_source || '',
       incoming_condition: formData.incoming_condition || '',
       outgoing_grade: formData.outgoing_grade || '',
@@ -956,9 +932,9 @@ export default function ReceiveFormContainer() {
                     'ผู้ออกใบกำกับ': formData.invoice_issuer_name || '-',
                     'สภาพรถ':
                       formData.condition === 'new'
-                        ? 'รถใหม่'
+                        ? VEHICLE_CONDITION.NEW
                         : formData.condition === 'used'
-                          ? 'รถมือสอง'
+                          ? VEHICLE_CONDITION.USED
                           : formData.condition || '-',
                     'แหล่งที่มา': formData.source_from || '-',
                     'หมายเหตุ': formData.remark || '-',
@@ -1164,6 +1140,7 @@ export default function ReceiveFormContainer() {
                 activeWarehouses={activeWarehouses}
                 creditorOptions={creditorOptions}
                 productGroupOptions={productTypeOptions}
+                conditionOptions={conditionOptions}
                 vehicleSourceOptions={vehicleSourceOptions}
                 isBranchLocked={isBranchLocked}
                 canEditReceiveDate={canEditReceiveDate}
@@ -1237,7 +1214,7 @@ export default function ReceiveFormContainer() {
                   setVehicleForm({
                     ...emptyVehicleForm,
                     created_by: userName,
-                    source_from: formData.source_from || 'พร้อมขาย',
+                    source_from: formData.source_from || READY_TO_SELL,
                     vehicle_source: formData.vehicle_source || '',
                     incoming_condition: formData.incoming_condition || '',
                     outgoing_grade: formData.outgoing_grade || '',

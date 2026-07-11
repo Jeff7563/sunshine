@@ -3,7 +3,9 @@
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows, mapPdDbRow } from '../pd_shared';
+
+const toModelRecord = (r: any) => ({ ...mapPdDbRow(r, 'pd_product_model'), brand_id: r.pd_product_brand_id ?? r.brand_id });
 import type { PdProductModelRecord, PdProductModelUpsertPayload } from './types';
 
 export const pdProductModelAPI = {
@@ -14,7 +16,7 @@ export const pdProductModelAPI = {
       { method: 'GET' },
       'Failed to fetch product models'
     );
-    return unwrapPdRows(res);
+    return unwrapPdRows(res).map(toModelRecord);
   },
 
   createModel: async (payload: PdProductModelUpsertPayload): Promise<PdProductModelRecord> => {
@@ -28,7 +30,7 @@ export const pdProductModelAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create product model');
-    return row;
+    return toModelRecord(row);
   },
 
   updateModel: async (id: number, payload: PdProductModelUpsertPayload): Promise<PdProductModelRecord> => {
@@ -42,7 +44,7 @@ export const pdProductModelAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update product model');
-    return row;
+    return toModelRecord(row);
   },
 
   deleteModel: async (id: number): Promise<void> => {
