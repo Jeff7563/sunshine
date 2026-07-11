@@ -15,6 +15,11 @@ export const FINANCE_ROUTE_TITLES: Record<string, string> = {
   '/finance/inquiry/payment-status': 'สอบถาม Status การรับเงิน',
   '/finance/inquiry/email-status': 'สอบถาม Status การส่ง E-mail',
   '/finance/reports/payment/by-receipt-date': 'รับชำระตามวันที่รับเงิน',
+  '/finance/reports/payment/by-record-date': 'การรับชำระเงินตามวันที่บันทึก',
+  '/finance/reports/payment/by-contract-no': 'การรับชำระตามเลขที่สัญญา',
+  '/finance/reports/payment/by-customer': 'รับชำระตามรหัสลูกค้า',
+  '/finance/reports/payment/after-current-date': 'รายงานการรับหลังวันที่ปัจจุบัน',
+  '/finance/reports/payment/by-bill-receipt-date': 'รายงานการรับชำระเงินตามวันที่รับเงิน',
   '/finance/reports/cashier': 'รายงาน Cashier',
   '/finance/reports/email-status': 'รายงาน Status การส่ง Email',
 }

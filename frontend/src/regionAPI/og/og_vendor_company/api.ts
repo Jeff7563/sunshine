@@ -30,12 +30,11 @@ interface OgVendorCompanyResponse {
 	bank_account_name: string;
 	bank_branch: string;
 	og_vendor_company_types_id: number | null;
-	typesell: string[];
 }
 
 const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompanyRecord => {
 	const vendorType: 'company' | 'individual' = item.vendor_type === 'PERSON' ? 'individual' : 'company';
-	const orgType = item.org_type === 'BRANCH' ? 'branch' : 'head-office';
+	const orgType = item.org_type || '';
 	const paymentMethod = item.default_payment_method || 'CASH';
 
 	return {
@@ -62,13 +61,12 @@ const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompany
 		bank_account_name: item.bank_account_name || '',
 		bank_branch: item.bank_branch || '',
 		og_vendor_company_types_id: item.og_vendor_company_types_id ?? undefined,
-		typesell: item.typesell || [],
 	};
 };
 
 const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
 	const vendorType = payload.vendor_type === 'individual' ? 'PERSON' : 'COMPANY';
-	const orgType = payload.org_type === 'branch' ? 'BRANCH' : 'HQ';
+	const orgType = payload.org_type || '';
 	const paymentMethod = payload.default_payment_method || 'CASH';
 
 	return {
@@ -92,7 +90,6 @@ const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
 		bank_account_name: payload.bank_account_name || '',
 		bank_branch: payload.bank_branch || '',
 		og_vendor_company_types_id: payload.og_vendor_company_types_id ?? null,
-		typesell: payload.typesell || [],
 	};
 };
 

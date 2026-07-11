@@ -64,7 +64,6 @@ const defaultFormData: VendorCompanyFormData = {
   bank_account_name: "",
   bank_branch: "",
   vendor_company_types_id: null,
-  typesell: [],
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -466,7 +465,7 @@ const VendorPage = () => {
                           patchForm({
                             ...formValues,
                             org_type: t.code,
-                            branch_no: t.code !== "branch" ? "" : formValues.branch_no,
+                            branch_no: t.code?.toLowerCase() !== "branch" ? "" : formValues.branch_no,
                           })
                         }
                         className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
@@ -477,7 +476,7 @@ const VendorPage = () => {
                 </div>
               </div>
 
-              {formValues.org_type === "branch" && (
+              {formValues.org_type?.toLowerCase() === "branch" && (
                 <div>
                   <FormInput
                     label="รหัสสาขา"
@@ -592,7 +591,7 @@ const VendorPage = () => {
             </div>
           </div>
 
-          <div className="mb-6 border-t border-gray-200 pt-6">
+          <div className="mb-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <FormInput
