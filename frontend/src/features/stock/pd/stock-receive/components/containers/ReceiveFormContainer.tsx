@@ -32,7 +32,6 @@ import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
 import InquiryButton from '@/components/forms/InquiryButton';
 import {
   VEHICLE_CONDITION,
-  WAREHOUSE_KEYWORD,
   READY_TO_SELL,
   SYSTEM_USER,
   PLACEHOLDER_CREATORS,
@@ -182,20 +181,6 @@ export default function ReceiveFormContainer() {
       const branchInfo = branches.find((b) => b.og_branch_id === defaultBranchId);
       const branchCode = branchInfo?.og_branch_code || account?.branch_code || DEFAULT_BRANCH_CODE;
 
-      let defaultWarehouseId = 0;
-      const branchWarehouses = warehouses.filter((w) => w.branch_code === branchCode && w.is_active);
-      if (branchWarehouses.length > 0) {
-        if (formData.condition === VEHICLE_CONDITION.NEW) {
-          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes(WAREHOUSE_KEYWORD.NEW));
-          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
-        } else if (formData.condition === VEHICLE_CONDITION.USED) {
-          const wh = branchWarehouses.find((w) => w.warehouse_name?.includes(WAREHOUSE_KEYWORD.USED));
-          defaultWarehouseId = wh?.id || branchWarehouses[0]?.id || 0;
-        } else {
-          defaultWarehouseId = branchWarehouses[0]?.id || 0;
-        }
-      }
-
       // gen เลขที่ใบรับรถจาก prefix ที่ตั้งไว้ใน Prefix Doc OS (purpose = stock_receive)
       // running นับจากเลขบิลที่มีอยู่แล้วใน DB (allItems) ไม่พึ่ง localStorage
       let cancelled = false;
@@ -206,8 +191,7 @@ export default function ReceiveFormContainer() {
           ...prev,
           receive_id: docNo ?? prev.receive_id,
           branch_id: defaultBranchId || 0,
-          // auto เลือกคลังให้ตอนเริ่มเท่านั้น ถ้าผู้ใช้เลือกคลังเองแล้ว (>0) ไม่เขียนทับ
-          warehouse_id: prev.warehouse_id || defaultWarehouseId,
+          // ไม่ auto เลือกคลังให้ — ผู้ใช้เลือกเอง
           source_from: formData.condition === VEHICLE_CONDITION.NEW ? READY_TO_SELL : prev.source_from,
         }));
       });
