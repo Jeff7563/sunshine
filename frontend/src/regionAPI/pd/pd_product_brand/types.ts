@@ -9,6 +9,8 @@ export interface PdProductBrandRecord {
   id: number;
   // ชื่อยี่ห้อจาก backend (pd lookup response)
   name: string;
+  // รหัสยี่ห้อจาก backend ใช้ตอนนำเข้า Excel ที่ส่งรหัสมา
+  code?: string;
   // หมายเหตุ
   remark?: string;
   // ประเภทสินค้าที่อ้างอิง

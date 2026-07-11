@@ -1,18 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ogOrgTypesAPI } from './api';
-import type { OgOrgTypesRecord } from './types';
 
 export const useOgOrgTypes = () => {
-  const [data, setData] = useState<OgOrgTypesRecord[]>([]);
-  const [loading, setLoading] = useState(false);
+  const query = useQuery({
+    queryKey: ['ogOrgTypes'],
+    queryFn: () => ogOrgTypesAPI.list(),
+  });
 
-  useEffect(() => {
-    setLoading(true);
-    ogOrgTypesAPI.list()
-      .then(setData)
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { data, loading };
+  return { data: query.data ?? [], loading: query.isLoading };
 };

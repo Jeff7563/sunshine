@@ -1,75 +1,59 @@
-import { ProductUnitItemRecord } from '@/regionAPI/pd/pd_product_unit_item/types';
 // RegionAPI: Hook layer
 // File: pd\pd_product_unit_item\hook.ts
-
-import { useEffect, useState, useCallback } from 'react';
 import { pdProductUnitItemAPI } from './api';
 import type { ProductUnitItemUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductUnitItem = () => {
-    const [data, setData] = useState<ProductUnitItemRecord[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const fetchUnitItems = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await pdProductUnitItemAPI.list();
-            setData(result);
-        } catch (err: any) {
-            console.error('Error fetching unit items:', err);
-            setError(err.message || 'ไม่สามารถดึงข้อมูลหน่วยนับได้');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductUnitItem'];
 
-    const createUnitItem = useCallback(async (payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
-        setError(null);
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductUnitItemAPI.list(),
+      });
+
+    const createUnitItemMutation = useMutation({
+        mutationFn: (payload: ProductUnitItemUpsertPayload) => pdProductUnitItemAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const createUnitItem = async (payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
         try {
-            await pdProductUnitItemAPI.create(payload);
-            await fetchUnitItems();
+            await createUnitItemMutation.mutateAsync(payload);
             return true;
-        } catch (err: any) {
-            setError(err.message || 'ไม่สามารถเพิ่มหน่วยนับได้');
-            return false;
-        }
-    }, [fetchUnitItems]);
+        } catch { return false; }
+    };
 
-    const updateUnitItem = useCallback(async (id: number, payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
-        setError(null);
+    const updateUnitItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number; payload: ProductUnitItemUpsertPayload }) => pdProductUnitItemAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const updateUnitItem = async (id: number, payload: ProductUnitItemUpsertPayload): Promise<boolean> => {
         try {
-            await pdProductUnitItemAPI.update(id, payload);
-            await fetchUnitItems();
+            await updateUnitItemMutation.mutateAsync({ id, payload });
             return true;
-        } catch (err: any) {
-            setError(err.message || 'ไม่สามารถแก้ไขหน่วยนับได้');
-            return false;
-        }
-    }, [fetchUnitItems]);
+        } catch { return false; }
+    };
 
-    const deleteUnitItem = useCallback(async (id: number): Promise<boolean> => {
-        setError(null);
+    const deleteUnitItemMutation = useMutation({
+        mutationFn: (id: number) => pdProductUnitItemAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const deleteUnitItem = async (id: number): Promise<boolean> => {
         try {
-            await pdProductUnitItemAPI.delete(id);
-            await fetchUnitItems();
+            await deleteUnitItemMutation.mutateAsync(id);
             return true;
-        } catch (err: any) {
-            setError(err.message || 'ไม่สามารถลบหน่วยนับได้');
-            return false;
-        }
-    }, [fetchUnitItems]);
-
-    useEffect(() => {
-        fetchUnitItems();
-    }, [fetchUnitItems]);
-
+        } catch { return false; }
+    };
     return {
-        data,
-        loading,
-        error,
-        refetch: fetchUnitItems,
+        data: query.data || [],
+        loading: query.isLoading,
+        error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+        refetch: query.refetch,
         createUnitItem,
         updateUnitItem,
         deleteUnitItem,

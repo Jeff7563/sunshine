@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { requestJson } from '../../shared';
 import type { OgVendorCompanyTypesRecord } from './types';
 
@@ -8,23 +8,18 @@ interface ApiResponse<T> {
 }
 
 export const useOgVendorCompanyTypes = () => {
-  const [data, setData] = useState<OgVendorCompanyTypesRecord[]>([]);
-  const [loading, setLoading] = useState(false);
+  const query = useQuery({
+    queryKey: ['ogVendorCompanyTypes'],
+    queryFn: async () => {
+      const res = await requestJson<ApiResponse<OgVendorCompanyTypesRecord[]> | OgVendorCompanyTypesRecord[]>(
+        '/api/og-vendor-company-types',
+        { method: 'GET' },
+        'Failed to fetch vendor company types'
+      );
+      const payload = res && typeof res === 'object' && 'data' in res ? (res as ApiResponse<OgVendorCompanyTypesRecord[]>).data : res;
+      return Array.isArray(payload) ? payload : [];
+    },
+  });
 
-  useEffect(() => {
-    setLoading(true);
-    requestJson<ApiResponse<OgVendorCompanyTypesRecord[]> | OgVendorCompanyTypesRecord[]>(
-      '/api/og-vendor-company-types',
-      { method: 'GET' },
-      'Failed to fetch vendor company types'
-    )
-      .then((res) => {
-        const payload = res && typeof res === 'object' && 'data' in res ? (res as ApiResponse<OgVendorCompanyTypesRecord[]>).data : res;
-        setData(Array.isArray(payload) ? payload : []);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { data, loading };
+  return { data: query.data ?? [], loading: query.isLoading };
 };

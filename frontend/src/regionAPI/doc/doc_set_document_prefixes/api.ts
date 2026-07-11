@@ -3,9 +3,18 @@ import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import { getThaiNowParts } from '@/utils/core/format';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from './types';
 
-export const generateDocNo = (existingCodes: string[], branchCode: string, docCode: string): string => {
-  const { buddhistYear, month, day } = getThaiNowParts();
-  const prefix = `${docCode}-${branchCode || 'XX'}-${buddhistYear}-${month}-${day}-`;
+// dateOrder: 'ymd' (default, เดิม เช่น 2569-07-10) หรือ 'dmy' (10-07-2569)
+export const generateDocNo = (
+  existingCodes: string[],
+  branchCode: string,
+  docCode: string,
+  dateOrder: 'ymd' | 'dmy' = 'ymd',
+): string => {
+  const { year, month, day } = getThaiNowParts();
+  const datePart = dateOrder === 'dmy'
+    ? `${day}${month}${year}`
+    : `${year}${month}${day}`;
+  const prefix = `${docCode}${branchCode || 'XX'}${datePart}`;
   const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const used = new Set(existingCodes.filter(Boolean));
   const seqs = existingCodes

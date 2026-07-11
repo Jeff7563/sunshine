@@ -1,60 +1,42 @@
 // RegionAPI: Hook layer
 // File: pd\pd_product_price\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
-
-import { useEffect, useState } from 'react';
 import { pdProductPriceAPI } from './api';
-import type { PdProductPriceRecord, PdProductPriceUpsertPayload } from './types';
+import type { PdProductPriceUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductPrice = () => {
-  const [data, setData] = useState<PdProductPriceRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchPrices = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await pdProductPriceAPI.listPrices();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching prices:', err);
-      const message = err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลราคาสินค้าได้';
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['pdProductPrice'];
 
-  const createPrice = async (payload: PdProductPriceUpsertPayload) => {
-    setError(null);
-    await pdProductPriceAPI.createPrice(payload);
-    await fetchPrices();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdProductPriceAPI.listPrices(),
+      });
 
-  const updatePrice = async (id: number, payload: PdProductPriceUpsertPayload) => {
-    setError(null);
-    await pdProductPriceAPI.updatePrice(id, payload);
-    await fetchPrices();
-  };
+      const createPriceMutation = useMutation({
+        mutationFn: (payload: PdProductPriceUpsertPayload) => pdProductPriceAPI.createPrice(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductPrice'] }),
+      });
 
-  const deletePrice = async (id: number) => {
-    setError(null);
-    await pdProductPriceAPI.deletePrice(id);
-    await fetchPrices();
-  };
+      const updatePriceMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: PdProductPriceUpsertPayload }) => pdProductPriceAPI.updatePrice(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductPrice'] }),
+      });
 
-  useEffect(() => {
-    fetchPrices();
-  }, []);
+      const deletePriceMutation = useMutation({
+        mutationFn: (id: number) => pdProductPriceAPI.deletePrice(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductPrice'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchPrices,
-    createPrice,
-    updatePrice,
-    deletePrice,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createPrice: (payload: PdProductPriceUpsertPayload) => createPriceMutation.mutateAsync(payload),
+    updatePrice: (id: number, payload: PdProductPriceUpsertPayload) => updatePriceMutation.mutateAsync({ id, payload }),
+    deletePrice: (id: number) => deletePriceMutation.mutateAsync(id),
   };
 };

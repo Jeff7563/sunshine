@@ -65,7 +65,18 @@ const ImportExcelModal = ({
   const [isParsing, setIsParsing] = useState(false);
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const [filterTaxInvoice, setFilterTaxInvoice] = useState<string>('all');
+  // เก็บ id ของแถวที่ผู้ใช้กด "ดูเพิ่มเติม" เพื่อกางแสดง error ทุกบรรทัด
+  const [expandedErrorRows, setExpandedErrorRows] = useState<Set<number>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const toggleErrorRow = (id: number) => {
+    setExpandedErrorRows((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const groupedItems = useMemo(() => {
     if (!previewItems) return null;
@@ -179,6 +190,7 @@ const ImportExcelModal = ({
     setPreviewItems(null);
     setSelectedGroupKey(null);
     setFilterTaxInvoice('all');
+    setExpandedErrorRows(new Set());
     setIsDragging(false);
     onClose();
   };
@@ -363,12 +375,34 @@ const ImportExcelModal = ({
                                 />
                               </td>
                             );})}
-                            <td className="px-2 py-1 border border-slate-300 whitespace-nowrap">
-                              {item.importError ? (
-                                <span className="text-red-600 font-bold text-[11px]">❌ {item.importError}</span>
-                              ) : (
-                                <span className="text-green-600 font-bold text-[11px]">✅ พร้อมนำเข้า</span>
-                              )}
+                            <td className="px-2 py-1 border border-slate-300 align-top min-w-[220px]">
+                              {(() => {
+                                const errs = item.importErrors ?? (item.importError ? [item.importError] : []);
+                                if (errs.length === 0) {
+                                  return <span className="text-green-600 font-bold text-[11px]">พร้อมนำเข้า</span>;
+                                }
+                                const isExpanded = expandedErrorRows.has(item.id);
+                                // ถ้ามี error เดียว หรือกดกางแล้ว -> แสดงทุกบรรทัด, ไม่งั้นแสดงแค่บรรทัดแรก
+                                const shown = errs.length === 1 || isExpanded ? errs : errs.slice(0, 1);
+                                return (
+                                  <div className="flex flex-col gap-0.5">
+                                    {shown.map((err, i) => (
+                                      <span key={i} className="text-red-600 font-bold text-[11px] leading-tight">
+                                        {err}
+                                      </span>
+                                    ))}
+                                    {errs.length > 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleErrorRow(item.id)}
+                                        className="self-start text-[11px] font-semibold text-primary-600 hover:text-primary-700 hover:underline mt-0.5"
+                                      >
+                                        {isExpanded ? 'ย่อ' : `ดูเพิ่มเติม (+${errs.length - 1})`}
+                                      </button>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </td>
                             <td className="px-1 py-1 border border-slate-300 text-center">
                               <button

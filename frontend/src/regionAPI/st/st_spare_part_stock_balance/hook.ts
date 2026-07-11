@@ -1,24 +1,16 @@
-import { useState, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { stSparePartStockBalanceAPI } from './api';
-import type { SparePartStockBalance } from './types';
 
 export const useStSparePartStockBalance = () => {
-    const [data, setData] = useState<SparePartStockBalance[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+  const query = useQuery({
+    queryKey: ['stSparePartStockBalance'],
+    queryFn: () => stSparePartStockBalanceAPI.list(),
+  });
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await stSparePartStockBalanceAPI.list();
-            setData(result);
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลสต็อกอะไหล่');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    return { data, loading, error, loadData };
+  return {
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาดในการดึงข้อมูลสต็อกอะไหล่' : null,
+    loadData: query.refetch,
+  };
 };

@@ -1,77 +1,40 @@
-import { useEffect, useState } from 'react';
 import { bkReturnedCheckReasonAPI } from './api';
-import type { BkReturnedCheckReason, BkReturnedCheckReasonFormData } from './types';
+import type { BkReturnedCheckReasonFormData } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkReturnedCheckReason = () => {
-  const [data, setData] = useState<BkReturnedCheckReason[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await bkReturnedCheckReasonAPI.getAll();
-      setData(result);
-      return result;
-    } catch (err) {
-      console.error('Error fetching data:', err);
-      setError('ไม่สามารถดึงข้อมูลเหตุผลเช็คคืนได้');
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['bkReturnedCheckReason'];
 
-  const createItem = async (payload: BkReturnedCheckReasonFormData) => {
-    setError(null);
-    try {
-      const result = await bkReturnedCheckReasonAPI.create(payload);
-      await fetchItems();
-      return result;
-    } catch (err) {
-      console.error('Error creating item:', err);
-      setError('ไม่สามารถเพิ่มข้อมูลได้');
-      throw err;
-    }
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => bkReturnedCheckReasonAPI.getAll(),
+      });
 
-  const updateItem = async (id: number, payload: BkReturnedCheckReasonFormData) => {
-    setError(null);
-    try {
-      await bkReturnedCheckReasonAPI.update(id, payload);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error updating item:', err);
-      setError('ไม่สามารถแก้ไขข้อมูลได้');
-      throw err;
-    }
-  };
+      const createItemMutation = useMutation({
+        mutationFn: (payload: BkReturnedCheckReasonFormData) => bkReturnedCheckReasonAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkReturnedCheckReason'] }),
+      });
 
-  const deleteItem = async (id: number) => {
-    setError(null);
-    try {
-      await bkReturnedCheckReasonAPI.delete(id);
-      await fetchItems();
-    } catch (err) {
-      console.error('Error deleting item:', err);
-      setError('ไม่สามารถลบข้อมูลได้');
-      throw err;
-    }
-  };
+      const updateItemMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: BkReturnedCheckReasonFormData }) => bkReturnedCheckReasonAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkReturnedCheckReason'] }),
+      });
 
-  useEffect(() => {
-    void fetchItems();
-  }, []);
+      const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => bkReturnedCheckReasonAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkReturnedCheckReason'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createItem: (payload: BkReturnedCheckReasonFormData) => createItemMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: BkReturnedCheckReasonFormData) => updateItemMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteItemMutation.mutateAsync(id),
   };
 };
 

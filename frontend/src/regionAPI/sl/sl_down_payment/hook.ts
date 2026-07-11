@@ -1,55 +1,39 @@
-import { useEffect, useState } from 'react';
 import { slDownPaymentAPI } from './api';
-import type { SlDownPaymentRecord, SlDownPaymentUpsertPayload } from './types';
+import type { SlDownPaymentUpsertPayload } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useSlDownPayment = () => {
-  const [data, setData] = useState<SlDownPaymentRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await slDownPaymentAPI.list();
-      setData(result);
-    } catch (err) {
-      console.error('Error fetching down payments:', err);
-      setError('ไม่สามารถดึงข้อมูลเงินดาวน์ได้');
-    } finally {
-      setLoading(false);
-    }
-  };
+      const queryClient = useQueryClient();
+      const queryKey = ['slDownPayment'];
 
-  const createData = async (payload: SlDownPaymentUpsertPayload) => {
-    setError(null);
-    await slDownPaymentAPI.create(payload);
-    await fetchData();
-  };
+      const query = useQuery({
+        queryKey,
+        queryFn: () => slDownPaymentAPI.list(),
+      });
 
-  const updateData = async (id: number, payload: SlDownPaymentUpsertPayload) => {
-    setError(null);
-    await slDownPaymentAPI.update(id, payload);
-    await fetchData();
-  };
+      const createDataMutation = useMutation({
+        mutationFn: (payload: SlDownPaymentUpsertPayload) => slDownPaymentAPI.create(payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slDownPayment'] }),
+      });
 
-  const deleteData = async (id: number) => {
-    setError(null);
-    await slDownPaymentAPI.delete(id);
-    await fetchData();
-  };
+      const updateDataMutation = useMutation({
+        mutationFn: ({ id, payload }: { id: number, payload: SlDownPaymentUpsertPayload }) => slDownPaymentAPI.update(id, payload),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slDownPayment'] }),
+      });
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+      const deleteDataMutation = useMutation({
+        mutationFn: (id: number) => slDownPaymentAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slDownPayment'] }),
+      });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchData,
-    createData,
-    updateData,
-    deleteData,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createData: (payload: SlDownPaymentUpsertPayload) => createDataMutation.mutateAsync(payload),
+    updateData: (id: number, payload: SlDownPaymentUpsertPayload) => updateDataMutation.mutateAsync({ id, payload }),
+    deleteData: (id: number) => deleteDataMutation.mutateAsync(id),
   };
 };

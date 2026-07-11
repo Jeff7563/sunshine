@@ -1,57 +1,52 @@
-import { useState, useCallback } from 'react';
 import { pdMasterAccessoryAPI } from './api';
-import type { PdMasterAccessory, CreateAccessoryRequest } from './types';
+import type { CreateAccessoryRequest } from './types';
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdMasterAccessory = () => {
-    const [data, setData] = useState<PdMasterAccessory[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
-    const loadData = useCallback(async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const result = await pdMasterAccessoryAPI.list();
-            setData(result);
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลของแถม');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+      const queryClient = useQueryClient();
+      const queryKey = ['pdMasterAccessory'];
 
-    const createItem = useCallback(async (req: CreateAccessoryRequest): Promise<boolean> => {
+      const query = useQuery({
+        queryKey,
+        queryFn: () => pdMasterAccessoryAPI.list(),
+      });
+
+    const createItemMutation = useMutation({
+        mutationFn: (req: CreateAccessoryRequest) => pdMasterAccessoryAPI.create(req),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const createItem = async (req: CreateAccessoryRequest): Promise<boolean> => {
         try {
-            await pdMasterAccessoryAPI.create(req);
-            await loadData();
+            await createItemMutation.mutateAsync(req);
             return true;
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการเพิ่มของแถม');
-            return false;
-        }
-    }, [loadData]);
+        } catch { return false; }
+    };
 
-    const updateItem = useCallback(async (id: number, req: Partial<CreateAccessoryRequest>): Promise<boolean> => {
+    const updateItemMutation = useMutation({
+        mutationFn: ({ id, req }: { id: number; req: Partial<CreateAccessoryRequest> }) => pdMasterAccessoryAPI.update(id, req),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const updateItem = async (id: number, req: Partial<CreateAccessoryRequest>): Promise<boolean> => {
         try {
-            await pdMasterAccessoryAPI.update(id, req);
-            await loadData();
+            await updateItemMutation.mutateAsync({ id, req });
             return true;
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการแก้ไขของแถม');
-            return false;
-        }
-    }, [loadData]);
+        } catch { return false; }
+    };
 
-    const deleteItem = useCallback(async (id: number): Promise<boolean> => {
+    const deleteItemMutation = useMutation({
+        mutationFn: (id: number) => pdMasterAccessoryAPI.delete(id),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const deleteItem = async (id: number): Promise<boolean> => {
         try {
-            await pdMasterAccessoryAPI.delete(id);
-            await loadData();
+            await deleteItemMutation.mutateAsync(id);
             return true;
-        } catch (err: any) {
-            setError(err.message || 'เกิดข้อผิดพลาดในการลบของแถม');
-            return false;
-        }
-    }, [loadData]);
+        } catch { return false; }
+    };
 
-    return { data, loading, error, loadData, createItem, updateItem, deleteItem };
+    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData: query.refetch, createItem, updateItem, deleteItem };
 };

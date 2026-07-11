@@ -1,92 +1,73 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { rptFoldersAPI, rptTemplatesAPI } from './api';
 import type {
   RptFolderRecord,
   UpsertFolderUpsertPayload,
   RptListQuery,
   RptTemplateRecord,
-  RptTemplateSummary,
   UpsertTemplateUpsertPayload,
 } from './types';
 
 export const useRptFolders = () => {
-  const [data, setData] = useState<RptFolderRecord[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ['rptFolders'];
 
-  const fetchFolders = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await rptFoldersAPI.list();
-      setData(result);
-      return result;
-    } catch {
-      setError('ไม่สามารถดึงข้อมูลโฟลเดอร์ได้');
-      throw new Error('ไม่สามารถดึงข้อมูลโฟลเดอร์ได้');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const query = useQuery({
+    queryKey,
+    queryFn: () => rptFoldersAPI.list(),
+  });
 
-  const saveFolder = useCallback(async (
-    payload: UpsertFolderUpsertPayload,
-    id?: number
-  ): Promise<RptFolderRecord> => {
-    const result = id
-      ? await rptFoldersAPI.update(id, payload)
-      : await rptFoldersAPI.create(payload);
-    await fetchFolders();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey });
+
+  const saveFolder = async (payload: UpsertFolderUpsertPayload, id?: number): Promise<RptFolderRecord> => {
+    const result = id ? await rptFoldersAPI.update(id, payload) : await rptFoldersAPI.create(payload);
+    await invalidate();
     return result;
-  }, [fetchFolders]);
+  };
 
-  const deleteFolder = useCallback(async (id: number): Promise<void> => {
+  const deleteFolder = async (id: number): Promise<void> => {
     await rptFoldersAPI.delete(id);
-    await fetchFolders();
-  }, [fetchFolders]);
+    await invalidate();
+  };
 
-  useEffect(() => { fetchFolders(); }, [fetchFolders]);
-
-  return { data, loading, error, refetch: fetchFolders, saveFolder, deleteFolder };
+  return {
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.isError ? 'ไม่สามารถดึงข้อมูลโฟลเดอร์ได้' : null,
+    refetch: query.refetch,
+    saveFolder,
+    deleteFolder,
+  };
 };
 
 export const useRptTemplates = (query?: RptListQuery) => {
-  const [data, setData] = useState<RptTemplateSummary[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ['rptTemplates', query];
 
-  const fetchTemplates = useCallback(async (q?: RptListQuery) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await rptTemplatesAPI.list(q ?? query);
-      setData(result);
-      return result;
-    } catch {
-      setError('ไม่สามารถดึงข้อมูล template ได้');
-      throw new Error('ไม่สามารถดึงข้อมูล template ได้');
-    } finally {
-      setLoading(false);
-    }
-  }, [query]);
+  const templatesQuery = useQuery({
+    queryKey,
+    queryFn: () => rptTemplatesAPI.list(query),
+  });
 
-  const saveTemplate = useCallback(async (
-    payload: UpsertTemplateUpsertPayload,
-    id?: number
-  ): Promise<RptTemplateRecord> => {
-    const result = id
-      ? await rptTemplatesAPI.update(id, payload)
-      : await rptTemplatesAPI.create(payload);
-    await fetchTemplates();
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['rptTemplates'] });
+
+  const saveTemplate = async (payload: UpsertTemplateUpsertPayload, id?: number): Promise<RptTemplateRecord> => {
+    const result = id ? await rptTemplatesAPI.update(id, payload) : await rptTemplatesAPI.create(payload);
+    await invalidate();
     return result;
-  }, [fetchTemplates]);
+  };
 
-  const deleteTemplate = useCallback(async (id: number): Promise<void> => {
+  const deleteTemplate = async (id: number): Promise<void> => {
     await rptTemplatesAPI.delete(id);
-    await fetchTemplates();
-  }, [fetchTemplates]);
+    await invalidate();
+  };
 
-  useEffect(() => { fetchTemplates(); }, [fetchTemplates]);
-
-  return { data, loading, error, refetch: fetchTemplates, saveTemplate, deleteTemplate };
+  return {
+    data: templatesQuery.data ?? [],
+    loading: templatesQuery.isLoading,
+    error: templatesQuery.isError ? 'ไม่สามารถดึงข้อมูล template ได้' : null,
+    refetch: templatesQuery.refetch,
+    saveTemplate,
+    deleteTemplate,
+  };
 };
