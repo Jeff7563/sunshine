@@ -13,7 +13,7 @@ import {
   revalidatePreviewItems,
   type ImportPreviewItem,
   type ImportValidationContext,
-} from '../../lib/importValidation';
+} from '@/regionAPI/st/st_stock_receive/utils/importValidation';
 import {
   StockColumnPicker,
   useStockTableColumns,
@@ -129,7 +129,8 @@ const ImportExcelModal = ({
       const items = await importFromExcel(file);
       const preview = buildImportPreviewItems(items, fullValidationContext);
       setPreviewItems(preview);
-    } catch {
+    } catch (err) {
+      console.error('[ImportExcelModal] อ่านไฟล์ไม่สำเร็จ:', file.name, err);
       Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบไฟล์');
       setSelectedFile(null);
       setPreviewItems(null);

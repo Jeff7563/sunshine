@@ -155,7 +155,7 @@ export const collectImportErrors = (
   } else if (ctx.masterModels) {
     const modelNameLower = item.model_desc.trim().toLowerCase();
     const modelExists = ctx.masterModels.some(
-      (m) => m.name.toLowerCase() === modelNameLower || (m.code && m.code.toLowerCase() === modelNameLower)
+      (m) => m.name?.toLowerCase() === modelNameLower || (m.code && m.code.toLowerCase() === modelNameLower)
     );
     if (!modelExists) errors.push(`ไม่พบรุ่น "${item.model_desc}" ในระบบ`);
   }
@@ -165,7 +165,7 @@ export const collectImportErrors = (
     errors.push('กรุณาระบุสี');
   } else if (ctx.masterColors) {
     const colorNameLower = item.color.trim().toLowerCase();
-    const colorExists = ctx.masterColors.some((c) => c.name.toLowerCase() === colorNameLower);
+    const colorExists = ctx.masterColors.some((c) => c.name?.toLowerCase() === colorNameLower);
     if (!colorExists) errors.push(`ไม่พบสี "${item.color}" ในระบบ`);
   }
 

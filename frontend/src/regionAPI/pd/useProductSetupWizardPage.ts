@@ -324,9 +324,11 @@ export function useProductSetupWizardPage() {
           });
           break;
         case 'color':
+          if (!crud.formData.brand_id) throw new Error('Please select brand first');
           await createColor({
             name: quickAddForm.name,
             code: quickAddForm.code || undefined,
+            brand_id: crud.formData.brand_id,
             remark: quickAddForm.remark || undefined,
             is_active: quickAddForm.is_active,
           });

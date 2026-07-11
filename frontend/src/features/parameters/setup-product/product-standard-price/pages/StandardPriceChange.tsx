@@ -97,9 +97,10 @@ const StandardPriceChange = ({
 
   const handleColorSubmit = async () => {
     if (!colorForm.name) { Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อ"); return; }
+    if (!formData.brand_id) { Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกยี่ห้อก่อน"); return; }
     setIsSubmittingModal(true);
     try {
-      const res = await createColor(colorForm as any);
+      const res = await createColor({ ...colorForm, brand_id: Number(formData.brand_id) } as any);
       Alert.success("สำเร็จ", `เพิ่มสี "${colorForm.name}" เรียบร้อยแล้ว`);
       updateField("color_id", res.id);
       setIsColorModalOpen(false);

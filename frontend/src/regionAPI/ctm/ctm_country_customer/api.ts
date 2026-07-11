@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmCountryRecord, CtmCountryUpsertPayload } from './types';
 
 interface BackendCtmCountry {
@@ -9,7 +9,7 @@ interface BackendCtmCountry {
 }
 
 const toRecord = (item: BackendCtmCountry): CtmCountryRecord => ({
-  id: item.id,
+  id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
 });

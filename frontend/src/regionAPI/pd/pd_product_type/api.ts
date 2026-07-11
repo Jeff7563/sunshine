@@ -6,18 +6,36 @@ import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';
 
+// backend ส่งชื่อ column จริงของ DB → map เป็น category_id/category_name ที่หน้าใช้
+interface BackendProductType {
+  pd_product_type_id?: number;
+  pd_product_type_name?: string;
+  remark?: string;
+  brand_id?: number | null;
+  brand_name?: string;
+  is_active?: boolean;
+}
+const toRecord = (r: BackendProductType): PdProductTypeRecord => ({
+  category_id: r.pd_product_type_id ?? 0,
+  category_name: r.pd_product_type_name ?? '',
+  remark: r.remark,
+  brand_id: r.brand_id,
+  brand_name: r.brand_name,
+  is_active: r.is_active ?? true,
+});
+
 export const pdProductTypeAPI = {
   listProductTypes: async (): Promise<PdProductTypeRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdProductTypeRecord[]> | PdProductTypeRecord[]>(
+    const res = await requestJson<PdApiResponse<BackendProductType[]> | BackendProductType[]>(
       '/api/pd/pd_product_setup_product_type/product-types',
       { method: 'GET' },
       'Failed to fetch product types'
     );
-    return unwrapPdRows(res);
+    return unwrapPdRows(res).map(toRecord);
   },
 
   createProductType: async (payload: PdProductTypeUpsertPayload): Promise<PdProductTypeRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductTypeRecord> | PdProductTypeRecord>(
+    const res = await requestJson<PdApiResponse<BackendProductType> | BackendProductType>(
       '/api/pd/pd_product_setup_product_type/product-types',
       {
         method: 'POST',
@@ -27,11 +45,11 @@ export const pdProductTypeAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to create product type');
-    return row;
+    return toRecord(row);
   },
 
   updateProductType: async (id: number, payload: PdProductTypeUpsertPayload): Promise<PdProductTypeRecord> => {
-    const res = await requestJson<PdApiResponse<PdProductTypeRecord> | PdProductTypeRecord>(
+    const res = await requestJson<PdApiResponse<BackendProductType> | BackendProductType>(
       `/api/pd/pd_product_setup_product_type/product-types/${id}`,
       {
         method: 'PUT',
@@ -41,7 +59,7 @@ export const pdProductTypeAPI = {
     );
     const row = unwrapPdRow(res);
     if (!row) throw new Error('Failed to update product type');
-    return row;
+    return toRecord(row);
   },
 
   deleteProductType: async (id: number): Promise<void> => {

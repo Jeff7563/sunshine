@@ -1,3 +1,4 @@
+import { VEHICLE_CONDITION } from '../constants';
 import type { ReceiveVehicleItem, StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import type { PdProductBrandRecord } from '@/regionAPI/pd/pd_product_brand/types';
 import type { PdVehicleSourceItemRecord } from '@/regionAPI/pd/pd_product_vehicle_source/types';
@@ -84,7 +85,7 @@ export function collectFilterOptions(items: StockReceiveItem[]) {
     brandOptions: Array.from(brands).sort(),
     sourceOptions: Array.from(sources).sort(),
     categoryOptions: Array.from(categories).sort(),
-    conditionOptions: ['รถใหม่', 'รถมือสอง'],
+    conditionOptions: [VEHICLE_CONDITION.NEW, VEHICLE_CONDITION.USED],
   };
 }
 
@@ -158,10 +159,10 @@ export function buildReceiveFilterOptions(
 export function computeReceiveStats(items: StockReceiveItem[], rows: ReceiveHistoryRow[]) {
   const billIds = new Set(items.map((i) => i.id));
   const newCars = rows.filter(
-    (r) => r.receiveItem.condition === 'รถใหม่' || r.vehicle.condition === 'รถใหม่',
+    (r) => r.receiveItem.condition === VEHICLE_CONDITION.NEW || r.vehicle.condition === VEHICLE_CONDITION.NEW,
   ).length;
   const usedCars = rows.filter(
-    (r) => r.receiveItem.condition === 'รถมือสอง' || r.vehicle.condition === 'รถมือสอง',
+    (r) => r.receiveItem.condition === VEHICLE_CONDITION.USED || r.vehicle.condition === VEHICLE_CONDITION.USED,
   ).length;
 
   return {

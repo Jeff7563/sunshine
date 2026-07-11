@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
+import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmIncomeRangeRecord, CtmIncomeRangeUpsertPayload } from './types';
 
 interface BackendCtmIncomeRange {
@@ -21,7 +21,7 @@ interface BackendCtmIncomeRange {
 }
 
 const toCtmIncomeRangeRecord = (item: BackendCtmIncomeRange): CtmIncomeRangeRecord => ({
-  id: item.id,
+  id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
   score: item.score,
