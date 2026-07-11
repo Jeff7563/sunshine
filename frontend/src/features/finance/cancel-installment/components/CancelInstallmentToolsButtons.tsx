@@ -56,7 +56,7 @@ export const CancelInstallmentToolsButtons = ({
     />
     <ToolButton
       icon={TbSearch}
-      title="สอบ"
+      title="สอบถาม"
       subtitle="สอบถามข้อมูลเพิ่มเติม"
       onClick={onInquiry}
     />

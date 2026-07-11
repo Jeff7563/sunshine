@@ -35,8 +35,17 @@ export const FINANCE_SUB_NAV_ITEMS: SubNavbarItem[] = [
     label: 'พิมพ์รายงาน',
     icon: TbPrinter,
     children: [
-      { label: 'รายงานการรับชำระ', path: '/finance/reports/payment' },
+      {
+        label: 'รายงานการรับชำระ',
+        children: [
+          {
+            label: 'รับชำระตามวันที่รับเงิน',
+            path: '/finance/reports/payment/by-receipt-date',
+          },
+        ],
+      },
       { label: 'รายงาน Cashier', path: '/finance/reports/cashier' },
+      { label: 'รายงาน Status การส่ง Email', path: '/finance/reports/email-status' },
     ],
   },
   {
@@ -54,6 +63,7 @@ export const FINANCE_PLACEHOLDER_ROUTES = [
   '/finance/inquiry/outstanding-contract',
   '/finance/inquiry/payment-status',
   '/finance/inquiry/email-status',
-  '/finance/reports/payment',
+  '/finance/reports/payment/by-receipt-date',
   '/finance/reports/cashier',
+  '/finance/reports/email-status',
 ] as const

@@ -30,8 +30,13 @@ export const CustomerTab = ({
   setCashPaymentOpen: _setCashPaymentOpen,
   onNewCustomerClick,
 }: any) => {
+  const customerCode = (formData as any).customerId ?? (formData as any).customer_id ?? '';
+  const customerName =
+    (formData as any).customerName ??
+    `${formData.firstName ?? ''} ${formData.lastName ?? ''}`.trim();
+
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
       {/* Col 1: ข้อมูลเอกสาร */}
       <div className="xl:col-span-4 space-y-2.5 p-4 bg-white rounded-xl border border-gray-100">
         <h4 className="text-sm font-bold text-gray-700 border-b pb-2">
@@ -108,6 +113,20 @@ export const CustomerTab = ({
             </button>
           }
         >
+<<<<<<< HEAD
+          <div className="flex gap-2">
+            <div className="w-2/5">
+              <LookupField
+                value={customerCode}
+                placeholder="รหัสลูกค้า"
+                onClick={() => setModal('customer', true)}
+              />
+            </div>
+            <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
+              {customerName || '—'}
+            </div>
+          </div>
+=======
           <LookupField
             value={
               (formData as any).customerId ??
@@ -117,6 +136,7 @@ export const CustomerTab = ({
             placeholder="เลือกลูกค้า"
             onClick={() => setModal("customer", true)}
           />
+>>>>>>> 5250d6c0ec7f57dc6a09f316285508c2bea5daa0
         </Field>
         <div className="flex items-center gap-2">
           <Field label="คำนำหน้า">

@@ -14,7 +14,7 @@ import { useInstallmentContractForm, emptyAccessory } from '@/regionAPI/sl/sl_sa
 import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';
 import { InstallmentLookupModals } from '../components/SalesInstallmentContract/InstallmentLookupModals';
 
-const PAGE_TITLE = 'บันทึกการขายผ่อน/เช่าซื้อ';
+const PAGE_TITLE = 'บันทึกขายผ่อนเช่าซื้อ';
 
 const TAB_ITEMS = [
   { id: 'customer', title: 'รายละเอียดผู้เช่าซื้อ/รถ' },

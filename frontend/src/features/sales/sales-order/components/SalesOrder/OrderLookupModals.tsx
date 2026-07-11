@@ -106,6 +106,8 @@ export const OrderLookupModals = ({
         columns={[{ key: 'customerCode', label: 'รหัสลูกค้า' }, { key: 'customerName', label: 'ชื่อ-สกุลลูกค้า' }]}
         onSelect={(row) => { 
           setField('customerId', row.customerCode);
+          setField('customer_id', row.customerCode);
+          setField('customerName', row.customerName);
           setField('firstName', row.customerName);
           close('customer'); 
         }}
