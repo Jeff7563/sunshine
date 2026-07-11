@@ -1,8 +1,8 @@
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
+import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from './types';
 
-interface BackendItem {
+interface ItemResponse {
   id: number;
   code: string;
   name: string;
@@ -10,7 +10,7 @@ interface BackendItem {
   is_active?: boolean;
 }
 
-const toRecord = (item: BackendItem): DocContractStatusTypeRecord => ({
+const toRecord = (item: ItemResponse): DocContractStatusTypeRecord => ({
   id: item.id,
   code: item.code,
   name: item.name,
@@ -20,7 +20,7 @@ const toRecord = (item: BackendItem): DocContractStatusTypeRecord => ({
 
 export const docContractStatusTypeAPI = {
   list: async (): Promise<DocContractStatusTypeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendItem[]> | BackendItem[]>(
+    const res = await requestJson<ApiResponse<ItemResponse[]> | ItemResponse[]>(
       '/api/doc/contract-status-types',
       { method: 'GET' },
       'Failed to fetch doc contract status types'
@@ -28,8 +28,8 @@ export const docContractStatusTypeAPI = {
     return unwrapRows(res).map(toRecord);
   },
 
-  create: async (payload: DocContractStatusTypeUpsertUpsertPayload): Promise<DocContractStatusTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
+  create: async (payload: DocContractStatusTypeUpsertPayload): Promise<DocContractStatusTypeRecord> => {
+    const res = await requestJson<ApiResponse<ItemResponse> | ItemResponse>(
       '/api/doc/contract-status-types',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create doc contract status type'
@@ -39,8 +39,8 @@ export const docContractStatusTypeAPI = {
     return toRecord(row);
   },
 
-  update: async (id: number, payload: DocContractStatusTypeUpsertUpsertPayload): Promise<DocContractStatusTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
+  update: async (id: number, payload: DocContractStatusTypeUpsertPayload): Promise<DocContractStatusTypeRecord> => {
+    const res = await requestJson<ApiResponse<ItemResponse> | ItemResponse>(
       `/api/doc/contract-status-types/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update doc contract status type'

@@ -2,14 +2,14 @@ import { z } from 'zod';
 import { createSetupEntityPageHook } from '@/regionAPI/hooks/createSetupEntityPageHook';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
 import { useDocContractStatusType } from './hook';
-import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertUpsertPayload } from './types';
+import type { DocContractStatusTypeRecord, DocContractStatusTypeUpsertPayload } from './types';
 
 const contractStatusTypeFormSchema = z.object({
   code: requiredText('กรุณาระบุรหัสสถานะและคำอธิบายสถานะ'),
   name: requiredText('กรุณาระบุรหัสสถานะและคำอธิบายสถานะ'),
 });
 
-const INITIAL_FORM: DocContractStatusTypeUpsertUpsertPayload = {
+const INITIAL_FORM: DocContractStatusTypeUpsertPayload = {
   code: '',
   name: '',
   remark: 'notify',
@@ -18,7 +18,7 @@ const INITIAL_FORM: DocContractStatusTypeUpsertUpsertPayload = {
 
 export const useContractStatusTypePage = createSetupEntityPageHook<
   DocContractStatusTypeRecord,
-  DocContractStatusTypeUpsertUpsertPayload
+  DocContractStatusTypeUpsertPayload
 >({
   useEntityHook: useDocContractStatusType,
   initialForm: INITIAL_FORM,

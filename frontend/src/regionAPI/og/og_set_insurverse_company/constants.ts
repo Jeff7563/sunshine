@@ -1,5 +1,5 @@
 import { OgSetInsurverseCompanyUpsertPayload } from '@/regionAPI/og/og_set_insurverse_company/types';
-import type { InsInsuranceTypeUpsertUpsertPayload } from '@/regionAPI/ins/ins_insurance_types/types';
+import type { InsInsuranceTypeUpsertPayload } from '@/regionAPI/ins/ins_insurance_types/types';
 import type { PdProductBrandUpsertPayload } from '@/regionAPI/pd/pd_product_brand/types';
 import type { PdProductSubmodelUpsertPayload } from '@/regionAPI/pd/pd_product_submodel/types';
 import type { OgSetInsurverseCompanyRecord } from './types';
@@ -49,7 +49,7 @@ export const INITIAL_FORM: OgSetInsurverseCompanyUpsertPayload = {
   insurverse_is_active: true,
 };
 
-export const DEFAULT_INSURANCE_TYPE_FORM: InsInsuranceTypeUpsertUpsertPayload = {
+export const DEFAULT_INSURANCE_TYPE_FORM: InsInsuranceTypeUpsertPayload = {
   insurance_type_code: '',
   insurance_type_name: '',
   insurance_is_active: true,

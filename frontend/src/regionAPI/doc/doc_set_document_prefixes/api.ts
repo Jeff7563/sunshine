@@ -26,7 +26,7 @@ export const generateDocNo = (
   return candidate;
 };
 
-interface BackendItem {
+interface ItemResponse {
   prefix_id: number;
   group_name: string;
   doc_name: string;
@@ -36,7 +36,7 @@ interface BackendItem {
   is_active: boolean;
 }
 
-const toRecord = (item: BackendItem): DocSetDocumentPrefixRecord => ({
+const toRecord = (item: ItemResponse): DocSetDocumentPrefixRecord => ({
   prefix_id: item.prefix_id,
   group_name: item.group_name,
   doc_name: item.doc_name,
@@ -48,7 +48,7 @@ const toRecord = (item: BackendItem): DocSetDocumentPrefixRecord => ({
 
 export const docSetDocumentPrefixAPI = {
   getByPurpose: async (purpose: string): Promise<DocSetDocumentPrefixRecord> => {
-    const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
+    const res = await requestJson<ApiResponse<ItemResponse> | ItemResponse>(
       `/api/doc/document-prefixes/by-purpose/${purpose}`,
       { method: 'GET' },
       `ไม่พบ prefix สำหรับ '${purpose}' กรุณาตั้งค่าที่ Prefix Doc OS ก่อน`
@@ -58,7 +58,7 @@ export const docSetDocumentPrefixAPI = {
     return toRecord(row);
   },
   list: async (): Promise<DocSetDocumentPrefixRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendItem[]> | BackendItem[]>(
+    const res = await requestJson<ApiResponse<ItemResponse[]> | ItemResponse[]>(
       '/api/doc/document-prefixes',
       { method: 'GET' },
       'Failed to fetch document prefixes'
@@ -67,7 +67,7 @@ export const docSetDocumentPrefixAPI = {
   },
 
   create: async (payload: DocSetDocumentPrefixUpsertPayload): Promise<DocSetDocumentPrefixRecord> => {
-    const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
+    const res = await requestJson<ApiResponse<ItemResponse> | ItemResponse>(
       '/api/doc/document-prefixes',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create document prefix'
@@ -78,7 +78,7 @@ export const docSetDocumentPrefixAPI = {
   },
 
   update: async (id: number, payload: DocSetDocumentPrefixUpsertPayload): Promise<DocSetDocumentPrefixRecord> => {
-    const res = await requestJson<ApiResponse<BackendItem> | BackendItem>(
+    const res = await requestJson<ApiResponse<ItemResponse> | ItemResponse>(
       `/api/doc/document-prefixes/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update document prefix'

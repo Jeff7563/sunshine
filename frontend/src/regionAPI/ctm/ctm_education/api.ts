@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmEducationRecord, CtmEducationUpsertPayload } from './types';
 
-interface BackendCtmEducation {
+interface CtmEducationResponse {
   id: number;
   code: string;
   name: string;
@@ -14,7 +14,7 @@ interface BackendCtmEducation {
   company_os_id?: number | null;
 }
 
-const toCtmEducationRecord = (item: BackendCtmEducation): CtmEducationRecord => ({
+const toCtmEducationRecord = (item: CtmEducationResponse): CtmEducationRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -24,7 +24,7 @@ const toCtmEducationRecord = (item: BackendCtmEducation): CtmEducationRecord => 
 
 export const ctmEducationAPI = {
   listEducations: async (): Promise<CtmEducationRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmEducation[]> | BackendCtmEducation[]>(
+    const res = await requestJson<ApiResponse<CtmEducationResponse[]> | CtmEducationResponse[]>(
       '/api/ctm/customer-educations',
       { method: 'GET' },
       'Failed to fetch customer educations'
@@ -33,7 +33,7 @@ export const ctmEducationAPI = {
   },
 
   createEducation: async (payload: CtmEducationUpsertPayload): Promise<CtmEducationRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmEducation> | BackendCtmEducation>(
+    const res = await requestJson<ApiResponse<CtmEducationResponse> | CtmEducationResponse>(
       '/api/ctm/customer-educations',
       {
         method: 'POST',
@@ -47,7 +47,7 @@ export const ctmEducationAPI = {
   },
 
   updateEducation: async (id: number, payload: CtmEducationUpsertPayload): Promise<CtmEducationRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmEducation> | BackendCtmEducation>(
+    const res = await requestJson<ApiResponse<CtmEducationResponse> | CtmEducationResponse>(
       `/api/ctm/customer-educations/${id}`,
       {
         method: 'PUT',

@@ -6,14 +6,14 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { VatTypesRecord, VatTypesUpsertPayload } from './types';
 
-interface BackendVatTypes {
+interface VatTypesResponse {
   id?: number;
   name?: string;
   code?: string | null;
   is_active?: boolean;
 }
 
-const toVatTypesRecord = (item: BackendVatTypes): VatTypesRecord => ({
+const toVatTypesRecord = (item: VatTypesResponse): VatTypesRecord => ({
   id: item.id ?? 0,
   name: item.name ?? '',
   code: item.code ?? undefined,
@@ -22,7 +22,7 @@ const toVatTypesRecord = (item: BackendVatTypes): VatTypesRecord => ({
 
 export const vatTypesAPI = {
   listVatTypes: async (): Promise<VatTypesRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendVatTypes[]> | BackendVatTypes[]>(
+    const res = await requestJson<ApiResponse<VatTypesResponse[]> | VatTypesResponse[]>(
       '/api/vat-types',
       { method: 'GET' },
       'Failed to fetch vat types list'
@@ -32,7 +32,7 @@ export const vatTypesAPI = {
   },
 
   createVatType: async (payload: VatTypesUpsertPayload): Promise<VatTypesRecord> => {
-    const res = await requestJson<ApiResponse<BackendVatTypes> | BackendVatTypes>(
+    const res = await requestJson<ApiResponse<VatTypesResponse> | VatTypesResponse>(
       '/api/vat-types',
       {
         method: 'POST',
@@ -47,7 +47,7 @@ export const vatTypesAPI = {
   },
 
   updateVatType: async (id: number, payload: VatTypesUpsertPayload): Promise<VatTypesRecord> => {
-    const res = await requestJson<ApiResponse<BackendVatTypes> | BackendVatTypes>(
+    const res = await requestJson<ApiResponse<VatTypesResponse> | VatTypesResponse>(
       `/api/vat-types/${id}`,
       {
         method: 'PUT',

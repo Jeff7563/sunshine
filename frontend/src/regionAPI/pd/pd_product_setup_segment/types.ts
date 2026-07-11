@@ -7,13 +7,13 @@ export interface PdProductsegmentRecord {
 
 export type PdProductsegment = PdProductsegmentRecord;
 
-export interface SegmentUpsertUpsertPayload {
+export interface SegmentUpsertPayload {
   code: string;
   name: string;
   is_active?: boolean;
 }
 
-export type SegmentUpsertRequest = SegmentUpsertUpsertPayload;
+export type SegmentUpsertRequest = SegmentUpsertPayload;
 
 export interface SegmentResponse {
   pd_product_segment_id: number;
@@ -27,4 +27,4 @@ export interface SegmentResponse {
 
 
 
-export type PdProductSegmentUpsertPayload = SegmentUpsertUpsertPayload;
+export type PdProductSegmentUpsertPayload = SegmentUpsertPayload;

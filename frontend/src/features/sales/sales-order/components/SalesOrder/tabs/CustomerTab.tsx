@@ -243,6 +243,11 @@ export const CustomerTab = ({
             placeholder="เลือกเลขตัวถัง"
             onClick={() => setModal("chassis", true)}
           />
+          <LookupField
+            value={formData.chassisNo ?? ""}
+            placeholder="เลือกเลขตัวถัง"
+            onClick={() => setModal("chassis", true)}
+          />
         </Field>
 
         <div className="flex items-end gap-3">
@@ -369,8 +374,21 @@ export const CustomerTab = ({
             placeholder="เลือกวิธีการชำระเงิน"
             onClick={() => setModal("paymentMethod", true)}
           />
+          <LookupField
+            value={formData.paymentMethod ?? ""}
+            placeholder="เลือกวิธีการชำระเงิน"
+            onClick={() => setModal("paymentMethod", true)}
+          />
         </Field>
         <Field label="ที่อยู่พิมพ์">
+          <InputField
+            hideLabel
+            className="text-center"
+            type="text"
+            value={formData.printAddress ?? "1"}
+            maxLength={1}
+            onChange={(e) => setField("printAddress", e.target.value)}
+          />
           <InputField
             hideLabel
             className="text-center"

@@ -4,17 +4,17 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgPrefixesCompanyRecord, OgPrefixesCompanyUpsertUpsertPayload } from './types';
+import type { OgPrefixesCompanyRecord, OgPrefixesCompanyUpsertPayload } from './types';
 
-interface BackendOgPrefixesCompany {
-  id?: number;
+interface OgPrefixesCompanyResponse {
+  og_prefixes_company_id?: number;
   code_prefix?: string;
   prefix_name?: string;
   is_active?: boolean;
 }
 
-const toOgPrefixesCompanyRecord = (item: BackendOgPrefixesCompany): OgPrefixesCompanyRecord => ({
-  og_prefixes_company_id: item.id ?? 0,
+const toOgPrefixesCompanyRecord = (item: OgPrefixesCompanyResponse): OgPrefixesCompanyRecord => ({
+  og_prefixes_company_id: item.og_prefixes_company_id ?? 0,
   code_prefix: item.code_prefix ?? '',
   prefix_name: item.prefix_name ?? '',
   is_active: item.is_active ?? true,
@@ -22,7 +22,7 @@ const toOgPrefixesCompanyRecord = (item: BackendOgPrefixesCompany): OgPrefixesCo
 
 export const ogPrefixesCompanyAPI = {
   listPrefixesCompany: async (): Promise<OgPrefixesCompanyRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendOgPrefixesCompany[]> | BackendOgPrefixesCompany[]>(
+    const res = await requestJson<ApiResponse<OgPrefixesCompanyResponse[]> | OgPrefixesCompanyResponse[]>(
       '/api/og-prefixes-company',
       { method: 'GET' },
       'Failed to fetch og prefixes company list'
@@ -30,8 +30,8 @@ export const ogPrefixesCompanyAPI = {
     return unwrapRows(res).map(toOgPrefixesCompanyRecord);
   },
 
-  createPrefixesCompany: async (payload: OgPrefixesCompanyUpsertUpsertPayload): Promise<OgPrefixesCompanyRecord> => {
-    const res = await requestJson<ApiResponse<BackendOgPrefixesCompany> | BackendOgPrefixesCompany>(
+  createPrefixesCompany: async (payload: OgPrefixesCompanyUpsertPayload): Promise<OgPrefixesCompanyRecord> => {
+    const res = await requestJson<ApiResponse<OgPrefixesCompanyResponse> | OgPrefixesCompanyResponse>(
       '/api/og-prefixes-company',
       {
         method: 'POST',
@@ -44,8 +44,8 @@ export const ogPrefixesCompanyAPI = {
     return toOgPrefixesCompanyRecord(row);
   },
 
-  updatePrefixesCompany: async (id: number, payload: OgPrefixesCompanyUpsertUpsertPayload): Promise<OgPrefixesCompanyRecord> => {
-    const res = await requestJson<ApiResponse<BackendOgPrefixesCompany> | BackendOgPrefixesCompany>(
+  updatePrefixesCompany: async (id: number, payload: OgPrefixesCompanyUpsertPayload): Promise<OgPrefixesCompanyRecord> => {
+    const res = await requestJson<ApiResponse<OgPrefixesCompanyResponse> | OgPrefixesCompanyResponse>(
       `/api/og-prefixes-company/${id}`,
       {
         method: 'PUT',

@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
 import type { CreditorProfile, CreditorProfileFormData } from './types';
 
-interface BackendCreditorProfile {
+interface CreditorProfileResponse {
   OgCreditorProfileId?: number;
   OgCreditorType?: string;
   OgCreditorName?: string;
@@ -19,7 +19,7 @@ interface BackendCreditorProfile {
   OgDefaultPaymentMethod?: string;
 }
 
-const mapToCreditorProfile = (item: BackendCreditorProfile): CreditorProfile => ({
+const mapToCreditorProfile = (item: CreditorProfileResponse): CreditorProfile => ({
   id: item.OgCreditorProfileId ?? 0,
   creditorType: (item.OgCreditorType ?? 'individual') as CreditorProfile['creditorType'],
   creditorName: item.OgCreditorName ?? '',
@@ -36,7 +36,7 @@ const mapToCreditorProfile = (item: BackendCreditorProfile): CreditorProfile => 
   defaultPaymentMethod: (item.OgDefaultPaymentMethod ?? 'cash') as CreditorProfile['defaultPaymentMethod'],
 });
 
-const mapToBackendPayload = (data: CreditorProfileFormData) => ({
+const mapToRequest = (data: CreditorProfileFormData) => ({
   og_creditor_type: data.creditorType,
   og_creditor_name: data.creditorName,
   og_address: data.address || '',
@@ -56,7 +56,7 @@ const ENDPOINT = '/og-creditor-profile';
 
 export const ogCreditorProfileAPI = {
   getAll: async (): Promise<CreditorProfile[]> => {
-    const res = await requestJson<ApiResponse<BackendCreditorProfile[]> | BackendCreditorProfile[]>(
+    const res = await requestJson<ApiResponse<CreditorProfileResponse[]> | CreditorProfileResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch creditor profiles',
@@ -65,9 +65,9 @@ export const ogCreditorProfileAPI = {
   },
 
   create: async (payload: CreditorProfileFormData): Promise<CreditorProfile> => {
-    const res = await requestJson<ApiResponse<BackendCreditorProfile> | BackendCreditorProfile>(
+    const res = await requestJson<ApiResponse<CreditorProfileResponse> | CreditorProfileResponse>(
       ENDPOINT,
-      { method: 'POST', body: JSON.stringify(mapToBackendPayload(payload)) },
+      { method: 'POST', body: JSON.stringify(mapToRequest(payload)) },
       'Failed to create creditor profile',
     );
     const row = unwrapRow(res);
@@ -76,9 +76,9 @@ export const ogCreditorProfileAPI = {
   },
 
   update: async (id: number, payload: CreditorProfileFormData): Promise<CreditorProfile> => {
-    const res = await requestJson<ApiResponse<BackendCreditorProfile> | BackendCreditorProfile>(
+    const res = await requestJson<ApiResponse<CreditorProfileResponse> | CreditorProfileResponse>(
       `${ENDPOINT}/${id}`,
-      { method: 'PUT', body: JSON.stringify(mapToBackendPayload(payload)) },
+      { method: 'PUT', body: JSON.stringify(mapToRequest(payload)) },
       'Failed to update creditor profile',
     );
     const row = unwrapRow(res);

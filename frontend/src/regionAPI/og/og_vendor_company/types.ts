@@ -29,7 +29,7 @@ export interface OgVendorCompanyRecord {
 
 export type OgVendorCompany = OgVendorCompanyRecord;
 
-export interface OgVendorCompanyUpsertUpsertPayload {
+export interface OgVendorCompanyUpsertPayload {
   vendor_company_types_id?: any; // auto-injected
   prefix_id?: number;
   bank_id?: number;
@@ -56,7 +56,7 @@ export interface OgVendorCompanyUpsertUpsertPayload {
   typesell?: string[];
 }
 
-export type OgVendorCompanyUpsertRequest = OgVendorCompanyUpsertUpsertPayload;
+export type OgVendorCompanyUpsertRequest = OgVendorCompanyUpsertPayload;
 
 export interface OgVendorCompanyResponse {
   vendor_id: number;

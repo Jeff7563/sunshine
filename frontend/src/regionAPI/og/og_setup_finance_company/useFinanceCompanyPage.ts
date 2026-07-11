@@ -5,11 +5,11 @@ import { financeCompanySchema, validateForm } from '@/utils/schemas';
 import { useFinanceCompanySetup } from './hook';
 import type {
   OgSetupFinanceCompanyRecord,
-  OgSetupFinanceCompanyUpsertUpsertPayload,
+  OgSetupFinanceCompanyUpsertPayload,
 } from './types';
 import type { OgVendorCompanyRecord } from '@/regionAPI/og/og_vendor_company/types';
 
-export const FINANCE_COMPANY_INITIAL_FORM: OgSetupFinanceCompanyUpsertUpsertPayload = {
+export const FINANCE_COMPANY_INITIAL_FORM: OgSetupFinanceCompanyUpsertPayload = {
   company_code: '',
   prefix_id: undefined,
   company_name: '',
@@ -26,7 +26,7 @@ export const FINANCE_COMPANY_INITIAL_FORM: OgSetupFinanceCompanyUpsertUpsertPayl
   fix_term_years: undefined,
 };
 
-const toFinanceValidation = (form: OgSetupFinanceCompanyUpsertUpsertPayload) => ({
+const toFinanceValidation = (form: OgSetupFinanceCompanyUpsertPayload) => ({
   financeCode: form.company_code,
   financeName: form.company_name,
   address1: form.address_line1,
@@ -64,7 +64,7 @@ export function useFinanceCompanyPage() {
 
   const crud = useSetupCrud<
     OgSetupFinanceCompanyRecord,
-    OgSetupFinanceCompanyUpsertUpsertPayload
+    OgSetupFinanceCompanyUpsertPayload
   >({
     initialData: data,
     initialForm: FINANCE_COMPANY_INITIAL_FORM,
@@ -147,7 +147,7 @@ export function useFinanceCompanyPage() {
 
   const handleDebtorAccountSelect = (
     item: OgVendorCompanyRecord,
-    formData: OgSetupFinanceCompanyUpsertUpsertPayload,
+    formData: OgSetupFinanceCompanyUpsertPayload,
   ) => {
     crud.setFormData({ ...formData, debtor_account_code: item.account_code });
     setDebtorDisplayValue(`${item.account_code} - ${item.vendor_name}`);
@@ -156,7 +156,7 @@ export function useFinanceCompanyPage() {
   const applyCompanySelection = (
     licenseKey: string,
     companyName: string,
-    formData: OgSetupFinanceCompanyUpsertUpsertPayload,
+    formData: OgSetupFinanceCompanyUpsertPayload,
   ) => {
     crud.setFormData({
       ...formData,
@@ -168,7 +168,7 @@ export function useFinanceCompanyPage() {
   const applyCreatedCompany = (
     licenseKey: string,
     companyName: string,
-    formData: OgSetupFinanceCompanyUpsertUpsertPayload,
+    formData: OgSetupFinanceCompanyUpsertPayload,
   ) => {
     crud.setFormData({
       ...formData,

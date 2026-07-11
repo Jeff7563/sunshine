@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { unwrapRows, type ApiResponse } from '../shared';
 import type { OgWhereworkListParams, OgWhereworkRecord } from './types';
 
-interface BackendWhereworkRecord {
+interface WhereworkResponse {
   WhereworkID?: number;
   WhereworkName?: string | null;
 }
@@ -20,7 +20,7 @@ const buildQuery = (params?: OgWhereworkListParams): string => {
 
 export const ogWhereworkAPI = {
   list: async (params?: OgWhereworkListParams): Promise<OgWhereworkRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendWhereworkRecord[]> | BackendWhereworkRecord[]>(
+    const res = await requestJson<ApiResponse<WhereworkResponse[]> | WhereworkResponse[]>(
       `/api/og-wherework?${buildQuery(params)}`,
       { method: 'GET' },
       'Failed to fetch wherework list'

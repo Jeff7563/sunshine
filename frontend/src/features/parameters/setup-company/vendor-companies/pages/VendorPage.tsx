@@ -19,28 +19,19 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  useCompanySetup,
-  useOgPrefixesCompany,
-} from "@/regionAPI";
+import { useOgPrefixesCompany } from "@/regionAPI";
 import { useVendorCompanyPage } from "@/regionAPI/og/og_vendor_company/useVendorCompanyPage";
 import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
 import type {
   OgVendorCompanyRecord as VendorCompany,
-  OgVendorCompanyUpsertUpsertPayload as VendorCompanyFormData,
+  OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
-import type { OgMainCompanyRecord } from "@/regionAPI/og/og_main_company/types";
 
 import { vendorCompanySchema } from '@/utils/schemas';
 
 
 // Lookup columns
-const COMPANY_LOOKUP_COLUMNS: LookupColumn[] = [
-  { key: "company_name", label: "ชื่อบริษัท", width: "40%" },
-  { key: "tax_id", label: "เลขประจำตัวผู้เสียภาษี", width: "30%" },
-  { key: "phone_no", label: "เบอร์โทรศัพท์", width: "30%" },
-];
 
 const CUSTOMER_LOOKUP_COLUMNS: LookupColumn[] = [
   { key: "customerCode", label: "รหัสลูกค้า", width: "30%" },
@@ -91,7 +82,6 @@ const VendorPage = () => {
     resetEditing,
   } = useVendorCompanyPage();
 
-  const { data: companies } = useCompanySetup();
   const { data: prefixes } = useOgPrefixesCompany();
   const prefixOptions = useMemo(
     () =>
@@ -120,11 +110,11 @@ const VendorPage = () => {
   });
 
   const { watch, setValue, reset, handleSubmit: rhfSubmit } = methods;
-  const formData = watch();
+  const formValues = watch();
 
-  // Fake setFormData to minimize diff
-  const setFormData = (newData: VendorCompanyFormData) => {
-    Object.entries(newData).forEach(([key, val]) => {
+  // อัปเดตหลาย field เข้า react-hook-form พร้อมกัน (ใช้ตอน select/edit ที่เซ็ตหลายค่าทีเดียว)
+  const patchForm = (values: Partial<VendorCompanyFormData>) => {
+    Object.entries(values).forEach(([key, val]) => {
       setValue(key as keyof VendorCompanyFormData, val);
     });
   };
@@ -214,8 +204,8 @@ const VendorPage = () => {
   };
 
   const handleEdit = (item: VendorCompany) => {
-    const formValues = startEdit(item);
-    setFormData(formValues);
+    const editValues = startEdit(item);
+    patchForm(editValues);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -231,29 +221,12 @@ const VendorPage = () => {
   };
 
   // Lookup handlers
-  const handleCompanySelect = (company: OgMainCompanyRecord) => {
-    setFormData({
-      ...formData,
-      vendor_name: company.company_os_name || "",
-      phone_no: company.phone_number || "",
-      tax_id: company.tax_id || "",
-      address: company.address_line || "",
-      email: company.email || "",
-    });
-  };
-
   const handleCustomerSelect = (row: any) => {
-    setFormData({
-      ...formData,
-      customer_ref_id: String(row.id),
-    });
+    patchForm({ customer_ref_id: Number(row.id) });
   };
 
   const handleBankSelect = (bank: any) => {
-    setFormData({
-      ...formData,
-      bank_id: bank.id || null,
-    });
+    patchForm({ bank_id: bank.bk_bank_company_id ?? bank.id ?? null });
   };
 
   const headerActions = (
@@ -299,25 +272,16 @@ const VendorPage = () => {
                 label="รหัสคำนำหน้าบริษัท"
                 placeholder="เลือกคำนำหน้าบริษัท"
                 options={prefixOptions}
-                value={formData.prefix_id?.toString() || ""}
-                onChange={(v) => setFormData({ ...formData, prefix_id: v ? Number(v) : undefined })}
+                value={formValues.prefix_id?.toString() || ""}
+                onChange={(v) => patchForm({ ...formValues, prefix_id: v ? Number(v) : undefined })}
               />
 
               <div>
-                <LookupInput
+                <FormInput
                   label="ชื่อเจ้าหนี้ / บริษัท"
                   placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
-                  value={formData.vendor_name || ""}
-                  displayValue={formData.vendor_name || ""}
-                  onChange={(value) =>
-                    setFormData({ ...formData, vendor_name: String(value) })
-                  }
-                  onSelect={handleCompanySelect}
-                  allowManualInput
-                  lookupColumns={COMPANY_LOOKUP_COLUMNS}
-                  lookupData={companies || []}
-                  lookupTitle="ค้นหาบริษัท"
-                  selectOnRowClick={true}
+                  value={formValues.vendor_name || ""}
+                  onChange={(value) => setValue("vendor_name", String(value))}
                 />
               </div>
 
@@ -326,9 +290,9 @@ const VendorPage = () => {
                   label="เบอร์โทรศัพท์"
                   placeholder="ระบุเบอร์โทรศัพท์"
                   type="tel"
-                  value={formData.phone_no}
+                  value={formValues.phone_no}
                   onChange={(value) =>
-                    setFormData({ ...formData, phone_no: String(value) })
+                    patchForm({ ...formValues, phone_no: String(value) })
                   }
                   // required
                   allowDigitsOnly
@@ -341,10 +305,10 @@ const VendorPage = () => {
                   ประเภทนิติบุคคล
                 </span>
                 <select
-                  value={formData.vendor_type}
+                  value={formValues.vendor_type}
                   onChange={(e) =>
-                    setFormData({
-                      ...formData,
+                    patchForm({
+                      ...formValues,
                       vendor_type: e.target.value as any,
                     })
                   }
@@ -369,8 +333,8 @@ const VendorPage = () => {
                         type="radio"
                         name="vendor_company_types_id"
                         value={t.id}
-                        checked={formData.vendor_company_types_id === t.id}
-                        onChange={() => setFormData({ ...formData, vendor_company_types_id: t.id })}
+                        checked={formValues.vendor_company_types_id === t.id}
+                        onChange={() => patchForm({ ...formValues, vendor_company_types_id: t.id })}
                         className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
                       />
                       <span className="text-sm text-gray-700">{t.name}</span>
@@ -393,9 +357,9 @@ const VendorPage = () => {
                 <FormInput
                   label="ที่อยู่"
                   placeholder="ระบุที่อยู่"
-                  value={formData.address}
+                  value={formValues.address}
                   onChange={(value) =>
-                    setFormData({ ...formData, address: String(value) })
+                    patchForm({ ...formValues, address: String(value) })
                   }
                 />
               </div>
@@ -405,9 +369,9 @@ const VendorPage = () => {
                   label="E-mail"
                   placeholder="example@vendor.com"
                   type="email"
-                  value={formData.email}
+                  value={formValues.email}
                   onChange={(value) =>
-                    setFormData({ ...formData, email: String(value) })
+                    patchForm({ ...formValues, email: String(value) })
                   }
                   allowNoThai
                 />
@@ -419,10 +383,10 @@ const VendorPage = () => {
                   placeholder="กรอกเครดิต"
                   type="text"
                   allowDigitsOnly
-                  value={formData.credit_term_days || ""}
+                  value={formValues.credit_term_days || ""}
                   onChange={(value) =>
-                    setFormData({
-                      ...formData,
+                    patchForm({
+                      ...formValues,
                       credit_term_days: value === "" ? 0 : Number(value),
                     })
                   }
@@ -442,10 +406,10 @@ const VendorPage = () => {
                 <FormInput
                   label="รหัสบัญชี"
                   placeholder="ระบุรหัสบัญชี"
-                  value={formData.account_code || ""}
+                  value={formValues.account_code || ""}
                   onChange={(value) =>
-                    setFormData({
-                      ...formData,
+                    patchForm({
+                      ...formValues,
                       account_code: String(value),
                     })
                   }
@@ -456,11 +420,11 @@ const VendorPage = () => {
                 <LookupInput
                   label="รหัสด้านลูกหนี้"
                   placeholder="ระบุรหัสลูกหนี้"
-                  value={formData.customer_ref_id || ""}
-                  displayValue={formData.customer_ref_id || ""}
+                  value={formValues.customer_ref_id || ""}
+                  displayValue={formValues.customer_ref_id || ""}
                   onChange={(value) =>
-                    setFormData({
-                      ...formData,
+                    patchForm({
+                      ...formValues,
                       customer_ref_id: String(value),
                     })
                   }
@@ -477,9 +441,9 @@ const VendorPage = () => {
                 <FormInput
                   label="เลขประจำตัวผู้เสียภาษี"
                   placeholder="ระบุเลขผู้เสียภาษี 13 หลัก"
-                  value={formData.tax_id}
+                  value={formValues.tax_id}
                   onChange={(value) =>
-                    setFormData({ ...formData, tax_id: String(value) })
+                    patchForm({ ...formValues, tax_id: String(value) })
                   }
                   allowDigitsOnly
                   maxLength={13}
@@ -497,12 +461,12 @@ const VendorPage = () => {
                         type="radio"
                         name="org_type"
                         value={t.code}
-                        checked={formData.org_type === t.code}
+                        checked={formValues.org_type === t.code}
                         onChange={() =>
-                          setFormData({
-                            ...formData,
+                          patchForm({
+                            ...formValues,
                             org_type: t.code,
-                            branch_no: t.code !== "branch" ? "" : formData.branch_no,
+                            branch_no: t.code !== "branch" ? "" : formValues.branch_no,
                           })
                         }
                         className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
@@ -513,14 +477,14 @@ const VendorPage = () => {
                 </div>
               </div>
 
-              {formData.org_type === "branch" && (
+              {formValues.org_type === "branch" && (
                 <div>
                   <FormInput
                     label="รหัสสาขา"
                     placeholder="ระบุรหัสสาขา (เช่น 00001)"
-                    value={formData.branch_no}
+                    value={formValues.branch_no}
                     onChange={(value) =>
-                      setFormData({ ...formData, branch_no: String(value) })
+                      patchForm({ ...formValues, branch_no: String(value) })
                     }
                     allowDigitsOnly
                     maxLength={5}
@@ -539,10 +503,10 @@ const VendorPage = () => {
                         type="radio"
                         name="default_payment_method"
                         value={opt.code}
-                        checked={formData.default_payment_method === opt.code}
+                        checked={formValues.default_payment_method === opt.code}
                         onChange={() =>
-                          setFormData({
-                            ...formData,
+                          patchForm({
+                            ...formValues,
                             default_payment_method: opt.code,
                           })
                         }
@@ -568,18 +532,18 @@ const VendorPage = () => {
                   label="ชื่อธนาคาร"
                   placeholder="ค้นหาชื่อธนาคาร"
                   value={
-                    formData.bank_id
+                    formValues.bank_id
                       ? String(
-                          banks?.find((b) => b.bk_bank_company_id === formData.bank_id)
-                            ?.bank_company_name || formData.bank_id
+                          banks?.find((b) => b.bk_bank_company_id === formValues.bank_id)
+                            ?.bank_company_name || formValues.bank_id
                         )
                       : ""
                   }
                   displayValue={
-                    formData.bank_id
+                    formValues.bank_id
                       ? String(
-                          banks?.find((b) => b.bk_bank_company_id === formData.bank_id)
-                            ?.bank_company_name || formData.bank_id
+                          banks?.find((b) => b.bk_bank_company_id === formValues.bank_id)
+                            ?.bank_company_name || formValues.bank_id
                         )
                       : ""
                   }
@@ -596,9 +560,9 @@ const VendorPage = () => {
                 <FormInput
                   label="ชื่อบัญชี"
                   placeholder="ระบุชื่อบัญชี"
-                  value={formData.bank_account_name || ""}
+                  value={formValues.bank_account_name || ""}
                   onChange={(value) =>
-                    setFormData({ ...formData, bank_account_name: String(value) })
+                    patchForm({ ...formValues, bank_account_name: String(value) })
                   }
                 />
               </div>
@@ -607,9 +571,9 @@ const VendorPage = () => {
                 <FormInput
                   label="เลขที่บัญชี"
                   placeholder="ระบุเลขที่บัญชี"
-                  value={formData.bank_account_no || ""}
+                  value={formValues.bank_account_no || ""}
                   onChange={(value) =>
-                    setFormData({ ...formData, bank_account_no: String(value) })
+                    patchForm({ ...formValues, bank_account_no: String(value) })
                   }
                   allowDigitsOnly
                 />
@@ -619,9 +583,9 @@ const VendorPage = () => {
                 <FormInput
                   label="สาขาธนาคาร"
                   placeholder="ระบุสาขาธนาคาร"
-                  value={formData.bank_branch || ""}
+                  value={formValues.bank_branch || ""}
                   onChange={(value) =>
-                    setFormData({ ...formData, bank_branch: String(value) })
+                    patchForm({ ...formValues, bank_branch: String(value) })
                   }
                 />
               </div>
@@ -634,8 +598,8 @@ const VendorPage = () => {
                 <FormInput
                   label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                   placeholder="ระบุหมายเหตุ..."
-                  value={formData.remark}
-                  onChange={(value) => setFormData({ ...formData, remark: String(value) })}
+                  value={formValues.remark}
+                  onChange={(value) => patchForm({ ...formValues, remark: String(value) })}
                 />
               </div>
             </div>
@@ -643,15 +607,15 @@ const VendorPage = () => {
 
           <div className="mt-6">
             <IsActive
-              value={formData.is_active}
-              onChange={(v) => setFormData({ ...formData, is_active: v })}
+              value={formValues.is_active}
+              onChange={(v) => patchForm({ ...formValues, is_active: v })}
             />
           </div>
 
           <NotifySave
             editingId={editingId}
             onCancel={resetForm}
-            formData={formData}
+            formData={formValues}
             onBeforeSubmit={async () => {
               const isValid = await methods.trigger();
               if (!isValid) {

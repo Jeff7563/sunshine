@@ -6,8 +6,8 @@ import { API_URL, getHeaders, parseError, requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CreateDocImageUpsertPayload, DocImageListQuery, DocImageRecord } from './types';
 
-interface BackendDocImage {
-  id: number;
+interface DocImageResponse {
+  doc_img_id: number;
   file_name: string;
   mime_type: string;
   file_size: number;
@@ -17,8 +17,8 @@ interface BackendDocImage {
   content_url: string;
 }
 
-const toDocImageRecord = (item: BackendDocImage): DocImageRecord => ({
-  doc_img_id: item.id,
+const toDocImageRecord = (item: DocImageResponse): DocImageRecord => ({
+  doc_img_id: item.doc_img_id,
   file_name: item.file_name,
   mime_type: item.mime_type,
   file_size: item.file_size,
@@ -38,7 +38,7 @@ const buildQuery = (query?: DocImageListQuery): string => {
 
 export const docImageAPI = {
   listImages: async (query?: DocImageListQuery): Promise<DocImageRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendDocImage[]> | BackendDocImage[]>(
+    const res = await requestJson<ApiResponse<DocImageResponse[]> | DocImageResponse[]>(
       `/api/doc/images${buildQuery(query)}`,
       { method: 'GET' },
       'Failed to fetch doc images'
@@ -47,7 +47,7 @@ export const docImageAPI = {
   },
 
   getImage: async (id: number): Promise<DocImageRecord | undefined> => {
-    const res = await requestJson<ApiResponse<BackendDocImage> | BackendDocImage>(
+    const res = await requestJson<ApiResponse<DocImageResponse> | DocImageResponse>(
       `/api/doc/images/${id}`,
       { method: 'GET' },
       'Failed to fetch doc image'
@@ -57,7 +57,7 @@ export const docImageAPI = {
   },
 
   createImage: async (payload: CreateDocImageUpsertPayload): Promise<DocImageRecord> => {
-    const res = await requestJson<ApiResponse<BackendDocImage> | BackendDocImage>(
+    const res = await requestJson<ApiResponse<DocImageResponse> | DocImageResponse>(
       '/api/doc/images',
       {
         method: 'POST',

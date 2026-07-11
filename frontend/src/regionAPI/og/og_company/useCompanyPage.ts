@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { companyProfileSchema, getFirstValidationError } from '@/utils/schemas';
 import { useOgCompany } from './hook';
-import type { OgCompanyRecord, OgCompanyUpsertUpsertPayload } from './types';
+import type { OgCompanyRecord, OgCompanyUpsertPayload } from './types';
 
-const INITIAL_FORM: OgCompanyUpsertUpsertPayload = {
+const INITIAL_FORM: OgCompanyUpsertPayload = {
   company_os_name: '',
   prefix_id: undefined,
   company_name: '',
@@ -25,7 +25,7 @@ export function useCompanyPage() {
     deleteOgCompany,
   } = useOgCompany();
 
-  const crud = useSetupCrud<OgCompanyRecord, OgCompanyUpsertUpsertPayload>({
+  const crud = useSetupCrud<OgCompanyRecord, OgCompanyUpsertPayload>({
     initialData: data,
     initialForm: INITIAL_FORM,
     idField: 'id',

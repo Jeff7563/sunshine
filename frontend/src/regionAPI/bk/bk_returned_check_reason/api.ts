@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { BkReturnedCheckReason, BkReturnedCheckReasonFormData } from './types';
 
-interface BackendReturnedCheckReason {
+interface ReturnedCheckReasonResponse {
   ReturnedCheckReasonId?: number;
   Id?: number;
   ReturnedCheckCode?: string;
@@ -21,7 +21,7 @@ const noRedirect = { redirectOnError: false as const };
 
 const ENDPOINT = '/api/bk-returned-check-reason';
 
-const mapToReturnedCheckReason = (item: BackendReturnedCheckReason): BkReturnedCheckReason => ({
+const mapToReturnedCheckReason = (item: ReturnedCheckReasonResponse): BkReturnedCheckReason => ({
   returned_check_reason_id: item.returned_check_reason_id ?? item.ReturnedCheckReasonId ?? item.id ?? item.Id ?? 0,
   id: item.id ?? item.Id ?? item.returned_check_reason_id ?? item.ReturnedCheckReasonId ?? 0,
   returned_check_code: item.returned_check_code ?? item.ReturnedCheckCode ?? '',
@@ -30,7 +30,7 @@ const mapToReturnedCheckReason = (item: BackendReturnedCheckReason): BkReturnedC
   is_active: item.is_active ?? item.IsActive ?? false,
 });
 
-const mapToBackendPayload = (data: BkReturnedCheckReasonFormData) => ({
+const mapToRequest = (data: BkReturnedCheckReasonFormData) => ({
   returned_check_code: data.returned_check_code,
   description: data.description,
   remarks: data.remarks || null,
@@ -39,7 +39,7 @@ const mapToBackendPayload = (data: BkReturnedCheckReasonFormData) => ({
 
 export const bkReturnedCheckReasonAPI = {
   getAll: async (): Promise<BkReturnedCheckReason[]> => {
-    const res = await requestJson<ApiResponse<BackendReturnedCheckReason[]> | BackendReturnedCheckReason[]>(
+    const res = await requestJson<ApiResponse<ReturnedCheckReasonResponse[]> | ReturnedCheckReasonResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch returned check reasons',
@@ -49,9 +49,9 @@ export const bkReturnedCheckReasonAPI = {
   },
 
   create: async (data: BkReturnedCheckReasonFormData): Promise<BkReturnedCheckReason> => {
-    const res = await requestJson<ApiResponse<BackendReturnedCheckReason> | BackendReturnedCheckReason>(
+    const res = await requestJson<ApiResponse<ReturnedCheckReasonResponse> | ReturnedCheckReasonResponse>(
       ENDPOINT,
-      { method: 'POST', body: JSON.stringify(mapToBackendPayload(data)) },
+      { method: 'POST', body: JSON.stringify(mapToRequest(data)) },
       'Failed to create returned check reason',
       noRedirect,
     );
@@ -61,9 +61,9 @@ export const bkReturnedCheckReasonAPI = {
   },
 
   update: async (id: number, data: BkReturnedCheckReasonFormData): Promise<BkReturnedCheckReason> => {
-    const res = await requestJson<ApiResponse<BackendReturnedCheckReason> | BackendReturnedCheckReason>(
+    const res = await requestJson<ApiResponse<ReturnedCheckReasonResponse> | ReturnedCheckReasonResponse>(
       `${ENDPOINT}/${id}`,
-      { method: 'PUT', body: JSON.stringify(mapToBackendPayload(data)) },
+      { method: 'PUT', body: JSON.stringify(mapToRequest(data)) },
       'Failed to update returned check reason',
       noRedirect,
     );

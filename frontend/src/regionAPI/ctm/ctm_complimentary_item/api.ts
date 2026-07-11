@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmComplimentaryItemRecord, CtmComplimentaryItemUpsertPayload } from './types';
 
-interface BackendCtmComplimentaryItem {
+interface CtmComplimentaryItemResponse {
   id: number;
   code: string;
   name: string;
@@ -15,7 +15,7 @@ interface BackendCtmComplimentaryItem {
   max_income?: number;
 }
 
-const toCtmComplimentaryItemRecord = (item: BackendCtmComplimentaryItem): CtmComplimentaryItemRecord => ({
+const toCtmComplimentaryItemRecord = (item: CtmComplimentaryItemResponse): CtmComplimentaryItemRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -32,7 +32,7 @@ const ENDPOINT = '/api/ctm/customer-complimentary-items';
 
 export const ctmComplimentaryItemAPI = {
   listComplimentaryItems: async (): Promise<CtmComplimentaryItemRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmComplimentaryItem[]> | BackendCtmComplimentaryItem[]>(
+    const res = await requestJson<ApiResponse<CtmComplimentaryItemResponse[]> | CtmComplimentaryItemResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer complimentary items',
@@ -41,7 +41,7 @@ export const ctmComplimentaryItemAPI = {
   },
 
   createComplimentaryItem: async (payload: CtmComplimentaryItemUpsertPayload): Promise<CtmComplimentaryItemRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmComplimentaryItem> | BackendCtmComplimentaryItem>(
+    const res = await requestJson<ApiResponse<CtmComplimentaryItemResponse> | CtmComplimentaryItemResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer complimentary items',
@@ -52,7 +52,7 @@ export const ctmComplimentaryItemAPI = {
   },
 
   updateComplimentaryItem: async (id: number, payload: CtmComplimentaryItemUpsertPayload): Promise<CtmComplimentaryItemRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmComplimentaryItem> | BackendCtmComplimentaryItem>(
+    const res = await requestJson<ApiResponse<CtmComplimentaryItemResponse> | CtmComplimentaryItemResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer complimentary items',

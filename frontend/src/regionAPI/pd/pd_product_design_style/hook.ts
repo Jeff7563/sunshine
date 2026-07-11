@@ -1,5 +1,8 @@
 import { pdProductDesignStyleAPI } from './api';
-import type { PdProductDesignStyleUpsertPayload } from './types';
+import type {
+  PdProductDesignStyleRecord,
+  PdProductDesignStyleUpsertPayload,
+} from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductDesignStyle = () => {
@@ -27,8 +30,10 @@ export const usePdProductDesignStyle = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductDesignStyle'] }),
       });
 
+  const data: PdProductDesignStyleRecord[] = query.data ?? [];
+
   return {
-    data: query.data || [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

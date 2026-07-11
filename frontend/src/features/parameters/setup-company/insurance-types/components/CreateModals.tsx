@@ -2,7 +2,7 @@ import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { SelectOption } from "@/components/forms/InlineCreateSelect";
-import type { InsInsuranceTypeUpsertUpsertPayload } from "@/regionAPI/ins/ins_insurance_types/types";
+import type { InsInsuranceTypeUpsertPayload } from "@/regionAPI/ins/ins_insurance_types/types";
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import type { PdProductSubmodelUpsertPayload } from "@/regionAPI/pd/pd_product_submodel/types";
 import ModalFormActions from "./ModalFormActions";
@@ -14,8 +14,8 @@ interface CreateModalProps {
 }
 
 interface InsuranceTypeCreateModalProps extends CreateModalProps {
-  form: InsInsuranceTypeUpsertUpsertPayload;
-  onChange: (form: InsInsuranceTypeUpsertUpsertPayload) => void;
+  form: InsInsuranceTypeUpsertPayload;
+  onChange: (form: InsInsuranceTypeUpsertPayload) => void;
 }
 
 export const InsuranceTypeCreateModal = ({

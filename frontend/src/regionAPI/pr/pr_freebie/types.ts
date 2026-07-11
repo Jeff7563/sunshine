@@ -9,7 +9,7 @@ export interface PrFreebieRecord {
 
 export type PrFreebie = PrFreebieRecord;
 
-export interface PrFreebieUpsertUpsertPayload {
+export interface PrFreebieUpsertPayload {
   freebie_code: string;
   freebie_name: string;
   description?: string;
@@ -17,7 +17,7 @@ export interface PrFreebieUpsertUpsertPayload {
   is_active?: boolean;
 }
 
-export type PrFreebieUpsertRequest = PrFreebieUpsertUpsertPayload;
+export type PrFreebieUpsertRequest = PrFreebieUpsertPayload;
 
 export interface PrFreebieListQuery {
   include_inactive?: boolean;

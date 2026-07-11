@@ -4,7 +4,10 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { pdProductSubmodelAPI } from './api';
-import type { PdProductSubmodelUpsertPayload } from './types';
+import type {
+  PdProductSubmodelRecord,
+  PdProductSubmodelUpsertPayload,
+} from './types';
 
 export const usePdProductSubmodel = (modelId?: number) => {
   const queryClient = useQueryClient();
@@ -32,8 +35,10 @@ export const usePdProductSubmodel = (modelId?: number) => {
     await invalidate();
   };
 
+  const data: PdProductSubmodelRecord[] = query.data ?? [];
+
   return {
-    data: query.data ?? [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'ไม่สามารถดึงข้อมูลรุ่นย่อยสินค้าได้' : null,
     refetch: query.refetch,

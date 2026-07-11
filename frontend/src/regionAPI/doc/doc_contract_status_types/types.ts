@@ -8,14 +8,14 @@ export interface DocContractStatusTypeRecord {
 
 export type DocContractStatusType = DocContractStatusTypeRecord;
 
-export interface DocContractStatusTypeUpsertUpsertPayload {
+export interface DocContractStatusTypeUpsertPayload {
   code: string;
   name: string;
   remark?: string;
   is_active?: boolean;
 }
 
-export type DocContractStatusTypeUpsertRequest = DocContractStatusTypeUpsertUpsertPayload;
+export type DocContractStatusTypeUpsertRequest = DocContractStatusTypeUpsertPayload;
 
 export interface DocContractStatusTypeResponse {
   id: number;

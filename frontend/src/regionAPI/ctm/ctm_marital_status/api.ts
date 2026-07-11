@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from './types';
 
-interface BackendCtmMaritalStatus {
+interface CtmMaritalStatusResponse {
   id: number;
   code: string;
   name: string;
@@ -20,7 +20,7 @@ interface BackendCtmMaritalStatus {
   updated_by?: string | null;
 }
 
-const toCtmMaritalStatusRecord = (item: BackendCtmMaritalStatus): CtmMaritalStatusRecord => ({
+const toCtmMaritalStatusRecord = (item: CtmMaritalStatusResponse): CtmMaritalStatusRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -42,7 +42,7 @@ const ENDPOINT = '/api/ctm/customer-marital-statuses';
 
 export const ctmMaritalStatusAPI = {
   listMaritalStatuses: async (): Promise<CtmMaritalStatusRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmMaritalStatus[]> | BackendCtmMaritalStatus[]>(
+    const res = await requestJson<ApiResponse<CtmMaritalStatusResponse[]> | CtmMaritalStatusResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer marital statuses',
@@ -51,7 +51,7 @@ export const ctmMaritalStatusAPI = {
   },
 
   createMaritalStatus: async (payload: CtmMaritalStatusUpsertPayload): Promise<CtmMaritalStatusRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmMaritalStatus> | BackendCtmMaritalStatus>(
+    const res = await requestJson<ApiResponse<CtmMaritalStatusResponse> | CtmMaritalStatusResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer marital statuses',
@@ -62,7 +62,7 @@ export const ctmMaritalStatusAPI = {
   },
 
   updateMaritalStatus: async (id: number, payload: CtmMaritalStatusUpsertPayload): Promise<CtmMaritalStatusRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmMaritalStatus> | BackendCtmMaritalStatus>(
+    const res = await requestJson<ApiResponse<CtmMaritalStatusResponse> | CtmMaritalStatusResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer marital statuses',

@@ -86,7 +86,7 @@ export const vendorCompanySchema = z.object({
   credit_term_days: z.number().optional(),
   vendor_type: z.enum(['company', 'individual']),
   account_code: z.string().optional(),
-  customer_ref_id: z.string().optional(),
+  customer_ref_id: z.number().optional().nullable(),
   tax_id: optionalTaxId,
   org_type: z.enum(['head-office', 'branch']),
   branch_no: z.string().optional(),
