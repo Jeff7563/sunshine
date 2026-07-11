@@ -3,7 +3,15 @@
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
-import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import { type PdApiResponse, unwrapPdRow, unwrapPdRows, mapPdDbRow } from '../pd_shared';
+
+// backend ส่งชื่อ column จริงของ DB → map เป็น record ที่หน้าใช้
+const toSubmodelRecord = (r: any): PdProductSubmodelRecord => ({
+  ...mapPdDbRow(r, 'pd_product_submodel'),
+  model_id: r.pd_product_model_id ?? r.model_id,
+  model_name: r.model_name,
+  is_active: r.is_active,
+});
 import type { PdProductSubmodelRecord, PdProductSubmodelUpsertPayload } from './types';
 
 export const pdProductSubmodelAPI = {
@@ -14,7 +22,7 @@ export const pdProductSubmodelAPI = {
       { method: 'GET' },
       'Failed to fetch product submodels'
     );
-    return unwrapPdRows(res) as PdProductSubmodelRecord[];
+    return unwrapPdRows(res).map(toSubmodelRecord);
   },
 
   createSubmodel: async (payload: PdProductSubmodelUpsertPayload): Promise<PdProductSubmodelRecord> => {
@@ -28,7 +36,7 @@ export const pdProductSubmodelAPI = {
     );
     const row = unwrapPdRow(res) as PdProductSubmodelRecord | undefined;
     if (!row) throw new Error('Failed to create product submodel');
-    return row;
+    return toSubmodelRecord(row);
   },
 
   updateSubmodel: async (id: number, payload: PdProductSubmodelUpsertPayload): Promise<PdProductSubmodelRecord> => {
@@ -42,7 +50,7 @@ export const pdProductSubmodelAPI = {
     );
     const row = unwrapPdRow(res) as PdProductSubmodelRecord | undefined;
     if (!row) throw new Error('Failed to update product submodel');
-    return row;
+    return toSubmodelRecord(row);
   },
 
   deleteSubmodel: async (id: number): Promise<void> => {

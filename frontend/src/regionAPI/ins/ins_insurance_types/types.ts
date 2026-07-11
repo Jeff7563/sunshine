@@ -10,14 +10,14 @@ export interface InsInsuranceTypeRecord {
 
 export type InsInsuranceType = InsInsuranceTypeRecord;
 
-export interface InsInsuranceTypeUpsertUpsertPayload {
+export interface InsInsuranceTypeUpsertPayload {
   insurance_type_code: string;
   insurance_type_name: string;
   insurance_remark?: string;
   insurance_is_active?: boolean;
 }
 
-export type InsInsuranceTypeUpsertRequest = InsInsuranceTypeUpsertUpsertPayload;
+export type InsInsuranceTypeUpsertRequest = InsInsuranceTypeUpsertPayload;
 
 export interface InsInsuranceTypeResponse {
   ins_insurance_types_id: number;

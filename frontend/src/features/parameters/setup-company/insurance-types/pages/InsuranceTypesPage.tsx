@@ -20,8 +20,7 @@ import {
   usePdProductSubmodel,
   useInsInsuranceTypes,
   type OgSetInsurverseCompanyRecord,
-  type OgPrefixesCompanyRecord,
-  type InsInsuranceTypeUpsertUpsertPayload,
+  type InsInsuranceTypeUpsertPayload,
   type PdProductBrandUpsertPayload,
   type PdProductModelRecord,
   type PdProductSubmodelUpsertPayload,
@@ -77,7 +76,7 @@ const InsuranceTypesPage = () => {
   const [isInsuranceTypeModalOpen, setIsInsuranceTypeModalOpen] =
     useState(false);
   const [insuranceTypeForm, setInsuranceTypeForm] =
-    useState<InsInsuranceTypeUpsertUpsertPayload>(DEFAULT_INSURANCE_TYPE_FORM);
+    useState<InsInsuranceTypeUpsertPayload>(DEFAULT_INSURANCE_TYPE_FORM);
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [isSubmodelModalOpen, setIsSubmodelModalOpen] = useState(false);
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);

@@ -11,7 +11,7 @@ export interface SparePartRecord {
 
 export type SparePart = SparePartRecord;
 
-export interface SparePartUpsertUpsertPayload {
+export interface SparePartUpsertPayload {
   product_code: string;
   brand_id: number;
   model_id?: number;
@@ -19,7 +19,7 @@ export interface SparePartUpsertUpsertPayload {
   unit_item_id: number;
 }
 
-export type SparePartUpsertRequest = SparePartUpsertUpsertPayload;
+export type SparePartUpsertRequest = SparePartUpsertPayload;
 
 export interface SparePartResponse {
   spare_part_id: number;
@@ -34,4 +34,4 @@ export interface SparePartResponse {
 
 
 export type PdMasterSparePart = SparePartRecord;
-export type CreateSparePartRequest = SparePartUpsertUpsertPayload;
+export type CreateSparePartRequest = SparePartUpsertPayload;

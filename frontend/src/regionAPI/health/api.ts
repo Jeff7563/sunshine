@@ -11,14 +11,14 @@ import type {
   ThaiIdScannerWebhookPayload,
 } from './types';
 
-interface BackendReaderServiceStatus {
+interface ReaderServiceStatusResponse {
   url: string;
   reachable: boolean;
   http_status?: number | null;
   message: string;
 }
 
-interface BackendThaiIdCardInfo {
+interface ThaiIdCardInfoResponse {
   idCard?: string;
   id_card?: string;
   prefix?: string;
@@ -38,7 +38,7 @@ interface BackendThaiIdCardInfo {
   expiry_date?: string;
 }
 
-const toThaiIdCardInfo = (item: BackendThaiIdCardInfo): ThaiIdCardInfo => ({
+const toThaiIdCardInfo = (item: ThaiIdCardInfoResponse): ThaiIdCardInfo => ({
   idCard: item.idCard ?? item.id_card ?? '',
   prefix: item.prefix ?? '',
   firstName: item.firstName ?? item.first_name ?? '',
@@ -51,7 +51,7 @@ const toThaiIdCardInfo = (item: BackendThaiIdCardInfo): ThaiIdCardInfo => ({
   expiryDate: item.expiryDate ?? item.expiry_date ?? '',
 });
 
-const toReaderServiceStatus = (item: BackendReaderServiceStatus): ReaderServiceStatus => ({
+const toReaderServiceStatus = (item: ReaderServiceStatusResponse): ReaderServiceStatus => ({
   url: item.url,
   reachable: item.reachable,
   httpStatus: item.http_status ?? null,
@@ -75,7 +75,7 @@ export const healthAPI = {
   },
 
   getThaiReaderHealth: async (): Promise<ReaderServiceStatus | undefined> => {
-    const res = await requestJson<ApiResponse<BackendReaderServiceStatus> | BackendReaderServiceStatus>(
+    const res = await requestJson<ApiResponse<ReaderServiceStatusResponse> | ReaderServiceStatusResponse>(
       '/api/thai-id/health',
       { method: 'GET' },
       'Failed to fetch Thai reader health'
@@ -85,7 +85,7 @@ export const healthAPI = {
   },
 
   readThaiIdCard: async (): Promise<ThaiIdCardInfo | undefined> => {
-    const res = await requestJson<ApiResponse<BackendThaiIdCardInfo> | BackendThaiIdCardInfo>(
+    const res = await requestJson<ApiResponse<ThaiIdCardInfoResponse> | ThaiIdCardInfoResponse>(
       '/api/thai-id/read-card',
       { method: 'GET' },
       'Failed to read Thai ID card'
@@ -95,7 +95,7 @@ export const healthAPI = {
   },
 
   postThaiIdWebhook: async (payload: ThaiIdScannerWebhookPayload): Promise<ThaiIdCardInfo | undefined> => {
-    const res = await requestJson<ApiResponse<BackendThaiIdCardInfo> | BackendThaiIdCardInfo>(
+    const res = await requestJson<ApiResponse<ThaiIdCardInfoResponse> | ThaiIdCardInfoResponse>(
       '/api/id-card',
       {
         method: 'POST',

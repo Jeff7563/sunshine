@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { BkCashierRegisterFormData, BkCashierRegisterItem } from './types';
 
-interface BackendCashierRegister {
+interface CashierRegisterResponse {
   cashier_register_id?: number;
   id?: number;
   branch_id?: string;
@@ -13,7 +13,7 @@ interface BackendCashierRegister {
   is_active?: boolean;
 }
 
-const mapRecord = (item: BackendCashierRegister): BkCashierRegisterItem => ({
+const mapRecord = (item: CashierRegisterResponse): BkCashierRegisterItem => ({
   id: item.cashier_register_id ?? item.id ?? 0,
   cashier_register_id: item.cashier_register_id ?? item.id ?? 0,
   branch_id: item.branch_id ?? '',
@@ -37,7 +37,7 @@ const ENDPOINT = '/parameters/cashier-registers';
 
 export const bkCashierRegisterAPI = {
   getCashierRegisters: async (): Promise<BkCashierRegisterItem[]> => {
-    const res = await requestJson<ApiResponse<BackendCashierRegister[]> | BackendCashierRegister[]>(
+    const res = await requestJson<ApiResponse<CashierRegisterResponse[]> | CashierRegisterResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch cashier registers',
@@ -46,7 +46,7 @@ export const bkCashierRegisterAPI = {
   },
 
   createCashierRegister: async (data: BkCashierRegisterFormData): Promise<BkCashierRegisterItem> => {
-    const res = await requestJson<ApiResponse<BackendCashierRegister> | BackendCashierRegister>(
+    const res = await requestJson<ApiResponse<CashierRegisterResponse> | CashierRegisterResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(mapPayload(data)) },
       'Failed to create cashier register',
@@ -60,7 +60,7 @@ export const bkCashierRegisterAPI = {
     id: number,
     data: BkCashierRegisterFormData,
   ): Promise<BkCashierRegisterItem> => {
-    const res = await requestJson<ApiResponse<BackendCashierRegister> | BackendCashierRegister>(
+    const res = await requestJson<ApiResponse<CashierRegisterResponse> | CashierRegisterResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(mapPayload(data)) },
       'Failed to update cashier register',

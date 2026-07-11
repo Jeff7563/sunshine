@@ -13,7 +13,7 @@ export interface VehicleRecord {
 
 export type Vehicle = VehicleRecord;
 
-export interface VehicleUpsertUpsertPayload {
+export interface VehicleUpsertPayload {
   product_code: string;
   pd_product_brand_id: number;
   pd_product_model_id: number;
@@ -23,7 +23,7 @@ export interface VehicleUpsertUpsertPayload {
   price_id?: number;
 }
 
-export type VehicleUpsertRequest = VehicleUpsertUpsertPayload;
+export type VehicleUpsertRequest = VehicleUpsertPayload;
 
 export interface VehicleResponse {
   vehicle_id: number;
@@ -40,4 +40,4 @@ export interface VehicleResponse {
 
 
 export type PdMasterVehicle = VehicleRecord;
-export type CreateVehicleRequest = VehicleUpsertUpsertPayload;
+export type CreateVehicleRequest = VehicleUpsertPayload;

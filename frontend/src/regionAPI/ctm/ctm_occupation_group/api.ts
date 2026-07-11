@@ -9,7 +9,7 @@ import type {
   CtmOccupationGroupUpsertPayload,
 } from './types';
 
-interface BackendCtmOccupationGroup {
+interface CtmOccupationGroupResponse {
   id: number;
   code: string;
   name: string;
@@ -18,7 +18,7 @@ interface BackendCtmOccupationGroup {
 }
 
 const toCtmOccupationGroupRecord = (
-  item: BackendCtmOccupationGroup,
+  item: CtmOccupationGroupResponse,
 ): CtmOccupationGroupRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
@@ -30,7 +30,7 @@ const toCtmOccupationGroupRecord = (
 export const ctmOccupationGroupAPI = {
   listOccupationGroups: async (): Promise<CtmOccupationGroupRecord[]> => {
     const res = await requestJson<
-      ApiResponse<BackendCtmOccupationGroup[]> | BackendCtmOccupationGroup[]
+      ApiResponse<CtmOccupationGroupResponse[]> | CtmOccupationGroupResponse[]
     >(
       '/api/ctm/customer-occupation-groups',
       { method: 'GET' },
@@ -43,7 +43,7 @@ export const ctmOccupationGroupAPI = {
     payload: CtmOccupationGroupUpsertPayload,
   ): Promise<CtmOccupationGroupRecord> => {
     const res = await requestJson<
-      ApiResponse<BackendCtmOccupationGroup> | BackendCtmOccupationGroup
+      ApiResponse<CtmOccupationGroupResponse> | CtmOccupationGroupResponse
     >(
       '/api/ctm/customer-occupation-groups',
       {
@@ -62,7 +62,7 @@ export const ctmOccupationGroupAPI = {
     payload: CtmOccupationGroupUpsertPayload,
   ): Promise<CtmOccupationGroupRecord> => {
     const res = await requestJson<
-      ApiResponse<BackendCtmOccupationGroup> | BackendCtmOccupationGroup
+      ApiResponse<CtmOccupationGroupResponse> | CtmOccupationGroupResponse
     >(
       `/api/ctm/customer-occupation-groups/${id}`,
       {

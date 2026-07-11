@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmNationalityRecord, CtmNationalityUpsertPayload } from './types';
 
-interface BackendCtmNationality {
+interface CtmNationalityResponse {
   id: number;
   code: string;
   name: string;
@@ -15,7 +15,7 @@ interface BackendCtmNationality {
   max_income?: number;
 }
 
-const toCtmNationalityRecord = (item: BackendCtmNationality): CtmNationalityRecord => ({
+const toCtmNationalityRecord = (item: CtmNationalityResponse): CtmNationalityRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -32,7 +32,7 @@ const ENDPOINT = '/api/ctm/customer-nationalities';
 
 export const ctmNationalityAPI = {
   listNationalities: async (): Promise<CtmNationalityRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmNationality[]> | BackendCtmNationality[]>(
+    const res = await requestJson<ApiResponse<CtmNationalityResponse[]> | CtmNationalityResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer nationalities',
@@ -41,7 +41,7 @@ export const ctmNationalityAPI = {
   },
 
   createNationality: async (payload: CtmNationalityUpsertPayload): Promise<CtmNationalityRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmNationality> | BackendCtmNationality>(
+    const res = await requestJson<ApiResponse<CtmNationalityResponse> | CtmNationalityResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer nationalities',
@@ -52,7 +52,7 @@ export const ctmNationalityAPI = {
   },
 
   updateNationality: async (id: number, payload: CtmNationalityUpsertPayload): Promise<CtmNationalityRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmNationality> | BackendCtmNationality>(
+    const res = await requestJson<ApiResponse<CtmNationalityResponse> | CtmNationalityResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer nationalities',

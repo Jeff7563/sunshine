@@ -13,7 +13,7 @@ export interface BkPassbookRecord {
 
 export type BkPassbook = BkPassbookRecord;
 
-export interface BkPassbookUpsertUpsertPayload {
+export interface BkPassbookUpsertPayload {
   account_number: string;
   bank_code: string;
   bank_name: string;
@@ -24,7 +24,7 @@ export interface BkPassbookUpsertUpsertPayload {
   is_active?: boolean;
 }
 
-export type BkPassbookUpsertRequest = BkPassbookUpsertUpsertPayload;
+export type BkPassbookUpsertRequest = BkPassbookUpsertPayload;
 
 export interface BkPassbookListQuery {
   include_inactive?: boolean;

@@ -2,7 +2,7 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmIdentificationCardTypeRecord, CtmIdentificationCardTypeUpsertPayload } from './types';
 
-interface BackendCtmIdentificationCardType {
+interface CtmIdentificationCardTypeResponse {
   id: number;
   code: string;
   name: string;
@@ -15,7 +15,7 @@ interface BackendCtmIdentificationCardType {
   max_income?: number;
 }
 
-const toCtmIdentificationCardTypeRecord = (item: BackendCtmIdentificationCardType): CtmIdentificationCardTypeRecord => ({
+const toCtmIdentificationCardTypeRecord = (item: CtmIdentificationCardTypeResponse): CtmIdentificationCardTypeRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -32,7 +32,7 @@ const ENDPOINT = '/api/ctm/customer-identification-card-types';
 
 export const ctmIdentificationCardTypeAPI = {
   listIdentificationCardTypes: async (): Promise<CtmIdentificationCardTypeRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmIdentificationCardType[]> | BackendCtmIdentificationCardType[]>(
+    const res = await requestJson<ApiResponse<CtmIdentificationCardTypeResponse[]> | CtmIdentificationCardTypeResponse[]>(
       ENDPOINT,
       { method: 'GET' },
       'Failed to fetch customer identification card types',
@@ -41,7 +41,7 @@ export const ctmIdentificationCardTypeAPI = {
   },
 
   createIdentificationCardType: async (payload: CtmIdentificationCardTypeUpsertPayload): Promise<CtmIdentificationCardTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmIdentificationCardType> | BackendCtmIdentificationCardType>(
+    const res = await requestJson<ApiResponse<CtmIdentificationCardTypeResponse> | CtmIdentificationCardTypeResponse>(
       ENDPOINT,
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create customer identification card types',
@@ -52,7 +52,7 @@ export const ctmIdentificationCardTypeAPI = {
   },
 
   updateIdentificationCardType: async (id: number, payload: CtmIdentificationCardTypeUpsertPayload): Promise<CtmIdentificationCardTypeRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmIdentificationCardType> | BackendCtmIdentificationCardType>(
+    const res = await requestJson<ApiResponse<CtmIdentificationCardTypeResponse> | CtmIdentificationCardTypeResponse>(
       `${ENDPOINT}/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update customer identification card types',

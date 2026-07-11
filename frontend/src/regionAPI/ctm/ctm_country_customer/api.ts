@@ -2,13 +2,13 @@ import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse, pickId } from '../../og/shared';
 import type { CtmCountryRecord, CtmCountryUpsertPayload } from './types';
 
-interface BackendCtmCountry {
+interface CtmCountryResponse {
   id: number;
   code: string;
   name: string;
 }
 
-const toRecord = (item: BackendCtmCountry): CtmCountryRecord => ({
+const toRecord = (item: CtmCountryResponse): CtmCountryRecord => ({
   id: pickId(item as unknown as Record<string, unknown>),
   code: item.code,
   name: item.name,
@@ -16,7 +16,7 @@ const toRecord = (item: BackendCtmCountry): CtmCountryRecord => ({
 
 export const ctmCountryAPI = {
   listCountries: async (): Promise<CtmCountryRecord[]> => {
-    const res = await requestJson<ApiResponse<BackendCtmCountry[]> | BackendCtmCountry[]>(
+    const res = await requestJson<ApiResponse<CtmCountryResponse[]> | CtmCountryResponse[]>(
       '/api/ctm/customer-countries',
       { method: 'GET' },
       'Failed to fetch countries'
@@ -25,7 +25,7 @@ export const ctmCountryAPI = {
   },
 
   createCountry: async (payload: CtmCountryUpsertPayload): Promise<CtmCountryRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCountry> | BackendCtmCountry>(
+    const res = await requestJson<ApiResponse<CtmCountryResponse> | CtmCountryResponse>(
       '/api/ctm/customer-countries',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create country'
@@ -36,7 +36,7 @@ export const ctmCountryAPI = {
   },
 
   updateCountry: async (id: number, payload: CtmCountryUpsertPayload): Promise<CtmCountryRecord> => {
-    const res = await requestJson<ApiResponse<BackendCtmCountry> | BackendCtmCountry>(
+    const res = await requestJson<ApiResponse<CtmCountryResponse> | CtmCountryResponse>(
       `/api/ctm/customer-countries/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update country'

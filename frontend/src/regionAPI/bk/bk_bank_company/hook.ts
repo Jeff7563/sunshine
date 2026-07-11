@@ -2,7 +2,7 @@
 // File: bk\bk_bank_company\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { BkBankCompanyAPI } from './api';
-import type { BkBankCompanyUpsertUpsertPayload } from './types';
+import type { BkBankCompanyUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useBkBankCompany = () => {
@@ -16,12 +16,12 @@ export const useBkBankCompany = () => {
       });
 
       const createBkBankCompanyMutation = useMutation({
-        mutationFn: (formData: BkBankCompanyUpsertUpsertPayload) => BkBankCompanyAPI.createBkBankCompany(formData),
+        mutationFn: (formData: BkBankCompanyUpsertPayload) => BkBankCompanyAPI.createBkBankCompany(formData),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkBankCompany'] }),
       });
 
       const updateBkBankCompanyMutation = useMutation({
-        mutationFn: ({ id, formData }: { id: number, formData: BkBankCompanyUpsertUpsertPayload }) => BkBankCompanyAPI.updateBkBankCompany(id, formData),
+        mutationFn: ({ id, formData }: { id: number, formData: BkBankCompanyUpsertPayload }) => BkBankCompanyAPI.updateBkBankCompany(id, formData),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['bkBankCompany'] }),
       });
 
@@ -40,8 +40,8 @@ export const useBkBankCompany = () => {
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,
-    createBkBankCompany: (formData: BkBankCompanyUpsertUpsertPayload) => createBkBankCompanyMutation.mutateAsync(formData),
-    updateBkBankCompany: (id: number, formData: BkBankCompanyUpsertUpsertPayload) => updateBkBankCompanyMutation.mutateAsync({ id, formData }),
+    createBkBankCompany: (formData: BkBankCompanyUpsertPayload) => createBkBankCompanyMutation.mutateAsync(formData),
+    updateBkBankCompany: (id: number, formData: BkBankCompanyUpsertPayload) => updateBkBankCompanyMutation.mutateAsync({ id, formData }),
     deleteBkBankCompany: (id: number) => deleteBkBankCompanyMutation.mutateAsync(id),
     restoreBkBankCompany: (id: number) => restoreBkBankCompanyMutation.mutateAsync(id),
   };

@@ -4,7 +4,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ogCompanyAPI } from './api';
-import type { OgCompanyUpsertUpsertPayload } from './types';
+import type { OgCompanyUpsertPayload } from './types';
 
 export const useOgCompany = () => {
   const queryClient = useQueryClient();
@@ -16,12 +16,12 @@ export const useOgCompany = () => {
   });
 
   const createMutation = useMutation({
-    mutationFn: (payload: OgCompanyUpsertUpsertPayload) => ogCompanyAPI.create(payload),
+    mutationFn: (payload: OgCompanyUpsertPayload) => ogCompanyAPI.create(payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, payload }: { id: number; payload: OgCompanyUpsertUpsertPayload }) => ogCompanyAPI.update(id, payload),
+    mutationFn: ({ id, payload }: { id: number; payload: OgCompanyUpsertPayload }) => ogCompanyAPI.update(id, payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   });
 
@@ -35,8 +35,8 @@ export const useOgCompany = () => {
     loading: query.isLoading,
     error: query.isError ? 'Failed to load data' : null,
     refetch: query.refetch,
-    createOgCompany: (payload: OgCompanyUpsertUpsertPayload) => createMutation.mutateAsync(payload),
-    updateOgCompany: (id: number, payload: OgCompanyUpsertUpsertPayload) => updateMutation.mutateAsync({ id, payload }),
+    createOgCompany: (payload: OgCompanyUpsertPayload) => createMutation.mutateAsync(payload),
+    updateOgCompany: (id: number, payload: OgCompanyUpsertPayload) => updateMutation.mutateAsync({ id, payload }),
     deleteOgCompany: (id: number) => deleteMutation.mutateAsync(id),
   };
 };

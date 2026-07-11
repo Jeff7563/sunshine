@@ -4,9 +4,9 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
-import type { OgSetupFinanceCompanyRecord, OgSetupFinanceCompanyUpsertUpsertPayload } from './types';
+import type { OgSetupFinanceCompanyRecord, OgSetupFinanceCompanyUpsertPayload } from './types';
 
-interface BackendOgSetupFinanceCompany {
+interface OgSetupFinanceCompanyResponse {
   OgSetupFinanceCompanyId?: number;
   OgCompanyCode?: string;
   OgCompanyName?: string;
@@ -24,7 +24,7 @@ interface BackendOgSetupFinanceCompany {
 }
 
 const toOgSetupFinanceCompanyRecord = (
-  item: BackendOgSetupFinanceCompany
+  item: OgSetupFinanceCompanyResponse
 ): OgSetupFinanceCompanyRecord => ({
   og_financial_company_id: item.OgSetupFinanceCompanyId,
   company_code: item.OgCompanyCode ?? '',
@@ -42,7 +42,7 @@ const toOgSetupFinanceCompanyRecord = (
   fix_term_years: item.Ogfix_term_years,
 });
 
-const toOgSetupFinanceCompanyBackendPayload = (payload: OgSetupFinanceCompanyUpsertUpsertPayload) => ({
+const toOgSetupFinanceCompanyRequest = (payload: OgSetupFinanceCompanyUpsertPayload) => ({
   OgSetupFinanceCompanyId: payload.id ?? 0,
   OgCompanyCode: payload.company_code,
   OgCompanyName: payload.company_name,
@@ -62,22 +62,22 @@ const toOgSetupFinanceCompanyBackendPayload = (payload: OgSetupFinanceCompanyUps
 export const financeCompanySetupAPI = {
   listSetupFinanceCompany: async (): Promise<OgSetupFinanceCompanyRecord[]> => {
     const res = await requestJson<
-      ApiResponse<BackendOgSetupFinanceCompany[]> | BackendOgSetupFinanceCompany[]
+      ApiResponse<OgSetupFinanceCompanyResponse[]> | OgSetupFinanceCompanyResponse[]
     >('/api/og-setup-finance-company', { method: 'GET' }, 'Failed to fetch og setup finance company list');
 
     return unwrapRows(res).map(toOgSetupFinanceCompanyRecord);
   },
 
   createSetupFinanceCompany: async (
-    payload: OgSetupFinanceCompanyUpsertUpsertPayload
+    payload: OgSetupFinanceCompanyUpsertPayload
   ): Promise<OgSetupFinanceCompanyRecord> => {
     const res = await requestJson<
-      ApiResponse<BackendOgSetupFinanceCompany> | BackendOgSetupFinanceCompany
+      ApiResponse<OgSetupFinanceCompanyResponse> | OgSetupFinanceCompanyResponse
     >(
       '/api/og-setup-finance-company',
       {
         method: 'POST',
-        body: JSON.stringify(toOgSetupFinanceCompanyBackendPayload(payload)),
+        body: JSON.stringify(toOgSetupFinanceCompanyRequest(payload)),
       },
       'Failed to create og setup finance company'
     );
@@ -89,15 +89,15 @@ export const financeCompanySetupAPI = {
 
   updateSetupFinanceCompany: async (
     id: number,
-    payload: OgSetupFinanceCompanyUpsertUpsertPayload
+    payload: OgSetupFinanceCompanyUpsertPayload
   ): Promise<OgSetupFinanceCompanyRecord> => {
     const res = await requestJson<
-      ApiResponse<BackendOgSetupFinanceCompany> | BackendOgSetupFinanceCompany
+      ApiResponse<OgSetupFinanceCompanyResponse> | OgSetupFinanceCompanyResponse
     >(
       `/api/og-setup-finance-company/${id}`,
       {
         method: 'PUT',
-        body: JSON.stringify(toOgSetupFinanceCompanyBackendPayload(payload)),
+        body: JSON.stringify(toOgSetupFinanceCompanyRequest(payload)),
       },
       'Failed to update og setup finance company'
     );
