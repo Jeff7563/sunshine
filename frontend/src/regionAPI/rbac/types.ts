@@ -8,6 +8,8 @@ export interface RbacRole {
   role_name: string;
   description?: string | null;
   is_active: boolean;
+  /** ใช้ได้ทุกบริษัทโดยไม่ต้องผูก role ซ้ำทีละบริษัท (เช่น ทีมดูแลระบบ) */
+  is_global?: boolean;
 }
 
 export interface RbacModule {
