@@ -10,7 +10,7 @@ export {
 
 // โครงสร้าง lookup มาตรฐานของ backend pd_product
 export interface PdLookupItem {
-  st_warehouses_id?: any; // auto-injected
+  st_warehouses_id?: number | null;
   id: number;
   name: string;
   // รหัสอ้างอิงจาก backend (เช่น รหัสรุ่น/รหัสสี) ใช้ตอนนำเข้า Excel ที่ส่งรหัสมาแทนชื่อ

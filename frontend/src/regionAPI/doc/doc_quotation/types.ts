@@ -1,40 +1,43 @@
+// response ของ backend เป็น camelCase (quotation_to_json) — ส่วน payload ตอน create ยังเป็น snake_case
+// ตาม CreateQuotationInput สองอย่างนี้ไม่เหมือนกัน อย่ารวมเป็น type เดียว
 export interface DocQuotationRecord {
-  quotation_id: number;
-  quotation_code: string;
-  quotation_date: string;
+  quotationId: number;
+  quotationCode: string;
+  quotationDate: string;
   status: string;
-  branch_code?: string;
-  branch_name?: string;
-  salesperson_code?: string;
-  salesperson_name?: string;
-  customer_id?: number;
-  customer_code?: string;
-  customer_name?: string;
-  customer_address?: string;
-  tax_id?: string;
-  goods_value: number;
-  vat_amount: number;
-  grand_total: number;
-  company_os_id?: number;
-  created_by?: string;
-  updated_by?: string;
-  created_at: string;
-  updated_at: string;
+  branchCode?: string | null;
+  branchName?: string | null;
+  salespersonCode?: string | null;
+  salespersonName?: string | null;
+  customerId?: number | null;
+  customerCode?: string | null;
+  customerName?: string | null;
+  customerAddress?: string | null;
+  taxId?: string | null;
+  goodsValue: number;
+  vatAmount: number;
+  grandTotal: number;
+  companyOsId?: number | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+  items?: DocQuotationItemRecord[];
 }
 
 export type DocQuotation = DocQuotationRecord;
 
 export interface DocQuotationItemRecord {
-  item_id: number;
-  quotation_id: number;
-  line_no: number;
-  product_type: string;
-  vehicle_id?: number;
-  stock_balance_id?: number;
-  condition_id?: number;
+  itemId: number;
+  quotationId: number;
+  lineNo: number;
+  productType: string;
+  vehicleId?: number | null;
+  stockBalanceId?: number | null;
+  conditionId?: number | null;
   quantity: number;
-  unit_price: number;
-  total_price: number;
+  unitPrice: number;
+  totalPrice: number;
 }
 
 export type DocQuotationItem = DocQuotationItemRecord;

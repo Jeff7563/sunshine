@@ -1,5 +1,34 @@
+// response ของ backend เป็น camelCase — payload ตอน create ยังเป็น snake_case (ดู DocPurchaseUpsertPayload)
+export interface DocPurchaseRequestRecord {
+  purchaseRequestId: number;
+  requestCode: string;
+  requestDate: string;
+  status: string;
+  quotationId?: number | null;
+  quotationCode?: string | null;
+  branchCode?: string | null;
+  branchName?: string | null;
+  salespersonCode?: string | null;
+  salespersonName?: string | null;
+  customerId?: number | null;
+  customerCode?: string | null;
+  customerName?: string | null;
+  customerAddress?: string | null;
+  taxId?: string | null;
+  goodsValue: number;
+  vatAmount: number;
+  grandTotal: number;
+  remark?: string | null;
+  companyOsId?: number | null;
+  createdBy?: string | null;
+  updatedBy?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type DocPurchaseRequest = DocPurchaseRequestRecord;
+
 export interface DocPurchaseUpsertPayload {
-  purchaseRequestId?: any; // auto-injected
   purchase_request_id: number;
   request_code: string;
   request_date: string;

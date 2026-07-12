@@ -1,5 +1,5 @@
 export interface OgVendorCompanyRecord {
-  id?: any; // auto-injected
+  id?: string | null;
   prefix_id?: number;
   bank_id?: number;
   vendor_id: number;
@@ -29,7 +29,7 @@ export interface OgVendorCompanyRecord {
 export type OgVendorCompany = OgVendorCompanyRecord;
 
 export interface OgVendorCompanyUpsertPayload {
-  vendor_company_types_id?: any; // auto-injected
+  vendor_company_types_id?: number | null;
   prefix_id?: number;
   bank_id?: number;
   og_prefixes_company_id?: number;
