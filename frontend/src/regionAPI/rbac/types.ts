@@ -383,6 +383,8 @@ export interface UserPermissionModelRecord {
 export type UserPermissionModel = UserPermissionModelRecord;
 
 export interface BulkUserPermissionsUpsertPayload {
+  /** บริษัทที่ให้สิทธิ์ — ไม่ส่ง = บริษัทที่กำลังทำงานอยู่ */
+  company_os_id?: number;
   permissions: UserPermissionModel[];
 }
 

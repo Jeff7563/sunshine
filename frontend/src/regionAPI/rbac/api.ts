@@ -171,8 +171,13 @@ export const rbacAPI = {
   deleteTemplate: async (id: number): Promise<void> => {
     await requestJson<void>(`/api/rbac/templates/${id}`, { method: 'DELETE' }, 'Failed to delete template');
   },
-  applyTemplate: async (userId: number): Promise<void> => {
-    await requestJson<void>(`/api/rbac/users/${userId}/apply-template`, { method: 'POST' }, 'Failed to apply template');
+  /** เอาสิทธิ์ทั้งชุดจากเทมเพลตมาใส่ให้ผู้ใช้ในบริษัทที่ระบุ */
+  applyTemplate: async (userId: number, templateId: number, companyOsId?: number): Promise<void> => {
+    await requestJson<void>(
+      `/api/rbac/users/${userId}/apply-template`,
+      { method: 'POST', body: JSON.stringify({ ac_permission_templates_id: templateId, company_os_id: companyOsId }) },
+      'Failed to apply template',
+    );
   },
   getTemplatePermissions: async (id: number): Promise<any[]> => {
     const res = await requestJson<ApiResponse<any[]> | any[]>(`/api/rbac/templates/${id}/permissions`, { method: 'GET' }, 'Failed to fetch template permissions');

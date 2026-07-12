@@ -115,7 +115,7 @@ export default function UsersTab({
         action_id: p.action_id,
         is_active: p.is_active,
       }));
-      await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
+      await rbacAPI.saveUserPermissionsBulk({ permissions: payload, company_os_id: roleCompanyId ?? undefined });
       await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก User ID: ${copyFromUserId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
       toast.success('Copy สิทธิ์จาก User สำเร็จ!');
     } catch {
@@ -130,20 +130,12 @@ export default function UsersTab({
     if (!selectedTemplateId || !targetUser) return;
     setApplyingTemplate(true);
     try {
-      const perms = await rbacAPI.getTemplatePermissions(Number(selectedTemplateId));
-      if (!perms || perms.length === 0) {
-        toast.info('Template นี้ยังไม่มีการตั้งค่าสิทธิ์ใดๆ');
-        return;
-      }
-      
-      const payload = perms.map((p: any) => ({
-        user_id: targetUser.user_id,
-        resource_id: p.resource_id,
-        action_id: p.action_id,
-        is_active: p.is_active
-      }));
-
-      await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
+      // ให้ backend คัดลอกให้ในทีเดียว — ปลอดภัยกว่าดึงมา map เองแล้วยิงกลับ
+      await rbacAPI.applyTemplate(
+        targetUser.user_id,
+        Number(selectedTemplateId),
+        roleCompanyId ?? undefined,
+      );
       await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
       toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
     } catch (err: any) {
