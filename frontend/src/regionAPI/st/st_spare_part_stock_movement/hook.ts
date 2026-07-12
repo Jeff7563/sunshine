@@ -1,14 +1,40 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
 import { stSparePartStockMovementAPI } from './api';
-import { useQuery } from "@tanstack/react-query";
+import type { ReceiveRequest, TransferRequest } from './types';
 
 export const useStSparePartStockMovement = () => {
+    const queryClient = useQueryClient();
+    const queryKey = ['stSparePartStockMovement'];
 
-      const queryKey = ['stSparePartStockMovement'];
-
-      const query = useQuery({
+    const query = useQuery({
         queryKey,
         queryFn: () => stSparePartStockMovementAPI.list(),
-      });
+    });
 
-    return { data: query.data || [], loading: query.isLoading, error: query.isError ? 'เกิดข้อผิดพลาด' : null, loadData: query.refetch };
+    // รับเข้า/ย้าย แล้วดึงรายการใหม่ เพราะยอดคงเหลือเปลี่ยนไปด้วย
+    const invalidate = () => {
+        queryClient.invalidateQueries({ queryKey });
+        queryClient.invalidateQueries({ queryKey: ['st_spare_part_stock_balance'] });
+    };
+
+    const receiveMutation = useMutation({
+        mutationFn: (req: ReceiveRequest) => stSparePartStockMovementAPI.receive(req),
+        onSuccess: invalidate,
+    });
+
+    const transferMutation = useMutation({
+        mutationFn: (req: TransferRequest) => stSparePartStockMovementAPI.transfer(req),
+        onSuccess: invalidate,
+    });
+
+    return {
+        data: query.data || [],
+        loading: query.isLoading,
+        error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+        loadData: query.refetch,
+        receive: (req: ReceiveRequest) => receiveMutation.mutateAsync(req),
+        transfer: (req: TransferRequest) => transferMutation.mutateAsync(req),
+        isSubmitting: receiveMutation.isPending || transferMutation.isPending,
+    };
 };
