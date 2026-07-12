@@ -91,6 +91,8 @@ export interface RbacAssignUserRolesRequest {
 }
 
 export interface RbacUpdateUserRolesRequest {
+  /** บริษัทที่ต้องการกำหนดสิทธิ์ — ไม่ส่ง = บริษัทที่กำลังทำงานอยู่ */
+  company_os_id?: number;
   role_codes: string[];
 }
 
@@ -406,6 +408,8 @@ export type AddIntraUserRequest = AddIntraUserUpsertPayload;
 
 export interface UpdateUserRolesUpsertPayload {
   role_codes: string[];
+  /** บริษัทที่ต้องการกำหนดสิทธิ์ — ไม่ส่ง = บริษัทที่กำลังทำงานอยู่ */
+  company_os_id?: number;
 }
 
 export type UpdateUserRolesRequest = UpdateUserRolesUpsertPayload;

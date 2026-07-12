@@ -121,8 +121,10 @@ export const rbacAPI = {
     return await requestJson<unknown>(`/api/rbac/menus/${id}/toggle`, { method: 'POST' }, 'Failed to toggle menu status');
   },
 
-  listUsers: async (): Promise<RbacUser[]> => {
-    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
+  /** ระบุ companyOsId เพื่อดูสิทธิ์ของผู้ใช้ในบริษัทนั้น (ไม่ระบุ = บริษัทที่กำลังทำงานอยู่) */
+  listUsers: async (companyOsId?: number): Promise<RbacUser[]> => {
+    const query = companyOsId ? `?company_os_id=${companyOsId}` : '';
+    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>(`/api/rbac/users${query}`, { method: 'GET' }, 'Failed to fetch users');
     return normalizeOut(unwrapRows(res));
   },
   assignUserRoles: async (payload: AssignUserRolesRequest): Promise<unknown> => {
