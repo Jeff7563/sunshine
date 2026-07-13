@@ -365,18 +365,29 @@ const ImportExcelModal = memo(({
       ]
     : [];
 
+  // ใช้ ModalFrame ใบเดียว สลับเนื้อหาแทนการซ้อน popup อีกชั้น
+  // (ซ้อน 2 ModalFrame = backdrop-blur ซ้อนกัน 2 ชั้น ทำให้เบราว์เซอร์กระตุกหนักเวลาพิมพ์/scroll)
   return (
-    <>
     <ModalFrame
-      onClose={handleClose}
-      title="นำเข้าข้อมูลจาก Excel / CSV"
+      onClose={setupTarget ? () => setSetupTarget(null) : handleClose}
+      title={setupTarget ? 'ตั้งค่าสินค้า (Product Setup)' : 'นำเข้าข้อมูลจาก Excel / CSV'}
       subtitle={
-        previewItems
-          ? `พบรถทั้งหมด ${previewItems.length} คัน — ตรวจสอบ แก้ไข และยืนยันในหน้านี้`
-          : 'อัปโหลดไฟล์เพื่อตรวจสอบและนำเข้ารถ'
+        setupTarget
+          ? 'เพิ่มข้อมูลที่ขาดหายให้ระบบ แล้วกลับมาที่หน้านำเข้านี้ได้ทันที ไม่ต้องเริ่มไฟล์ใหม่'
+          : previewItems
+            ? `พบรถทั้งหมด ${previewItems.length} คัน — ตรวจสอบ แก้ไข และยืนยันในหน้านี้`
+            : 'อัปโหลดไฟล์เพื่อตรวจสอบและนำเข้ารถ'
       }
-      maxWidth="full"
+      maxWidth={setupTarget ? '8xl' : 'full'}
     >
+      {setupTarget ? (
+        <ProductSetupWizard
+          initialQuickAddType={setupTarget.type}
+          initialQuickAddName={setupTarget.name}
+          initialBrandName={setupTarget.brandName}
+          onQuickAddSuccess={() => setSetupTarget(null)}
+        />
+      ) : (
       <div className="flex flex-col md:flex-row w-full bg-slate-50 min-h-[500px] h-[75vh] overflow-hidden rounded-xl border border-slate-200">
         <div className="flex-1 flex flex-col bg-white border-r border-slate-200 overflow-hidden min-w-0">
           {!selectedFile || isParsing ? (
@@ -585,23 +596,8 @@ const ImportExcelModal = memo(({
           </div>
         </div>
       </div>
+      )}
     </ModalFrame>
-    {setupTarget && (
-      <ModalFrame
-        onClose={() => setSetupTarget(null)}
-        title="ตั้งค่าสินค้า (Product Setup)"
-        subtitle="เพิ่มข้อมูลที่ขาดหายให้ระบบ แล้วกลับมาที่หน้านำเข้านี้ได้ทันที ไม่ต้องเริ่มไฟล์ใหม่"
-        maxWidth="8xl"
-      >
-        <ProductSetupWizard
-          initialQuickAddType={setupTarget.type}
-          initialQuickAddName={setupTarget.name}
-          initialBrandName={setupTarget.brandName}
-          onQuickAddSuccess={() => setSetupTarget(null)}
-        />
-      </ModalFrame>
-    )}
-    </>
   );
 });
 
