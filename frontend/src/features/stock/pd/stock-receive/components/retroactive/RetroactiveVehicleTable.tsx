@@ -8,21 +8,12 @@ import {
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
 import type { StockTableColumnDef } from '@/features/stock/components/dashboard';
+import type { InvoiceVehicle } from '@/regionAPI/st/st_stock_receive/types';
+
+export type { InvoiceVehicle };
 
 const RETROACTIVE_ALL_COLUMN_KEYS = ['select', 'chassis_no', 'model_name', 'invoice_no', 'invoice_date', 'invoice_issuer_name'];
 const RETROACTIVE_DEFAULT_VISIBLE_KEYS = [...RETROACTIVE_ALL_COLUMN_KEYS];
-
-export interface InvoiceVehicle {
-  id: number;
-  chassis_no: string;
-  model_name: string;
-  invoice_no: string;
-  invoice_date: string;
-  invoice_issuer_name: string;
-  selected: boolean;
-  isSold?: boolean;
-  error?: string;
-}
 
 interface RetroactiveVehicleTableProps {
   vehicles: InvoiceVehicle[];

@@ -12,6 +12,7 @@ import RetroactiveBatchForm from '../retroactive/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../retroactive/RetroactiveVehicleTable';
 import RetroactiveConfirmModal from '../retroactive/RetroactiveConfirmModal';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { isInvoiceNoDuplicate, applyBatchInvoiceNo } from '@/regionAPI/st/st_stock_receive/utils/retroactiveInvoiceBatch';
 
 interface ReceiveDocument {
   id: number;
@@ -142,82 +143,20 @@ export default function RetroactiveTaxInvoiceContainer() {
       setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, error: undefined } : v)));
       return;
     }
-    const trimmedNo = invoiceNo.trim().toUpperCase();
-    const isDuplicateInDb = items.some(
-      (item) =>
-        item.receive_id !== receiveDoc?.receive_id &&
-        (item.invoice_no?.toUpperCase() === trimmedNo ||
-          item.vehicles.some((v) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)),
+    const hasDuplicate = isInvoiceNoDuplicate(items, invoiceNo, receiveDoc?.receive_id);
+    setVehicles((prev) =>
+      prev.map((v) => (v.id === id ? { ...v, error: hasDuplicate ? 'เลขที่ใบกำกับนี้ใช้แล้ว' : undefined } : v)),
     );
-    if (isDuplicateInDb) {
-      setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, error: 'เลขที่ใบกำกับนี้ใช้แล้ว' } : v)));
-    } else {
-      setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, error: undefined } : v)));
-    }
   };
 
   const handleApplyAll = () => {
-    const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo
-      ? items.some(
-          (item) =>
-            item.receive_id !== receiveDoc?.receive_id &&
-            (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase() ||
-              item.vehicles.some(
-                (v) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase(),
-              )),
-        )
-      : false;
-
-    setVehicles((prev) =>
-      prev.map((v) => {
-        if (v.isSold) return v;
-        const finalInvoiceNo = newInvoiceNo || v.invoice_no;
-        const errorMsg =
-          finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb
-            ? 'เลขที่ใบกำกับนี้ใช้แล้ว'
-            : undefined;
-        return {
-          ...v,
-          invoice_no: finalInvoiceNo,
-          invoice_date: batchForm.invoice_date || v.invoice_date,
-          invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
-          error: errorMsg,
-        };
-      }),
-    );
+    const isDuplicate = isInvoiceNoDuplicate(items, batchForm.invoice_no, receiveDoc?.receive_id);
+    setVehicles((prev) => applyBatchInvoiceNo(prev, batchForm, { onlySelected: false, isDuplicate }));
   };
 
   const handleApplySelected = () => {
-    const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo
-      ? items.some(
-          (item) =>
-            item.receive_id !== receiveDoc?.receive_id &&
-            (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase() ||
-              item.vehicles.some(
-                (v) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase(),
-              )),
-        )
-      : false;
-
-    setVehicles((prev) =>
-      prev.map((v) => {
-        if (!v.selected || v.isSold) return v;
-        const finalInvoiceNo = newInvoiceNo || v.invoice_no;
-        const errorMsg =
-          finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb
-            ? 'เลขที่ใบกำกับนี้ใช้แล้ว'
-            : undefined;
-        return {
-          ...v,
-          invoice_no: finalInvoiceNo,
-          invoice_date: batchForm.invoice_date || v.invoice_date,
-          invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
-          error: errorMsg,
-        };
-      }),
-    );
+    const isDuplicate = isInvoiceNoDuplicate(items, batchForm.invoice_no, receiveDoc?.receive_id);
+    setVehicles((prev) => applyBatchInvoiceNo(prev, batchForm, { onlySelected: true, isDuplicate }));
   };
 
   const handleSave = () => {
