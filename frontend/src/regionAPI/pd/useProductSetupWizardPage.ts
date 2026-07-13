@@ -88,22 +88,15 @@ export const PRODUCT_SETUP_INITIAL_QUICK_ADD: ProductQuickAddForm = {
 };
 
 export interface UseProductSetupWizardPageOptions {
-  // เปิด Quick Add modal ทันทีตอน mount พร้อมค่าที่ระบุ (เช่น มาจากแถว import ที่ไม่พบยี่ห้อ/รุ่น/สี)
-  initialQuickAddType?: ProductSetupModalType;
-  initialQuickAddName?: string;
-  // ใช้ตอน initialQuickAddType เป็น 'model'/'color' — ต้องมี brand_id ก่อนถึงจะ quick add ได้
-  // จึง auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว
+  // ใช้ตอนฝังเป็น popup จากหน้าอื่นที่รู้ชื่อแบรนด์อยู่แล้ว (เช่น /stock/receive)
+  // auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว จะได้ไม่ต้องเลือกเองก่อนกด +เพิ่ม รุ่น/สี
   initialBrandName?: string;
-  // เรียกหลังสร้าง quick add สำเร็จ (ไว้ให้ผู้เรียก เช่น popup ปิดตัวเอง หรือ revalidate ต่อ)
-  onQuickAddSuccess?: (type: ProductSetupModalType, name: string) => void;
 }
 
 export function useProductSetupWizardPage(options: UseProductSetupWizardPageOptions = {}) {
-  const { initialQuickAddType, initialQuickAddName, initialBrandName, onQuickAddSuccess } = options;
-  const [activeModal, setActiveModal] = useState<ProductSetupModalType>(initialQuickAddType ?? null);
-  const [quickAddForm, setQuickAddForm] = useState<ProductQuickAddForm>(
-    initialQuickAddType ? { ...PRODUCT_SETUP_INITIAL_QUICK_ADD, name: initialQuickAddName || '' } : PRODUCT_SETUP_INITIAL_QUICK_ADD,
-  );
+  const { initialBrandName } = options;
+  const [activeModal, setActiveModal] = useState<ProductSetupModalType>(null);
+  const [quickAddForm, setQuickAddForm] = useState<ProductQuickAddForm>(PRODUCT_SETUP_INITIAL_QUICK_ADD);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOpenColorDropdown, setIsOpenColorDropdown] = useState(false);
   const [colorSearchTerm, setColorSearchTerm] = useState('');
@@ -267,16 +260,15 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     }
   }, [activeProductTypes, crud.editingId, crud.setFormData]);
 
-  // Quick add 'model'/'color' ต้องมี brand_id ก่อน — auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว
+  // auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว (สะดวกตอนต้องกด +เพิ่ม รุ่น/สี ที่ต้องมี brand_id ก่อน)
   useEffect(() => {
-    if (initialQuickAddType !== 'model' && initialQuickAddType !== 'color') return;
     if (!initialBrandName) return;
     const match = brands.find((b) => b.name.trim().toLowerCase() === initialBrandName.trim().toLowerCase());
     if (match) {
       crud.setFormData((prev) => (prev.brand_id ? prev : { ...prev, brand_id: match.id, brand_name: match.name }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brands, initialQuickAddType, initialBrandName]);
+  }, [brands, initialBrandName]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -383,7 +375,6 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
       }
 
       Alert.success('เพิ่มข้อมูลสำเร็จ', `เพิ่มข้อมูล "${quickAddForm.name}" เรียบร้อยแล้ว`);
-      onQuickAddSuccess?.(activeModal, quickAddForm.name);
       setActiveModal(null);
     } catch (err) {
       console.error(err);

@@ -14,22 +14,16 @@ import StatusBadge from "@/components/data-display/StatusBadge";
 import {
   useProductSetupWizardPage,
   type ProductSetupItem,
-  type ProductSetupModalType,
 } from "@/regionAPI/pd/useProductSetupWizardPage";
 
 export interface ProductSetupWizardProps {
   // ใช้ตอนฝังเป็น popup จากหน้าอื่น (เช่น /stock/receive ตอนนำเข้า Excel เจอ ยี่ห้อ/รุ่น/สี ที่ยังไม่มีในระบบ)
-  initialQuickAddType?: ProductSetupModalType;
-  initialQuickAddName?: string;
+  // auto-select แบรนด์ให้ ไม่ auto เปิด quick add — ผู้ใช้กด +เพิ่ม เองตามปกติ
   initialBrandName?: string;
-  onQuickAddSuccess?: (type: ProductSetupModalType, name: string) => void;
 }
 
 const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
-  initialQuickAddType,
-  initialQuickAddName,
   initialBrandName,
-  onQuickAddSuccess,
 }) => {
   const {
     editingId,
@@ -73,7 +67,7 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     handleClearForm,
     handleEditItem,
     getApprovalStatusLabel,
-  } = useProductSetupWizardPage({ initialQuickAddType, initialQuickAddName, initialBrandName, onQuickAddSuccess });
+  } = useProductSetupWizardPage({ initialBrandName });
 
   const columns: ColumnDefinition<ProductSetupItem>[] = [
     {
