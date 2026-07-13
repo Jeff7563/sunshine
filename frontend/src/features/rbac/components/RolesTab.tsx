@@ -138,6 +138,7 @@ interface EditModalProps {
 const EditRoleModal = ({ role, onClose, onSaved }: EditModalProps) => {
   const [roleName, setRoleName] = useState(role.role_name ?? '');
   const [description, setDescription] = useState(role.description ?? '');
+  const [isGlobal, setIsGlobal] = useState<boolean>(role.is_global ?? false);
   const [saving, setSaving] = useState(false);
   const color = getRoleColor(role.role_code || '');
 
@@ -145,7 +146,11 @@ const EditRoleModal = ({ role, onClose, onSaved }: EditModalProps) => {
     if (!roleName.trim()) { toast.error('กรุณากรอกชื่อ Role'); return; }
     setSaving(true);
     try {
-      await rbacAPI.updateRole(role.role_id, { role_name: roleName.trim(), description: description.trim() });
+      await rbacAPI.updateRole(role.role_id, {
+        role_name: roleName.trim(),
+        description: description.trim(),
+        is_global: isGlobal,
+      });
       await auditLogger.logAction('UPDATE', 'SETUP_RBAC_ROLE', role.role_code, 'แก้ไขชื่อ Role', []);
       toast.success('แก้ไข Role สำเร็จ');
       onSaved();
@@ -193,6 +198,23 @@ const EditRoleModal = ({ role, onClose, onSaved }: EditModalProps) => {
               className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-100 transition-all"
             />
           </div>
+
+          {/* ปกติสิทธิ์แยกตามบริษัท — เปิดอันนี้เมื่อ role ต้องใช้ได้ทุกบริษัท เช่น ทีมดูแลระบบ */}
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <input
+              type="checkbox"
+              checked={isGlobal}
+              onChange={(e) => setIsGlobal(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-primary-500"
+            />
+            <span>
+              <span className="block text-sm font-semibold text-slate-700">ใช้ได้ทุกบริษัท</span>
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-500">
+                ผู้ใช้ที่ได้ role นี้จะใช้สิทธิ์ได้ในทุกบริษัทโดยไม่ต้องผูก role ซ้ำ และไม่ต้องออกจากระบบเพื่อสลับบริษัท
+                — ยังทำได้เฉพาะสิ่งที่ role นี้อนุญาตเท่านั้น ไม่ใช่สิทธิ์เต็มระบบ
+              </span>
+            </span>
+          </label>
         </div>
         <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/50 px-6 py-4">
           <button type="button" onClick={onClose} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">ยกเลิก</button>
@@ -292,8 +314,18 @@ export default function RolesTab({
 
                 {/* Info */}
                 <div className="mt-3 flex-1">
-                  <span className={`inline-block rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold text-white ${color}`}>
-                    {r.role_code}
+                  <span className="flex flex-wrap items-center gap-1">
+                    <span className={`inline-block rounded-lg px-2 py-0.5 font-mono text-[10px] font-bold text-white ${color}`}>
+                      {r.role_code}
+                    </span>
+                    {r.is_global && (
+                      <span
+                        className="inline-block rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700"
+                        title="role นี้ใช้ได้ทุกบริษัท"
+                      >
+                        ทุกบริษัท
+                      </span>
+                    )}
                   </span>
                   <h4 className="mt-1.5 text-sm font-bold text-slate-800 leading-snug">{r.role_name}</h4>
                   <p className="mt-1 text-[11px] text-slate-400 line-clamp-2 leading-relaxed">

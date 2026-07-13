@@ -78,7 +78,7 @@ export const FinanceLookupModals = ({
         data={customers.map((c) => ({
           ...c,
           full_name:
-            `${c.name_prefix || ""}${c.first_name || ""} ${c.last_name || ""}`.trim(),
+            `${c.namePrefix || ""}${c.firstName || ""} ${c.lastName || ""}`.trim(),
         }))}
         onClose={() => setModalOpen("customerModalOpen", false)}
         onSelect={(row: any) => {

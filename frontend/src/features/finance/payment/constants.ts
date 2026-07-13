@@ -9,39 +9,11 @@ import type {
   PaymentTaxInvoiceLine,
 } from './type'
 
-export const MOCK_CUSTOMERS = [
-  { code: '11ARS0000765', name: 'นายคำพอ อุดมไร่' },
-  { code: '11ARS0000123', name: 'นางสาวสมใจ ใจดี' },
-  { code: '11ARS0000456', name: 'นายวิชัย รักดี' },
-]
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ลูกค้าปลอม
+export const MOCK_CUSTOMERS: { code: string; name: string }[] = []
 
 /** ข้อมูลลูกหนี้ค้างชำระ mock ตามรหัสลูกค้า */
-export const MOCK_OUTSTANDING_BY_CUSTOMER: Record<string, OutstandingDebtItem[]> = {
-  '11ARS0000765': [
-    {
-      id: 1,
-      contract_no: '1101-220156',
-      sales_type: 'เช่าซื้อ',
-      reference_no: '',
-      date: '01/07/2026',
-      pay_item_code: '006',
-      pay_item_name: 'รับชำระค่างวด',
-      amount: 1840,
-    },
-  ],
-  '11ARS0000123': [
-    {
-      id: 2,
-      contract_no: '1102-230045',
-      sales_type: 'ขายสด',
-      reference_no: 'SO-2026-001',
-      date: '15/06/2026',
-      pay_item_code: '001',
-      pay_item_name: 'รับชำระเงินจอง',
-      amount: 5000,
-    },
-  ],
-}
+export const MOCK_OUTSTANDING_BY_CUSTOMER: Record<string, OutstandingDebtItem[]> = {}
 
 export const outstandingToPaymentLine = (item: OutstandingDebtItem): PaymentLine => ({
   id: item.id,
@@ -57,29 +29,8 @@ export const outstandingToPaymentLine = (item: OutstandingDebtItem): PaymentLine
   net: item.amount,
 })
 
-const MOCK_INSTALLMENT_PAYMENT_ROWS: InstallmentPaymentListItem[] = [1, 2, 3, 4].map((seq) => ({
-  id: seq,
-  contract_no: '1101-220156',
-  branch: 'PP',
-  payment_ref_no: '11BT-23010006',
-  payment_date: '03/01/2023',
-  amount: 1840,
-  discount: 0,
-  fine_amount: 0,
-  fine_discount: 0,
-  net_amount: 1840,
-  payment_type: '01',
-  cheque_no: '',
-  receive_branch: 'PP',
-  f_par: '',
-  f_pay: seq,
-  l_par: '',
-  l_pay: seq,
-  cancel_status: 'H',
-  cancel_date: '',
-  record_date: '03/01/2023',
-  recorded_by: 'C0180',
-}))
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+const MOCK_INSTALLMENT_PAYMENT_ROWS: InstallmentPaymentListItem[] = []
 
 /** ดึงรายการชำระค่างวดตามใบรับชั่วคราว (mock) */
 export const getInstallmentPaymentList = (
@@ -146,36 +97,16 @@ export const getMockContractVatSchedule = (_contractNo?: string): ContractVatSch
   return rows
 }
 
-const MOCK_CONTRACT_OUTSTANDING: Record<string, ContractOutstandingDetail> = {
-  '1101-220156': {
-    contract_no: '1101-220156',
-    contract_date: '05/12/2024',
-    selling_price: 62770,
-    down_payment: 500,
-    outstanding_down: 0,
-    paid_amount: 23900,
-    remaining_debt: 38870,
-    contract_status: 'ป',
-    outstanding_installment_amount: 0,
-    outstanding_installment_from: '',
-    outstanding_installment_to: '',
-    outstanding_installment_count: '',
-    this_month_installment: 0,
-    total_due: 0,
-    outstanding_penalty: 0,
-    other_outstanding_debt: 0,
-    license_plate: '2กฎ-3110 สน.',
-    last_payment_date: '30/06/2026',
-    license_expiry_date: '12/12/2568',
-  },
-}
+const MOCK_CONTRACT_OUTSTANDING: Record<string, ContractOutstandingDetail> = {}
 
 /** รายละเอียดการค้างชำระตามสัญญา (mock) */
 export const getMockContractOutstandingDetail = (
   contractNo?: string,
 ): ContractOutstandingDetail | null => {
   if (!contractNo) return null
-  return MOCK_CONTRACT_OUTSTANDING[contractNo] ?? MOCK_CONTRACT_OUTSTANDING['1101-220156'] ?? null
+  // เดิม fallback เป็นยอดหนี้ตัวอย่างเมื่อหาเลขสัญญาไม่เจอ — หน้ารับชำระจึงโชว์ยอดค้างปลอม
+  // ให้ทุกเลขสัญญาที่พิมพ์เข้ามา ตอนนี้ไม่มีข้อมูลก็คือไม่มี
+  return MOCK_CONTRACT_OUTSTANDING[contractNo] ?? null
 }
 
 /** สร้างรายการใบกำกับจากแถวชำระในฟอร์ม */

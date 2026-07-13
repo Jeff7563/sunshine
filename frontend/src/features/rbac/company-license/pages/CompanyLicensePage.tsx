@@ -110,7 +110,7 @@ const CompanyLicensePage = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.og_main_company_id)}
+          onDelete={() => { if (item.og_main_company_id != null) handleDelete(item.og_main_company_id); }}
         />
       ),
     },
@@ -229,7 +229,7 @@ const CompanyLicensePage = () => {
           <FormInput
             label="ชื่อบริษัท"
             placeholder="ระบุชื่อบริษัท"
-            value={formData.company_name}
+            value={formData.company_name ?? ""}
             onChange={(value) =>
               setFormData({ ...formData, company_name: String(value) })
             }

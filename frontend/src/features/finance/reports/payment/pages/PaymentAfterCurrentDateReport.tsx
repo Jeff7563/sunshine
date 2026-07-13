@@ -44,54 +44,8 @@ const EMPTY_FILTERS = (): PaymentAfterCurrentDateFilters => {
   };
 };
 
-const addDays = (base: Date, days: number): string => {
-  const next = new Date(base);
-  next.setDate(next.getDate() + days);
-  return next.toISOString().split('T')[0] ?? '';
-};
-
-const buildMockAfterCurrentRows = (): PaymentAfterCurrentDateRow[] => {
-  const today = new Date();
-  const day1 = addDays(today, 1);
-  const day4 = addDays(today, 4);
-  const day5 = addDays(today, 5);
-  const day6 = addDays(today, 6);
-
-  return [
-    {
-      id: 1,
-      branch: '12 เต่างอย',
-      tempReceiptNo: `TMP-${day1.replace(/-/g, '')}-001`,
-      receiptNo: `RCP-${day1.replace(/-/g, '')}-001`,
-      recordDate: day1,
-      paymentDate: day1,
-      receiptDate: day1,
-      checkDate: '-',
-      depositDate: day4,
-      receivingBranch: '12 เต่างอย',
-      paidBy: 'เงินสด',
-      paidFor: 'ค่างวด',
-      amount: 3500,
-      recordedBy: 'user01',
-    },
-    {
-      id: 2,
-      branch: '12 เต่างอย',
-      tempReceiptNo: `TMP-${day4.replace(/-/g, '')}-002`,
-      receiptNo: `RCP-${day4.replace(/-/g, '')}-002`,
-      recordDate: day4,
-      paymentDate: day4,
-      receiptDate: day4,
-      checkDate: day5,
-      depositDate: day6,
-      receivingBranch: '12 เต่างอย',
-      paidBy: 'เช็ค',
-      paidFor: 'ค่างวด',
-      amount: 4200,
-      recordedBy: 'user02',
-    },
-  ];
-};
+// ยังไม่ได้เชื่อมต่อ backend — ไม่สร้างแถวปลอม
+const buildMockAfterCurrentRows = (): PaymentAfterCurrentDateRow[] => [];
 
 const PaymentAfterCurrentDateReport = () => {
   const navigate = useNavigate();

@@ -104,13 +104,12 @@ export function InstallmentContractPageShell({
         ]),
     ).values(),
   );
-  const customerList: CtmCustomerRecord[] = customers;
-  const customerLookupDataFromApi: CustomerLookupRow[] = customerList.map((c) => ({
-    customerCode: c.customer_code,
-    customerName: `${c.name_prefix || ''}${c.first_name || ''} ${c.last_name || ''}`.trim(),
-    prefix: c.name_prefix || '',
-    firstName: c.first_name || '',
-    lastName: c.last_name || '',
+  const customerLookupDataFromApi = customers.map((c) => ({
+    customerCode: c.customerCode,
+    customerName: `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim(),
+    prefix: c.namePrefix || '',
+    firstName: c.firstName || '',
+    lastName: c.lastName || '',
     phone: '',
   }));
   const customerLookupData: CustomerLookupRow[] =
