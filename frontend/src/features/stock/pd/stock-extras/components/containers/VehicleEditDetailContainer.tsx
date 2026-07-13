@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { useState, useCallback } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
@@ -19,7 +19,7 @@ import { TbClockBolt } from 'react-icons/tb';
 
 import { trackChanges, createAuditEntry, getAuditLogs } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 import type {
   VehicleEditDetailFormData,
   BrandItem,
@@ -28,7 +28,7 @@ import type {
 } from '@/regionAPI/st/st_stock_extras/types';
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
 import { useMotorcycleCategories as useSetupProduct } from '@/regionAPI/pd/pd_motorcycles';
-import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
+import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/queries';
 import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '../../lib/vehicleEditDefaults';
 
 const formatMetaDate = (dateStr?: string) => {

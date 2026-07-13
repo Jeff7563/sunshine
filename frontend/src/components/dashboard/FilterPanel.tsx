@@ -5,7 +5,7 @@ import { TbFilter, TbX, TbSearch } from 'react-icons/tb';
 import DatePicker from '@/components/forms/DatePicker';
 import { BodyText } from '@/components/data-display/Typography';
 import type { SalesDashboardFilters, VehicleCondition, VehicleType, SalesStatus } from '@/regionAPI/sl/sl_sales_dashboard/types';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
 
 interface FilterPanelProps {
   filters: SalesDashboardFilters;

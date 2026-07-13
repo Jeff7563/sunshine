@@ -1,5 +1,5 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import {
   LookupModal,
   ScrollToTop,
@@ -28,8 +28,8 @@ import {
   TbCoins,
   TbChartBar,
 } from "react-icons/tb";
-import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
-import { useVehicleMaster } from "@/regionAPI/st/st_stock_vehicle/hook";
+import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/queries";
+import { useVehicleMaster } from "@/regionAPI/st/st_stock_vehicle/queries";
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { DashboardMainTable } from "@/components/data-display";

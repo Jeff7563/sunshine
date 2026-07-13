@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { TbFolder, TbSearch, TbX, TbFileText, TbCalendarMonth, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 import { contracts } from './IncomeContractConstants';
-import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 
 export function BranchPickerModal({
     open,

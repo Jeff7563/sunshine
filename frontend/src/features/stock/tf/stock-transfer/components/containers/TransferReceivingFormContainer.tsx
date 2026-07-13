@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { InquiryButton, ScrollToTop, StepFormLayout, StatusBadge } from '@/components';
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
@@ -9,9 +9,9 @@ import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import { useTransferForm } from '../../lib/transferFormState';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import ReceivingHeaderForm from '../form/ReceivingHeaderForm';
 import TransferReceivingLookupModal, { type TransferReceivingLookupItem } from '../form/TransferReceivingLookupModal';

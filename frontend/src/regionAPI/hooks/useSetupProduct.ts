@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
-import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
-import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/queries';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/queries';
 
 export const useSetupProduct = () => {
   const { data: brandRows, loading: brandsLoading } = usePdProductBrand();

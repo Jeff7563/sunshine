@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';

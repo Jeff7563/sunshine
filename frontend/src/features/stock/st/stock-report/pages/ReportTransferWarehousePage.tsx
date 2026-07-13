@@ -1,5 +1,5 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import {
   LookupModal,
   ScrollToTop,
@@ -29,9 +29,9 @@ import {
   TbChecklist,
   TbBuildingWarehouse,
 } from 'react-icons/tb';
-import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';

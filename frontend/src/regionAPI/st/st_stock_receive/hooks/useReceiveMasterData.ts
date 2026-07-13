@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
 import { useVendorCompany } from '@/regionAPI';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
-import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
-import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
-import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
-import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
-import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hook';
-import { usePdProductCondition } from '@/regionAPI/pd/pd_product_condition/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/queries';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/queries';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/queries';
+import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/queries';
+import { usePdProductCondition } from '@/regionAPI/pd/pd_product_condition/queries';
 import { WAREHOUSE_KEYWORD } from '../constants';
 
 // สร้าง option { value, label } จาก master ที่มี code/name โดยกรองเฉพาะ is_active

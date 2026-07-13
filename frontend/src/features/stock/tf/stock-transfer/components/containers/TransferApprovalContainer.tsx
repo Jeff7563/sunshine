@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import TransferApprovalView from '../dashboard/TransferApprovalView';
 import type { RejectReasonSelection } from '../form/TransferApprovalRejectModal';
 

@@ -7,7 +7,7 @@ import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/useSetupWarehous
 import { prepareRawExcelDownload } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { formatDate } from '@/regionAPI/shared/formatDate';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import {
   computeTransferHistorySummary,

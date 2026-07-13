@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons';
 import { PageHeader } from '@/components/layout';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
 interface BreadcrumbItem {
   label: string;

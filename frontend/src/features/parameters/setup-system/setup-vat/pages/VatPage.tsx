@@ -8,7 +8,7 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-import { useVatConfigPage } from '@/regionAPI/vat/vat_config/useVatConfigPage';
+import { useVatConfigPage } from '@/regionAPI/vat/vat_config/controller';
 
 const VatPage = () => {
   const {

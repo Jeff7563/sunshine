@@ -13,7 +13,7 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import {
   useProductConditionPage,
   type ConditionItem,
-} from "@/regionAPI/pd/pd_product_condition/useProductConditionPage";
+} from '@/regionAPI/pd/pd_product_condition/controller';
 
 interface ConditionsSetupProps {
   hideTable?: boolean;

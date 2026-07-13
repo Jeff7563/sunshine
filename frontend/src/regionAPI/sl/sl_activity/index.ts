@@ -1,4 +1,4 @@
 export * from './api';
-export * from './hook';
+export * from './queries';
 export * from './types';
-export { useActivityPage, type ActivityFormData } from './useActivityPage';
+export { useActivityPage, type ActivityFormData } from './controller';

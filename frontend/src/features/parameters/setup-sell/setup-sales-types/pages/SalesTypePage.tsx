@@ -3,7 +3,7 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSalesTypePage } from '@/regionAPI/sl/sl_types_sell/useSalesTypePage';
+import { useSalesTypePage } from '@/regionAPI/sl/sl_types_sell/controller';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";

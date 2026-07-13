@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { useState, useMemo, useEffect } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
@@ -13,10 +13,10 @@ import {
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
 
 const VehicleShiftFormContainer = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();

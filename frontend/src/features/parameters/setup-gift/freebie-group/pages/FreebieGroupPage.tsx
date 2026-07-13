@@ -8,7 +8,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useFreebieGroupPage } from '@/regionAPI/pr/pr_gift_freebie_group/useFreebieGroupPage';
+import { useFreebieGroupPage } from '@/regionAPI/pr/pr_gift_freebie_group/controller';
 import type { FreebieGroupItem } from '@/regionAPI/pr/pr_gift_freebie_group/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";

@@ -4,8 +4,11 @@ import {
   X, Filter, Loader2, PlusCircle, RefreshCw, Trash2, AlertTriangle,
   ShieldCheck, PenLine, CalendarDays, FolderOpen, GitCommit, History,
 } from 'lucide-react';
-import { useActionLogs } from '@/regionAPI/audit/audit_action_log/hook';
+import { useActionLogs } from '@/regionAPI/audit/audit_action_log/queries';
 import type { AuditFieldChange } from '@/regionAPI/audit/audit_action_log/types';
+import { useSystemUsers } from '@/regionAPI/ac/users';
+import { useAuditFkLabels, canResolveFkField } from '@/regionAPI/audit/audit_fk_labels';
+import { moduleLabel, displayValue } from '../configs/auditDisplay';
 
 // ─── Shared helpers ──────────────────────────────────────────────────────────
 const MONTH_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -157,7 +160,7 @@ const AuditDetailModal = ({ log, onClose, onViewHistory }: any) => {
   }, [onClose]);
 
   const meta = [
-    { label: 'โมดูล', value: log.module },
+    { label: 'โมดูล', value: log.moduleDisplay !== log.module ? `${log.moduleDisplay} (${log.module})` : log.module },
     { label: 'เลขที่อ้างอิง', value: log.details?.ref_no },
     { label: 'เลขที่เอกสาร', value: log.details?.doc_no },
     { label: 'ผู้ดำเนินการ', value: log.user },
@@ -173,7 +176,10 @@ const AuditDetailModal = ({ log, onClose, onViewHistory }: any) => {
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2">
               <StatusBadge status={log.action} />
-              <Typo v="h2" w="semibold">{log.module}</Typo>
+              <Typo v="h2" w="semibold">{log.moduleDisplay ?? log.module}</Typo>
+              {log.moduleDisplay && log.moduleDisplay !== log.module && (
+                <span className="font-mono text-xs text-zinc-400">{log.module}</span>
+              )}
             </div>
             <Typo v="caption" color="text-zinc-500">
               โดย <strong className="text-zinc-900">{log.user}</strong> · {new Date(log.timestamp).toLocaleString('th-TH')}
@@ -376,7 +382,10 @@ const RecordTimeline = ({ entries, onBack, module: moduleName, refNo }: any) => 
             <ChevronLeft className="w-4 h-4 mr-1" />ย้อนกลับ
           </button>
           <div>
-            <Typo v="h3">{moduleName}</Typo>
+            <Typo v="h3">{moduleLabel(moduleName) ?? moduleName}</Typo>
+            {moduleLabel(moduleName) && (
+              <span className="font-mono text-xs text-zinc-400 ml-2">{moduleName}</span>
+            )}
             <Typo v="caption" color="text-zinc-500" className="block">
               เลขที่อ้างอิง <span className="font-mono">{refNo}</span> · แก้ไขทั้งหมด {ordered.length} ครั้ง
             </Typo>
@@ -453,11 +462,21 @@ type ChangeRow = {
   kind: 'added' | 'removed' | 'modified';
 };
 
-const toChangeRows = (changes: AuditFieldChange[] | null | undefined): ChangeRow[] =>
+type FkResolver = (fieldName: string, id: string) => string | null;
+
+/** ลำดับการแปลงค่า: FK id → ชื่อจากตารางต้นทาง, ไม่ใช่ FK → code ที่รู้จัก (vendor_type ฯลฯ), ไม่รู้จัก → ค่าดิบ */
+const toDisplay = (fieldName: string, raw: string | null, resolveFk?: FkResolver): string | null => {
+  if (raw === null) return null;
+  const fkName = resolveFk?.(fieldName, raw);
+  if (fkName) return `${fkName} (${raw})`;
+  return displayValue(fieldName, raw);
+};
+
+const toChangeRows = (changes: AuditFieldChange[] | null | undefined, resolveFk?: FkResolver): ChangeRow[] =>
   (changes ?? []).map((c) => {
     // backend ส่ง old/new ครบแล้ว: มีทั้งคู่ = แก้ค่า, ไม่มี old = ค่าใหม่, ไม่มี new = ค่าที่หายไป
-    const oldValue = c.old_value === '' ? null : c.old_value;
-    const newValue = c.new_value === '' ? null : c.new_value;
+    const oldValue = toDisplay(c.field_name, c.old_value === '' ? null : c.old_value, resolveFk);
+    const newValue = toDisplay(c.field_name, c.new_value === '' ? null : c.new_value, resolveFk);
     return {
       label: c.field_label || c.field_name,
       field: c.field_name,
@@ -467,17 +486,21 @@ const toChangeRows = (changes: AuditFieldChange[] | null | undefined): ChangeRow
     };
   });
 
-const mapLog = (item: any) => ({
+const mapLog = (item: any, resolveUser?: (id: string) => string | null, resolveFk?: FkResolver) => ({
   id: item.log_id,
   timestamp: item.performed_at,
-  user: item.performed_by ?? 'Unknown',
+  // performed_by เป็น user id — แปลงเป็นชื่อถ้าเจอในระบบ (โชว์ id กำกับไว้เผื่อตามรอย)
+  user: (item.performed_by && resolveUser?.(String(item.performed_by)))
+    ? `${resolveUser(String(item.performed_by))} (${item.performed_by})`
+    : item.performed_by ?? 'Unknown',
   module: item.module_name ?? 'System',
+  moduleDisplay: moduleLabel(item.module_name) ?? item.module_name ?? 'System',
   action: item.action_type ?? 'Unknown',
   details: {
     reason: item.reason?.replace(/^สาเหตุ:\s*/, '').replace(/:$/, '').trim() ?? null,
     ref_no: item.ref_no ?? null,
     doc_no: item.doc_no ?? null,
-    changes: toChangeRows(item.changes),
+    changes: toChangeRows(item.changes, resolveFk),
   },
 });
 
@@ -523,7 +546,34 @@ export default function AuditLogsPage() {
   }, [startDate, endDate]);
 
   const { data: actionLogs, isLoading } = useActionLogs(apiFilters, { refetchInterval: isLive ? 30_000 : false });
-  const logs = useMemo(() => (actionLogs ?? []).map(mapLog), [actionLogs]);
+
+  // ดึงรายชื่อผู้ใช้ครั้งเดียว เพื่อแปลง performed_by (user id) เป็นชื่อคน
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+  useEffect(() => { fetchUsers(); }, [fetchUsers]);
+  const userNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const u of systemUsers) {
+      const full = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+      m.set(String(u.user_id), full || u.username);
+    }
+    return m;
+  }, [systemUsers]);
+
+  // ดึงตาราง lookup เฉพาะ FK field ที่โผล่ใน log ชุดนี้จริงๆ (react-query cache 5 นาที)
+  const fkFieldNames = useMemo(() => {
+    const s = new Set<string>();
+    for (const l of actionLogs ?? []) {
+      for (const c of (l as any).changes ?? []) {
+        if (canResolveFkField(c.field_name)) s.add(c.field_name);
+      }
+    }
+    return [...s].sort();
+  }, [actionLogs]);
+  const { resolve: resolveFk } = useAuditFkLabels(fkFieldNames);
+
+  const logs = useMemo(
+    () => (actionLogs ?? []).map((item: any) => mapLog(item, (id) => userNameById.get(id) ?? null, resolveFk)),
+    [actionLogs, userNameById, resolveFk]);
   const modulesList = useMemo(
     () => [...new Set((actionLogs ?? []).map((l: any) => l.module_name).filter(Boolean))].sort(),
     [actionLogs]);
@@ -618,7 +668,7 @@ export default function AuditLogsPage() {
                 className="appearance-none bg-white border border-zinc-300 text-sm rounded-md pl-9 pr-8 py-2 focus:outline-none focus:border-primary-500 cursor-pointer max-w-[220px]"
               >
                 <option value="All">ทุกโมดูล</option>
-                {modulesList.map((m: string) => <option key={m} value={m}>{m}</option>)}
+                {modulesList.map((m: string) => <option key={m} value={m}>{moduleLabel(m) ? `${moduleLabel(m)} (${m})` : m}</option>)}
               </select>
               <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
@@ -706,7 +756,12 @@ export default function AuditLogsPage() {
                             <div className="text-xs text-zinc-400">{timeAgo(log.timestamp)}</div>
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap"><StatusBadge status={log.action} /></td>
-                          <td className="px-4 py-3 font-medium text-zinc-900 whitespace-nowrap">{log.module}</td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="font-medium text-zinc-900">{log.moduleDisplay ?? log.module}</div>
+                            {log.moduleDisplay && log.moduleDisplay !== log.module && (
+                              <div className="font-mono text-[11px] text-zinc-400">{log.module}</div>
+                            )}
+                          </td>
                           <td className="px-4 py-3 whitespace-nowrap">
                             <span className="font-mono text-xs text-zinc-600">{log.details?.doc_no || log.details?.ref_no || '-'}</span>
                             {log.details?.ref_no && !recordFilter && (

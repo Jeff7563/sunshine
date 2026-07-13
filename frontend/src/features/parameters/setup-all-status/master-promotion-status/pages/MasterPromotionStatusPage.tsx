@@ -8,7 +8,7 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import type { MasterPromotionStatusItem } from '@/regionAPI/pr/pr_master_promotion_status/types';
-import { useMasterPromotionStatusPage } from '@/regionAPI/pr/pr_master_promotion_status/useMasterPromotionStatusPage';
+import { useMasterPromotionStatusPage } from '@/regionAPI/pr/pr_master_promotion_status/controller';
 import type { ColumnDefinition } from '@/components';
 
 const MasterPromotionStatusPage = () => {

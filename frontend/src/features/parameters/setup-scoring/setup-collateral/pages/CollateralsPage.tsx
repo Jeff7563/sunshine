@@ -11,7 +11,7 @@ import { DashboardMainTable } from '@/components';
 import type { CtmCollateralRecord } from "@/regionAPI/ctm/ctm_collateral/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useCollateralPage } from "@/regionAPI/ctm/ctm_collateral/useCollateralPage";
+import { useCollateralPage } from "@/regionAPI/ctm/ctm_collateral/controller";
 
 const CollateralsPage = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

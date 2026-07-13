@@ -5,7 +5,7 @@
 export * from './og_main_company';
 export type { OgCompanyRecord, OgCompanyUpsertPayload } from './og_company/types';
 export { ogCompanyAPI } from './og_company/api';
-export { useOgCompany } from './og_company/hook';
+export { useOgCompany } from './og_company/queries';
 export * from './og_prefixes_company';
 export * from './og_setup_finance_company';
 export * from './og_set_insurverse_company';

@@ -4,7 +4,7 @@ import { Button, FormField, FormSection } from '@/components';
 import { LookupField, InlineCreateSelect } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '@/regionAPI/st/st_stock_receive/types';
 import { BodyText } from '@/components/data-display/Typography';
-import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
+import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/queries';
 import { GRADE_OPTIONS } from '@/regionAPI/st/st_stock_receive/utils/vehicleGradeOptions';
 
 const currentYear = new Date().getFullYear();

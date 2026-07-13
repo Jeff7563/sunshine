@@ -16,8 +16,8 @@ import { computeDueDate } from '@/features/stock/pd/stock-cost/lib/costFormDefau
 import RepairViewModal from '@/features/stock/st/stock-repair/components/modals/RepairViewModal';
 import RecallViewModal from '@/features/stock/tf/stock-recall/components/modals/RecallViewModal';
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
 import type { StockCostFormData, StockCostItem, CostVehicleItem } from '@/regionAPI/st/st_stock_cost/types';
 import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';

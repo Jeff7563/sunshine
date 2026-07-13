@@ -11,7 +11,7 @@ import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
 
 import type { PaymentItemItem } from '@/regionAPI/bk/bk_payment_item_setup/types';
-import { usePaymentItemPage } from '@/regionAPI/bk/bk_payment_item_setup/usePaymentItemPage';
+import { usePaymentItemPage } from '@/regionAPI/bk/bk_payment_item_setup/controller';
 const PAYMENT_ITEM_CODE_LOOKUP_DATA: any[] = [];
 const CHART_OF_ACCOUNTS_DATA: any[] = [];
 import type { ColumnDefinition } from "@/components";

@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { 
   PageHeader, ScrollToTop,
   Button, DatePicker, SelectField,

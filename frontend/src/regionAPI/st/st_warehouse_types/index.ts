@@ -1,4 +1,4 @@
 export * from './types';
 export * from './api';
-export * from './hook';
-export * from './useWarehouseTypePage';
+export * from './queries';
+export * from './controller';

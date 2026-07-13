@@ -10,7 +10,7 @@ import type { ColumnDefinition } from "@/components/data-display/DashboardMainTa
 import FormSection from "@/components/setup/FormSection";
 import FormInput from "@/components/setup/FormInput";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import { useProductStatusPage } from '@/regionAPI/pd/pd_product_status/useProductStatusPage';
+import { useProductStatusPage } from '@/regionAPI/pd/pd_product_status/controller';
 
 const CATEGORY_OPTIONS = [
   { label: "รถ", value: "รถ" },

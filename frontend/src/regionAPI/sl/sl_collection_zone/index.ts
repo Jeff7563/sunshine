@@ -1,4 +1,4 @@
 export * from './api';
 export * from './types';
-export * from './hook';
-export * from './useCollectionZonePage';
+export * from './queries';
+export * from './controller';

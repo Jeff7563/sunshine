@@ -1,10 +1,10 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbTools } from 'react-icons/tb';
-import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
+import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/queries';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import {
   StockStickyFormHeader,
@@ -29,7 +29,7 @@ import RepairPartsTable from '../components/form/RepairPartsTable';
 import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
 import StockFormPageShell from '@/features/stock/components/layout/StockFormPageShell';
 import type { RepairLineVehicleFields } from '../components/form/RepairPartsTable';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { showRepairConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
 

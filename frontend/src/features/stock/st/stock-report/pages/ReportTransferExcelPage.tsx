@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, LookupField,
@@ -9,9 +9,9 @@ import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 import type { Account } from '@/regionAPI/auth/types';

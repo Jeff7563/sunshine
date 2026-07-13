@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { useMemo, useEffect, useState } from 'react';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useAuth } from '@/regionAPI/auth/useAuth';
@@ -7,23 +7,23 @@ import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 import { InquiryButton, LookupModal, ScrollToTop, StepFormLayout } from '@/components';
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
 import { useTransferForm } from '../../lib/transferFormState';
 import { useTransferVehicles } from '../../lib/transferVehicles';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';
 import TransferDashboardTab from '../dashboard/TransferDashboardTab';
 import TransferVehicleSelection from '../TransferVehicleSelection';
 import TransferWarehouseConfirmModal from '../form/TransferWarehouseConfirmModal';
-import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/hook';
-import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
-import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
-import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
+import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/queries';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/queries';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/queries';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 

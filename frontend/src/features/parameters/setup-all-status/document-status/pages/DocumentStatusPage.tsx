@@ -9,7 +9,7 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import type { DocumentStatusItem, DocumentItemType } from '@/regionAPI/doc/doc_document_status_setup/types';
-import { useDocumentStatusPage } from '@/regionAPI/doc/doc_document_status_setup/useDocumentStatusPage';
+import { useDocumentStatusPage } from '@/regionAPI/doc/doc_document_status_setup/controller';
 import type { ColumnDefinition } from '@/components';
 import { ITEM_TYPE_OPTIONS, ITEM_TYPE_LABELS, ITEM_TYPE_STYLES } from '@/regionAPI/doc/doc_document_status_setup/types';
 

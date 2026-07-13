@@ -7,4 +7,4 @@ export type {
   WarehouseItem, WarehouseFormData,
 } from '../st_stock_shared/types';
 export * from './api';
-export * from './hook';
+export * from './queries';

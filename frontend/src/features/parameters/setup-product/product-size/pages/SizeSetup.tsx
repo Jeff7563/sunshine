@@ -11,7 +11,7 @@ import type { ColumnDefinition } from "@/components";
 import {
   useProductSizePage,
   type SizeItem,
-} from "@/regionAPI/pd/pd_product_size/useProductSizePage";
+} from '@/regionAPI/pd/pd_product_size/controller';
 
 interface SizeSetupProps {
   hideTable?: boolean;

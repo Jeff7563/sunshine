@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbReplace, TbInfoCircle } from 'react-icons/tb';
@@ -17,7 +17,7 @@ import { TbClockBolt } from 'react-icons/tb';
 import { createAuditEntry, getAuditLogs } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { VehicleEditChassisFormData } from '@/regionAPI/st/st_stock_extras/types';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 
 const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
    console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { usePrPromotion } from '../hook';
+import { usePrPromotion } from '../queries';
 
 export const useSalesPromotion = () => {
   const {

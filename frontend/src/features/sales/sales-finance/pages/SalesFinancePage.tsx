@@ -9,7 +9,7 @@ import ScrollToTop from "@/components/layout/ScrollToTop";
 import { InquiryButton } from "@/components/forms";
 import { ModalFrame } from "@/components/ui/Modal";
 import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage";
-import { useSalesFinanceForm } from "@/regionAPI/sl/sl_sales_finance/hooks/useSalesFinanceForm";
+import { useSalesFinanceForm } from '@/regionAPI/sl/sl_sales_finance/hooks/useSalesFinanceForm';
 import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { useCtmCustomers } from "@/regionAPI/ctm/ctm_customers";
 import { SalesFinanceForm } from "../components/SalesFinance/SalesFinanceForm";

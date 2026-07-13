@@ -8,7 +8,7 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import type { PendingFreebieStatusItem } from '@/regionAPI/pr/pr_backorder_premium_status/types';
-import { useBackorderPremiumStatusPage } from '@/regionAPI/pr/pr_backorder_premium_status/useBackorderPremiumStatusPage';
+import { useBackorderPremiumStatusPage } from '@/regionAPI/pr/pr_backorder_premium_status/controller';
 import type { ColumnDefinition } from '@/components';
 
 const BackorderPremiumStatusPage = () => {

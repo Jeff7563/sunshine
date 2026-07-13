@@ -10,11 +10,11 @@ import {
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
+import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/queries';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
+import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/queries';
 import { formatDate } from '../../../utils/formatDate';
 import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';

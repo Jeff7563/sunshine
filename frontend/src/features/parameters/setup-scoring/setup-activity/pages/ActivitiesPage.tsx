@@ -11,7 +11,7 @@ import type { SlActivityRecord } from "@/regionAPI/sl/sl_activity/types";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
-import { useActivityPage } from "@/regionAPI/sl/sl_activity/useActivityPage";
+import { useActivityPage } from "@/regionAPI/sl/sl_activity/controller";
 
 const ActivitiesPage = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

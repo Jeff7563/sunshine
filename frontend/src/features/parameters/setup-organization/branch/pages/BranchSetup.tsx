@@ -14,10 +14,10 @@ import type { ColumnDefinition } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 
-import { useThailandGeography } from "@/regionAPI/th/hook";
+import { useThailandGeography } from "@/regionAPI/th/queries";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
 import type { ThProvince } from "@/regionAPI/th/types";
-import { useBranchPage } from "@/regionAPI/og/og_branch/useBranchPage";
+import { useBranchPage } from "@/regionAPI/og/og_branch/controller";
 
 const BranchSetup = () => {
   const {

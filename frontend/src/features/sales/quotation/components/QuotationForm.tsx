@@ -43,7 +43,7 @@ export interface QuotationItem {
   status: 'draft' | 'issued' | 'approved' | 'rejected' | 'cancelled';
 }
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useCurrentBranch } from '@/regionAPI/auth/hook';
+import { useCurrentBranch } from '@/regionAPI/auth/queries';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 

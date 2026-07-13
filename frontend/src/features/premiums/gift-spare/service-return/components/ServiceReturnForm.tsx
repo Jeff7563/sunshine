@@ -7,7 +7,7 @@ import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
 import LookupModal from '@/components/forms/LookupModal';
 import type { VatConfigRecord } from '@/regionAPI/vat';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
 import { ServiceReturnFormType } from '@/regionAPI/pr/pr_gift_spare_service_return/constants';
 
 interface ServiceReturnFormProps {

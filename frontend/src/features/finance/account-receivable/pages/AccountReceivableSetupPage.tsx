@@ -20,7 +20,7 @@ import RHFFormInput from "@/components/setup/RHFFormInput";
 import { Alert } from '@/utils/alerts/sweetalert';
 import { DashboardMainTable } from "@/components";
 import { LookupInput } from "@/components/forms";
-import { arSetupSchema, type ARSetupFormData } from '@/utils/schemas';
+import { arSetupSchema, type ARSetupFormData } from '@/regionAPI/bk/bk_account_receivable/schemas';
 import { defaultARFormData, useAccountReceivableSetup } from '@/regionAPI/bk/bk_account_receivable';
 
 const EmptyLookup = (props: any) => (

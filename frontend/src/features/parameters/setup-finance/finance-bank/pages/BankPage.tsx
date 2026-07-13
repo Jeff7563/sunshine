@@ -9,7 +9,7 @@ import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
 import type { BankItem } from '@/regionAPI/bk/bk_bank_company/types';
-import { useBankCompanyPage } from '@/regionAPI/bk/bk_bank_company/useBankCompanyPage';
+import { useBankCompanyPage } from '@/regionAPI/bk/bk_bank_company/controller';
 
 const BankPage = () => {
   const {

@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import React, { useState, useMemo } from 'react';
 import { 
   TbHistory,
@@ -11,7 +11,7 @@ import {
 import { LookupModal, Button } from '@/components';
 import { StockStickyFormHeader } from '@/features/stock/components';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { searchVehicleLifecycle } from '../lib/vehicleLifecycle';

@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
-import { useNamePrefixPage } from "@/regionAPI/ctm/ctm_prefix/useNamePrefixPage";
+import { useNamePrefixPage } from "@/regionAPI/ctm/ctm_prefix/controller";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

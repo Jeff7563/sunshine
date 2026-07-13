@@ -1,5 +1,5 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
@@ -16,9 +16,9 @@ import {
   TbChevronDown, TbChevronUp, TbChecklist, TbCalendarStats
 } from 'react-icons/tb';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
-import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
-import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/queries';
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { DashboardMainTable } from '@/components/data-display';
 

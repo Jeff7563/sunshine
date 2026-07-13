@@ -11,7 +11,7 @@ import { DashboardMainTable } from '@/components';
 import type { CtmNationalityRecord } from "@/regionAPI/ctm/ctm_nationality/types";
 import type { ColumnDefinition } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useNationalityPage } from "@/regionAPI/ctm/ctm_nationality/useNationalityPage";
+import { useNationalityPage } from "@/regionAPI/ctm/ctm_nationality/controller";
 
 const NationalityPage = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

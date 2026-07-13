@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { CtmResidentialTypeRecord } from "@/regionAPI/ctm/ctm_residential_type/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useResidentialTypePage } from "@/regionAPI/ctm/ctm_residential_type/useResidentialTypePage";
+import { useResidentialTypePage } from "@/regionAPI/ctm/ctm_residential_type/controller";
 
 const ResidentialTypesPage = () => {
   const {
