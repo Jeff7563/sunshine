@@ -25,6 +25,7 @@ import {
   type BranchTransferVehicleRow,
   loadRecallVehiclesForTransfer,
   mapMasterToAdded,
+  buildBranchTransferVehicles,
 } from '@/regionAPI/st/st_stock_transfer/utils/transferVehicleMappers';
 import { BodyText } from '@/components/data-display/Typography';
 import { recallDocumentStatusLabel } from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
@@ -195,54 +196,10 @@ const BranchTransferFormContainer = () => {
     }));
   }, [recallItems]);
 
-  const mappedVehicles = useMemo(() => {
-    const branchWhIds = new Set(fromWarehouses.map((w) => Number(w.id)));
-    const branchWhCodes = new Set(
-      fromWarehouses.map((w) => w.warehouse_code).filter(Boolean) as string[],
-    );
-
-    const inBranchWarehouse = (warehouseId: unknown) => {
-      if (branchWhIds.size === 0) return false;
-      const idNum = Number(warehouseId);
-      if (!Number.isNaN(idNum) && branchWhIds.has(idNum)) return true;
-      return branchWhCodes.has(String(warehouseId));
-    };
-
-    return vehicles
-      .map((v) => {
-      let currentStatus = 'PS';
-      let currentWarehouse = (v as { warehouse_id?: number }).warehouse_id;
-
-      savedItems.forEach(item => {
-        const vehicleInDoc = item.vehicles?.find(iv => iv.chassis_no === (v as { chassis_no?: string }).chassis_no);
-        if (vehicleInDoc) {
-          if (item.status === 'pending' || item.status === 'approved') {
-            currentStatus = 'รอโอนย้าย';
-          } else if (item.status === 'completed') {
-            currentWarehouse = item.to_warehouse_id;
-            currentStatus = 'PS';
-          } else if (item.status === 'cancelled') {
-            currentStatus = 'PS';
-          }
-        }
-      });
-
-      return {
-        ...v,
-        id: (v as unknown as { vehicle_id?: number }).vehicle_id || (v as unknown as { chassis_no?: string }).chassis_no || Date.now(),
-        brand: v.brand_name || '',
-        model_name: v.model_name || '',
-        model_desc: v.model_name || '',
-        color: v.color_name || '',
-        type_code: '',
-        engine_size: v.engine_size?.toString() || '0',
-        condition: v.condition || 'รถใหม่',
-        from_warehouse_id: currentWarehouse,
-        transfer_status: (v as { stock_status?: string }).stock_status === 'พร้อมขาย' ? currentStatus : (v as { stock_status?: string }).stock_status
-      } as unknown as TransferVehicle;
-    })
-      .filter((v) => !formData.from_branch_id || inBranchWarehouse(v.from_warehouse_id));
-  }, [vehicles, savedItems, formData.from_branch_id, fromWarehouses]);
+  const mappedVehicles = useMemo(
+    () => buildBranchTransferVehicles(vehicles, savedItems, fromWarehouses, formData.from_branch_id),
+    [vehicles, savedItems, formData.from_branch_id, fromWarehouses],
+  );
 
   useEffect(() => {
     if (prevFromBranchRef.current !== formData.from_branch_id) {
