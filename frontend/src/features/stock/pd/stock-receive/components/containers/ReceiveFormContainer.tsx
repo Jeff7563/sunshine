@@ -34,14 +34,12 @@ import {
   VEHICLE_CONDITION,
   READY_TO_SELL,
   SYSTEM_USER,
-  PLACEHOLDER_CREATORS,
-  DEFAULT_BRANCH_CODE,
-  RECEIVE_DOC_PURPOSE,
-  RECEIVE_DOC_DATE_FORMAT,
 } from '@/regionAPI/st/st_stock_receive/constants';
 import { useReceiveMasterData } from '@/regionAPI/st/st_stock_receive/hooks/useReceiveMasterData';
 import { useChassisEngineValidation } from '@/regionAPI/st/st_stock_receive/hooks/chassisEngineValidation';
 import { useVehicleFormSync } from '@/regionAPI/st/st_stock_receive/hooks/vehicleFormSync';
+import { useReceiveFormAutoFill } from '@/regionAPI/st/st_stock_receive/hooks/useReceiveFormAutoFill';
+import { buildReceiveConfirmHeaderFields, normalizeReceiveVehicleForSave } from '@/regionAPI/st/st_stock_receive/utils/receiveSaveHelpers';
 import {
   emptyVehicleForm,
   createReceiveFormWithUser,
@@ -164,71 +162,18 @@ export default function ReceiveFormContainer() {
     }
   }, [isFormOpen, refreshMasterVehicles]);
 
-  useEffect(() => {
-    if (isFormOpen && !editingId && account) {
-      const branchFromCode = account.branch_code ? branches.find((b) => b.og_branch_code === account.branch_code) : null;
-      const correctBranchId = branchFromCode ? branchFromCode.og_branch_id : account.branch_id;
-
-      if (correctBranchId && formData.branch_id !== correctBranchId) {
-        setFormData((prev) => ({ ...prev, branch_id: correctBranchId }));
-      }
-    }
-  }, [isFormOpen, editingId, account, branches, formData.branch_id]);
-
-  useEffect(() => {
-    if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
-      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.og_branch_id;
-      const branchInfo = branches.find((b) => b.og_branch_id === defaultBranchId);
-      const branchCode = branchInfo?.og_branch_code || account?.branch_code || DEFAULT_BRANCH_CODE;
-
-      // gen เลขที่ใบรับรถจาก prefix ที่ตั้งไว้ใน Prefix Doc OS (purpose = stock_receive)
-      // running นับจากเลขบิลที่มีอยู่แล้วใน DB (allItems) ไม่พึ่ง localStorage
-      let cancelled = false;
-      const existingCodes = allItems.map((i) => i.receive_id).filter(Boolean);
-      fetchDocNoByPurpose(RECEIVE_DOC_PURPOSE, existingCodes, branchCode, RECEIVE_DOC_DATE_FORMAT).then((docNo) => {
-        if (cancelled) return;
-        setFormData((prev) => ({
-          ...prev,
-          receive_id: docNo ?? prev.receive_id,
-          branch_id: defaultBranchId || 0,
-          // ไม่ auto เลือกคลังให้ — ผู้ใช้เลือกเอง
-          source_from: formData.condition === VEHICLE_CONDITION.NEW ? READY_TO_SELL : prev.source_from,
-        }));
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-  }, [
+  useReceiveFormAutoFill({
     isFormOpen,
     editingId,
-    formData.receive_id,
     isTransactionActive,
-    formData.branch_id,
+    account,
     branches,
-    warehouses,
-    formData.condition,
-    account?.branch_id,
-    account?.branch_code,
     allItems,
-  ]);
-
-  useEffect(() => {
-    if (userName !== SYSTEM_USER.UNKNOWN && !editingId) {
-      setFormData((p) =>
-        PLACEHOLDER_CREATORS.includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
-      );
-      setVehicleForm((p) =>
-        PLACEHOLDER_CREATORS.includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
-      );
-    }
-  }, [userName, editingId]);
-
-  useEffect(() => {
-    if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
-      setFormData((prev) => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
-    }
-  }, [formData.supplier_id, formData.creditor_name, formData.invoice_issuer_name]);
+    formData,
+    setFormData,
+    setVehicleForm,
+    userName,
+  });
 
   const validateForm = () => {
     const result = stockReceiveFormSchema.safeParse(formData);
@@ -310,37 +255,7 @@ export default function ReceiveFormContainer() {
     const branchName = branches.find((b) => b.og_branch_id === formData.branch_id)?.og_branch_name || '-';
     const warehouseName = warehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name || '-';
 
-    const headerFields: ConfirmHeaderField[] = [
-      {
-        label: 'เลขที่ใบรับรถ',
-        value:
-          formData.receive_id ||
-          '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>',
-      },
-      {
-        label: 'ผู้บันทึก / วันที่บันทึก',
-        value: `${formData.created_by || '-'} <span class="font-normal text-slate-500">(${formData.created_date || '-'})</span>`,
-      },
-      { label: 'สาขารับเข้า', value: branchName },
-      { label: 'คลังสินค้า', value: warehouseName },
-      {
-        label: 'รหัส/ชื่อผู้จำหน่าย',
-        value: `${formData.supplier_id ? `[${formData.supplier_id}] ` : ''}${formData.creditor_name || '-'}`,
-      },
-      { label: 'วันที่รับเข้า', value: formData.receive_date || '-' },
-      {
-        label: 'ใบส่งสินค้า / วันที่',
-        value: `${formData.delivery_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.delivery_date || '-'})</span>`,
-      },
-      {
-        label: 'ใบกำกับภาษี / วันที่',
-        value: `${formData.invoice_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.invoice_date || '-'})</span>`,
-      },
-      { label: 'ผู้ออกใบกำกับภาษี', value: formData.invoice_issuer_name || '-' },
-      { label: 'สภาพรถ', value: formData.condition || '-' },
-      { label: 'กลุ่มประเภทสินค้ารถ', value: formData.source_from || '-' },
-      { label: 'หมายเหตุ', value: formData.remark || '-' },
-    ];
+    const headerFields: ConfirmHeaderField[] = buildReceiveConfirmHeaderFields(formData, branchName, warehouseName);
 
     const result = (await showVehicleConfirmAlert({
       headerFields,
@@ -351,40 +266,7 @@ export default function ReceiveFormContainer() {
 
     if (!result?.isConfirmed) return;
 
-    const vehicleData: ReceiveVehicleFormData[] = vehicleList.map((v) => ({
-      ...v,
-      license_plate: v.license_plate ?? '',
-      sub_model: v.sub_model ?? '',
-      type_code: v.type_code ?? '',
-      Tax_Expire_Dat: v.Tax_Expire_Dat ?? '',
-      receive_condition: v.receive_condition ?? '',
-      current_status: v.current_status ?? '',
-      source_from: v.source_from ?? '',
-      vehicle_source: v.vehicle_source ?? formData.vehicle_source ?? '',
-      incoming_condition: v.incoming_condition ?? formData.incoming_condition ?? '',
-      outgoing_grade: v.outgoing_grade ?? formData.outgoing_grade ?? '',
-      accessories: v.accessories ?? [],
-      remark: v.remark ?? '',
-      aging_days: v.aging_days ?? 0,
-      created_by: v.created_by ?? formData.created_by,
-      created_date: v.created_date ?? formData.created_date,
-      cost_before_vat: v.cost_before_vat ?? 0,
-      cost_vat: v.cost_vat ?? 0,
-      cost_total: v.cost_total ?? 0,
-      repair_before_vat: v.repair_before_vat ?? 0,
-      repair_vat: v.repair_vat ?? 0,
-      repair_total: v.repair_total ?? 0,
-      total_before_vat: v.total_before_vat ?? 0,
-      total_vat: v.total_vat ?? 0,
-      total_cost: v.total_cost ?? 0,
-      tax_invoice_no: v.tax_invoice_no ?? '',
-      tax_invoice_date: v.tax_invoice_date ?? '',
-      transfer_no: v.transfer_no ?? '',
-      transfer_date: v.transfer_date ?? '',
-      credit_note_no: v.credit_note_no ?? '',
-      credit_note_date: v.credit_note_date ?? '',
-      product_type: v.product_type ?? '',
-    }));
+    const vehicleData: ReceiveVehicleFormData[] = vehicleList.map((v) => normalizeReceiveVehicleForSave(v, formData));
 
     const finalFormData = { ...formData };
     if (!editingId) {
