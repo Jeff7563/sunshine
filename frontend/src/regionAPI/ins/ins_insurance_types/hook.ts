@@ -5,7 +5,7 @@ import {
   updateInsInsuranceType as apiUpdate,
   deleteInsInsuranceType as apiDelete,
 } from './api';
-import type { InsInsuranceTypeUpsertPayload } from './types';
+import type { InsInsuranceTypeRecord, InsInsuranceTypeUpsertPayload } from './types';
 
 export const useInsInsuranceTypes = () => {
   const queryClient = useQueryClient();

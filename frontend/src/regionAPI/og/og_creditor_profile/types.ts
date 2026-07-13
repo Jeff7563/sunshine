@@ -1,5 +1,5 @@
 export type CreditorType = 'individual' | 'legal-entity';
-export type OrganizationType = 'head-office' | 'branch';
+export type OrganizationType = string;
 export type DefaultPaymentMethod = 'cash' | 'credit' | 'advance';
 
 export interface CreditorProfile {
