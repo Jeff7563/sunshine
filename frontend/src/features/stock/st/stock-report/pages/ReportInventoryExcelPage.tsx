@@ -11,7 +11,7 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/queries';
 import { useMotorcycleCategories as useSetupProduct } from '@/regionAPI/pd/pd_motorcycles';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 

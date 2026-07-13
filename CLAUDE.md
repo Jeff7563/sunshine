@@ -4,15 +4,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repo shape
 
-This is **not a monorepo** — there's no root `package.json` or workspace. All source code lives under `frontend/` (React + Vite + TypeScript). `backend/` contains only a prebuilt Go binary (`sunshine.exe`); there is no Go source in this repo. Always `cd frontend` before running Bun commands. Package manager is **Bun** (`bun.lock`) everywhere — local, Docker (`oven/bun` build stage) and Jenkins. `package-lock.json`/`yarn.lock`/`pnpm-lock.yaml` are gitignored on purpose: a second lockfile would let `bun install --frozen-lockfile` in Docker install different versions than the ones tested.
+This is **not a monorepo** — there's no root `package.json` or workspace. All source code lives under `frontend/` (React + Vite + TypeScript). There is no `backend/` directory in this repo — the backend is out-of-tree; the frontend only talks to it over `/api` via `VITE_BACKEND_URL`. Always `cd frontend` before running Bun commands. Package manager is **Bun** (`bun.lock`) everywhere — local, Docker (`oven/bun` build stage in `dockerfrontend/frontend.dockerfile`) and Jenkins (`dockerfrontend/Jenkinsfile`). `package-lock.json`/`yarn.lock`/`pnpm-lock.yaml` are gitignored on purpose: a second lockfile would let `bun install --frozen-lockfile` in Docker install different versions than the ones tested.
 
 ## Commands (run from `frontend/`)
 
 - `bun run dev` — dev server on port 3009 (proxies `/api` to `VITE_BACKEND_URL`, default `http://10.10.10.70:8099`)
 - `bun run build` — production build (`vite build`)
-- `bun run check` (alias `type-check`) — `tsc --noEmit`, the primary correctness gate
-- `bun run watch` (alias `type-watch`) — `tsc --noEmit --watch`
-- `bun run lint` — ESLint (run `bun run lint -- --fix` manually for autofix; there's no `lint:fix` script)
+- `bun run check` — `tsc --noEmit`, the primary correctness gate (blocking in the Docker/CI build)
+- `bun run watch` — `tsc --noEmit --watch`
+- `bun run lint` — ESLint (run `bun run lint -- --fix` manually for autofix; there's no `lint:fix` script). Report-only in the Docker/CI build (`|| true`) due to a pre-existing backlog — `bun run check` is the actual blocking gate.
 - `bun run check:utf8` — runs `../scripts/check-utf8.mjs` to catch BOM / mojibake / invalid UTF-8 in `src` (see Thai encoding note below)
 - `bun test` / `bun run test` — Vitest unit tests (`vitest run`)
 
@@ -26,24 +26,20 @@ routes/ (+ routes/guards/)  →  features/*/pages, components/  →  regionAPI/{
 
 - **`src/features/<domain>/`** — UI only: `components/`, `pages/`, optional `layout/`, `index.ts` barrel. There is deliberately no `features/*/hooks`, `services`, or `types.ts` — those live in `regionAPI/`.
 - ESLint blocks: importing hooks/utils/types/store from within another feature (`**/features/**/hooks/*` etc. — cross-feature reuse must go through `@/regionAPI`), and importing `@/middleware/http` or `@/regionAPI/shared/fetch` directly from `features/**` (features must call `regionAPI` entity hooks, never fetch directly).
-- **`src/regionAPI/{prefix}/{entity}/`** — one directory per API entity: `api.ts` (fetch only, no UI state), `hook.ts` (loading/error/cache — see "Data fetching: two patterns in flight" below), `types.ts` (plain interfaces), `index.ts` barrel.
+- **`src/regionAPI/{prefix}/{entity}/`** — one directory per API entity: `api.ts` (fetch only, no UI state), `queries.ts` (per-entity React Query hooks built on `@tanstack/react-query`'s `useQuery`/`useMutation`; **do not** use `createCrudEntityHook`/`adaptCrudApi` generic factories, this codebase standardized on per-entity hooks written by hand), `types.ts` (plain interfaces), `index.ts` barrel. Extra UI-only helper hooks for a single entity's page logic may live in a local `hooks/` subfolder or a `controller.ts`, but the CRUD data hooks themselves belong in `queries.ts`.
 - Domain prefixes: `pd` product, `st` stock, `sl` sales, `ctm` customer, `og` organization, `bk` banking/finance, `doc` documents, `pr` premiums, `rbac` access control, `auth`, `audit`, `vat`, `rpt`, `wbst`, `th` (Thai ID), `health`, `ceo`.
 - `src/regionAPI/shared/` is infra-only (fetch wrapper, config, authSession) — no business logic.
-- Full reference docs: `NEW_PROJECT_STRUCTURE.md` (current, most detailed — read this first) and `PROJECT_STRUCTURE.md` (older, still mostly accurate); both are in Thai. `SYSTEM-OVERVIEW.md` covers backend + frontend together.
+- No `NEW_PROJECT_STRUCTURE.md`/`PROJECT_STRUCTURE.md`/`SYSTEM-OVERVIEW.md` exist in this repo (removed) — this file and `.agents/AGENTS.md` are the only structure references now.
 
 ### Adding something new
 - New page: `features/<domain>/pages/<Page>.tsx`, register in `routes/appRoutes.tsx` (single ~700-line file, uses `React.lazy()` + `Suspense`, guarded by `ProtectedRoute`/`ProtectedModuleRoute`/`AdminRoute` from `routes/guards/`).
-- New API entity: create `types.ts` → `api.ts` → `hook.ts` → `index.ts` under `regionAPI/<prefix>/<entity>/`, then call the hook from the feature page — never call `api.ts` or fetch directly from a feature.
+- New API entity: create `types.ts` → `api.ts` → `queries.ts` → `index.ts` under `regionAPI/<prefix>/<entity>/`, then call the hook from the feature page — never call `api.ts` or fetch directly from a feature.
 
-### Data fetching: two patterns in flight
+### Data fetching: TanStack Query behavior
 
-A July 2026 merge from the `frontend` branch converted a large batch of `regionAPI/*/hook.ts` files to **TanStack Query** (`@tanstack/react-query`, provider set up once in `src/main.tsx`). The migration is **partial, not repo-wide** — check which pattern a given entity uses before copying it as a template:
+All `regionAPI/*/queries.ts` hooks run on **TanStack Query** (`@tanstack/react-query`, provider set up once in `src/main.tsx`). Shape: `useQuery` for reads, separate `useMutation`s per write op with `onSuccess: () => queryClient.invalidateQueries(...)`. The returned object keeps legacy field names (`data`/`loading`/`error`/`refetch`/`createX`/`updateX`/`deleteX`) so callers written against the old manual hooks don't need to change.
 
-- **Migrated to TanStack Query**: mostly small lookup/setup (master-data/dropdown) entities — e.g. `ctm_*` (customer lookups), most `og_*`, `doc_*`, `bk_*`, `ins_*`, and a handful of `st_*`/`sl_*` lookups (`st_warehouses`, `st_warehouse_types`, `st_tf_status_types`, `st_vehicle_stock_balance`/`movement`, `st_accessory_stock_*`, `st_spare_part_stock_*`, `sl_activity`, `sl_campaign`, `sl_commission`, `sl_types_sell`, and similar small `sl_*` entities). Shape: `useQuery` for reads, separate `useMutation`s per write op with `onSuccess: () => queryClient.invalidateQueries(...)` instead of manually re-calling a fetch function. The returned object keeps the old field names (`data`/`loading`/`error`/`refetch`/`createX`/`updateX`/`deleteX`) so existing callers don't need to change.
-- **Still manual** (`useState` + `useEffect`, fetch-on-mount, explicit refetch calls): all core transactional entities — `st_stock_transfer`, `st_stock_receive`, `st_stock_recall`, `st_stock_repair`, `st_stock_cost`, `st_stock_dashboard`, `st_stock_vehicle`, and essentially all `sl_sales_*` (`sl_sales_transaction`, `sl_sales_installment`, `sl_sales_dashboard`, `sl_sales_booking`, `sl_sales_order`, `sl_sales_customer`, etc.).
-- The old `createCrudEntityHook`/`adaptCrudApi` generic factories referenced in earlier versions of this doc do not exist in the codebase — ignore any prior guidance mentioning them.
-
-**Behavioral gotcha to watch for**: a manual hook only fetches when explicitly told to (mount-effect or an exposed `loadData`/`fetchX` call), so `data` reliably starts empty and stays put until the caller decides to fetch. A TanStack-migrated hook fetches **eagerly on mount** by default, and (with the default `QueryClient` in `main.tsx`, which has no custom `staleTime`/`refetchOnWindowFocus` overrides) will also **auto-refetch on window refocus and remount**. Two concrete traps seen in practice:
+**Behavioral gotcha to watch for**: a TanStack hook fetches **eagerly on mount** by default, and (with the default `QueryClient` in `main.tsx`, which has no custom `staleTime`/`refetchOnWindowFocus` overrides) will also **auto-refetch on window refocus and remount** — unlike the old manual hooks that only fetched when told to. Two concrete traps seen in practice:
 - Hooks that kept a `loadData`/`fetchX` name across the migration (e.g. `useStVehicleStockBalance`'s `loadData`) are now just `query.refetch` — calling it in a mount `useEffect` (a common leftover pattern from the manual era) causes a redundant double-fetch, not a lazy first fetch.
 - A `useEffect` that derives local state from a migrated hook's `data` (e.g. auto-selecting a default warehouse) can now re-run more often than before, since TanStack gives `data` a new reference on every background refetch — not just once on mount. This contributed to a real bug in `ReceiveFormContainer.tsx` (stock-receive) where a user's warehouse selection kept getting silently reset; fixed in commits `dbfdc92b`/`d76fd4a3` by guarding with `prev.warehouse_id || defaultWarehouseId` instead of unconditionally overwriting. Apply the same guard pattern anywhere a migrated hook's `data` feeds a "pick a default, but don't clobber the user's later choice" effect.
 

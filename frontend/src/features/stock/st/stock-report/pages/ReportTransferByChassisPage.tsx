@@ -25,7 +25,7 @@ import {
   TbCalendarStats,
   TbHistory,
 } from "react-icons/tb";
-import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
+import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/queries";
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import {
   StockHistoryTable,

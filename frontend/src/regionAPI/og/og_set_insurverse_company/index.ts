@@ -4,6 +4,6 @@
 
 export * from './types';
 export * from './api';
-export * from './hook';
+export * from './queries';
 export * from './constants';
-export * from './useInsurverseCompanyPage';
+export * from './controller';

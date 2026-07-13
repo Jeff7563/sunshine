@@ -17,10 +17,10 @@ import {
 } from '@/features/stock/components/dashboard';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
 
 const VEHICLE_SHIFT_ALL_COLUMN_KEYS = ['chassis_no', 'model_desc', 'color', 'car_condition'];
 const VEHICLE_SHIFT_DEFAULT_VISIBLE_KEYS = [...VEHICLE_SHIFT_ALL_COLUMN_KEYS];

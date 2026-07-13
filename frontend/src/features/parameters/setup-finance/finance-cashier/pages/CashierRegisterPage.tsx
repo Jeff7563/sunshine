@@ -11,7 +11,7 @@ import type { ColumnDefinition } from '@/components';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';
 import type { CashierRegisterItem, BranchLookup } from '@/regionAPI/bk/bk_cashier_register/uiTypes';
-import { useCashierRegisterPage } from '@/regionAPI/bk/bk_cashier_register/useCashierRegisterPage';
+import { useCashierRegisterPage } from '@/regionAPI/bk/bk_cashier_register/controller';
 
 const UI_BRANCHES: BranchLookup[] = [];
 

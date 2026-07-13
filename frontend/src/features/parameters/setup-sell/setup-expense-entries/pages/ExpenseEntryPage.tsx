@@ -11,7 +11,7 @@ import { DashboardMainTable } from '@/components';
 import type { ExpenseEntryItem } from '@/regionAPI/sl/sl_expense_entry/uiTypes';
 import type { ColumnDefinition } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useExpenseEntryPage } from '@/regionAPI/sl/sl_expense_entry/useExpenseEntryPage';
+import { useExpenseEntryPage } from '@/regionAPI/sl/sl_expense_entry/controller';
 
 const ExpenseEntryPage = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

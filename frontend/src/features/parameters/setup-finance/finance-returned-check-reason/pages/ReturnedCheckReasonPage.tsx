@@ -10,7 +10,7 @@ import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
-import { useReturnedCheckReasonPage } from "@/regionAPI/bk/bk_returned_check_reason/useReturnedCheckReasonPage";
+import { useReturnedCheckReasonPage } from "@/regionAPI/bk/bk_returned_check_reason/controller";
 import type { BkReturnedCheckReason } from "@/regionAPI/bk/bk_returned_check_reason/types";
 
 const RETURNED_CHECK_REASON_LOOKUP_DATA: BkReturnedCheckReason[] = [];

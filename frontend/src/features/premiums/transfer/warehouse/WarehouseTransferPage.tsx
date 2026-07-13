@@ -4,7 +4,7 @@
  */
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
 import Swal from 'sweetalert2';
 import { 
     TbArrowsLeftRight, TbPlus, TbFileText, 
@@ -14,8 +14,8 @@ import {
     TbDownload, TbHistory, TbX
 } from 'react-icons/tb';
 
-import { useStAccessoryStockBalance } from '@/regionAPI/st/st_accessory_stock_balance/hook';
-import { useStAccessoryStockMovement } from '@/regionAPI/st/st_accessory_stock_movement/hook';
+import { useStAccessoryStockBalance } from '@/regionAPI/st/st_accessory_stock_balance/queries';
+import { useStAccessoryStockMovement } from '@/regionAPI/st/st_accessory_stock_movement/queries';
 
 import { 
     StickyFormHeader, 

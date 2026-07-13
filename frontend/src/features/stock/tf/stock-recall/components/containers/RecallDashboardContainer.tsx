@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
+import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/queries';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import {

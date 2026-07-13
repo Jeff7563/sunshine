@@ -10,7 +10,7 @@ import type { CtmMaritalStatusRecord } from "@/regionAPI/ctm/ctm_marital_status/
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import FormSection from "@/components/setup/FormSection";
-import { useMaritalStatusPage } from "@/regionAPI/ctm/ctm_marital_status/useMaritalStatusPage";
+import { useMaritalStatusPage } from "@/regionAPI/ctm/ctm_marital_status/controller";
 
 const MaritalStatusPage: React.FC = () => {
   const {

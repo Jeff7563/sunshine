@@ -28,12 +28,12 @@ import {
   mapFormToUpsertPayload,
   mapRecordToForm,
   useProductPricePage,
-} from "@/regionAPI/pd/pd_product_price/useProductPricePage";
+} from '@/regionAPI/pd/pd_product_price/controller';
 import { calcFinanceDerived } from "@/regionAPI/pd/pd_product_price/financeCalc";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
-import { useInsInsuranceTypes } from "@/regionAPI/ins/ins_insurance_types/hook";
+import { useInsInsuranceTypes } from "@/regionAPI/ins/ins_insurance_types/queries";
 import type { ColumnDefinition } from "@/components";
 import type {
   PdProductPriceImportPreviewRow,

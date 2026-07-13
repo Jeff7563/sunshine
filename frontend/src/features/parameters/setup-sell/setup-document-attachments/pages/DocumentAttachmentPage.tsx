@@ -15,7 +15,7 @@ import type {
 } from '@/regionAPI/sl/sl_document_attachment/types';
 import ActionButtons from "@/components/setup/ActionButtons";
 import { SmartImageUploader } from "@/components/forms";
-import { useDocumentAttachmentPage } from '@/regionAPI/sl/sl_document_attachment/useDocumentAttachmentPage';
+import { useDocumentAttachmentPage } from '@/regionAPI/sl/sl_document_attachment/controller';
 
 const DOCUMENT_LOOKUP_DATA: Record<string, unknown>[] = [];
 

@@ -14,7 +14,7 @@ import StatusBadge from "@/components/data-display/StatusBadge";
 import {
   useProductSetupWizardPage,
   type ProductSetupItem,
-} from "@/regionAPI/pd/useProductSetupWizardPage";
+} from '@/regionAPI/pd/controller';
 
 export interface ProductSetupWizardProps {
   // ใช้ตอนฝังเป็น popup จากหน้าอื่น (เช่น /stock/receive ตอนนำเข้า Excel เจอ ยี่ห้อ/รุ่น/สี ที่ยังไม่มีในระบบ)
@@ -165,6 +165,8 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
                 model_name: "",
                 submodel_id: 0,
                 submodel_name: "",
+                // สีผูกกับยี่ห้อ — เปลี่ยนยี่ห้อต้องล้างสีที่เลือกไว้ ไม่งั้นสีของยี่ห้อเก่าติดไปกับสินค้า
+                color_ids: [],
               }));
             }}
             onAdd={() => openQuickAdd("brand")}
@@ -297,27 +299,30 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
                             : "ไม่มีข้อมูลสี"}
                         </div>
                       ) : (
-                        searchedColorOptions.map((c) => {
-                          const isChecked = formData.color_ids.includes(c.id);
-                          return (
-                            <label
-                              key={c.id}
-                              className="flex items-center gap-2.5 px-3 py-2 rounded text-sm hover:bg-slate-50 cursor-pointer select-none"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                onChange={() => toggleColorSelection(c.id)}
-                                className="w-4 h-4 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
-                              />
-                              <span
-                                className={`font-medium ${isChecked ? "text-primary-600 font-semibold" : "text-gray-700"}`}
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-0.5">
+                          {searchedColorOptions.map((c) => {
+                            const isChecked = formData.color_ids.includes(c.id);
+                            return (
+                              <label
+                                key={c.id}
+                                className="flex items-center gap-2 px-2.5 py-2 rounded text-sm hover:bg-slate-50 cursor-pointer select-none min-w-0"
+                                title={c.name}
                               >
-                                {c.name}
-                              </span>
-                            </label>
-                          );
-                        })
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => toggleColorSelection(c.id)}
+                                  className="w-4 h-4 shrink-0 rounded border-gray-300 text-primary-500 focus:ring-primary-500"
+                                />
+                                <span
+                                  className={`font-medium truncate ${isChecked ? "text-primary-600 font-semibold" : "text-gray-700"}`}
+                                >
+                                  {c.name}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   </div>

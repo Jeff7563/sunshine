@@ -7,7 +7,7 @@ import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';
 import SearchFilter from '@/components/setup/SearchFilter';
-import { useProductUnitPage, type UnitItem } from '@/regionAPI/pd/pd_product_unit_item/useProductUnitPage';
+import { useProductUnitPage, type UnitItem } from '@/regionAPI/pd/pd_product_unit_item/controller';
 
 const UnitPage = () => {
   const {

@@ -8,7 +8,7 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import FormInput from "@/components/setup/FormInput";
 import type { ColumnDefinition } from "@/components";
-import { useProductSegmentPage } from "@/regionAPI/pd/pd_product_setup_segment/useProductSegmentPage";
+import { useProductSegmentPage } from "@/regionAPI/pd/pd_product_setup_segment/controller";
 import type { PdProductsegmentRecord } from "@/regionAPI/pd/pd_product_setup_segment/types";
 
 interface SegmentPageProps {

@@ -13,7 +13,7 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import {
   useProductGradePage,
   type GradeItem,
-} from "@/regionAPI/pd/pd_product_grade/useProductGradePage";
+} from '@/regionAPI/pd/pd_product_grade/controller';
 
 interface GradesSetupProps {
   hideTable?: boolean;

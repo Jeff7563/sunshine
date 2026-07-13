@@ -3,7 +3,7 @@ import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import { LookupInput, DashboardMainTable } from "@/components";
 import IsActive from "@/components/setup/IsActive";
-import { useCommissionPage } from "@/regionAPI/sl/sl_commission/useCommissionPage";
+import { useCommissionPage } from "@/regionAPI/sl/sl_commission/controller";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 
 import NotifySave from "@/components/notifysave/NotifySave";

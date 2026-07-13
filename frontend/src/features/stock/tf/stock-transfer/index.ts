@@ -7,5 +7,5 @@ export { default as TransferReportCheckPage } from './pages/TransferReportCheckP
 export { default as TransferReportAccountPage } from './pages/TransferReportAccountPage';
 export { default as TransferApprovalPage } from './pages/TransferApprovalPage';
 export { default as TransferInquiryPage } from './pages/TransferInquiryPage';
-export { useStStockTransfer, useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+export { useStStockTransfer, useStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 export * from '@/regionAPI/st/st_stock_transfer/types';

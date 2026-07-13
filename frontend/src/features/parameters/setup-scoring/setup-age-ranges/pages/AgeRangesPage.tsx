@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { CtmAgeRangeRecord } from "@/regionAPI/ctm/ctm_age_range/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useAgeRangePage } from "@/regionAPI/ctm/ctm_age_range/useAgeRangePage";
+import { useAgeRangePage } from "@/regionAPI/ctm/ctm_age_range/controller";
 
 const AgeRanges = () => {
   const {

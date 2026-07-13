@@ -4,5 +4,5 @@
 
 export * from './types';
 export * from './api';
-export * from './hook';
-export * from './useIdentificationCardTypePage';
+export * from './queries';
+export * from './controller';

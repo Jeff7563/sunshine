@@ -1,11 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MdHistory } from 'react-icons/md';
 import { TbSearch, TbFilter, TbChevronUp, TbChevronDown } from 'react-icons/tb';
 import { PageHeader, SectionTitle, Button } from '@/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { CustomerHistorySearch } from '../components/CustomerHistorySearch';
+import { CustomerHistorySearch, type CustomerHistoryFilters } from '../components/CustomerHistorySearch';
 import { CustomerProfileTab } from '../components/CustomerProfileTab';
+import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers/queries';
 import { PurchasedAccountTab } from '../components/PurchasedAccountTab';
 import { CanceledAccountTab } from '../components/CanceledAccountTab';
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -17,8 +18,27 @@ export const CustomerHistoryPage: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<'profile' | 'purchased' | 'canceled'>('profile');
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
-  const [isSearching, setIsSearching] = useState(false);
   const [shouldScroll, setShouldScroll] = useState(false);
+
+  // ข้อมูลลูกค้าจริงจาก backend — กรองฝั่ง client ตามเงื่อนไขเมื่อกดค้นหา
+  const { data: customers, loading: customersLoading } = useCtmCustomers();
+  const [filters, setFilters] = useState<CustomerHistoryFilters>({ customerCode: '', idCard: '', nickname: '' });
+  const [appliedFilters, setAppliedFilters] = useState<CustomerHistoryFilters>({ customerCode: '', idCard: '', nickname: '' });
+
+  const filteredCustomers = useMemo(() => {
+    const code = appliedFilters.customerCode.trim().toLowerCase();
+    const card = appliedFilters.idCard.trim();
+    const name = appliedFilters.nickname.trim().toLowerCase();
+    return customers.filter((c) => {
+      if (code && !c.customerCode.toLowerCase().includes(code)) return false;
+      if (card && !(c.cardNumber ?? '').includes(card) && !(c.taxId ?? '').includes(card)) return false;
+      if (name) {
+        const hay = `${c.fullName} ${c.firstName} ${c.lastName}`.toLowerCase();
+        if (!hay.includes(name)) return false;
+      }
+      return true;
+    });
+  }, [customers, appliedFilters]);
 
   const tabs = [
     { id: 'profile', label: 'ประวัติลูกค้า' },
@@ -37,12 +57,9 @@ export const CustomerHistoryPage: React.FC = () => {
   }, [shouldScroll]);
 
   const handleSearch = () => {
-    setIsSearching(true);
-    setTimeout(() => {
-      setIsSearching(false);
-      setShouldScroll(true);
-      setIsFilterExpanded(false); // Collapse filters after search
-    }, 800);
+    setAppliedFilters(filters);
+    setShouldScroll(true);
+    setIsFilterExpanded(false); // Collapse filters after search
   };
 
   return (
@@ -77,9 +94,9 @@ export const CustomerHistoryPage: React.FC = () => {
             size="md"
             icon={TbSearch}
             onClick={handleSearch}
-            disabled={isSearching}
+            disabled={customersLoading}
           >
-            {isSearching ? 'กำลังค้นหา...' : 'ประมวลผลหน้าจอ'}
+            {customersLoading ? 'กำลังโหลดข้อมูล...' : 'ประมวลผลหน้าจอ'}
           </Button>
         </div>
       </div>
@@ -111,16 +128,21 @@ export const CustomerHistoryPage: React.FC = () => {
                   onChange={(id) => setActiveTab(id as 'profile' | 'purchased' | 'canceled')} 
                 />
               </div>
-              <CustomerHistorySearch activeTab={activeTab} />
+              <CustomerHistorySearch
+                activeTab={activeTab}
+                customers={customers}
+                filters={filters}
+                onFiltersChange={setFilters}
+              />
             </div>
           )}
         </div>
 
         {/* Results Section */}
         <div ref={resultRef} className="flex flex-col gap-4">
-          {activeTab === 'profile' && <CustomerProfileTab isLoading={isSearching} />}
-          {activeTab === 'purchased' && <PurchasedAccountTab isLoading={isSearching} />}
-          {activeTab === 'canceled' && <CanceledAccountTab isLoading={isSearching} />}
+          {activeTab === 'profile' && <CustomerProfileTab isLoading={customersLoading} customers={filteredCustomers} />}
+          {activeTab === 'purchased' && <PurchasedAccountTab isLoading={customersLoading} />}
+          {activeTab === 'canceled' && <CanceledAccountTab isLoading={customersLoading} />}
         </div>
 
       </div>

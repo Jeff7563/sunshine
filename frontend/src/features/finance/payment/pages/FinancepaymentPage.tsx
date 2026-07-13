@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { usePaymentForm } from '../view/usePaymentForm'
+import { usePaymentForm } from '../view/controller'
 import { PaymentForm } from '../components/PaymentForm/PaymentForm'
 import { PaymentDashboard } from '../components/PaymentForm/PaymentDashboard'
 import { DepositForm } from '../components/PaymentForm/DepositForm'

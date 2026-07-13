@@ -5,7 +5,7 @@ import { SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
 import { LookupField, LookupModal, SegmentedControl } from '@/components/forms';
 import { SALES_TOOLS_CATALOG } from './salesToolsCatalog';
-import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
 
 // ─────────────────────────────────────────────
 // Types

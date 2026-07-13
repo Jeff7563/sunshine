@@ -15,7 +15,7 @@ import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import { useBkBankCompany } from "@/regionAPI/bk";
 import type { BkPassbookRecord, BkBankCompanyRecord } from "@/regionAPI/bk";
-import { usePassbookPage } from '@/regionAPI/bk/bk_passbook/usePassbookPage';
+import { usePassbookPage } from '@/regionAPI/bk/bk_passbook/controller';
 
 const CHART_OF_ACCOUNTS_DATA: Record<string, unknown>[] = [];
 

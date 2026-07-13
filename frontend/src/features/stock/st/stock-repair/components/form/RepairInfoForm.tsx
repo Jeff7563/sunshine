@@ -8,7 +8,7 @@ import {
 import type { StockRepairFormData } from '@/regionAPI/st/st_stock_repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { BodyText } from '@/components/data-display/Typography';
-import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
+import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/queries';
 import { FaCheck } from 'react-icons/fa6';
 import { TbPlus } from 'react-icons/tb';
 import { useAuth } from '@/regionAPI/auth/useAuth';

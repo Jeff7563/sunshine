@@ -12,7 +12,7 @@ import { TbFilter, TbUser, TbTableExport, TbRefresh, TbDownload } from 'react-ic
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupProduct } from '@/regionAPI/hooks/useSetupProduct';
-import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/queries';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 import type { Account } from '@/regionAPI/auth/types';

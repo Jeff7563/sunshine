@@ -23,7 +23,7 @@ import {
   TbBuildingWarehouse,
   TbCoins,
 } from "react-icons/tb";
-import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/hook";
+import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/queries";
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import {

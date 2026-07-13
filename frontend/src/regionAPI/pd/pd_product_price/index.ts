@@ -4,8 +4,8 @@
 
 export * from './types';
 export * from './api';
-export * from './hook';
-export * from './useProductPricePage';
+export * from './queries';
+export * from './controller';
 export * from './useFinanceFieldOptions';
 export * from './financeFieldOptionsApi';
 export * from './financeSelectOptions';

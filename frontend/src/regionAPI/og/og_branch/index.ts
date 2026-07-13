@@ -4,6 +4,6 @@
 
 export * from './types';
 export * from './api';
-export * from './hook';
+export * from './queries';
 export { useSetupBranch } from './useSetupBranch';
-export * from './useBranchPage';
+export * from './controller';

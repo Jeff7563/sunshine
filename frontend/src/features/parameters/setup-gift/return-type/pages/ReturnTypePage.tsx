@@ -8,7 +8,7 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import type { ReturnTypeItem } from '@/regionAPI/pr/pr_return_type/types';
-import { useReturnTypePage } from '@/regionAPI/pr/pr_return_type/useReturnTypePage';
+import { useReturnTypePage } from '@/regionAPI/pr/pr_return_type/controller';
 import type { ColumnDefinition } from '@/components';
 
 const ReturnTypePage = () => {

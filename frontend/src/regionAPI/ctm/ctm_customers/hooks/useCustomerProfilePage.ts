@@ -2,12 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert } from '@/utils/alerts/sweetalert';
 import thaiIdCardApi from "@/regionAPI/th/thai_id_reader/thaiIdCardApi";
 import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/regionAPI/th/thai_id_reader/thaiIdCardApi";
-import {
-  customerProfileAddressSchema,
-  customerProfileCompanySchema,
-  customerProfilePersonSchema,
-  validateForm,
-} from '@/utils/schemas';
+import { customerProfileAddressSchema, customerProfileCompanySchema, customerProfilePersonSchema } from '../schemas';
+import { validateForm } from '@/utils/schemas';
 import {
   ctmCountryAPI,
   ctmGradeAPI,

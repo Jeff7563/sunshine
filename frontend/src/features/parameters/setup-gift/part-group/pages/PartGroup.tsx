@@ -8,7 +8,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { usePartGroupPage } from '@/regionAPI/pr/pr_gift_part_group/usePartGroupPage';
+import { usePartGroupPage } from '@/regionAPI/pr/pr_gift_part_group/controller';
 import type { PartGroupItem } from '@/regionAPI/pr/pr_gift_part_group/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";

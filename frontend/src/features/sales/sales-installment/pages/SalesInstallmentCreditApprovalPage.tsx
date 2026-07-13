@@ -16,7 +16,7 @@ import { useStaffAssignment } from '@/regionAPI/sl/sl_checker_site_visit/hooks';
 import type { RiskLevel, ProductSalesRequest } from '@/regionAPI/sl/sl_checker_site_visit/types';
 import { checkerStore } from '@/regionAPI/sl/sl_checker_site_visit/store';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 
 export default function SalesInstallmentCreditApprovalPage() {
   const formState = useCreditApprovalForm();

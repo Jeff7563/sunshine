@@ -13,7 +13,7 @@ import {
   useStockTableColumns,
   type StockCheckboxFilterSection,
 } from '@/features/stock/components/dashboard';
-import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason/hook';
+import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason/queries';
 import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
 import { TbShieldCheck, TbX, TbClipboardList, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan, TbSearch } from 'react-icons/tb';
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';

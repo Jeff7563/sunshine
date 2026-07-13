@@ -10,10 +10,10 @@ import ReceiveTabContent from '../form/ReceiveTabContent';
 import VehicleListTable from '../form/VehicleListTable';
 import { mapStockReceiveItemToFormData } from '@/regionAPI/st/st_stock_receive/utils/receiveFormDefaults';
 import type { StockReceiveItem, StockReceiveFormData } from '@/regionAPI/st/st_stock_receive/types';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
-import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
-import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/queries';
+import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/queries';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { BodyText } from '@/components/data-display/Typography';
 

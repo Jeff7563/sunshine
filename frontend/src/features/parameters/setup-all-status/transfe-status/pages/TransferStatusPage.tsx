@@ -9,7 +9,7 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import type { TransferStatusItem, TransferItemType } from '@/regionAPI/st/st_transfer_status_setup/types';
-import { useTransferStatusPage } from '@/regionAPI/st/st_transfer_status_setup/useTransferStatusPage';
+import { useTransferStatusPage } from '@/regionAPI/st/st_transfer_status_setup/controller';
 import type { ColumnDefinition } from '@/components';
 import { ITEM_TYPE_OPTIONS, ITEM_TYPE_LABELS, ITEM_TYPE_STYLES } from '@/regionAPI/st/st_transfer_status_setup/types';
 

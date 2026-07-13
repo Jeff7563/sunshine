@@ -21,7 +21,7 @@ import type { ColumnDefinition } from "@/components";
 import { DatePicker } from "@/components/forms";
 import { useMemo, useState } from "react";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import { useStandardPriceChangePage } from '@/regionAPI/pd/pd_product_price/useStandardPriceChangePage';
+import { useStandardPriceChangePage } from '@/regionAPI/pd/pd_product_price/controller';
 
 interface StandardPriceChangeProps {
   hideTable?: boolean;

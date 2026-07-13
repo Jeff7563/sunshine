@@ -8,7 +8,7 @@ import {
   STOCK_TOOLS_CATALOG,
   type StockNotifySaveConfig,
 } from '@/features/stock/components/layout';
-import type { PresenceUser } from '@/regionAPI/presence/hook';
+import type { PresenceUser } from '@/regionAPI/presence/queries';
 import type { StockReceiveFormData, StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import { VEHICLE_CONDITION } from '@/regionAPI/st/st_stock_receive/constants';
 

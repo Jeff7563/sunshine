@@ -3,7 +3,7 @@ import { FaListUl } from 'react-icons/fa6';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition } from '@/components';
-import { useBookingRefundParametersPage } from '@/regionAPI/sl/sl_booking_refund_parameters/useBookingRefundParametersPage';
+import { useBookingRefundParametersPage } from '@/regionAPI/sl/sl_booking_refund_parameters/controller';
 import type {
   SlBookingRefundApprovalRemarkItem,
   SlBookingRefundApprovalStatusItem,

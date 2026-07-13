@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useOgBranch } from './hook';
+import { useOgBranch } from './queries';
 import type { BranchFormData, BranchItem } from './types';
 
 /** Maps og_branch API records to legacy BranchItem shape for setup/stock/sales UIs */

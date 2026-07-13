@@ -9,7 +9,7 @@ import ActionButtons from '@/components/setup/ActionButtons';
 import SearchFilter from '@/components/forms/SearchBar';
 import SegmentedControl from '@/components/forms/SegmentedControl';
 import type { ColumnDefinition } from '@/components';
-import { useGiftStockPage } from '@/regionAPI/pr/pr_gift_stock/useGiftStockPage';
+import { useGiftStockPage } from '@/regionAPI/pr/pr_gift_stock/controller';
 import type { GiftStockItem } from '@/regionAPI/pr/pr_gift_stock/types';
 
 const PAYMENT_TYPE_OPTIONS = [

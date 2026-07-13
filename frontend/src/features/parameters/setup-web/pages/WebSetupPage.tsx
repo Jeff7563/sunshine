@@ -20,7 +20,7 @@ import FontTab from '../components/tabs/FontTab';
 import MediaTab from '../components/tabs/MediaTab';
 import DashboardPreview from '../components/preview/DashboardPreview';
 import LoginPreview from '../components/preview/LoginPreview';
-import { useWebSetupPage } from '@/regionAPI/wbst/web_setting/useWebSetupPage';
+import { useWebSetupPage } from '@/regionAPI/wbst/web_setting/controller';
 
 const WebSetupPage = () => {
   const navigate = useNavigate();

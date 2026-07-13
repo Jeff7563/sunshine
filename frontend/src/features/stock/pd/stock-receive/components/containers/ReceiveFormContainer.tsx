@@ -10,8 +10,8 @@ import type {
   StockReceiveItem,
 } from '@/regionAPI/st/st_stock_receive/types';
 import { stockReceiveFormSchema } from '@/regionAPI/st/st_stock_receive/types';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/queries';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/alerts/vehicleConfirmAlert';
@@ -28,7 +28,7 @@ import ReceiveFormHeader from '../form/ReceiveFormHeader';
 import VehicleTabContent from '../form/VehicleTabContent';
 import ReceiveLookupModals from '../form/ReceiveLookupModals';
 import ImportExcelModal from '../form/ImportExcelModal';
-import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
+import { usePresence, useGlobalPresence } from '@/regionAPI/presence/queries';
 import {
   READY_TO_SELL,
   SYSTEM_USER,

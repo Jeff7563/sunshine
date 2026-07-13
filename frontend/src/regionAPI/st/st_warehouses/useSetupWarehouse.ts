@@ -1,4 +1,4 @@
-import { useStWarehouses } from './hook';
+import { useStWarehouses } from './queries';
 
 export const useSetupWarehouse = () => {
   const { data, loading, error, refetch, createData, updateData, deleteData } = useStWarehouses();

@@ -4,7 +4,7 @@ import { FaArrowLeft, FaLayerGroup, FaChevronRight, FaDatabase, FaIdCard, FaBug,
 import { useNavigate, useLocation } from 'react-router-dom';
 import { probeModuleEndpoint } from '@/regionAPI/health/moduleProbeApi';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
-import { useActionLogs } from '@/regionAPI/audit/audit_action_log/hook';
+import { useActionLogs } from '@/regionAPI/audit/audit_action_log/queries';
 import { useHealthStatus } from '@/regionAPI/health';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

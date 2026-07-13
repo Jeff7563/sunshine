@@ -1,4 +1,4 @@
 export { ogCreditorProfileAPI, default } from './api';
-export * from './hook';
-export * from './useCreditorProfilePage';
+export * from './queries';
+export * from './controller';
 export * from './types';

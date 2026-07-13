@@ -12,7 +12,7 @@ import PageHeader from '@/components/layout/PageHeader';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Button } from '@/components';
 import ActiveUserPresence from '@/components/data-display/ActiveUserPresence';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
 import { CustomizableToolsDropdown, type ToolCatalogItem, type ToolDefinition } from '@/components';
 

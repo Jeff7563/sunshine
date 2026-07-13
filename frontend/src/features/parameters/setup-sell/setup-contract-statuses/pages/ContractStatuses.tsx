@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { DocContractStatusTypeRecord } from '@/regionAPI/doc/doc_contract_status_types/types';
 import type { ColumnDefinition } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useContractStatusTypePage } from '@/regionAPI/doc/doc_contract_status_types/useContractStatusTypePage';
+import { useContractStatusTypePage } from '@/regionAPI/doc/doc_contract_status_types/controller';
 
 const ContractStatuses = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

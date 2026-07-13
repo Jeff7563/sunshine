@@ -42,7 +42,7 @@ import ProductSearchModal from './components/sales/ProductSearchModal';
 import CustomerSearchModal from './components/sales/CustomerSearchModal';
 import InquiryModal from './components/sales/InquiryModal';
 import SalesHistory from './components/sales/SalesHistory';
-import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
 import { BranchModal, POModal } from './components/sales/BranchStaffPOModals';
 

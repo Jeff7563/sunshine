@@ -13,7 +13,7 @@ import {
 } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/components';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
-import { useWebSetupListPage } from '@/regionAPI/wbst/web_setting/useWebSetupListPage';
+import { useWebSetupListPage } from '@/regionAPI/wbst/web_setting/controller';
 
 const WebSetupListPage = () => {
   const {

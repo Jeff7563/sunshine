@@ -7,7 +7,7 @@ import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
 import { buildRunningPreview } from '@/regionAPI/doc/doc_number_setup/utils/numberFormat';
 import { normalizeDocumentCode } from '@/regionAPI/doc/doc_number_setup/utils/validation';
 import { FALLBACK_DOCUMENT_CODE, initialFormatConfig } from '@/regionAPI/doc/doc_number_setup/constants';
-import { usePrefixDocOsPage } from '@/regionAPI/doc/doc_set_document_prefixes/usePrefixDocOsPage';
+import { usePrefixDocOsPage } from '@/regionAPI/doc/doc_set_document_prefixes/controller';
 import type { DocSetDocumentPrefixRecord, DocSetDocumentPrefixUpsertPayload } from '@/regionAPI/doc/doc_set_document_prefixes';
 import type { DocPurposeRecord, DocPurposePayload } from '@/regionAPI/doc/doc_purposes';
 

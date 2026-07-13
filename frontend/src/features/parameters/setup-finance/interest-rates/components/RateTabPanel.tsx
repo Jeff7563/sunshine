@@ -9,7 +9,7 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import type { ColumnDefinition } from "@/components";
 import type { SlInterestRateRecord } from "@/regionAPI/sl/sl_interest_rates/types";
 import type { SlPenaltyRateRecord } from "@/regionAPI/sl/sl_penalty_rates/types";
-import { getRateId } from "@/regionAPI/sl/sl_interest_rates/useInterestRatePage";
+import { getRateId } from "@/regionAPI/sl/sl_interest_rates/controller";
 import {
   DATE_END_LABEL,
   DATE_START_LABEL,
@@ -24,7 +24,7 @@ import {
 import {
   useInterestRatePage,
   usePenaltyRatePage,
-} from '@/regionAPI/sl/sl_interest_rates/useInterestRatePage';
+} from '@/regionAPI/sl/sl_interest_rates/controller';
 import type { usePagination } from "@/components/pagination";
 
 type RateRecord = SlInterestRateRecord | SlPenaltyRateRecord;
