@@ -21,7 +21,8 @@ interface CreditorProfileResponse {
 
 const mapToCreditorProfile = (item: CreditorProfileResponse): CreditorProfile => ({
   id: item.OgCreditorProfileId ?? 0,
-  creditorType: (item.OgCreditorType ?? 'individual') as CreditorProfile['creditorType'],
+  // อย่า default เป็น code ที่คิดเอง — สะท้อนค่าที่ backend ส่งมาตามจริง
+  creditorType: item.OgCreditorType ?? '',
   creditorName: item.OgCreditorName ?? '',
   address: item.OgAddress ?? '',
   phone: item.OgPhone ?? '',
@@ -31,9 +32,9 @@ const mapToCreditorProfile = (item: CreditorProfileResponse): CreditorProfile =>
   accountCode: item.OgAccountCode ?? '',
   debtorAccountCode: item.OgDebtorAccountCode ?? '',
   taxId: item.OgTaxId ?? '',
-  organizationType: (item.OgOrganizationType ?? 'head-office') as CreditorProfile['organizationType'],
+  organizationType: item.OgOrganizationType ?? '',
   branch: item.OgBranch,
-  defaultPaymentMethod: (item.OgDefaultPaymentMethod ?? 'cash') as CreditorProfile['defaultPaymentMethod'],
+  defaultPaymentMethod: item.OgDefaultPaymentMethod ?? '',
 });
 
 const mapToRequest = (data: CreditorProfileFormData) => ({

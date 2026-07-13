@@ -29,13 +29,14 @@ interface OgVendorCompanyResponse {
 	bank_account_no: string;
 	bank_account_name: string;
 	bank_branch: string;
-	og_vendor_company_types_id: number | null;
+	og_vendor_company_types_ids?: number[];
 }
 
 const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompanyRecord => {
 	const vendorType = item.vendor_type || '';
 	const orgType = item.org_type || '';
-	const paymentMethod = item.default_payment_method || 'CASH';
+	// อย่าเสก 'CASH' ขึ้นมาเอง — vendor ที่ไม่ได้ตั้งวิธีจ่ายเงินจะดูเหมือนตั้งเป็น CASH
+	const paymentMethod = item.default_payment_method || '';
 
 	return {
 		id: String(item.vendor_id),
@@ -60,14 +61,16 @@ const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompany
 		bank_account_no: item.bank_account_no || '',
 		bank_account_name: item.bank_account_name || '',
 		bank_branch: item.bank_branch || '',
-		og_vendor_company_types_id: item.og_vendor_company_types_id ?? undefined,
+		og_vendor_company_types_ids: item.og_vendor_company_types_ids ?? [],
 	};
 };
 
 const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
 	const vendorType = payload.vendor_type;
 	const orgType = payload.org_type || '';
-	const paymentMethod = payload.default_payment_method || 'CASH';
+	// ห้าม default เป็น 'CASH' — DB อาจไม่มี code นี้ backend จะตีตกทันที
+	// ส่งค่าว่างไปได้ backend ข้าม validate ให้เองถ้าไม่ได้ระบุมา
+	const paymentMethod = payload.default_payment_method || '';
 
 	return {
 		og_prefixes_company_id: payload.prefix_id ?? null,
@@ -89,7 +92,7 @@ const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
 		bank_account_no: payload.bank_account_no || '',
 		bank_account_name: payload.bank_account_name || '',
 		bank_branch: payload.bank_branch || '',
-		og_vendor_company_types_id: payload.og_vendor_company_types_id ?? null,
+		og_vendor_company_types_ids: payload.og_vendor_company_types_ids ?? [],
 	};
 };
 
