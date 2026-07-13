@@ -7,8 +7,8 @@
  * - Latin-1 mojibake markers (à¸, Ã, â€)
  *
  * Usage:
- *   node scripts/check-utf8.mjs
- *   node scripts/check-utf8.mjs --fix-bom
+ *   bun scripts/check-utf8.mjs
+ *   bun scripts/check-utf8.mjs --fix-bom
  */
 import fs from 'node:fs';
 import path from 'node:path';
