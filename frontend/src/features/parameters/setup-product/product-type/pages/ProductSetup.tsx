@@ -11,7 +11,7 @@ import type { ColumnDefinition } from '@/components';
 import {
   useProductTypePage,
   type ProductTypeItem,
-} from '@/regionAPI/pd/pd_product_type/useProductTypePage';
+} from '@/regionAPI/pd/pd_product_type/controller';
 
 interface ProductSetupProps {
   hideTable?: boolean;

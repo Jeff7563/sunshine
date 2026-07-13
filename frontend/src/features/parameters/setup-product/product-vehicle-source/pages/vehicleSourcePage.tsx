@@ -2,7 +2,7 @@ import { FaCar } from "react-icons/fa6";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
-import { useVehicleSourcePage } from '@/regionAPI/pd/pd_product_vehicle_source/useVehicleSourcePage';
+import { useVehicleSourcePage } from '@/regionAPI/pd/pd_product_vehicle_source/controller';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";

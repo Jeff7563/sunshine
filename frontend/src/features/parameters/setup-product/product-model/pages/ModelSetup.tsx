@@ -11,13 +11,13 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
-import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
-import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/queries";
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/queries";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import {
   useProductModelPage,
-} from '@/regionAPI/pd/pd_product_model/useProductModelPage';
+} from '@/regionAPI/pd/pd_product_model/controller';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 interface ModelSetupProps {

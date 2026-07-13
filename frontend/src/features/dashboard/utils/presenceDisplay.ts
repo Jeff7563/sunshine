@@ -1,4 +1,4 @@
-import type { PresenceUser } from '@/regionAPI/presence/hook';
+import type { PresenceUser } from '@/regionAPI/presence/queries';
 
 export type PresenceIdentity = {
   code?: string;

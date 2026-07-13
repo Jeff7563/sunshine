@@ -10,7 +10,7 @@ import {
   getSetupCategoryDisplay,
   CONDITION_OPTIONS,
   SETUP_CATEGORY_OPTIONS,
-} from '@/regionAPI/sl/sl_down_payment/useDownPaymentPage';
+} from '@/regionAPI/sl/sl_down_payment/controller';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";

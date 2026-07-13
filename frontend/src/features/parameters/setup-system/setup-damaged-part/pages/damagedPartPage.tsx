@@ -4,7 +4,7 @@ import InputField from "@/components/forms/InputField";
 import FormSection from "@/components/setup/FormSection";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useDamagedPartPage } from '@/regionAPI/st/st_damaged_part_setup/useDamagedPartPage';
+import { useDamagedPartPage } from '@/regionAPI/st/st_damaged_part_setup/controller';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";

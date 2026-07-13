@@ -13,7 +13,7 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 
 import type { WarehouseTypeRecord } from "@/regionAPI/st/st_warehouse_types/types";
-import { useWarehouseTypePage } from "@/regionAPI/st/st_warehouse_types/useWarehouseTypePage";
+import { useWarehouseTypePage } from "@/regionAPI/st/st_warehouse_types/controller";
 
 const WarehouseTypeSetup = () => {
   const {

@@ -6,7 +6,7 @@ import {
   MOCK_CUSTOMERS,
   PAYMENT_METHOD_OPTIONS,
 } from '../../constants'
-import type { PaymentFormState } from '../../view/usePaymentForm'
+import type { PaymentFormState } from '../../view/controller'
 
 export const PaymentLookupModals = ({ formState }: { formState: PaymentFormState }) => {
   const { modals, setModalOpen, setPatch, loadOutstandingForCustomer } = formState

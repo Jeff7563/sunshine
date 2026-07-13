@@ -23,8 +23,8 @@ import {
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import {
   useFinanceCompanyPage,
-} from '@/regionAPI/og/og_setup_finance_company/useFinanceCompanyPage';
-import { useVendorCompany } from "@/regionAPI/og/og_vendor_company/hook";
+} from '@/regionAPI/og/og_setup_finance_company/controller';
+import { useVendorCompany } from "@/regionAPI/og/og_vendor_company/queries";
 import type {
   OgSetupFinanceCompanyRecord,
 } from "@/regionAPI";

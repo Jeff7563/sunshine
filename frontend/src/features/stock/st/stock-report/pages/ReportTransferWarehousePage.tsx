@@ -23,9 +23,9 @@ import {
   TbChecklist,
   TbBuildingWarehouse,
 } from 'react-icons/tb';
-import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useSetupBranch as useStockBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import {
   StockHistoryTable,
   StockColumnPicker,

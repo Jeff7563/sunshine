@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { LookupField, FormField, DatePicker, FormSection } from '@/components';
+import { LookupField, FormField, DocDatePicker, FormSection } from '@/components';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
 import { formatDateCE } from '@/regionAPI/shared/formatDate';
@@ -79,7 +79,7 @@ const TransferHeaderForm = ({
             </FormField>
 
             <FormField label="วันที่โอนย้ายรถออกจากสาขา" required>
-              <DatePicker
+              <DocDatePicker
                 value={formData.transfer_date || ''}
                 onChange={(val: string) => handleInputChange('transfer_date', val)}
                 disabled={isReadOnly}

@@ -1,3 +1,3 @@
 export { ctmCountryAPI } from './api';
-export { useCtmCountry } from './hook';
+export { useCtmCountry } from './queries';
 export type { CtmCountryRecord, CtmCountryUpsertPayload } from './types';

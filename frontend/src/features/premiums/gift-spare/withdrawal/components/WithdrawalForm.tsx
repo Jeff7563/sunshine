@@ -6,7 +6,7 @@ import { TbInfoCircle } from 'react-icons/tb';
 import { BodyText } from '@/features/premiums/components';
 import { FormRow } from '@/features/premiums/sales/components/sales/SalesForm';
 import { InputField, LookupField } from '@/components';
-import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 
 interface WithdrawalFormProps {
@@ -125,7 +125,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 </FormRow>
 
                 <FormRow label="วันที่เบิก" required>
-                    <DatePicker value={form.date} onChange={val => setForm({ ...form, date: val })} />
+                    <DocDatePicker value={form.date} onChange={val => setForm({ ...form, date: val })} />
                 </FormRow>
 
                 <FormRow label="รหัสแคมเปญ">

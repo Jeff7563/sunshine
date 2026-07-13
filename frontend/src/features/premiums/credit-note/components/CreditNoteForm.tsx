@@ -5,9 +5,10 @@
 import React, { useState, useEffect } from 'react';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 import LookupModal from '@/components/forms/LookupModal';
 import type { VatConfigRecord } from '@/regionAPI/vat';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 
 interface CreditNoteFormProps {
@@ -123,7 +124,7 @@ const CreditNoteForm: React.FC<CreditNoteFormProps> = ({ form, setForm, vatConfi
                     </div>
                 </FormField>
                 <FormField label="วันที่ใบลดหนี้">
-                    <DatePicker value={form.creditNoteDate} onChange={val => patch({ creditNoteDate: val })} />
+                    <DocDatePicker value={form.creditNoteDate} onChange={val => patch({ creditNoteDate: val })} />
                 </FormField>
                 <FormField label="การจ่ายเงินคืน">
                     <div className="flex gap-2 w-full">

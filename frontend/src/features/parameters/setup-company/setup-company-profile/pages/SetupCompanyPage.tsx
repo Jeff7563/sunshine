@@ -13,10 +13,11 @@ import type { OgCompanyRecord as CompanyProfileItem } from "@/regionAPI";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
-import { useCompanyPage } from '@/regionAPI/og/og_company/useCompanyPage';
+import { useCompanyPage } from '@/regionAPI/og/og_company/controller';
 import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
-import { companyPrefixSchema, getFirstValidationError } from "@/utils/schemas";
+import { getFirstValidationError } from "@/utils/schemas";
+import { companyPrefixSchema } from "@/regionAPI/og/og_prefixes_company/schemas";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

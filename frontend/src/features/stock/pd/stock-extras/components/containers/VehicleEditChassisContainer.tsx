@@ -17,7 +17,7 @@ import { TbClockBolt } from 'react-icons/tb';
 import { createAuditEntry, getAuditLogs } from '@/utils/audit/auditLogger';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { VehicleEditChassisFormData } from '@/regionAPI/st/st_stock_extras/types';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 
 const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
    console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);

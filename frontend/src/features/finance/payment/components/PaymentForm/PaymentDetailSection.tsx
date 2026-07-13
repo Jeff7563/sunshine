@@ -1,6 +1,7 @@
 import { FormField as Field, InputField, LookupField } from '@/components/forms'
 import DatePicker from '@/components/forms/DatePicker'
-import type { PaymentFormState } from '../../view/usePaymentForm'
+import DocDatePicker from '@/components/forms/DocDatePicker'
+import type { PaymentFormState } from '../../view/controller'
 
 export const PaymentDetailSection = ({ formState }: { formState: PaymentFormState }) => {
   const { formData, setField, setModalOpen } = formState
@@ -70,7 +71,7 @@ export const PaymentDetailSection = ({ formState }: { formState: PaymentFormStat
         </Field>
 
         <Field label="วันที่" className="col-span-12 md:col-span-3">
-          <DatePicker
+          <DocDatePicker
             value={formData.receipt_date}
             onChange={(val) => setField('receipt_date', val)}
           />

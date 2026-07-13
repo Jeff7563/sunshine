@@ -10,7 +10,7 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";
 import type { ColumnDefinition } from "@/components";
-import { useVatTypesPage } from '@/regionAPI/vat/vat_types/useVatTypesPage';
+import { useVatTypesPage } from '@/regionAPI/vat/vat_types/controller';
 
 const VatTypesPage = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

@@ -13,7 +13,7 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import {
   useProductColorPage,
   type ColorItem,
-} from "@/regionAPI/pd/pd_product_color/useProductColorPage";
+} from '@/regionAPI/pd/pd_product_color/controller';
 
 interface ColorSetupProps {
   hideTable?: boolean;

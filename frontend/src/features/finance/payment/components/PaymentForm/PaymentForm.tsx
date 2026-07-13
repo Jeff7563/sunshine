@@ -11,7 +11,7 @@ import { ContractVatModal } from './ContractVatModal'
 import { InstallmentPaymentListModal } from './InstallmentPaymentListModal'
 import { PaymentLookupModals } from './PaymentLookupModals'
 import { PaymentToolsButtons } from './PaymentToolsButtons'
-import type { PaymentFormState } from '../../view/usePaymentForm'
+import type { PaymentFormState } from '../../view/controller'
 
 interface PaymentFormProps {
   formState: PaymentFormState

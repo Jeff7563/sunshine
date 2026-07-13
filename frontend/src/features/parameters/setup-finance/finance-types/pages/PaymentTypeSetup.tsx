@@ -11,7 +11,7 @@ import FormSection from "@/components/setup/FormSection";
 import { DashboardMainTable } from "@/components";
 
 import type { PaymentTypeItem } from '@/regionAPI/bk/bk_payment_type_setup/types';
-import { usePaymentTypePage } from '@/regionAPI/bk/bk_payment_type_setup/usePaymentTypePage';
+import { usePaymentTypePage } from '@/regionAPI/bk/bk_payment_type_setup/controller';
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SearchFilter from "@/components/setup/SearchFilter";

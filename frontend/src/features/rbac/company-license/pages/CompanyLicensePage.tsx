@@ -8,7 +8,7 @@ import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import { filterItems } from '@/utils/core/filterUtils';
-import { useCompanySetup } from "@/regionAPI/og/og_main_company/hook";
+import { useCompanySetup } from "@/regionAPI/og/og_main_company/queries";
 import type {
   OgMainCompanyRecord,
   OgMainCompanyUpsertPayload,

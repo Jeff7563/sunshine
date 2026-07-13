@@ -9,7 +9,7 @@ import { TbClipboardList, TbPrinter, TbSearch } from 'react-icons/tb';
 import { StepFormLayout, InquiryButton, Button, LookupModal } from '@/components';
 import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 
 import EquipmentGiftWithdrawalList from './EquipmentGiftWithdrawalList';

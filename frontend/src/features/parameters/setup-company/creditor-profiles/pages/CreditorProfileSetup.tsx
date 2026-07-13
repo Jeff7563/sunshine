@@ -12,7 +12,7 @@ import { DashboardMainTable, BodyText } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import NotifySave from '@/components/notifysave/NotifySave';
 import ActionButtons from '@/components/setup/ActionButtons';
-import { useCreditorProfilePage } from '@/regionAPI/og/og_creditor_profile/useCreditorProfilePage';
+import { useCreditorProfilePage } from '@/regionAPI/og/og_creditor_profile/controller';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

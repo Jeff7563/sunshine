@@ -2,7 +2,7 @@ import { PageTitle } from '@/components';
 import React from 'react';
 import { getSafeStorageItem } from '@/utils/ui/theme';
 import { MapPin } from 'lucide-react';
-import type { PresenceUser } from '@/regionAPI/presence/hook';
+import type { PresenceUser } from '@/regionAPI/presence/queries';
 import type { HeroStatTile } from '../view/useDashboardData';
 import HeroOnlinePresence from './HeroOnlinePresence';
 type HeroSectionProps = {

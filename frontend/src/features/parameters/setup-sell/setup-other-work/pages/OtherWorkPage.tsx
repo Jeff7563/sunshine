@@ -12,7 +12,7 @@ import { DashboardMainTable } from '@/components';
 import type { OtherWorkItem, OptionChoice } from '@/regionAPI/sl/sl_other_work/uiTypes';
 import type { ColumnDefinition } from '@/components';
 import ActionButtons from '@/components/setup/ActionButtons';
-import { useOtherWorkPage } from '@/regionAPI/sl/sl_other_work/useOtherWorkPage';
+import { useOtherWorkPage } from '@/regionAPI/sl/sl_other_work/controller';
 
 const BRANCH_LOOKUP_DATA: Record<string, unknown>[] = [];
 const PAYMENT_LOOKUP_DATA: Record<string, unknown>[] = [];

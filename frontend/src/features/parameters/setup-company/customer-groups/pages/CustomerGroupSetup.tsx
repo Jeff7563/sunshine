@@ -11,7 +11,7 @@ import ActionButtons from '@/components/setup/ActionButtons';
 import NotifySave from '@/components/notifysave/NotifySave';
 import type { CustomerGroupItem } from '@/regionAPI/ctm/ctm_group/uiTypes';
 import type { ColumnDefinition  } from '@/components';
-import { useCustomerGroupPage } from '@/regionAPI/ctm/ctm_group/useCustomerGroupPage';
+import { useCustomerGroupPage } from '@/regionAPI/ctm/ctm_group/controller';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

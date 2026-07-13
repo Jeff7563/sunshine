@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { CtmIdentificationCardTypeRecord } from "@/regionAPI/ctm/ctm_identification_card_type/types";
 import type { ColumnDefinition } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useIdentificationCardTypePage } from "@/regionAPI/ctm/ctm_identification_card_type/useIdentificationCardTypePage";
+import { useIdentificationCardTypePage } from "@/regionAPI/ctm/ctm_identification_card_type/controller";
 
 const IdentificationCardsPage = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

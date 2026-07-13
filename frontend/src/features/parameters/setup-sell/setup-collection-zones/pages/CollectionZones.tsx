@@ -13,7 +13,7 @@ import { DashboardMainTable } from '@/components';
 import type { CollectionZoneItem } from '@/regionAPI/sl/sl_collection_zone/types';
 import type { ColumnDefinition } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useCollectionZonePage } from '@/regionAPI/sl/sl_collection_zone/useCollectionZonePage';
+import { useCollectionZonePage } from '@/regionAPI/sl/sl_collection_zone/controller';
 
 const TAMBON_LOOKUP_DATA: Record<string, unknown>[] = [];
 const AMPHOE_LOOKUP_DATA: Record<string, unknown>[] = [];

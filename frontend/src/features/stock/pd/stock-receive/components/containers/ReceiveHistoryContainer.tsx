@@ -6,7 +6,7 @@ import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useGlobalPresence } from '@/regionAPI/presence/hook';
+import { useGlobalPresence } from '@/regionAPI/presence/queries';
 import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { filterReceiveHistoryRows } from '@/regionAPI/st/st_stock_receive/utils/receiveFilters';
@@ -18,9 +18,9 @@ import {
   defaultReceiveHistoryFilters,
   type ReceiveHistoryFilters,
 } from '@/regionAPI/st/st_stock_receive/utils/receiveHistoryUtils';
-import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
-import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/hook';
-import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
+import { usePdVehicleSource } from '@/regionAPI/pd/pd_product_vehicle_source/queries';
+import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/queries';
 import ReceiveHistoryView from '../dashboard/ReceiveHistoryView';
 import ReceiveViewModal from '../modals/ReceiveViewModal';
 

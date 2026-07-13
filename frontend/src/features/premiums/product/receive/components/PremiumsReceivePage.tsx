@@ -15,7 +15,7 @@ import { TbFileSpreadsheet, TbFileExcel, TbX, TbTruckDelivery, TbPlus, TbSearch,
 import { StepFormLayout, InquiryButton, Button, LookupModal } from '@/components';
 import { StickyFormHeader } from '@/features/premiums/components';
 import { BodyText } from '@/components/data-display/Typography';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 
 // Sub-components
 import ReceiveList from './ReceiveList';
@@ -37,7 +37,7 @@ import {
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch';
 import { useSystemUsers } from '@/regionAPI/ac/users';
 import { useVendorCompany } from '@/regionAPI';
-import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
 
 import { useVatConfig } from '@/regionAPI/vat';

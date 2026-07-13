@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useThailandGeography } from '@/regionAPI/th/hook';
+import { useThailandGeography } from '@/regionAPI/th/queries';
 import { FormField as Field, SelectField } from '@/components/forms';
 
 interface ThailandAddressSelectorProps {

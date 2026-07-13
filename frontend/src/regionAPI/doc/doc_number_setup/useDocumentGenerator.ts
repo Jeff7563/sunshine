@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useNumberSetup } from './useNumberSetup';
+import { useNumberSetup } from './controller';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export const useDocumentGenerator = () => {

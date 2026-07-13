@@ -4,4 +4,4 @@
 
 export * from './types';
 export * from './api';
-export * from './hook'; // includes: useRbacBasics, useMyMenus, usePagePermission
+export * from './queries'; // includes: useRbacBasics, useMyMenus, usePagePermission

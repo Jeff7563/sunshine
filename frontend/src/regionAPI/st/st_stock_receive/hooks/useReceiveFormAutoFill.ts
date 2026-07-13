@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/hook';
+import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes/queries';
 import type { Account } from '@/regionAPI/auth/types';
 import type { StockReceiveFormData, StockReceiveItem, ReceiveVehicleFormData } from '../types';
 import {
