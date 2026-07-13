@@ -1,8 +1,9 @@
-import { usePresence } from '@/regionAPI/presence/queries';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/queries';
 import type { RecallFormData, RecallHistoryItem, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
@@ -14,21 +15,11 @@ import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/queries';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/queries';
 import type { Account } from '@/regionAPI/auth/types';
-import type { ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
+import type { ManualVehicleFormData } from '@/regionAPI/st/st_stock_recall/types';
 import RecallFormView from '../form/RecallFormView';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  } catch {
-    return dateStr;
-  }
-};
 
 export default function RecallFormContainer() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -63,9 +54,7 @@ export default function RecallFormContainer() {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const _presenceDocId = form ? form.recall_no || 'new-document' : 'new-document';
 
   const { users: activeUsers, myId: presenceMyId } = usePresence(
@@ -113,7 +102,7 @@ export default function RecallFormContainer() {
       window.history.replaceState({}, document.title);
     } else {
       setForm({
-        recall_no: generateRecallNo(),
+        recall_no: '',
         recall_date: today,
         from_branch_id: account?.branch_id ? String(account.branch_id) : '',
         created_by: userName,
@@ -126,7 +115,7 @@ export default function RecallFormContainer() {
       setIsNew(true);
       setEditingId(null);
     }
-  }, [location.state, branches, generateRecallNo, account?.branch_id, userName]);
+  }, [location.state, branches, account?.branch_id, userName]);
 
   useEffect(() => {
     if (isNew && !location.state?.editItem) {
@@ -291,13 +280,14 @@ export default function RecallFormContainer() {
 
     const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.og_branch_name || 'สาขา';
     const selectedVehicles = vehicles.filter((v) => selectedIds.has(v.id));
+    const finalRecallNo = isNew ? generateRecallNo() : form.recall_no;
 
     try {
       setIsSaving(true);
       Alert.loading('กำลังบันทึกข้อมูล...');
 
       const data: Omit<RecallHistoryItem, 'id'> = {
-        recall_no: form.recall_no,
+        recall_no: finalRecallNo,
         recall_date: form.recall_date,
         from_branch_id: form.from_branch_id,
         from_branch_name: branchName,
@@ -314,7 +304,7 @@ export default function RecallFormContainer() {
       createAuditEntry({
         action_type: isNew ? 'CREATE' : 'UPDATE',
         module_name: 'stock-recall',
-        ref_no: form.recall_no,
+        ref_no: finalRecallNo,
         performed_by: userName,
         reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ',
       });

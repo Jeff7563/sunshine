@@ -17,6 +17,9 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import Button from '../forms/Button';
 import ActiveUserPresence from '../data-display/ActiveUserPresence';
 import NotifySave, { type NotifySaveHeaderConfig } from '@/components/notifysave/NotifySave';
+import CustomizableToolsDropdown, { type ToolCatalogItem, type ToolDefinition } from './CustomizableToolsDropdown';
+
+export type { ToolCatalogItem, ToolDefinition };
 
 interface StickyFormHeaderProps {
   title: string;
@@ -40,6 +43,12 @@ interface StickyFormHeaderProps {
   newLabel?: string;
   newIcon?: IconType;
   extraActions?: React.ReactNode;
+  /** รายการเครื่องมือที่หน้านี้ใช้งานได้จริง (พิมพ์ ฯลฯ) — ผู้ใช้เลือกเองได้ว่าจะปักหมุดตัวไหนไว้ในปุ่ม dropdown */
+  toolsCatalog?: ToolCatalogItem[];
+  /** รายการเครื่องมือ "ทั้งหมดในโมดูล" ไว้ให้เลือกในหน้าต่างจัดการ — ถ้าไม่ส่งมาจะเห็นได้แค่ toolsCatalog ของหน้านี้ */
+  toolsFullCatalog?: ToolDefinition[];
+  /** คีย์เฉพาะหน้า/เอกสาร ใช้แยกการตั้งค่าเครื่องมือของผู้ใช้แต่ละหน้าออกจากกัน (จำเป็นเมื่อส่ง toolsCatalog) */
+  toolsScope?: string;
   leftActions?: React.ReactNode;
   topOffset?: string;
   sticky?: boolean;
@@ -69,6 +78,9 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   newLabel = 'เริ่มรายการใหม่',
   newIcon = TbPlus,
   extraActions,
+  toolsCatalog,
+  toolsFullCatalog,
+  toolsScope,
   leftActions,
   topOffset = 'top-[97px]',
   sticky = true,
@@ -141,6 +153,25 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* Left actions (custom, e.g. InquiryButton) */}
         {leftActions}
 
+        {/* Void / Close button */}
+        {onVoid && !isNew && (
+          <Button
+            variant="danger"
+            onClick={onVoid}
+          >
+            {voidLabel}
+          </Button>
+        )}
+
+        {/* Tools dropdown */}
+        {((toolsCatalog && toolsCatalog.length > 0) || (toolsFullCatalog && toolsFullCatalog.length > 0)) && (
+          <CustomizableToolsDropdown
+            catalog={toolsCatalog ?? []}
+            fullCatalog={toolsFullCatalog}
+            scope={toolsScope ?? title}
+          />
+        )}
+
         {/* Cancel button */}
         {onCancel && (
           <Button
@@ -149,16 +180,6 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
             icon={TbX}
           >
             ยกเลิก
-          </Button>
-        )}
-
-        {/* Void / Close button */}
-        {onVoid && !isNew && (
-          <Button
-            variant="danger"
-            onClick={onVoid}
-          >
-            {voidLabel}
           </Button>
         )}
 

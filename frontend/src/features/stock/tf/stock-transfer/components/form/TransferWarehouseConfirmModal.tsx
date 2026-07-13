@@ -1,8 +1,16 @@
 import React from 'react';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
+import { DataGrid } from '@/components';
 import type { TransferWarehouseFormData } from '@/regionAPI/st/st_stock_transfer/types';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 import type { TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const WAREHOUSE_CONFIRM_ALL_COLUMN_KEYS = ['brand_model', 'chassis_no', 'color', 'engine_size', 'condition'];
+const WAREHOUSE_CONFIRM_DEFAULT_VISIBLE_KEYS = [...WAREHOUSE_CONFIRM_ALL_COLUMN_KEYS];
 
 interface ConfirmModalData {
   formData: TransferWarehouseFormData;
@@ -25,6 +33,52 @@ const TransferWarehouseConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
   data
 }) => {
+  const columnDefs = [
+    {
+      key: 'brand_model',
+      header: 'ยี่ห้อ / รุ่น',
+      render: (v: TransferVehicle) => (
+        <div>
+          <div className="font-bold text-slate-800">{v.brand || '-'}</div>
+          <div className="text-[11px] text-slate-500">{v.model_desc || v.model_name || '-'}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'chassis_no',
+      header: 'เลขตัวถัง',
+      render: (v: TransferVehicle) => <span className="font-mono font-bold">{v.chassis_no || '-'}</span>,
+    },
+    {
+      key: 'color',
+      header: 'สี',
+      render: (v: TransferVehicle) => <span className="font-semibold">{v.color || '-'}</span>,
+    },
+    {
+      key: 'engine_size',
+      header: 'CC',
+      align: 'center' as const,
+      render: (v: TransferVehicle) => <span className="font-mono text-slate-500">{v.engine_size || '-'}</span>,
+    },
+    {
+      key: 'condition',
+      header: 'สภาพรถ',
+      align: 'center' as const,
+      render: (v: TransferVehicle) => (
+        <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[11px] font-semibold">{v.condition || '-'}</span>
+      ),
+    },
+  ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: WAREHOUSE_CONFIRM_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: WAREHOUSE_CONFIRM_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.transfer.warehouseConfirm.columns',
+    },
+  );
+
   if (!isOpen) return null;
 
   const { formData, vehicles, branches, warehouses, userName } = data;
@@ -72,43 +126,21 @@ const TransferWarehouseConfirmModal: React.FC<ConfirmModalProps> = ({
           <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
             <div className="px-5 py-3 border-b border-slate-200 flex justify-between items-center bg-slate-50">
               <SectionTitle className="text-[15px] m-0">รถที่ต้องการโอนย้าย</SectionTitle>
-              <span className="bg-primary-100 text-primary-700 px-3 py-1 rounded-full text-xs font-bold">
-                {vehicles?.length || 0} คัน
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="bg-primary-100 text-primary-700 px-3 py-1 rounded-full text-xs font-bold">
+                  {vehicles?.length || 0} คัน
+                </span>
+                <StockColumnPicker {...columnPickerProps} />
+              </div>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[12px] text-slate-700">
-                <thead className="bg-slate-50 border-b border-slate-200">
-                  <tr className="text-slate-500">
-                    <th className="py-3 px-4 font-semibold">ยี่ห้อ / รุ่น</th>
-                    <th className="py-3 px-4 font-semibold">เลขตัวถัง</th>
-                    <th className="py-3 px-4 font-semibold">สี</th>
-                    <th className="py-3 px-4 font-semibold text-center">CC</th>
-                    <th className="py-3 px-4 font-semibold text-center">สภาพรถ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {vehicles?.map((v, i) => (
-                    <tr key={i} className="hover:bg-slate-50 transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="font-bold text-slate-800">{v.brand || '-'}</div>
-                        <div className="text-[11px] text-slate-500">{v.model_desc || v.model_name || '-'}</div>
-                      </td>
-                      <td className="py-3 px-4 font-mono font-bold">{v.chassis_no || '-'}</td>
-                      <td className="py-3 px-4 font-semibold">{v.color || '-'}</td>
-                      <td className="py-3 px-4 text-center font-mono text-slate-500">{v.engine_size || '-'}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className="px-2 py-1 bg-slate-100 text-slate-600 rounded text-[11px] font-semibold">{v.condition || '-'}</span>
-                      </td>
-                    </tr>
-                  ))}
-                  {(!vehicles || vehicles.length === 0) && (
-                    <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-400">ยังไม่ได้เลือกรถ</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+              <DataGrid<TransferVehicle>
+                columns={visibleColumns}
+                data={vehicles || []}
+                enableColumnReorder
+                onColumnOrderChange={handleColumnOrderChange}
+                emptyMessage="ยังไม่ได้เลือกรถ"
+              />
             </div>
           </div>
         </div>

@@ -17,6 +17,7 @@ interface StockHistoryTableProps<T extends { id?: string | number }> {
   onRowClick?: (row: T) => void;
   rowClassName?: (row: T) => string;
   emptyMessage?: ReactNode;
+  footer?: ReactNode;
   pagination?: {
     currentPage: number;
     totalItems: number;
@@ -50,6 +51,7 @@ export function StockHistoryTable<T extends { id?: string | number }>({
   onRowClick,
   rowClassName,
   emptyMessage,
+  footer,
   pagination,
   controlledSort,
   nonSortableKeys = ['tools'],
@@ -69,6 +71,7 @@ export function StockHistoryTable<T extends { id?: string | number }>({
       controlledSort={controlledSort}
       rowClassName={rowClassName}
       emptyMessage={emptyMessage}
+      footer={footer}
       columns={visibleColumns.map((col) => ({
         header: col.header,
         key: col.key,

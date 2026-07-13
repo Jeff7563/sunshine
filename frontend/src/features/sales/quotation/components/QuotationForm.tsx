@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { TbX, TbFileInvoice, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus, TbChevronDown, TbSearch, TbTrash, TbCopy } from 'react-icons/tb';
 import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
-import { StepFormLayout, Button } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import { StepFormLayout } from '@/components';
+import { SalesStickyFormHeader, SALES_TOOLS_CATALOG } from '@/features/sales/components';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 import { ModalFrame } from '@/components/ui/Modal';
@@ -76,9 +76,6 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     if (isTransactionActive || item) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
         if (result.isConfirmed) {
-          fetchDocNoByPurpose('quotation', [], branch_code ?? '').then(docNo => {
-            setFormData(prev => ({ ...prev, quotation_code: docNo ?? '' }));
-          });
           setFormData({
             quotation_code: '',
             quotation_date: new Date().toISOString().split('T')[0],
@@ -375,11 +372,11 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   };
 
   useEffect(() => {
-    if (item) return;
+    if (item || formData.quotation_code || !isTransactionActive) return;
     fetchDocNoByPurpose('quotation', [], branch_code ?? '').then(docNo => {
       if (docNo) setFormData(prev => ({ ...prev, quotation_code: docNo }));
     });
-  }, [branch_code, item]);
+  }, [branch_code, item, isTransactionActive, formData.quotation_code]);
 
   useEffect(() => {
     const { goodsValue, vatAmount, grandTotal } = calcVat(formData.unit_price || 0, formData.quantity || 0, includeVat);
@@ -415,6 +412,22 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
           docNo={item ? item.quotation_code : formData.quotation_code}
           docLabel="เลขที่ใบเสนอราคา"
           leftActions={null}
+          toolsScope="sales-quotation"
+          toolsFullCatalog={SALES_TOOLS_CATALOG}
+          toolsCatalog={[
+            {
+              id: 'print-quotation',
+              label: 'พิมพ์ใบเสนอราคา',
+              icon: TbPrinter,
+              onClick: () => window.print(),
+            },
+            {
+              id: 'send-email-quotation',
+              label: 'ส่งอีเมลใบเสนอราคา',
+              icon: TbMail,
+              onClick: () => alert('กำลังส่งอีเมลให้ลูกค้า...'),
+            },
+          ]}
         />
       }
     >
@@ -425,22 +438,6 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             <span className="font-bold text-slate-800 text-lg">รายละเอียดใบเสนอราคา</span>
           </div>
           <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
-            <Button
-              variant="outline"
-              icon={TbPrinter}
-              onClick={() => window.print()}
-              className="h-8 text-xs px-3 font-semibold shadow-sm"
-            >
-              พิมพ์ใบเสนอราคา
-            </Button>
-            <Button
-              variant="outline"
-              icon={TbMail}
-              onClick={() => alert('กำลังส่งอีเมลให้ลูกค้า...')}
-              className="h-8 text-xs px-3 font-semibold shadow-sm"
-            >
-              ส่งอีเมล
-            </Button>
             <span className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap">
               {formData.status === 'draft' ? 'ฉบับร่าง (Draft)' : 'เผยแพร่แล้ว'}
             </span>
@@ -489,7 +486,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                 onClick={() => setIsCustomerLookupOpen(true)}
                 readOnly={false}
                 onChange={(e) => handleChange('customer_code', e.target.value)}
-                customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                compact
               />
               <Input 
                 label="ชื่อ-นามสกุล" 
@@ -548,21 +545,21 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.brand} 
                   onClick={() => setIsBrandLookupOpen(true)}
                   disabled={!isFieldEnabled('brand')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <LookupField 
                   label="รุ่น" 
                   value={masterProduct.model} 
                   onClick={() => setIsModelLookupOpen(true)}
                   disabled={!isFieldEnabled('model')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <LookupField 
                   label="แบบ" 
                   value={masterProduct.type} 
                   onClick={() => setIsTypeLookupOpen(true)}
                   disabled={!isFieldEnabled('type')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <div className="relative">
                   <label className="block text-[13px] font-bold text-slate-700 mb-1.5">สี (เลือกได้หลายสี)</label>
@@ -607,7 +604,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.size} 
                   onClick={() => setIsSizeLookupOpen(true)}
                   disabled={!isFieldEnabled('size')}
-                  customClass="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
+                  compact
                 />
                 <Select 
                   label="สภาพสินค้า" 

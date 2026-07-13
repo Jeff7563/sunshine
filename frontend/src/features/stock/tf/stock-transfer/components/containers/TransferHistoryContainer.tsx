@@ -13,7 +13,8 @@ import {
   computeTransferHistorySummary,
   filterTransferHistoryItems,
   type TransferHistoryFilterState,
-} from '../../lib/transferHistoryFilters';
+} from '@/regionAPI/st/st_stock_transfer/utils/transferHistoryFilters';
+import { getTransferTypeLabel, getTransferStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 import TransferHistoryView from '../dashboard/TransferHistoryView';
 
 interface FilterOption {
@@ -39,29 +40,6 @@ const matchesBranchId = (candidate: string | number | null | undefined, target: 
     return false;
   }
   return String(candidate) === String(target);
-};
-
-const getTransferTypeLabel = (transferType?: string) => {
-  if (transferType === 'warehouse') return 'โอนระหว่างคลัง';
-  if (transferType === 'branch') return 'โอนระหว่างสาขา';
-  return transferType || '-';
-};
-
-const getTransferStatusLabel = (status?: string) => {
-  switch (status) {
-    case 'pending':
-      return 'รออนุมัติ';
-    case 'approved':
-      return 'อนุมัติแล้ว';
-    case 'received':
-      return 'รับโอนแล้ว';
-    case 'completed':
-      return 'เสร็จสิ้น';
-    case 'cancelled':
-      return 'ยกเลิก';
-    default:
-      return status || '-';
-  }
 };
 
 const buildUniqueOptions = (

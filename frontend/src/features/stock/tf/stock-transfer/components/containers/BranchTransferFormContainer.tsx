@@ -1,16 +1,17 @@
 import { StepFormLayout, LookupModal, ScrollToTop, InquiryButton } from '@/components';
-import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, VoidModal } from '@/features/stock/components';
+import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, VoidModal, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import VehicleSelectionModal from '@/components/forms/VehicleSelectionModal';
 import { TbArrowsTransferDown, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
-import { usePresence } from '@/regionAPI/presence/queries';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
-import { useTransferForm } from '../../lib/transferFormState';
+import { useTransferForm } from '@/regionAPI/st/st_stock_transfer/hooks/transferFormState';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/queries';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
@@ -24,9 +25,10 @@ import {
   type BranchTransferVehicleRow,
   loadRecallVehiclesForTransfer,
   mapMasterToAdded,
-} from '../../lib/transferVehicleMappers';
+  buildBranchTransferVehicles,
+} from '@/regionAPI/st/st_stock_transfer/utils/transferVehicleMappers';
 import { BodyText } from '@/components/data-display/Typography';
-import { recallDocumentStatusLabel } from '@/features/stock/tf/stock-recall/lib/recallHistoryUtils';
+import { recallDocumentStatusLabel } from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
 import type { WarehouseRecord } from '@/regionAPI/st/st_warehouses/types';
 
 const BRANCH_LOOKUP_COLUMNS = [
@@ -57,14 +59,6 @@ const emptyForm: TransferBranchFormData = {
   transfer_staff_id: '', receiver_staff_id: '', approver_id: '', approved_date: '',
   carrier_id1: '', carrier_id2: '', remark: '',
   created_by: '', created_date: '',
-};
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  } catch { return dateStr; }
 };
 
 type BranchTransferFormData = TransferBranchFormData & {
@@ -105,14 +99,14 @@ const BranchTransferFormContainer = () => {
   }, [savedItems, branches]);
 
   const [viewMode, setViewMode] = useState<'form'>('form');
-  const { formData, modals, setModal, handleInputChange, resetForm, editingId, setEditingId, setFormData } = useTransferForm<BranchTransferFormData, Record<string, boolean>>(emptyForm, {
+  const { formData, modals, setModal, handleInputChange, resetForm, confirmReset, editingId, setEditingId, setFormData } = useTransferForm<BranchTransferFormData, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
     staff: false, approver: false, recall: false, carrier: false, void: false,
   });
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
 
   const _fd = typeof formData !== 'undefined' ? formData : null;
   const _presenceDocId = _fd ? ((_fd as BranchTransferFormData).transfer_no || (_fd as { receive_id?: string }).receive_id || (_fd as { recall_no?: string }).recall_no || (_fd as { id?: string }).id || 'new-document') : 'new-document';
@@ -202,54 +196,10 @@ const BranchTransferFormContainer = () => {
     }));
   }, [recallItems]);
 
-  const mappedVehicles = useMemo(() => {
-    const branchWhIds = new Set(fromWarehouses.map((w) => Number(w.id)));
-    const branchWhCodes = new Set(
-      fromWarehouses.map((w) => w.warehouse_code).filter(Boolean) as string[],
-    );
-
-    const inBranchWarehouse = (warehouseId: unknown) => {
-      if (branchWhIds.size === 0) return false;
-      const idNum = Number(warehouseId);
-      if (!Number.isNaN(idNum) && branchWhIds.has(idNum)) return true;
-      return branchWhCodes.has(String(warehouseId));
-    };
-
-    return vehicles
-      .map((v) => {
-      let currentStatus = 'PS';
-      let currentWarehouse = (v as { warehouse_id?: number }).warehouse_id;
-
-      savedItems.forEach(item => {
-        const vehicleInDoc = item.vehicles?.find(iv => iv.chassis_no === (v as { chassis_no?: string }).chassis_no);
-        if (vehicleInDoc) {
-          if (item.status === 'pending' || item.status === 'approved') {
-            currentStatus = 'รอโอนย้าย';
-          } else if (item.status === 'completed') {
-            currentWarehouse = item.to_warehouse_id;
-            currentStatus = 'PS';
-          } else if (item.status === 'cancelled') {
-            currentStatus = 'PS';
-          }
-        }
-      });
-
-      return {
-        ...v,
-        id: (v as unknown as { vehicle_id?: number }).vehicle_id || (v as unknown as { chassis_no?: string }).chassis_no || Date.now(),
-        brand: v.brand_name || '',
-        model_name: v.model_name || '',
-        model_desc: v.model_name || '',
-        color: v.color_name || '',
-        type_code: '',
-        engine_size: v.engine_size?.toString() || '0',
-        condition: v.condition || 'รถใหม่',
-        from_warehouse_id: currentWarehouse,
-        transfer_status: (v as { stock_status?: string }).stock_status === 'พร้อมขาย' ? currentStatus : (v as { stock_status?: string }).stock_status
-      } as unknown as TransferVehicle;
-    })
-      .filter((v) => !formData.from_branch_id || inBranchWarehouse(v.from_warehouse_id));
-  }, [vehicles, savedItems, formData.from_branch_id, fromWarehouses]);
+  const mappedVehicles = useMemo(
+    () => buildBranchTransferVehicles(vehicles, savedItems, fromWarehouses, formData.from_branch_id),
+    [vehicles, savedItems, formData.from_branch_id, fromWarehouses],
+  );
 
   useEffect(() => {
     if (prevFromBranchRef.current !== formData.from_branch_id) {
@@ -431,6 +381,24 @@ const BranchTransferFormContainer = () => {
 
   const activeBranchesList = activeBranches;
 
+  const handleNew = () => {
+    const resetState = () => {
+      setViewMode('form');
+      setRecallVehicles([]);
+      setAddedVehicles([]);
+      setSelectedVehicleIds(new Set());
+    };
+    const isDirty = Boolean(
+      formData.from_branch_id || formData.to_branch_id || formData.recall_no || allVehicles.length > 0 || editingId,
+    );
+    if (!isDirty) {
+      resetForm({ ...emptyForm });
+      resetState();
+      return;
+    }
+    confirmReset(resetState);
+  };
+
   const handleLoadTransfer = (row: { id: number }) => {
     const item = savedItems.find((i) => i.id === row.id);
     if (!item) return;
@@ -520,7 +488,7 @@ const BranchTransferFormContainer = () => {
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.transfer_no || '--'} docLabel="Transfer No." saveLabel="บันทึกใบโอนย้าย"
-          onNew={() => window.location.reload()}
+          onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
           leftActions={
             formData.transfer_type === 'warehouse' ? undefined : (
@@ -538,7 +506,9 @@ const BranchTransferFormContainer = () => {
               />
             )
           }
-          toolItems={[
+          toolsScope="stock-transfer-branch"
+          toolsFullCatalog={STOCK_TOOLS_CATALOG}
+          toolsCatalog={[
             {
               id: 'print-transfer',
               label: 'พิมพ์ใบโอนย้าย',

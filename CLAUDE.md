@@ -35,6 +35,14 @@ routes/ (+ routes/guards/)  →  features/*/pages, components/  →  regionAPI/{
 - New page: `features/<domain>/pages/<Page>.tsx`, register in `routes/appRoutes.tsx` (single ~700-line file, uses `React.lazy()` + `Suspense`, guarded by `ProtectedRoute`/`ProtectedModuleRoute`/`AdminRoute` from `routes/guards/`).
 - New API entity: create `types.ts` → `api.ts` → `queries.ts` → `index.ts` under `regionAPI/<prefix>/<entity>/`, then call the hook from the feature page — never call `api.ts` or fetch directly from a feature.
 
+### Data fetching: TanStack Query behavior
+
+All `regionAPI/*/queries.ts` hooks run on **TanStack Query** (`@tanstack/react-query`, provider set up once in `src/main.tsx`). Shape: `useQuery` for reads, separate `useMutation`s per write op with `onSuccess: () => queryClient.invalidateQueries(...)`. The returned object keeps legacy field names (`data`/`loading`/`error`/`refetch`/`createX`/`updateX`/`deleteX`) so callers written against the old manual hooks don't need to change.
+
+**Behavioral gotcha to watch for**: a TanStack hook fetches **eagerly on mount** by default, and (with the default `QueryClient` in `main.tsx`, which has no custom `staleTime`/`refetchOnWindowFocus` overrides) will also **auto-refetch on window refocus and remount** — unlike the old manual hooks that only fetched when told to. Two concrete traps seen in practice:
+- Hooks that kept a `loadData`/`fetchX` name across the migration (e.g. `useStVehicleStockBalance`'s `loadData`) are now just `query.refetch` — calling it in a mount `useEffect` (a common leftover pattern from the manual era) causes a redundant double-fetch, not a lazy first fetch.
+- A `useEffect` that derives local state from a migrated hook's `data` (e.g. auto-selecting a default warehouse) can now re-run more often than before, since TanStack gives `data` a new reference on every background refetch — not just once on mount. This contributed to a real bug in `ReceiveFormContainer.tsx` (stock-receive) where a user's warehouse selection kept getting silently reset; fixed in commits `dbfdc92b`/`d76fd4a3` by guarding with `prev.warehouse_id || defaultWarehouseId` instead of unconditionally overwriting. Apply the same guard pattern anywhere a migrated hook's `data` feeds a "pick a default, but don't clobber the user's later choice" effect.
+
 ## Working rules for this codebase (from `.agents/AGENTS.md`)
 
 - **Grep before touching shared code.** Before editing anything under `src/components/`, `src/utils/`, `src/hooks/`, or other cross-feature shared code, grep for all call sites first to gauge blast radius.
@@ -46,6 +54,18 @@ routes/ (+ routes/guards/)  →  features/*/pages, components/  →  regionAPI/{
 - **Ask before mass-fixing pre-existing errors.** If `check`/`lint` surfaces a large number of errors unrelated to the current task (a pre-existing backlog), stop and ask the user whether to fix everything or stay focused on the current task — don't silently expand scope or silently ignore them.
 - **No ghost imports.** Double-check import paths character-for-character; never import something that doesn't exist yet, and watch for circular dependencies (A → B → A).
 - **Plan before large/risky edits, then pause for approval.** For nontrivial changes: (1) analyze impact first (search the codebase, identify affected pages/components), (2) post a short plan — files to touch, step order, blast radius — in plain text (no triple-backtick code fences in the plan itself) and stop there for the user to confirm, (3) only after approval, implement the plan, (4) finish with a short summary of what changed and which pages the user should manually test. Trivial/obvious fixes (e.g. a broken import, a typo) don't need this ceremony — use judgment.
+
+### Multi-file consolidation (refactors that merge duplicated code across files)
+
+- **Diff before merging.** Code that "looks similar" across files may differ in a subtle rule (a status label, a filter condition) — read the actual bodies side by side before combining them, don't merge on structural resemblance alone.
+- **Check for an existing home before creating a new util/lib file.** Grep `src/utils/` and `regionAPI/shared/` first; don't create a duplicate of something that already exists.
+- **Verify a file is actually dead before merging or deleting it.** Grep for real callers — don't infer from naming or folder structure.
+- **Cap consolidated hooks at ~3 config params.** If unifying similar state logic needs more flags than that to cover the differences, keep the files separate instead — a few duplicated lines beat an unreadable parameterized hook.
+- **Risk = blast radius × impact, not code similarity.** Pages touching financial/report numbers are high-risk even when the diff looks like pure UI scaffolding.
+- **No test runner exists, so do manual QA.** Before editing a report/number-bearing page, note what it currently outputs for at least one sample case, to compare after the change.
+- **Commit per file or per verifiable chunk**, not one large diff, so a bad piece can be reverted without losing the rest.
+- **Treat any AI-estimated duplication % or line-count projection as directional**, not a target to hit.
+- The `>3 pages → duplicate instead of editing shared code` rule above has one exception: if the duplicated code is pure UI/scaffolding with no business logic and is a verbatim copy-paste (not just similar), a shared component across more pages is allowed — but say so explicitly in the plan rather than deciding it silently.
 
 ## Thai (UTF-8) encoding
 

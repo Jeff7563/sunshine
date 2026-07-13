@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -17,31 +17,27 @@ import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/alerts/vehicleConfirmAlert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { ScrollToTop, StepFormLayout } from '@/components';
-import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
+import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { ModalFrame } from '@/components/ui/Modal';
-import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList, TbDownload } from 'react-icons/tb';
+import { TbInfoCircle, TbFileExcel, TbBarcode, TbList } from 'react-icons/tb';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
+import ImportedFileBanner from '../form/ImportedFileBanner';
+import ReceiveExtraModals from '../form/ReceiveExtraModals';
+import ReceiveFormHeader from '../form/ReceiveFormHeader';
 import VehicleTabContent from '../form/VehicleTabContent';
 import ReceiveLookupModals from '../form/ReceiveLookupModals';
-import VehicleListTable from '../form/VehicleListTable';
-import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import ImportExcelModal from '../form/ImportExcelModal';
 import { usePresence, useGlobalPresence } from '@/regionAPI/presence/queries';
-import InquiryButton from '@/components/forms/InquiryButton';
 import {
-  VEHICLE_CONDITION,
   READY_TO_SELL,
   SYSTEM_USER,
-  PLACEHOLDER_CREATORS,
-  DEFAULT_BRANCH_CODE,
-  RECEIVE_DOC_PURPOSE,
-  RECEIVE_DOC_DATE_FORMAT,
 } from '@/regionAPI/st/st_stock_receive/constants';
 import { useReceiveMasterData } from '@/regionAPI/st/st_stock_receive/hooks/useReceiveMasterData';
 import { useChassisEngineValidation } from '@/regionAPI/st/st_stock_receive/hooks/chassisEngineValidation';
 import { useVehicleFormSync } from '@/regionAPI/st/st_stock_receive/hooks/vehicleFormSync';
+import { useReceiveFormAutoFill } from '@/regionAPI/st/st_stock_receive/hooks/useReceiveFormAutoFill';
+import { buildReceiveConfirmHeaderFields, normalizeReceiveVehicleForSave } from '@/regionAPI/st/st_stock_receive/utils/receiveSaveHelpers';
 import {
   emptyVehicleForm,
   createReceiveFormWithUser,
@@ -164,71 +160,18 @@ export default function ReceiveFormContainer() {
     }
   }, [isFormOpen, refreshMasterVehicles]);
 
-  useEffect(() => {
-    if (isFormOpen && !editingId && account) {
-      const branchFromCode = account.branch_code ? branches.find((b) => b.og_branch_code === account.branch_code) : null;
-      const correctBranchId = branchFromCode ? branchFromCode.og_branch_id : account.branch_id;
-
-      if (correctBranchId && formData.branch_id !== correctBranchId) {
-        setFormData((prev) => ({ ...prev, branch_id: correctBranchId }));
-      }
-    }
-  }, [isFormOpen, editingId, account, branches, formData.branch_id]);
-
-  useEffect(() => {
-    if (isFormOpen && !editingId && !formData.receive_id && isTransactionActive) {
-      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.og_branch_id;
-      const branchInfo = branches.find((b) => b.og_branch_id === defaultBranchId);
-      const branchCode = branchInfo?.og_branch_code || account?.branch_code || DEFAULT_BRANCH_CODE;
-
-      // gen เลขที่ใบรับรถจาก prefix ที่ตั้งไว้ใน Prefix Doc OS (purpose = stock_receive)
-      // running นับจากเลขบิลที่มีอยู่แล้วใน DB (allItems) ไม่พึ่ง localStorage
-      let cancelled = false;
-      const existingCodes = allItems.map((i) => i.receive_id).filter(Boolean);
-      fetchDocNoByPurpose(RECEIVE_DOC_PURPOSE, existingCodes, branchCode, RECEIVE_DOC_DATE_FORMAT).then((docNo) => {
-        if (cancelled) return;
-        setFormData((prev) => ({
-          ...prev,
-          receive_id: docNo ?? prev.receive_id,
-          branch_id: defaultBranchId || 0,
-          // ไม่ auto เลือกคลังให้ — ผู้ใช้เลือกเอง
-          source_from: formData.condition === VEHICLE_CONDITION.NEW ? READY_TO_SELL : prev.source_from,
-        }));
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-  }, [
+  useReceiveFormAutoFill({
     isFormOpen,
     editingId,
-    formData.receive_id,
     isTransactionActive,
-    formData.branch_id,
+    account,
     branches,
-    warehouses,
-    formData.condition,
-    account?.branch_id,
-    account?.branch_code,
     allItems,
-  ]);
-
-  useEffect(() => {
-    if (userName !== SYSTEM_USER.UNKNOWN && !editingId) {
-      setFormData((p) =>
-        PLACEHOLDER_CREATORS.includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
-      );
-      setVehicleForm((p) =>
-        PLACEHOLDER_CREATORS.includes(p.created_by ?? '') ? { ...p, created_by: userName } : p,
-      );
-    }
-  }, [userName, editingId]);
-
-  useEffect(() => {
-    if (formData.supplier_id && formData.creditor_name && !formData.invoice_issuer_name) {
-      setFormData((prev) => ({ ...prev, invoice_issuer_name: prev.creditor_name }));
-    }
-  }, [formData.supplier_id, formData.creditor_name, formData.invoice_issuer_name]);
+    formData,
+    setFormData,
+    setVehicleForm,
+    userName,
+  });
 
   const validateForm = () => {
     const result = stockReceiveFormSchema.safeParse(formData);
@@ -310,37 +253,7 @@ export default function ReceiveFormContainer() {
     const branchName = branches.find((b) => b.og_branch_id === formData.branch_id)?.og_branch_name || '-';
     const warehouseName = warehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name || '-';
 
-    const headerFields: ConfirmHeaderField[] = [
-      {
-        label: 'เลขที่ใบรับรถ',
-        value:
-          formData.receive_id ||
-          '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>',
-      },
-      {
-        label: 'ผู้บันทึก / วันที่บันทึก',
-        value: `${formData.created_by || '-'} <span class="font-normal text-slate-500">(${formData.created_date || '-'})</span>`,
-      },
-      { label: 'สาขารับเข้า', value: branchName },
-      { label: 'คลังสินค้า', value: warehouseName },
-      {
-        label: 'รหัส/ชื่อผู้จำหน่าย',
-        value: `${formData.supplier_id ? `[${formData.supplier_id}] ` : ''}${formData.creditor_name || '-'}`,
-      },
-      { label: 'วันที่รับเข้า', value: formData.receive_date || '-' },
-      {
-        label: 'ใบส่งสินค้า / วันที่',
-        value: `${formData.delivery_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.delivery_date || '-'})</span>`,
-      },
-      {
-        label: 'ใบกำกับภาษี / วันที่',
-        value: `${formData.invoice_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.invoice_date || '-'})</span>`,
-      },
-      { label: 'ผู้ออกใบกำกับภาษี', value: formData.invoice_issuer_name || '-' },
-      { label: 'สภาพรถ', value: formData.condition || '-' },
-      { label: 'กลุ่มประเภทสินค้ารถ', value: formData.source_from || '-' },
-      { label: 'หมายเหตุ', value: formData.remark || '-' },
-    ];
+    const headerFields: ConfirmHeaderField[] = buildReceiveConfirmHeaderFields(formData, branchName, warehouseName);
 
     const result = (await showVehicleConfirmAlert({
       headerFields,
@@ -351,42 +264,16 @@ export default function ReceiveFormContainer() {
 
     if (!result?.isConfirmed) return;
 
-    const vehicleData: ReceiveVehicleFormData[] = vehicleList.map((v) => ({
-      ...v,
-      license_plate: v.license_plate ?? '',
-      sub_model: v.sub_model ?? '',
-      type_code: v.type_code ?? '',
-      Tax_Expire_Dat: v.Tax_Expire_Dat ?? '',
-      receive_condition: v.receive_condition ?? '',
-      current_status: v.current_status ?? '',
-      source_from: v.source_from ?? '',
-      vehicle_source: v.vehicle_source ?? formData.vehicle_source ?? '',
-      incoming_condition: v.incoming_condition ?? formData.incoming_condition ?? '',
-      outgoing_grade: v.outgoing_grade ?? formData.outgoing_grade ?? '',
-      accessories: v.accessories ?? [],
-      remark: v.remark ?? '',
-      aging_days: v.aging_days ?? 0,
-      created_by: v.created_by ?? formData.created_by,
-      created_date: v.created_date ?? formData.created_date,
-      cost_before_vat: v.cost_before_vat ?? 0,
-      cost_vat: v.cost_vat ?? 0,
-      cost_total: v.cost_total ?? 0,
-      repair_before_vat: v.repair_before_vat ?? 0,
-      repair_vat: v.repair_vat ?? 0,
-      repair_total: v.repair_total ?? 0,
-      total_before_vat: v.total_before_vat ?? 0,
-      total_vat: v.total_vat ?? 0,
-      total_cost: v.total_cost ?? 0,
-      tax_invoice_no: v.tax_invoice_no ?? '',
-      tax_invoice_date: v.tax_invoice_date ?? '',
-      transfer_no: v.transfer_no ?? '',
-      transfer_date: v.transfer_date ?? '',
-      credit_note_no: v.credit_note_no ?? '',
-      credit_note_date: v.credit_note_date ?? '',
-      product_type: v.product_type ?? '',
-    }));
+    const vehicleData: ReceiveVehicleFormData[] = vehicleList.map((v) => normalizeReceiveVehicleForSave(v, formData));
 
     const finalFormData = { ...formData };
+    if (!editingId) {
+      const branchInfo = branches.find((b) => b.og_branch_id === finalFormData.branch_id);
+      const branchCode = branchInfo?.og_branch_code || account?.branch_code || 'B01';
+      const existingCodes = allItems.map((i) => i.receive_id).filter(Boolean);
+      const freshDocNo = await fetchDocNoByPurpose('receive_vehicle', existingCodes, branchCode, 'dmy');
+      finalFormData.receive_id = freshDocNo ?? finalFormData.receive_id;
+    }
     if (!finalFormData.invoice_no?.trim()) {
       const sampleVehicle = vehicleData.find((v) => v.tax_invoice_no || v.invoice_no);
       if (sampleVehicle) {
@@ -577,13 +464,15 @@ export default function ReceiveFormContainer() {
     Alert.toast('บันทึกการแก้ไขรถคันนี้เรียบร้อย', 'success');
   };
 
-  const handleImportExcel = (importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {
+  const handleImportExcel = useCallback((importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {
     if (importedItems.length === 0) return;
     setVehicleList((prev) => [...prev, ...importedItems]);
     setImportedFile({ ...fileInfo, vehicleCount: importedItems.length });
     Alert.success(`นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`);
     setActiveTab('vehicle_form');
-  };
+  }, []);
+
+  const closeImportModal = useCallback(() => setIsImportModalOpen(false), []);
 
   const handleCancelImport = () => {
     Alert.confirm('ยกเลิกไฟล์ Excel นี้?', 'รายการรถที่นำเข้าจากไฟล์นี้จะถูกลบออกทั้งหมด').then((r) => {
@@ -660,7 +549,7 @@ export default function ReceiveFormContainer() {
   const globalActive = useGlobalPresence();
 
   // lock เฉพาะตอนแก้ไขบิลที่บันทึกแล้ว (editingId) — บิลใหม่ไม่ lock เพราะยังไม่ผูกกับเลขจริง
-  const isLockedByOthers = editingId
+  const isLockedByOthers = editingId !== null && formData?.receive_id
     ? activeUsers.some((u) => u.id !== myId && u.status === 'editing')
     : false;
 
@@ -880,125 +769,82 @@ export default function ReceiveFormContainer() {
     ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name
     : '';
 
-  const billContext = {
-    branchName,
-    warehouseName,
-    receiveDate: formData.receive_date,
-    condition: formData.condition,
-    sourceFrom: formData.source_from || '-',
-    vehicleSource: vehicleSourceLabel,
-    incomingCondition: formData.incoming_condition || '-',
-    outgoingGrade: formData.outgoing_grade || '-',
-    deliveryNo: formData.delivery_no,
-    deliveryDate: formData.delivery_date,
-    taxInvoiceNo: formData.invoice_no,
-    taxInvoiceDate: formData.invoice_date,
-    invoiceIssuer: formData.invoice_issuer_name,
-    isSeparateInvoice: !!formData.is_separate_invoice,
-  };
+  const billContext = useMemo(
+    () => ({
+      branchName,
+      warehouseName,
+      receiveDate: formData.receive_date,
+      condition: formData.condition,
+      sourceFrom: formData.source_from || '-',
+      vehicleSource: vehicleSourceLabel,
+      incomingCondition: formData.incoming_condition || '-',
+      outgoingGrade: formData.outgoing_grade || '-',
+      deliveryNo: formData.delivery_no,
+      deliveryDate: formData.delivery_date,
+      taxInvoiceNo: formData.invoice_no,
+      taxInvoiceDate: formData.invoice_date,
+      invoiceIssuer: formData.invoice_issuer_name,
+      isSeparateInvoice: !!formData.is_separate_invoice,
+    }),
+    [
+      branchName,
+      warehouseName,
+      formData.receive_date,
+      formData.condition,
+      formData.source_from,
+      vehicleSourceLabel,
+      formData.incoming_condition,
+      formData.outgoing_grade,
+      formData.delivery_no,
+      formData.delivery_date,
+      formData.invoice_no,
+      formData.invoice_date,
+      formData.invoice_issuer_name,
+      formData.is_separate_invoice,
+    ],
+  );
 
-  const importValidationContext = {
-    vehicleList,
-    masterVehicles,
-    allItems,
-    defaultLocation: defaultImportLocation,
-    masterBrands: brands,
-    masterModels: models,
-    masterColors: colors,
-  };
+  const importValidationContext = useMemo(
+    () => ({
+      vehicleList,
+      masterVehicles,
+      allItems,
+      defaultLocation: defaultImportLocation,
+      masterBrands: brands,
+      masterModels: models,
+      masterColors: colors,
+    }),
+    [vehicleList, masterVehicles, allItems, defaultImportLocation, brands, models, colors],
+  );
 
   return (
     <StepFormLayout
       header={
-        <StockStickyFormHeader
-          title="บันทึกรับรถเข้าสต็อก"
-          icon={TbBuildingWarehouse}
-          topOffset="top-0"
-          onBack={handleGoBack}
-          notifySave={
-            formData.status === 'pending'
-              ? {
-                  editingId,
-                  onCancel: handleGoBack,
-                  onSubmit: handleSave,
-                  onBeforeSubmit: () => ({
-                    'เลขที่รับรถ': formData.receive_id || 'สร้างใหม่อัตโนมัติ',
-                    'วันที่รับรถ': formData.receive_date,
-                    'เจ้าหนี้': formData.creditor_name || '-',
-                    'เลขที่ใบส่งของ': formData.delivery_no || '-',
-                    'วันที่ใบส่งของ': formData.delivery_date || '-',
-                    'เลขที่ใบกำกับ/Invoice': formData.invoice_no || '-',
-                    'วันที่ใบกำกับ/Invoice': formData.invoice_date || '-',
-                    'ผู้ออกใบกำกับ': formData.invoice_issuer_name || '-',
-                    'สภาพรถ':
-                      formData.condition === 'new'
-                        ? VEHICLE_CONDITION.NEW
-                        : formData.condition === 'used'
-                          ? VEHICLE_CONDITION.USED
-                          : formData.condition || '-',
-                    'แหล่งที่มา': formData.source_from || '-',
-                    'หมายเหตุ': formData.remark || '-',
-                    'จำนวนรถ': `${vehicleList?.length || 0} คัน`,
-                  }),
-                  formData,
-                }
-              : undefined
-          }
-          onNew={() => handleNew(true)}
-          recorderName={formData.created_by || userName || '-'}
-          recordDate={formatMetaDate(formData.created_date) || '-'}
-          docNo={formData.receive_id || '--'}
-          docLabel="Receive ID"
-          saveLabel="บันทึกข้อมูล"
-          newLabel="เพิ่มรายการใหม่"
-          leftActions={
-            <InquiryButton
-              title="ค้นหาเอกสารรับรถ"
-              columns={inquiryColumns}
-              data={(allItems || []).map((item) => {
-                const activeUsersOnItem = globalActive[item.receive_id] || [];
-                const editingUser = activeUsersOnItem.find((u) => u.status === 'editing');
-
-                let displayStatus =
-                  item.status === 'pending'
-                    ? 'รอดำเนินการ'
-                    : item.status === 'received'
-                      ? 'รับเข้าสต็อกแล้ว'
-                      : item.status === 'cancelled'
-                        ? 'ยกเลิก'
-                        : item.status;
-
-                if (editingUser) {
-                  displayStatus = `กำลังแก้ไขโดย [${editingUser.name}]`;
-                }
-
-                return {
-                  ...item,
-                  _originalStatus: item.status,
-                  status: displayStatus,
-                };
-              })}
-              onSelect={handleSelectInquiry}
-              lazy={false}
-              customTrigger={(onClick) => (
-                <Button variant="outline" onClick={onClick} icon={TbSearch}>
-                  สอบถาม
-                </Button>
-              )}
-            />
-          }
-          onCancel={handleGoBack}
+        <ReceiveFormHeader
+          formData={formData}
+          editingId={editingId}
+          vehicleCount={vehicleList.length}
+          userName={userName}
+          allItems={allItems}
+          globalActive={globalActive}
+          inquiryColumns={inquiryColumns}
           activeUsers={activeUsers}
+          formatMetaDate={formatMetaDate}
+          onSave={handleSave}
+          onGoBack={handleGoBack}
+          onNew={() => handleNew(true)}
+          onDownloadTemplate={handleDownloadTemplate}
+          onSelectInquiry={handleSelectInquiry}
         />
       }
     >
       <ImportExcelModal
         isOpen={isImportModalOpen}
-        onClose={() => setIsImportModalOpen(false)}
+        onClose={closeImportModal}
         formData={formData}
         billContext={billContext}
         validationContext={importValidationContext}
-        onImport={(items, fileInfo) => handleImportExcel(items, fileInfo)}
+        onImport={handleImportExcel}
       />
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
         <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
@@ -1035,15 +881,6 @@ export default function ReceiveFormContainer() {
             </Button>
 
             <Button
-              variant="outline"
-              icon={TbDownload}
-              onClick={handleDownloadTemplate}
-              className="h-8 text-xs border-emerald-200 text-emerald-600 hover:bg-emerald-50"
-            >
-              ดาวน์โหลด Template
-            </Button>
-
-            <Button
               icon={TbFileExcel}
               onClick={() => setIsImportModalOpen(true)}
               disabled={
@@ -1064,62 +901,18 @@ export default function ReceiveFormContainer() {
                 พิมพ์บาร์โค้ด
               </Button>
             )}
-            {(editingId || formData.receive_id) && (
-              <BodyText
-                as="span"
-                className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic whitespace-nowrap"
-              >
-                ข้อมูลใบรับ : {formData.receive_id}
-              </BodyText>
-            )}
           </div>
         </div>
 
         <div className="p-4">
           <div className="min-h-[500px]">
             {importedFile && (
-              <div className="flex items-center gap-4 bg-primary-500 text-white rounded-2xl px-6 py-4 mb-6 shadow-lg shadow-primary-200/40 animate-in slide-in-from-top duration-300">
-                <div className="p-2 bg-white/20 rounded-xl shrink-0">
-                  <TbFileSpreadsheet size={22} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <BodyText as="p" className="text-xs font-medium uppercase tracking-widest opacity-80 leading-none text-white">
-                    ไฟล์ที่นำเข้า
-                  </BodyText>
-                  <BodyText as="p" className="text-base font-medium leading-tight mt-0.5 truncate text-white">
-                    {importedFile.fileName}
-                  </BodyText>
-                </div>
-                <div className="text-center px-5 border-x border-white/20">
-                  <BodyText as="p" className="text-xs font-medium uppercase tracking-widest opacity-80 leading-none text-white">
-                    จำนวนรถรวม
-                  </BodyText>
-                  <BodyText as="p" className="text-base font-medium leading-tight mt-0.5 text-white">
-                    {importedFile.vehicleCount}{' '}
-                    <BodyText as="span" className="text-sm font-medium opacity-80 text-white">
-                      คัน
-                    </BodyText>
-                  </BodyText>
-                </div>
-                <div className="text-center px-5 border-r border-white/20">
-                  <BodyText as="p" className="text-xs font-medium uppercase tracking-widest opacity-80 leading-none text-white">
-                    นำเข้าตามสถานะ
-                  </BodyText>
-                  <BodyText as="p" className="text-base font-medium leading-tight mt-0.5 text-white">
-                    {formData.source_from || '-'}
-                  </BodyText>
-                </div>
-                {formData.status === 'pending' && (
-                  <button
-                    type="button"
-                    onClick={handleCancelImport}
-                    className="shrink-0 flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/30 rounded-xl text-sm font-bold transition-all active:scale-95 text-white"
-                  >
-                    <TbX size={16} />
-                    ยกเลิก Excel นี้
-                  </button>
-                )}
-              </div>
+              <ImportedFileBanner
+                importedFile={importedFile}
+                sourceFrom={formData.source_from || ''}
+                status={formData.status}
+                onCancel={handleCancelImport}
+              />
             )}
 
             {formData.status === 'cancelled' && (
@@ -1328,37 +1121,22 @@ export default function ReceiveFormContainer() {
           setModalOpen('storage', false);
         }}
       />
-      {isNewCreditorModalOpen && (
-        <ModalFrame
-          onClose={() => setIsNewCreditorModalOpen(false)}
-          title="จัดการข้อมูลเจ้าหนี้ (Creditor Setup)"
-          maxWidth="6xl"
-        >
-          <div className="w-full flex flex-col p-4 sm:p-6 overflow-x-hidden">
-            <VendorPage />
-          </div>
-        </ModalFrame>
-      )}
-
-      {isVehicleListModalOpen && (
-        <ModalFrame title="รายการรับรถ" maxWidth="8xl" onClose={() => setIsVehicleListModalOpen(false)} flexBody={true}>
-          <div className="flex-1 flex flex-col -mt-4 p-1 min-h-0">
-            <VehicleListTable
-              vehicleList={vehicleList}
-              editingVehicleId={editingVehicleId}
-              onEditVehicle={(v) => {
-                setEditingVehicleId(v.id!);
-                setVehicleForm(v as any);
-                setActiveTab('vehicle_form');
-                setIsVehicleListModalOpen(false);
-              }}
-              onDeleteVehicle={(id) => setVehicleList((prev) => prev.filter((v) => v.id !== id))}
-              isReadOnly={formData.status !== 'pending'}
-              isModal={true}
-            />
-          </div>
-        </ModalFrame>
-      )}
+      <ReceiveExtraModals
+        isNewCreditorModalOpen={isNewCreditorModalOpen}
+        onCloseNewCreditor={() => setIsNewCreditorModalOpen(false)}
+        isVehicleListModalOpen={isVehicleListModalOpen}
+        onCloseVehicleList={() => setIsVehicleListModalOpen(false)}
+        vehicleList={vehicleList}
+        editingVehicleId={editingVehicleId}
+        onEditVehicle={(v) => {
+          setEditingVehicleId(v.id!);
+          setVehicleForm(v as any);
+          setActiveTab('vehicle_form');
+          setIsVehicleListModalOpen(false);
+        }}
+        onDeleteVehicle={(id) => setVehicleList((prev) => prev.filter((v) => v.id !== id))}
+        isReadOnly={formData.status !== 'pending'}
+      />
 
       <ScrollToTop />
     </StepFormLayout>

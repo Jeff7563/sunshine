@@ -1,7 +1,14 @@
 import { FaMagnifyingGlass, FaFloppyDisk, FaXmark, FaCar } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { DashboardMainTable, type ColumnDefinition } from '@/components';
+import { DashboardMainTable } from '@/components';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const IMPORT_SELECTION_ALL_COLUMN_KEYS = ['index', 'brand_model', 'spec_color', 'cc', 'vin', 'engine_no'];
+const IMPORT_SELECTION_DEFAULT_VISIBLE_KEYS = [...IMPORT_SELECTION_ALL_COLUMN_KEYS];
 
 interface ImportSelectionFormProps {
   selectedTransfer: any;
@@ -19,17 +26,19 @@ const ImportSelectionForm = ({
   hasPending
 }: ImportSelectionFormProps) => {
 
-  const columns: ColumnDefinition<any>[] = [
+  const columnDefs = [
     {
-      id: 'index',
+      key: 'index',
       header: '#',
-      className: 'text-center w-16',
-      accessor: (_, index) => <span className="text-gray-300 font-bold">{index + 1}</span>,
+      align: 'center' as const,
+      width: '64px',
+      sortable: false,
+      render: (_item: any, index?: number) => <span className="text-gray-300 font-bold">{(index ?? 0) + 1}</span>,
     },
     {
-      id: 'brand_model',
+      key: 'brand_model',
       header: 'ยี่ห้อ / รุ่น',
-      accessor: (item) => (
+      render: (item: any) => (
         <div>
           <div className="font-bold text-gray-800 uppercase tracking-tight">{item.brand}</div>
           <div className="text-[12px] font-bold text-gray-500">{item.model}</div>
@@ -37,9 +46,9 @@ const ImportSelectionForm = ({
       ),
     },
     {
-      id: 'spec_color',
+      key: 'spec_color',
       header: 'สเปก / สี',
-      accessor: (item) => (
+      render: (item: any) => (
         <div>
           <div className="text-[11px] font-bold text-primary-600 uppercase tracking-widest mb-0.5">{item.type}</div>
           <div className="text-[13px] font-bold text-gray-600">{item.color}</div>
@@ -47,22 +56,32 @@ const ImportSelectionForm = ({
       ),
     },
     {
-      id: 'cc',
+      key: 'cc',
       header: 'CC',
-      className: 'text-center w-24',
-      accessor: (item) => <span className="text-[13px] font-bold text-gray-400 tabular-nums">{item.cc}</span>,
+      align: 'center' as const,
+      width: '96px',
+      render: (item: any) => <span className="text-[13px] font-bold text-gray-400 tabular-nums">{item.cc}</span>,
     },
     {
-      id: 'vin',
+      key: 'vin',
       header: 'เลขตัวถัง (VIN)',
-      accessor: (item) => <span className="text-[14px] font-bold text-gray-950 tracking-tight">{item.chassis_no}</span>,
+      render: (item: any) => <span className="text-[14px] font-bold text-gray-950 tracking-tight">{item.chassis_no}</span>,
     },
     {
-      id: 'engine_no',
+      key: 'engine_no',
       header: 'เลขเครื่องยนต์',
-      accessor: (item) => <span className="text-[12px] font-bold text-gray-400 opacity-60 group-hover/row:opacity-100 transition-opacity">{item.engine_no}</span>,
-    }
+      render: (item: any) => <span className="text-[12px] font-bold text-gray-400 opacity-60 group-hover/row:opacity-100 transition-opacity">{item.engine_no}</span>,
+    },
   ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: IMPORT_SELECTION_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: IMPORT_SELECTION_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.transfer.importSelection.columns',
+    },
+  );
 
   return (
     <section className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/form">
@@ -116,7 +135,9 @@ const ImportSelectionForm = ({
               title={`รายการรถในเอกสารสำหรับรับเข้า (${selectedTransfer.vehicles.length} คัน)`}
               icon={FaCar}
               isWhiteHeader={true}
-              columns={columns}
+              columns={visibleColumns}
+              enableColumnReorder
+              onColumnOrderChange={handleColumnOrderChange}
               data={selectedTransfer.vehicles}
               emptyMessage="ไม่มีรายการรถ"
               containerClassName="bg-white border border-gray-100 rounded-[2rem] shadow-sm"
@@ -124,6 +145,7 @@ const ImportSelectionForm = ({
                 <div className="flex items-center gap-2">
                    <div className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
                    <BodyText as="span" className="text-[10px] font-medium text-primary-500 uppercase tracking-widest">Awaiting Import</BodyText>
+                   <StockColumnPicker {...columnPickerProps} />
                 </div>
               }
             />

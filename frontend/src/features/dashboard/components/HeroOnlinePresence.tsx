@@ -152,7 +152,7 @@ export default function HeroOnlinePresence({
         title="ผู้ใช้ออนไลน์"
         subtitle={`${allUsers.length} คนกำลังใช้งานระบบ`}
         icon={<Users className="w-5 h-5" />}
-        widthClass="max-w-md"
+        widthClass="max-w-[min(448px,94vw)]"
       >
         <ul className="divide-y divide-zinc-100">
           {allUsers.map((user) => {

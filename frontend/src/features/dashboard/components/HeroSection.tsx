@@ -50,7 +50,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   return (
-    <section id="hero" className="w-[calc(100vw-72px)] relative left-1/2 -translate-x-1/2 pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
+    <section id="hero" className="w-full pt-16 pb-20 md:pt-24 md:pb-28 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
       <style>{`
         @keyframes grid-run-h {
           0% { left: -20%; opacity: 0; }

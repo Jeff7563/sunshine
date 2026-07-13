@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/queries';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbReplace, TbInfoCircle } from 'react-icons/tb';
@@ -186,7 +186,7 @@ const VehicleEditChassisContainer = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
 
   const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';

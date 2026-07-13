@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Alert } from '@/utils/alerts/sweetalert';
 import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem } from '../types';
 
 export const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
@@ -94,10 +95,21 @@ export const useSalesFinanceForm = () => {
 	const [isTransactionActive, setIsTransactionActive] = useState(false);
 
 	const handleNew = () => {
-		setFormData(emptyForm());
-		setEditingId(null);
-		setActiveTab('customer');
-		setIsTransactionActive(true);
+		const startNew = () => {
+			setFormData(emptyForm());
+			setEditingId(null);
+			setActiveTab('customer');
+			setIsTransactionActive(true);
+		};
+
+		if (isTransactionActive || editingId) {
+			Alert.confirm('ยกเลิกรายการ?', 'ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+				if (result.isConfirmed) startNew();
+			});
+			return;
+		}
+
+		startNew();
 	};
 
 	const handleEdit = (id: number) => {

@@ -16,7 +16,15 @@ import {
   type ProductSetupItem,
 } from '@/regionAPI/pd/controller';
 
-const ProductSetupWizard: React.FC = () => {
+export interface ProductSetupWizardProps {
+  // ใช้ตอนฝังเป็น popup จากหน้าอื่น (เช่น /stock/receive ตอนนำเข้า Excel เจอ ยี่ห้อ/รุ่น/สี ที่ยังไม่มีในระบบ)
+  // auto-select แบรนด์ให้ ไม่ auto เปิด quick add — ผู้ใช้กด +เพิ่ม เองตามปกติ
+  initialBrandName?: string;
+}
+
+const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
+  initialBrandName,
+}) => {
   const {
     editingId,
     searchTerm,
@@ -59,7 +67,7 @@ const ProductSetupWizard: React.FC = () => {
     handleClearForm,
     handleEditItem,
     getApprovalStatusLabel,
-  } = useProductSetupWizardPage();
+  } = useProductSetupWizardPage({ initialBrandName });
 
   const columns: ColumnDefinition<ProductSetupItem>[] = [
     {

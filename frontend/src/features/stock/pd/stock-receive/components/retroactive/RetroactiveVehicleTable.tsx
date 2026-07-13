@@ -1,21 +1,19 @@
 import { useState } from 'react';
 import DatePicker from '@/components/forms/DatePicker';
-import { FormTable, Pagination } from '@/components';
-import type { FormColumnDefinition } from '@/components';
+import { DataGrid, Pagination } from '@/components';
 import { FaCar } from 'react-icons/fa6';
 import { BodyText } from '@/components/data-display/Typography';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import type { StockTableColumnDef } from '@/features/stock/components/dashboard';
+import type { InvoiceVehicle } from '@/regionAPI/st/st_stock_receive/types';
 
-export interface InvoiceVehicle {
-  id: number;
-  chassis_no: string;
-  model_name: string;
-  invoice_no: string;
-  invoice_date: string;
-  invoice_issuer_name: string;
-  selected: boolean;
-  isSold?: boolean;
-  error?: string;
-}
+export type { InvoiceVehicle };
+
+const RETROACTIVE_ALL_COLUMN_KEYS = ['select', 'chassis_no', 'model_name', 'invoice_no', 'invoice_date', 'invoice_issuer_name'];
+const RETROACTIVE_DEFAULT_VISIBLE_KEYS = [...RETROACTIVE_ALL_COLUMN_KEYS];
 
 interface RetroactiveVehicleTableProps {
   vehicles: InvoiceVehicle[];
@@ -53,8 +51,10 @@ const RetroactiveVehicleTable = ({
   const startIndex = (validCurrentPage - 1) * pageSize;
   const pagedVehicles = vehicles.slice(startIndex, startIndex + pageSize);
 
-  const columns: FormColumnDefinition<InvoiceVehicle>[] = [
+  const columnDefs: StockTableColumnDef<InvoiceVehicle>[] = [
     {
+      key: 'select',
+      sortable: false,
       header: (
         <input
           type="checkbox"
@@ -64,7 +64,6 @@ const RetroactiveVehicleTable = ({
           disabled={vehicles.every(v => v.isSold)}
         />
       ),
-      headerClassName: 'bg-white',
       width: '60px',
       align: 'center',
       render: (v) => (
@@ -78,13 +77,13 @@ const RetroactiveVehicleTable = ({
       )
     },
     {
+      key: 'chassis_no',
       header: 'เลขตัวถัง',
-      headerClassName: 'bg-white',
       render: (v) => <BodyText as="span" className="font-medium text-gray-800 tracking-tight">{v.chassis_no}</BodyText>
     },
     {
+      key: 'model_name',
       header: 'รุ่นสินค้าย่อย',
-      headerClassName: 'bg-white',
       render: (v) => (
         <div className="flex items-center gap-2">
           <BodyText as="span" className="font-medium text-gray-600">{v.model_name}</BodyText>
@@ -93,8 +92,8 @@ const RetroactiveVehicleTable = ({
       )
     },
     {
+      key: 'invoice_no',
       header: 'เลขที่ใบกำกับภาษี',
-      headerClassName: 'bg-white',
       width: '200px',
       render: (v) => (
         <div className="py-1">
@@ -111,8 +110,8 @@ const RetroactiveVehicleTable = ({
       )
     },
     {
+      key: 'invoice_date',
       header: 'วันที่ใบกำกับ',
-      headerClassName: 'bg-white',
       width: '180px',
       render: (v) => (
         <div className="py-1">
@@ -125,8 +124,8 @@ const RetroactiveVehicleTable = ({
       )
     },
     {
+      key: 'invoice_issuer_name',
       header: 'ผู้ออกใบกำกับ',
-      headerClassName: 'bg-white',
       width: '250px',
       render: (v) => (
         <div className="py-1">
@@ -142,39 +141,66 @@ const RetroactiveVehicleTable = ({
     }
   ];
 
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: RETROACTIVE_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: RETROACTIVE_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['select'],
+      storageKey: 'stock.receive.retroactive.columns',
+    },
+  );
+
   return (
     <div className="mt-8 transition-all group/container">
-      <FormTable
-        title={`รายการรถ (${vehicles.length} คัน)`}
-        icon={FaCar}
-        columns={columns}
-        data={pagedVehicles}
-        isWhiteHeader={true}
-        headerRight={
-          <div className="flex items-center gap-4 text-sm font-semibold bg-white px-5 py-2.5 rounded-xl border border-gray-200 shadow-sm">
-            <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-medium">ทั้งหมด</BodyText>
-               <BodyText as="span" className="text-gray-900 font-medium text-base">{vehicles.length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+      <section className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40 transition-all flex flex-col">
+        <div className="bg-white border-b border-gray-100 px-5 py-3 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border shadow-inner flex items-center justify-center bg-primary-50 border-primary-100 text-primary-500 w-9 h-9">
+              <FaCar size={18} />
             </div>
-            <div className="w-[1px] h-5 bg-gray-200"></div>
-            <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-medium">มีใบกำกับแล้ว</BodyText>
-               <BodyText as="span" className="text-primary-600 font-medium text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
-            </div>
-            <div className="w-[1px] h-5 bg-gray-200"></div>
-            <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-medium">ยังไม่มีข้อมูล</BodyText>
-               <BodyText as="span" className="text-red-500 font-medium text-base">{vehicles.filter((v) => !v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
-            </div>
-            <div className="w-[1px] h-5 bg-gray-200"></div>
-            <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-medium">ขายแล้ว</BodyText>
-               <BodyText as="span" className="text-gray-500 font-medium text-base">{vehicles.filter((v) => v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
-            </div>
+            <BodyText as="h3" className="font-semibold tracking-tight text-[15px] text-gray-900">
+              {`รายการรถ (${vehicles.length} คัน)`}
+            </BodyText>
           </div>
-        }
-        footer={
-          vehicles.length > 0 && (
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-4 text-sm font-semibold bg-white px-5 py-2.5 rounded-xl border border-gray-200 shadow-sm">
+              <div className="flex items-baseline gap-2">
+                 <BodyText as="span" className="text-gray-500 text-xs font-medium">ทั้งหมด</BodyText>
+                 <BodyText as="span" className="text-gray-900 font-medium text-base">{vehicles.length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+              </div>
+              <div className="w-[1px] h-5 bg-gray-200"></div>
+              <div className="flex items-baseline gap-2">
+                 <BodyText as="span" className="text-gray-500 text-xs font-medium">มีใบกำกับแล้ว</BodyText>
+                 <BodyText as="span" className="text-primary-600 font-medium text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+              </div>
+              <div className="w-[1px] h-5 bg-gray-200"></div>
+              <div className="flex items-baseline gap-2">
+                 <BodyText as="span" className="text-gray-500 text-xs font-medium">ยังไม่มีข้อมูล</BodyText>
+                 <BodyText as="span" className="text-red-500 font-medium text-base">{vehicles.filter((v) => !v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+              </div>
+              <div className="w-[1px] h-5 bg-gray-200"></div>
+              <div className="flex items-baseline gap-2">
+                 <BodyText as="span" className="text-gray-500 text-xs font-medium">ขายแล้ว</BodyText>
+                 <BodyText as="span" className="text-gray-500 font-medium text-base">{vehicles.filter((v) => v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+              </div>
+            </div>
+            <StockColumnPicker {...columnPickerProps} />
+          </div>
+        </div>
+
+        <div className="flex-1 min-w-0 flex flex-col relative">
+          <DataGrid<InvoiceVehicle>
+            columns={visibleColumns}
+            data={pagedVehicles}
+            enableColumnReorder
+            onColumnOrderChange={handleColumnOrderChange}
+          />
+        </div>
+
+        {vehicles.length > 0 && (
+          <div className="border-t border-gray-100 bg-gray-50/40">
             <Pagination
               currentPage={validCurrentPage}
               totalItems={totalItems}
@@ -183,9 +209,9 @@ const RetroactiveVehicleTable = ({
               onPageSizeChange={setPageSize}
               pageSizeOptions={[5, 10, 20, 30]}
             />
-          )
-        }
-      />
+          </div>
+        )}
+      </section>
     </div>
   );
 };

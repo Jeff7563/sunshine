@@ -102,10 +102,11 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
   const [formData, setFormData] = useState<PurchaseRequestFormData>(emptyForm());
 
   useEffect(() => {
+    if (!isTransactionActive || formData.request_code) return;
     fetchDocNoByPurpose('purchase_request', [], branch_code ?? '').then(docNo => {
       if (docNo) setFormData(prev => ({ ...prev, request_code: docNo }));
     });
-  }, [branch_code]);
+  }, [branch_code, isTransactionActive, formData.request_code]);
 
   useEffect(() => {
     const { goodsValue, vatAmount, grandTotal } = calcVat(formData.unit_price || 0, formData.quantity || 0, includeVat);

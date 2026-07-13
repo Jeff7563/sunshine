@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FaHandshake } from "react-icons/fa6";
 import { FaSearch } from "react-icons/fa";
+import { Alert } from "@/utils/alerts/sweetalert";
 import FormInput from "@/components/setup/FormInput";
 // FormSection removed (unused)
 import { Button, LookupInput, SegmentedControl, SectionTitle } from '@/components';
@@ -222,6 +223,25 @@ const WholesaleCostAdjustment = () => {
     setInquiryOpen(false);
   };
 
+  const handleNew = () => {
+    const isDirty = Boolean(
+      editingId || formData.contract_number || formData.customer_id || formData.branch_id,
+    );
+
+    if (!isDirty) {
+      resetForm();
+      setContractVehicles(undefined);
+      return;
+    }
+
+    Alert.confirm('ยกเลิกรายการ?', 'ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+      if (result.isConfirmed) {
+        resetForm();
+        setContractVehicles(undefined);
+      }
+    });
+  };
+
   const handleContractDateChange = (value: string | number) => {
     updateField("contract_date", value as string);
     if (formData.credit_term_days) {
@@ -270,10 +290,7 @@ const WholesaleCostAdjustment = () => {
             onSubmit: handleSubmit,
             formData,
           }}
-          onNew={() => {
-            resetForm();
-            setContractVehicles(undefined);
-          }}
+          onNew={handleNew}
           isNew={!editingId}
           docNo={formData.contract_number || '--'}
           docLabel="CONTRACT NO."

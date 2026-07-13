@@ -9,3 +9,9 @@ export {
   type StockTableColumnDef,
   type UseStockTableColumnsOptions,
 } from './useStockTableColumns';
+export {
+  useCustomizableTools,
+  type ToolDefinition,
+  type ToolCatalogItem,
+  type ResolvedTool,
+} from './useCustomizableTools';

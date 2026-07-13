@@ -2,9 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import { TbChecks, TbChevronRight, TbMotorbike } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
+import { DataGrid } from '@/components';
 import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import ApprovalReviewHeader from './ApprovalReviewHeader';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const VEHICLE_PREVIEW_ALL_COLUMN_KEYS = ['chassis_no', 'brand_model', 'spec_color', 'engine_size', 'engine_no'];
+const VEHICLE_PREVIEW_DEFAULT_VISIBLE_KEYS = [...VEHICLE_PREVIEW_ALL_COLUMN_KEYS];
 
 interface TransferApprovalBatchPreviewModalProps {
   open: boolean;
@@ -16,52 +24,72 @@ interface TransferApprovalBatchPreviewModalProps {
   isSubmitting?: boolean;
 }
 
-const VehiclePreviewTable = ({ vehicles }: { vehicles: StockTransferItem['vehicles'] }) => (
-  <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-    <table className="min-w-full border-collapse">
-      <thead>
-        <tr className="bg-slate-50 border-b border-slate-200">
-          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">เลขตัวถัง</th>
-          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">ยี่ห้อ / รุ่น</th>
-          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">แบบ / สี</th>
-          <th className="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-slate-500">CC</th>
-          <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">เลขเครื่อง</th>
-        </tr>
-      </thead>
-      <tbody>
-        {vehicles.length === 0 ? (
-          <tr>
-            <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-400">
-              ไม่มีรายการรถในเอกสารนี้
-            </td>
-          </tr>
-        ) : (
-          vehicles.map((vehicle, index) => (
-            <tr key={`${vehicle.chassis_no}-${index}`} className="border-b border-slate-100 last:border-b-0">
-              <td className="px-4 py-3 text-sm font-medium text-slate-800">{vehicle.chassis_no || '-'}</td>
-              <td className="px-4 py-3 text-sm text-slate-700">
-                <div className="flex flex-col">
-                  <span className="font-medium">{vehicle.brand || '-'}</span>
-                  <span className="text-xs text-slate-500">{vehicle.model_desc || vehicle.model_name || '-'}</span>
-                </div>
-              </td>
-              <td className="px-4 py-3 text-sm text-slate-700">
-                <div className="flex flex-col">
-                  <span>{vehicle.type_code || '-'}</span>
-                  <span className="text-xs text-slate-500">{vehicle.color || '-'}</span>
-                </div>
-              </td>
-              <td className="px-4 py-3 text-center text-sm text-slate-500 tabular-nums">
-                {vehicle.engine_size || '-'}
-              </td>
-              <td className="px-4 py-3 text-sm text-slate-500">{vehicle.engine_no || '-'}</td>
-            </tr>
-          ))
-        )}
-      </tbody>
-    </table>
-  </div>
-);
+type PreviewVehicle = StockTransferItem['vehicles'][number];
+
+const VehiclePreviewTable = ({ vehicles }: { vehicles: StockTransferItem['vehicles'] }) => {
+  const columnDefs = [
+    {
+      key: 'chassis_no',
+      header: 'เลขตัวถัง',
+      render: (vehicle: PreviewVehicle) => <span className="text-sm font-medium text-slate-800">{vehicle.chassis_no || '-'}</span>,
+    },
+    {
+      key: 'brand_model',
+      header: 'ยี่ห้อ / รุ่น',
+      render: (vehicle: PreviewVehicle) => (
+        <div className="flex flex-col">
+          <span className="font-medium text-sm text-slate-700">{vehicle.brand || '-'}</span>
+          <span className="text-xs text-slate-500">{vehicle.model_desc || vehicle.model_name || '-'}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'spec_color',
+      header: 'แบบ / สี',
+      render: (vehicle: PreviewVehicle) => (
+        <div className="flex flex-col">
+          <span className="text-sm text-slate-700">{vehicle.type_code || '-'}</span>
+          <span className="text-xs text-slate-500">{vehicle.color || '-'}</span>
+        </div>
+      ),
+    },
+    {
+      key: 'engine_size',
+      header: 'CC',
+      align: 'center' as const,
+      render: (vehicle: PreviewVehicle) => <span className="text-sm text-slate-500 tabular-nums">{vehicle.engine_size || '-'}</span>,
+    },
+    {
+      key: 'engine_no',
+      header: 'เลขเครื่อง',
+      render: (vehicle: PreviewVehicle) => <span className="text-sm text-slate-500">{vehicle.engine_no || '-'}</span>,
+    },
+  ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: VEHICLE_PREVIEW_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: VEHICLE_PREVIEW_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.transfer.approvalBatchPreview.columns',
+    },
+  );
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+      <div className="flex items-center justify-end px-3 py-2 border-b border-slate-100">
+        <StockColumnPicker {...columnPickerProps} />
+      </div>
+      <DataGrid<PreviewVehicle>
+        columns={visibleColumns}
+        data={vehicles}
+        enableColumnReorder
+        onColumnOrderChange={handleColumnOrderChange}
+        emptyMessage="ไม่มีรายการรถในเอกสารนี้"
+      />
+    </div>
+  );
+};
 
 export default function TransferApprovalBatchPreviewModal({
   open,

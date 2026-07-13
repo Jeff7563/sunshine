@@ -30,9 +30,11 @@ export interface ModalFrameProps {
     headerContent?: ReactNode;
     footerContent?: ReactNode;
     flexBody?: boolean;
+    // ปิด animation ตอนเปิด modal (fade/zoom) — ใช้กับ popup ที่สลับเนื้อหาบ่อยๆ แล้วรู้สึกยืดหด/กระตุก
+    disableAnimation?: boolean;
 }
 
-const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, headerContent, footerContent, flexBody = false }: ModalFrameProps) => {
+const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, headerContent, footerContent, flexBody = false, disableAnimation = false }: ModalFrameProps) => {
     const [mounted, setMounted] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -66,7 +68,7 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle, head
         <div className={`fixed inset-0 z-[9999] flex items-center justify-center ${isFullscreen ? 'p-0' : 'p-3 sm:p-4'}`}>
             <div className="absolute inset-0 z-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
             <section
-                className={`relative z-10 w-full bg-white border border-primary-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col animate-in fade-in zoom-in duration-200 ${
+                className={`relative z-10 w-full bg-white border border-primary-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col ${disableAnimation ? '' : 'animate-in fade-in zoom-in duration-200'} ${
                     isFullscreen
                         ? 'h-full max-h-none max-w-none rounded-none'
                         : `${maxWidthClass} rounded-2xl max-h-[90vh]`

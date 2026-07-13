@@ -1,5 +1,5 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/queries';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import {
   LookupModal,
   ScrollToTop,
@@ -9,22 +9,16 @@ import {
   LookupField,
   SegmentedControl,
   BodyText,
-  SectionTitle,
   FormSection,
 } from "@/components";
 import { StockStickyFormHeader } from '@/features/stock/components';
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { exportRawToExcel } from "@/regionAPI/st/st_excel_utils/utils/excelUtils";
 import {
   TbArrowsTransferDown,
-  TbFilter,
-  TbPrinter,
   TbPlayerPlay,
-  TbDownload,
   TbRefresh,
-  TbChevronDown,
-  TbChevronUp,
   TbChecklist,
   TbBuildingWarehouse,
   TbCoins,
@@ -32,10 +26,23 @@ import {
 import { useStStockTransfer } from "@/regionAPI/st/st_stock_transfer/queries";
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { useSetupBranch as useStockBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
-import { DashboardMainTable } from "@/components/data-display";
+import {
+  StockHistoryTable,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 import { usePagination } from "@/regionAPI/hooks/usePagination";
 import type { StockTransferItem } from "@/regionAPI/st/st_stock_transfer/types";
+import {
+  useScrollOnFlag,
+  ReportFilterCard,
+  ReportEmptyState,
+  ReportExportPrintActions,
+} from '@/features/stock/components/reports';
 type PrintType = "horizontal" | "vertical";
+
+const TRANSFER_CHECK_ALL_COLUMN_KEYS = ['index', 'transfer_no', 'transfer_date', 'from_branch_name', 'to_branch_name', 'brand_model', 'color', 'chassis_no', 'engine_no', 'status'];
+const TRANSFER_CHECK_DEFAULT_VISIBLE_KEYS = [...TRANSFER_CHECK_ALL_COLUMN_KEYS];
 
 interface BranchTransferVehicle {
   id: number;
@@ -55,7 +62,7 @@ const TransferReportCheckPage = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     'report-page',
@@ -84,19 +91,7 @@ const TransferReportCheckPage = () => {
 
   const [printType, setPrintType] = useState<PrintType>("horizontal");
   const [shouldScroll, setShouldScroll] = useState(false);
-
-  useEffect(() => {
-    if (shouldScroll) {
-      const timer = setTimeout(() => {
-        resultRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-        setShouldScroll(false);
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [shouldScroll]);
+  useScrollOnFlag(resultRef, shouldScroll, setShouldScroll);
 
   const [modals, setModals] = useState({
     from_branch: false,
@@ -170,6 +165,116 @@ const TransferReportCheckPage = () => {
   ).length;
   const pendingCount = processedData.length - completedCount - cancelledCount;
 
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'index',
+        header: '#',
+        align: 'center' as const,
+        width: '60px',
+        sortable: false,
+        render: (_row: BranchTransferVehicle, index?: number) => (
+          <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
+            {(currentPage - 1) * pageSize + (index ?? 0) + 1}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'transfer_no',
+        header: 'เลขที่ใบโอน',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.transfer_no || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'transfer_date',
+        header: 'วันที่โอน',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-slate-600 font-medium font-mono text-xs">{row.transfer_date}</BodyText>
+        ),
+      },
+      {
+        key: 'from_branch_name',
+        header: 'สาขาต้นทาง',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.from_branch_name}</BodyText>
+        ),
+      },
+      {
+        key: 'to_branch_name',
+        header: 'สาขาปลายทาง',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.to_branch_name}</BodyText>
+        ),
+      },
+      {
+        key: 'brand_model',
+        header: 'รถ (ยี่ห้อ/รุ่น)',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model}</BodyText>
+        ),
+      },
+      {
+        key: 'color',
+        header: 'สีรถ',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-slate-500 font-medium text-xs uppercase tracking-widest">{row.color}</BodyText>
+        ),
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง (VIN)',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-[13px]">{row.chassis_no}</BodyText>
+        ),
+      },
+      {
+        key: 'engine_no',
+        header: 'เลขเครื่องยนต์',
+        render: (row: BranchTransferVehicle) => (
+          <BodyText as="span" className="text-slate-500 font-mono tracking-widest text-xs">{row.engine_no}</BodyText>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'สถานะ',
+        align: 'center' as const,
+        render: (row: BranchTransferVehicle) => {
+          const statusStyles: Record<string, string> = {
+            completed: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+            received: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+            approved: 'bg-blue-50 text-blue-700 border-blue-100',
+            pending: 'bg-amber-50 text-amber-700 border-amber-100',
+            cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
+          };
+          const statusLabels: Record<string, string> = {
+            completed: 'สำเร็จ',
+            received: 'รับแล้ว',
+            approved: 'อนุมัติแล้ว',
+            pending: 'ค้างส่ง',
+            cancelled: 'ยกเลิก',
+          };
+          return (
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border uppercase tracking-wider ${statusStyles[row.status] || statusStyles.pending}`}>
+              {statusLabels[row.status] || row.status}
+            </span>
+          );
+        },
+      },
+    ],
+    [currentPage, pageSize],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: TRANSFER_CHECK_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: TRANSFER_CHECK_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.report.transferCheck.columns',
+    },
+  );
+
   return (
     <div className="relative min-h-0 bg-slate-50/50">
       <StepFormLayout
@@ -183,41 +288,14 @@ const TransferReportCheckPage = () => {
             saveLabel=""
             newLabel=""
             leftActions={
-              <div className="flex items-center gap-2">
-                {processedData.length > 0 && (
-                  <>
-                    <Button
-                      variant="outline"
-                      onClick={() =>
-                        exportRawToExcel(
-                          processedData,
-                          "TransferReportCheck.xlsx",
-                        )
-                      }
-                      icon={TbDownload}
-                    >
-                      Export Excel
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => globalThis.print()}
-                      icon={TbPrinter}
-                    >
-                      Print
-                    </Button>
-                  </>
-                )}
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setProcessedData(memoizedData);
-                    setShouldScroll(true);
-                  }}
-                  icon={TbPlayerPlay}
-                >
-                  ประมวลผลหน้าจอ
-                </Button>
-              </div>
+              <ReportExportPrintActions
+                hasData={processedData.length > 0}
+                onExport={() => exportRawToExcel(processedData, "TransferReportCheck.xlsx")}
+                onProcess={() => {
+                  setProcessedData(memoizedData);
+                  setShouldScroll(true);
+                }}
+              />
             }
           />
         }
@@ -227,31 +305,7 @@ const TransferReportCheckPage = () => {
           className="space-y-6 flex-1 overflow-y-auto custom-scrollbar p-8"
         >
           {/* Unified Filter Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
-            <div
-              onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-              className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
-            >
-              <div className="flex items-center gap-2 text-slate-700">
-                <TbFilter className="text-primary-500" size={20} />
-                <SectionTitle
-                  as="h3"
-                  className="text-sm font-bold m-0 uppercase tracking-wider"
-                >
-                  เงื่อนไขการออกรายงาน
-                </SectionTitle>
-              </div>
-              <button className="text-slate-400 hover:text-slate-600 transition-colors">
-                {isFilterExpanded ? (
-                  <TbChevronUp size={20} />
-                ) : (
-                  <TbChevronDown size={20} />
-                )}
-              </button>
-            </div>
-
-            {isFilterExpanded && (
-              <div className="p-6 space-y-6">
+          <ReportFilterCard isExpanded={isFilterExpanded} onToggle={() => setIsFilterExpanded(!isFilterExpanded)} tone="slate">
                 {/* Lookup Parameters Grid */}
                 <FormSection title="เงื่อนไขการออกรายงาน" cols={4} showDivider={false}>
                   <LookupField
@@ -316,9 +370,7 @@ const TransferReportCheckPage = () => {
                     </Button>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
+          </ReportFilterCard>
 
           {/* Results Section */}
           {processedData.length > 0 ? (
@@ -382,146 +434,14 @@ const TransferReportCheckPage = () => {
 
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <DashboardMainTable
+                <StockHistoryTable
                   title="รายการโอนย้ายสินค้าระหว่างสาขา"
                   subtitle={`ข้อมูล ณ วันที่ออกรายงาน | โอนย้ายสำเร็จ ${completedCount} คัน, รอรับ ${pendingCount} คัน`}
                   icon={TbArrowsTransferDown}
-                  isWhiteHeader={true}
+                  headerActions={<StockColumnPicker {...columnPickerProps} />}
                   data={paginatedResults}
-                  columns={[
-                    {
-                      header: "#",
-                      width: "60px",
-                      align: "center",
-                      render: (_, idx) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-400 font-medium font-mono text-xs"
-                        >
-                          {(currentPage - 1) * pageSize + idx + 1}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เลขที่ใบโอน",
-                      key: "transfer_no",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-primary-600 font-bold tracking-wider font-mono text-sm"
-                        >
-                          {row.transfer_no || "-"}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "วันที่โอน",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-600 font-medium font-mono text-xs"
-                        >
-                          {row.transfer_date}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "สาขาต้นทาง",
-                      key: "from_branch_name",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-bold text-sm"
-                        >
-                          {row.from_branch_name}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "สาขาปลายทาง",
-                      key: "to_branch_name",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-bold text-sm"
-                        >
-                          {row.to_branch_name}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "รถ (ยี่ห้อ/รุ่น)",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-800 font-bold text-sm"
-                        >
-                          {row.brand} {row.model}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "สีรถ",
-                      key: "color",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-500 font-medium text-xs uppercase tracking-widest"
-                        >
-                          {row.color}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เลขตัวถัง (VIN)",
-                      key: "chassis_no",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-900 font-bold font-mono tracking-widest text-[13px]"
-                        >
-                          {row.chassis_no}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "เลขเครื่องยนต์",
-                      key: "engine_no",
-                      render: (row) => (
-                        <BodyText
-                          as="span"
-                          className="text-slate-500 font-mono tracking-widest text-xs"
-                        >
-                          {row.engine_no}
-                        </BodyText>
-                      ),
-                    },
-                    {
-                      header: "สถานะ",
-                      align: "center",
-                      render: (row) => {
-                        const statusStyles: Record<string, string> = {
-                          completed: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                          received: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                          approved: 'bg-blue-50 text-blue-700 border-blue-100',
-                          pending: 'bg-amber-50 text-amber-700 border-amber-100',
-                          cancelled: 'bg-rose-50 text-rose-700 border-rose-100',
-                        };
-                        const statusLabels: Record<string, string> = {
-                          completed: 'สำเร็จ',
-                          received: 'รับแล้ว',
-                          approved: 'อนุมัติแล้ว',
-                          pending: 'ค้างส่ง',
-                          cancelled: 'ยกเลิก',
-                        };
-                        return (
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border uppercase tracking-wider ${statusStyles[row.status] || statusStyles.pending}`}>
-                            {statusLabels[row.status] || row.status}
-                          </span>
-                        );
-                      },
-                    },
-                  ]}
+                  visibleColumns={visibleColumns}
+                  onColumnOrderChange={handleColumnOrderChange}
                   pagination={{
                     currentPage,
                     totalItems: totalResults,
@@ -548,31 +468,22 @@ const TransferReportCheckPage = () => {
               </div>
             </div>
           ) : (
-            /* Empty / Placeholder State */
-            <div className="bg-white rounded-2xl border border-slate-200 py-28 text-center shadow-sm">
-              <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50 shadow-inner">
-                <TbArrowsTransferDown className="w-10 h-10 text-slate-300" />
-              </div>
-              <SectionTitle
-                as="h4"
-                className="text-lg font-bold text-slate-700"
-              >
-                กรุณาเลือกเงื่อนไขและเริ่มประมวลผล
-              </SectionTitle>
-              <BodyText
-                as="p"
-                className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed"
-              >
-                กรุณาระบุช่วงวันที่และสาขาที่ต้องการออกรายงาน จากนั้นกดปุ่ม{" "}
-                <span className="font-bold text-primary-500">
-                  "เริ่มประมวลผล"
-                </span>{" "}
-                หรือ{" "}
-                <span className="font-bold text-primary-500">
-                  "ประมวลผลหน้าจอ"
-                </span>
-              </BodyText>
-            </div>
+            <ReportEmptyState
+              icon={TbArrowsTransferDown}
+              tone="slate"
+              description={
+                <>
+                  กรุณาระบุช่วงวันที่และสาขาที่ต้องการออกรายงาน จากนั้นกดปุ่ม{" "}
+                  <span className="font-bold text-primary-500">
+                    "เริ่มประมวลผล"
+                  </span>{" "}
+                  หรือ{" "}
+                  <span className="font-bold text-primary-500">
+                    "ประมวลผลหน้าจอ"
+                  </span>
+                </>
+              }
+            />
           )}
         </div>
 

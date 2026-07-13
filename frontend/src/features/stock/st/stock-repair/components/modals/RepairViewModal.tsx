@@ -8,21 +8,7 @@ import RepairPartsTable from '../form/RepairPartsTable';
 import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 import type { RepairLineFormData } from '@/regionAPI/st/st_stock_repair/types';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    return new Date(dateStr).toLocaleString('th-TH', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return dateStr;
-  }
-};
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 
 const statusLabel = (status: StockRepairItem['current_status']) => {
   if (status === 'pending') return 'รอดำเนินการ';

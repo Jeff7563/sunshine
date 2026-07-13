@@ -29,10 +29,12 @@ export interface PriceEvaluationRecord {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const generateEvaluationNo = () => `EVT-${Date.now().toString().slice(-6)}`;
+
 const createEmptyForm = (): PriceEvaluationRecord => ({
   id: 0,
   requestNo: '',
-  evaluationNo: `EVT-${Date.now().toString().slice(-6)}`,
+  evaluationNo: '',
   evaluationDate: today(),
   branch: '',
   evaluator: '',
@@ -56,13 +58,13 @@ const createEmptyForm = (): PriceEvaluationRecord => ({
 export const useValuationRecordForm = () => {
   const [formData, setFormData] = useState<PriceEvaluationRecord>(createEmptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [isTransactionActive, setIsTransactionActive] = useState(true);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [viewMode, setViewMode] = useState(false);
 
   const resetForm = () => {
     setFormData(createEmptyForm());
     setEditingId(null);
-    setIsTransactionActive(true);
+    setIsTransactionActive(false);
     setViewMode(false);
   };
 
@@ -80,6 +82,7 @@ export const useValuationRecordForm = () => {
   const loadFromRequest = (request: any) => {
     setFormData((prev) => ({
       ...prev,
+      evaluationNo: generateEvaluationNo(),
       requestNo: request.requestNo || '',
       branch: request.branch || prev.branch,
       customer: request.customer || prev.customer,
@@ -99,19 +102,19 @@ export const useValuationRecordForm = () => {
   };
 
   const handleNew = (onConfirm?: () => void) => {
-    const startNew = () => {
-      resetForm();
-      if (onConfirm) onConfirm();
-    };
-
     if (isTransactionActive || editingId) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
-        if (result.isConfirmed) startNew();
+        if (result.isConfirmed) {
+          resetForm();
+          if (onConfirm) onConfirm();
+        }
       });
       return;
     }
 
-    startNew();
+    setFormData({ ...createEmptyForm(), evaluationNo: generateEvaluationNo() });
+    setIsTransactionActive(true);
+    if (onConfirm) onConfirm();
   };
 
   return {

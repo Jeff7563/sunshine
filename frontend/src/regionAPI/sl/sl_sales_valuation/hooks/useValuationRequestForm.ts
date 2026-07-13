@@ -26,9 +26,11 @@ export interface PriceEvaluationRequest {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const generateRequestNo = () => `RQE-${Date.now().toString().slice(-6)}`;
+
 const createEmptyForm = (): PriceEvaluationRequest => ({
   id: 0,
-  requestNo: `RQE-${Date.now().toString().slice(-6)}`,
+  requestNo: '',
   requestDate: today(),
   branch: '',
   requester: '',
@@ -51,12 +53,12 @@ const createEmptyForm = (): PriceEvaluationRequest => ({
 export const useValuationRequestForm = () => {
   const [formData, setFormData] = useState<PriceEvaluationRequest>(createEmptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [isTransactionActive, setIsTransactionActive] = useState(true);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
 
   const resetForm = () => {
     setFormData(createEmptyForm());
     setEditingId(null);
-    setIsTransactionActive(true);
+    setIsTransactionActive(false);
   };
 
   const loadEditItem = (item: any) => {
@@ -71,19 +73,19 @@ export const useValuationRequestForm = () => {
   };
 
   const handleNew = (onConfirm?: () => void) => {
-    const startNew = () => {
-      resetForm();
-      if (onConfirm) onConfirm();
-    };
-
     if (isTransactionActive || editingId) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
-        if (result.isConfirmed) startNew();
+        if (result.isConfirmed) {
+          resetForm();
+          if (onConfirm) onConfirm();
+        }
       });
       return;
     }
 
-    startNew();
+    setFormData({ ...createEmptyForm(), requestNo: generateRequestNo() });
+    setIsTransactionActive(true);
+    if (onConfirm) onConfirm();
   };
 
   return {

@@ -1,10 +1,17 @@
 import { useState, useRef } from 'react';
 import { ModalFrame } from '@/components/ui/Modal';
-import { Button } from '@/components';
+import { Button, DataGrid } from '@/components';
 import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
 import { importFromExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { Alert } from '@/utils/alerts/sweetalert';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const REPAIR_IMPORT_ALL_COLUMN_KEYS = ['index', 'item_name', 'quantity', 'unit_cost'];
+const REPAIR_IMPORT_DEFAULT_VISIBLE_KEYS = [...REPAIR_IMPORT_ALL_COLUMN_KEYS];
 
 interface RepairImportExcelModalProps {
   isOpen: boolean;
@@ -74,9 +81,51 @@ const RepairImportExcelModal = ({ isOpen, onClose, onImport }: RepairImportExcel
     onClose();
   };
 
-  if (!isOpen) return null;
-
   const displayItems = parsedItems || [];
+
+  const columnDefs = [
+    {
+      key: 'index',
+      header: '#',
+      align: 'center' as const,
+      width: '48px',
+      sortable: false,
+      render: (_item: any, index?: number) => <span className="text-slate-400">{(index ?? 0) + 1}</span>,
+    },
+    {
+      key: 'item_name',
+      header: 'ชื่ออะไหล่ / รายการซ่อม',
+      render: (item: any) => (
+        <span className="text-slate-600 truncate max-w-[200px] block" title={item.item_name || item.detail}>
+          {item.item_name || item.detail || 'อะไหล่นำเข้า'}
+        </span>
+      ),
+    },
+    {
+      key: 'quantity',
+      header: 'จำนวน',
+      align: 'right' as const,
+      render: (item: any) => <span className="text-slate-600">{item.quantity || 1}</span>,
+    },
+    {
+      key: 'unit_cost',
+      header: 'ราคาต่อหน่วย',
+      align: 'right' as const,
+      render: (item: any) => <span className="text-slate-600">{item.unit_cost || item.price || 0}</span>,
+    },
+  ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: REPAIR_IMPORT_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: REPAIR_IMPORT_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.repair.importExcel.columns',
+    },
+  );
+
+  if (!isOpen) return null;
 
   return (
     <ModalFrame onClose={handleClose} title="นำเข้าข้อมูลจาก Excel" maxWidth="full">
@@ -135,32 +184,21 @@ const RepairImportExcelModal = ({ isOpen, onClose, onImport }: RepairImportExcel
                     พรีวิวข้อมูลในตาราง
                   </BodyText>
                 </div>
-                <div className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-semibold">
-                  {displayItems.length} รายการ
+                <div className="flex items-center gap-2">
+                  <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-semibold">
+                    {displayItems.length} รายการ
+                  </span>
+                  <StockColumnPicker {...columnPickerProps} />
                 </div>
               </div>
               <div className="flex-1 overflow-hidden bg-slate-50 p-4 flex flex-col min-h-0">
                 <div className="bg-white border border-slate-200 rounded shadow-sm flex-1 overflow-auto text-xs relative">
-                  <table className="w-full text-left border-collapse whitespace-nowrap min-w-max">
-                    <thead className="sticky top-0 bg-slate-100 z-10 outline outline-1 outline-slate-200">
-                      <tr className="text-slate-600 shadow-sm">
-                        <th className="px-3 py-2 border-r border-slate-200 font-semibold w-12 text-center">#</th>
-                        <th className="px-3 py-2 border-r border-slate-200 font-semibold">ชื่ออะไหล่ / รายการซ่อม</th>
-                        <th className="px-3 py-2 border-r border-slate-200 font-semibold text-right">จำนวน</th>
-                        <th className="px-3 py-2 border-r border-slate-200 font-semibold text-right">ราคาต่อหน่วย</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {displayItems.slice(0, 100).map((item, idx) => (
-                        <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50">
-                          <td className="px-3 py-2 border-r border-slate-100 text-slate-400 text-center">{idx + 1}</td>
-                          <td className="px-3 py-2 border-r border-slate-100 text-slate-600 truncate max-w-[200px]" title={item.item_name || item.detail}>{item.item_name || item.detail || 'อะไหล่นำเข้า'}</td>
-                          <td className="px-3 py-2 border-r border-slate-100 text-slate-600 text-right">{item.quantity || 1}</td>
-                          <td className="px-3 py-2 border-r border-slate-100 text-slate-600 text-right">{item.unit_cost || item.price || 0}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <DataGrid
+                    columns={visibleColumns}
+                    data={displayItems.slice(0, 100)}
+                    enableColumnReorder
+                    onColumnOrderChange={handleColumnOrderChange}
+                  />
                   {displayItems.length > 100 && (
                     <div className="px-4 py-3 text-center bg-slate-50 border-t border-slate-200 sticky bottom-0 z-10">
                       <BodyText as="p" className="text-slate-500 font-medium text-xs">

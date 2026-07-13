@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { inquirySellableStockApi } from '@/regionAPI/st/st_inquiry_sellable_stock';
 import type { SellableStockSearchParams, SellableStockResult } from '@/regionAPI/st/st_inquiry_sellable_stock/types';
 
 
@@ -13,7 +14,6 @@ export const useInquirySellableStock = () => {
     setHasSearched(true);
 
     try {
-      const { inquirySellableStockApi } = await import('@/regionAPI/st/st_inquiry_sellable_stock');
       const response = await inquirySellableStockApi.search(params);
       setResults(response);
     } catch (error) {
