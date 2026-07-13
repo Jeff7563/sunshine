@@ -67,9 +67,12 @@ const Page = () => {
     }
   };
 
-  const fetchUsers = async (branchLookup: Record<number, string> = branchNameById) => {
+  const fetchUsers = async (
+    branchLookup: Record<number, string> = branchNameById,
+    companyOsId?: number,
+  ) => {
     try {
-      const list = await rbacAPI.listUsers();
+      const list = await rbacAPI.listUsers(companyOsId);
 
       const mappedUsers = list.map((user: any) => ({
         ...user,
@@ -200,12 +203,13 @@ const Page = () => {
       });
   };
 
-  const handleSaveUserRoles = (userId: number, roleCodes: string[]) => {
-    void rbacAPI.updateUserRoles(userId, { role_codes: roleCodes })
+  const handleSaveUserRoles = (userId: number, roleCodes: string[], companyOsId?: number) => {
+    // ระบุบริษัทไปด้วย เพื่อให้กำหนดสิทธิ์ของบริษัทอื่นได้จากหน้านี้ โดยไม่แตะสิทธิ์ในบริษัทที่เหลือ
+    void rbacAPI.updateUserRoles(userId, { role_codes: roleCodes, company_os_id: companyOsId })
       .then(async () => {
         await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(userId), `กำหนดกลุ่มสิทธิ์ให้ผู้ใช้งาน: ${roleCodes.join(', ')}`, []);
         setSelectedUser(null);
-        await fetchUsers();
+        await fetchUsers(branchNameById, companyOsId);
         toast.success('อัปเดตบทบาทผู้ใช้สำเร็จ');
       })
       .catch((error: any) => {
@@ -342,6 +346,7 @@ const Page = () => {
                   selectedUser={selectedUser}
                   setSelectedUser={setSelectedUser}
                   handleSaveUserRoles={handleSaveUserRoles}
+                  reloadUsersForCompany={(companyOsId: number) => void fetchUsers(branchNameById, companyOsId)}
                   handleSaveUserCompanies={handleSaveUserCompanies}
                   handleSaveUserBranches={handleSaveUserBranches}
                   handleToggleUserStatus={handleToggleUserStatus}

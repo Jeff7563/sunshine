@@ -12,73 +12,8 @@ import { ScrollToTop } from '@/components/layout'
 import { formatMoney } from '../constants'
 import type { InquiryHistoryItem } from '../types'
 
-const MOCK_INQUIRY_HISTORY: InquiryHistoryItem[] = [
-  {
-    id: 1,
-    inquiry_date: '2026-07-10',
-    contract_no: '1101-220156',
-    customer_id: '11ARS0000765',
-    customer_name: 'นายคำพอ อุดมไร่',
-    branch: '11 สำนักงานใหญ่',
-    remaining_balance: 31200,
-    inquiry_by: 'admin',
-    inquiry_by_name: 'ผู้ดูแลระบบ',
-    created_at: '2026-07-10 09:30:00',
-    status: 'completed',
-  },
-  {
-    id: 2,
-    inquiry_date: '2026-07-10',
-    contract_no: '1102-220089',
-    customer_id: '11ARS0000432',
-    customer_name: 'นางสาวสมหญิง ใจดี',
-    branch: '11 สำนักงานใหญ่',
-    remaining_balance: 45600,
-    inquiry_by: 'user01',
-    inquiry_by_name: 'สมชาย พนักงาน',
-    created_at: '2026-07-10 08:45:00',
-    status: 'completed',
-  },
-  {
-    id: 3,
-    inquiry_date: '2026-07-09',
-    contract_no: '1103-220234',
-    customer_id: '11ARS0000891',
-    customer_name: 'นายประยุทธ์ มั่นคง',
-    branch: '12 สาขาย่อย',
-    remaining_balance: 28500,
-    inquiry_by: 'finance01',
-    inquiry_by_name: 'วิไล การเงิน',
-    created_at: '2026-07-09 14:20:00',
-    status: 'completed',
-  },
-  {
-    id: 4,
-    inquiry_date: '2026-07-09',
-    contract_no: '1104-220567',
-    customer_id: '11ARS0001234',
-    customer_name: 'นางมาลี สุขสันต์',
-    branch: '11 สำนักงานใหญ่',
-    remaining_balance: 52300,
-    inquiry_by: 'admin',
-    inquiry_by_name: 'ผู้ดูแลระบบ',
-    created_at: '2026-07-09 11:15:00',
-    status: 'completed',
-  },
-  {
-    id: 5,
-    inquiry_date: '2026-07-08',
-    contract_no: '1105-220789',
-    customer_id: '11ARS0000567',
-    customer_name: 'นายวิชัย รุ่งเรือง',
-    branch: '13 สาขาเหนือ',
-    remaining_balance: 18900,
-    inquiry_by: 'user02',
-    inquiry_by_name: 'สมศรี บัญชี',
-    created_at: '2026-07-08 16:40:00',
-    status: 'completed',
-  },
-]
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+const MOCK_INQUIRY_HISTORY: InquiryHistoryItem[] = []
 
 interface OutstandingContractDashboardProps {
   onNewInquiry: () => void

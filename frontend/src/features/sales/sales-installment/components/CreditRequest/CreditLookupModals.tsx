@@ -76,8 +76,8 @@ export const CreditLookupModals = ({
   const customerOptions = useMemo(
     () =>
       (customers || []).map((c) => ({
-        code: c.customer_code || String(c.id),
-        name: (c.full_name as string) || (c.first_name as string) || c.customer_code || '-',
+        code: c.customerCode || String(c.id),
+        name: c.fullName || c.firstName || c.customerCode || '-',
       })),
     [customers],
   );

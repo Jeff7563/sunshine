@@ -18,63 +18,8 @@ const EMPTY_FILTERS = (): EmailStatusFilters => ({
   dateTo: '',
 });
 
-const MOCK_ROWS: EmailStatusRow[] = [
-  {
-    id: 1,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    time: '09:30',
-    deposit_amount: 10000,
-    account: '123-4-56789-0',
-    sender: 'สมชาย ใจดี',
-    payment_date: '2026-07-10',
-    machine_code: 'CSH-001',
-  },
-  {
-    id: 2,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    time: '11:15',
-    deposit_amount: 8000,
-    account: '123-4-56789-0',
-    sender: 'สมชาย ใจดี',
-    payment_date: '2026-07-10',
-    machine_code: 'CSH-001',
-  },
-  {
-    id: 3,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    time: '10:45',
-    deposit_amount: 15000,
-    account: '987-6-54321-0',
-    sender: 'วิไล การเงิน',
-    payment_date: '2026-07-10',
-    machine_code: 'CSH-002',
-  },
-  {
-    id: 4,
-    branch: '11 สำนักงานใหญ่',
-    branch_code: '11',
-    time: '14:20',
-    deposit_amount: 9000,
-    account: '111-2-33344-5',
-    sender: 'ประยุทธ์ รับเงิน',
-    payment_date: '2026-07-09',
-    machine_code: 'CSH-001',
-  },
-  {
-    id: 5,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    time: '16:00',
-    deposit_amount: 4000,
-    account: '123-4-56789-0',
-    sender: 'สมชาย ใจดี',
-    payment_date: '2026-07-09',
-    machine_code: 'CSH-001',
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+const MOCK_ROWS: EmailStatusRow[] = [];
 
 const buildSummary = (rows: EmailStatusRow[]): EmailStatusSummary => ({
   deposit_amount: rows.reduce((sum, row) => sum + row.deposit_amount, 0),

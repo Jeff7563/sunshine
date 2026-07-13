@@ -41,18 +41,13 @@ pipeline {
             }
         }
 
-        stage('Install Only') {
-            steps {
-                dir('frontend') {
-                    echo 'Installing dependencies...'
-                    sh 'npm ci || true'
-                }
-            }
-        }
-
-        // NOTE: type-check / lint / unit tests รันอยู่ใน frontend.dockerfile
-        // (สเตจ Build Docker Image) เพราะ Jenkins agent ตัวนี้ไม่มี npm ติดตั้ง
+        // NOTE: install / type-check / lint / unit tests รันอยู่ใน frontend.dockerfile
+        // (สเตจ Build Docker Image) เพราะ Jenkins agent ตัวนี้ไม่มี bun/node ติดตั้ง
         // ถ้า tsc หรือ vitest ล้ม image จะ build ไม่ผ่าน → pipeline ล้มเอง
+        //
+        // เดิมมีสเตจ 'Install Only' ที่รัน `npm ci || true` ตรงนี้ — เอาออกแล้ว
+        // เพราะ agent ไม่มี npm มันเลยล้มเงียบทุกรอบ (|| true กลบไว้) และ
+        // Docker build ก็ติดตั้ง dependency เองอยู่แล้ว
 
         stage('Sync To APP_PATH') {
             steps {

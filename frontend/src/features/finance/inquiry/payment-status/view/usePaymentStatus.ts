@@ -18,73 +18,8 @@ const EMPTY_FILTERS = (): PaymentStatusFilters => ({
   dateTo: '',
 });
 
-const MOCK_ROWS: PaymentStatusRow[] = [
-  {
-    id: 1,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    brought_forward: 5000,
-    cashier_name: 'สมชาย ใจดี',
-    received_amount: 12500,
-    deposit_amount: 10000,
-    time: '09:30',
-    balance_carried: 7500,
-    payment_date: '2026-07-10',
-    machine_code: 'CSH-001',
-  },
-  {
-    id: 2,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    brought_forward: 7500,
-    cashier_name: 'สมชาย ใจดี',
-    received_amount: 8200,
-    deposit_amount: 8000,
-    time: '11:15',
-    balance_carried: 7700,
-    payment_date: '2026-07-10',
-    machine_code: 'CSH-001',
-  },
-  {
-    id: 3,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    brought_forward: 3000,
-    cashier_name: 'วิไล การเงิน',
-    received_amount: 15600,
-    deposit_amount: 15000,
-    time: '10:45',
-    balance_carried: 3600,
-    payment_date: '2026-07-10',
-    machine_code: 'CSH-002',
-  },
-  {
-    id: 4,
-    branch: '11 สำนักงานใหญ่',
-    branch_code: '11',
-    brought_forward: 12000,
-    cashier_name: 'ประยุทธ์ รับเงิน',
-    received_amount: 9800,
-    deposit_amount: 9000,
-    time: '14:20',
-    balance_carried: 12800,
-    payment_date: '2026-07-09',
-    machine_code: 'CSH-001',
-  },
-  {
-    id: 5,
-    branch: '12 เต่างอย',
-    branch_code: '12',
-    brought_forward: 7700,
-    cashier_name: 'สมชาย ใจดี',
-    received_amount: 4300,
-    deposit_amount: 4000,
-    time: '16:00',
-    balance_carried: 8000,
-    payment_date: '2026-07-09',
-    machine_code: 'CSH-001',
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+const MOCK_ROWS: PaymentStatusRow[] = [];
 
 const buildSummary = (rows: PaymentStatusRow[]): PaymentStatusSummary =>
   rows.reduce(

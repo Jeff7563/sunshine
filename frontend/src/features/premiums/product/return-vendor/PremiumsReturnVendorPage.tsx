@@ -2,19 +2,19 @@
  * หน้า "บันทึกส่งของคืนผู้จำหน่าย" (Return to Vendor)
  * โครงอิง PremiumsReceivePage + LookupModal จาก components
  */
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Swal from 'sweetalert2';
 import { LookupModal, type LookupColumn } from '@/features/premiums/components';
 // Mock data removed - use API instead
 
-const MOCK_BRANCHES: any[] = [];
-const MOCK_EMPLOYEES: any[] = [];
-const MOCK_SUPPLIERS: any[] = [];
 
 import { ReturnVendorSummary } from './components/ReturnVendorSummary';
 import ReturnVendorForm, { type ReturnVendorItem } from './components/ReturnVendorForm';
 import { InquiryModal } from './components/InquiryModal';
 import { INITIAL_FORM, INQUIRY_RECORDS_UI_ONLY, type ReturnVendorInquiryRecord } from '@/regionAPI/pr/pr_product_return_vendor/constants';
+import { useOgBranch } from '@/regionAPI/og/og_branch';
+import { useVendorCompany } from '@/regionAPI/og/og_vendor_company';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 type LookupState = {
     open: boolean;
@@ -25,6 +25,32 @@ type LookupState = {
 };
 
 const PremiumsReturnVendorPage: React.FC = () => {
+    // ตารางเลือกสาขา/พนักงาน/ผู้จำหน่ายเคยเป็น array ว่าง — เปิดขึ้นมาแล้วไม่มีอะไรให้เลือก
+    const { data: branches } = useOgBranch();
+    const { data: vendors } = useVendorCompany();
+    const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+    useEffect(() => { void fetchUsers(); }, [fetchUsers]);
+
+    const branchRows = useMemo(
+        () => (branches ?? []).map((b: any) => ({ code: b.og_branch_code, name: b.og_branch_name })),
+        [branches],
+    );
+
+    const employeeRows = useMemo(
+        () =>
+            (systemUsers ?? []).map((u: any) => ({
+                code: u.username,
+                name: `${u.first_name ?? ''} ${u.last_name ?? ''}`.trim() || u.username,
+            })),
+        [systemUsers],
+    );
+
+    const supplierRows = useMemo(
+        () => (vendors ?? []).map((v: any) => ({ code: v.vendor_code ?? v.id, name: v.vendor_name })),
+        [vendors],
+    );
+
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [activeTab, setActiveTab] = useState<'info' | 'items'>('info');
     const [showInquiryModal, setShowInquiryModal] = useState(false);
@@ -151,7 +177,7 @@ const PremiumsReturnVendorPage: React.FC = () => {
                                 { key: 'code', label: 'รหัส' },
                                 { key: 'name', label: 'สาขา' },
                             ],
-                            MOCK_BRANCHES,
+                            branchRows,
                             row => {
                                 setForm(f => ({ ...f, branch: String(row.code) }));
                                 setLookup(l => ({ ...l, open: false }));
@@ -165,7 +191,7 @@ const PremiumsReturnVendorPage: React.FC = () => {
                                 { key: 'code', label: 'รหัส' },
                                 { key: 'name', label: 'ชื่อพนักงาน' },
                             ],
-                            MOCK_EMPLOYEES,
+                            employeeRows,
                             row => {
                                 setForm(f => ({ ...f, employee: String(row.code) }));
                                 setLookup(l => ({ ...l, open: false }));
@@ -179,7 +205,7 @@ const PremiumsReturnVendorPage: React.FC = () => {
                                 { key: 'code', label: 'รหัสเจ้าหนี้' },
                                 { key: 'name', label: 'ชื่อผู้จำหน่าย' },
                             ],
-                            MOCK_SUPPLIERS,
+                            supplierRows,
                             row => {
                                 setForm(f => ({
                                     ...f,

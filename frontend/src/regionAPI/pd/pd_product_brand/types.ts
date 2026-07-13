@@ -4,7 +4,7 @@
 
 // ข้อมูลยี่ห้อสินค้าในฝั่ง UI หลัง map จาก backend แล้ว
 export interface PdProductBrandRecord {
-  st_warehouses_id?: any; // auto-injected
+  st_warehouses_id?: number | null;
   // primary key จาก backend (pd lookup response)
   id: number;
   // ชื่อยี่ห้อจาก backend (pd lookup response)

@@ -87,8 +87,8 @@ export const recordToFormData = (
     insurverse_commission_compulsory_sales_pct:
       item.insurverse_commission_compulsory_sales_pct,
     insurverse_remark: item.insurverse_remark ?? "",
-    pd_product_brand_id: item.pd_product_brand_id,
-    pd_product_sub_model_id: item.pd_product_sub_model_id,
+    pd_product_brand_id: item.pd_product_brand_id ?? undefined,
+    pd_product_sub_model_id: item.pd_product_sub_model_id ?? undefined,
     insurance_duration_days:
       (item.activation_date && item.expiry_date
         ? calcInsuranceTotalDays(

@@ -9,6 +9,7 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import type { ColumnDefinition } from "@/components";
 import type { SlInterestRateRecord } from "@/regionAPI/sl/sl_interest_rates/types";
 import type { SlPenaltyRateRecord } from "@/regionAPI/sl/sl_penalty_rates/types";
+import { getRateId } from "@/regionAPI/sl/sl_interest_rates/useInterestRatePage";
 import {
   DATE_END_LABEL,
   DATE_START_LABEL,
@@ -116,7 +117,7 @@ const RateTabPanelContent = ({
           <div className="flex items-center justify-center gap-2">
             <ActionButtons
               onEdit={() => handleEdit(item)}
-              onDelete={() => handleDelete(item.id)}
+              onDelete={() => handleDelete(getRateId(item))}
             />
           </div>
         ),

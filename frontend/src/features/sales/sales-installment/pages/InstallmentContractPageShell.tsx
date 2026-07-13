@@ -6,7 +6,6 @@ import { TbFileText } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '@/regionAPI/sl/sl_sales_installment/hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers';
-import type { CtmCustomerRecord } from '@/regionAPI/ctm/ctm_customers';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -104,13 +103,12 @@ export function InstallmentContractPageShell({
         ]),
     ).values(),
   );
-  const customerList: CtmCustomerRecord[] = customers;
-  const customerLookupDataFromApi: CustomerLookupRow[] = customerList.map((c) => ({
-    customerCode: c.customer_code,
-    customerName: `${c.name_prefix || ''}${c.first_name || ''} ${c.last_name || ''}`.trim(),
-    prefix: c.name_prefix || '',
-    firstName: c.first_name || '',
-    lastName: c.last_name || '',
+  const customerLookupDataFromApi = customers.map((c) => ({
+    customerCode: c.customerCode,
+    customerName: `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim(),
+    prefix: c.namePrefix || '',
+    firstName: c.firstName || '',
+    lastName: c.lastName || '',
     phone: '',
   }));
   const customerLookupData: CustomerLookupRow[] =

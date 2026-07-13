@@ -276,9 +276,14 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
       {/* Lookups */}
       <LookupModal open={isCustomerLookupOpen} title="ค้นหาลูกค้า"
         columns={[{ key: 'customer_code', label: 'รหัสลูกค้า', width: '20%' }, { key: 'full_name', label: 'ชื่อ-นามสกุล', width: '40%' }, { key: 'phone_number_1', label: 'เบอร์โทร', width: '40%' }]}
-        data={customers?.map(c => ({ ...c, full_name: `${c.og_prefixes_company_id || ''}${c.first_name || ''} ${c.last_name || ''}` })) || []}
+        data={customers?.map(c => ({
+          ...c,
+          // backend ส่ง camelCase — ตารางอ้าง customer_code/full_name จึงต้อง map ให้
+          customer_code: c.customerCode,
+          full_name: `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim(),
+        })) || []}
         onSelect={row => {
-          setFormData(prev => ({ ...prev, customer_id: row.customer_id ?? null, customer_code: row.customer_code ?? '', customer_name: row.full_name ?? '', customer_address: row.current_address || '', tax_id: row.tax_id || '' }));
+          setFormData(prev => ({ ...prev, customer_id: row.customer_id ?? null, customer_code: row.customerCode ?? row.customer_code ?? '', customer_name: row.full_name ?? '', customer_address: row.current_address || '', tax_id: row.taxId || row.tax_id || '' }));
           setIsCustomerLookupOpen(false);
         }}
         onClose={() => setIsCustomerLookupOpen(false)}

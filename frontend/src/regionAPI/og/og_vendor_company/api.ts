@@ -38,7 +38,7 @@ const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompany
 	const paymentMethod = item.default_payment_method || 'CASH';
 
 	return {
-		id: item.vendor_id,
+		id: String(item.vendor_id),
 		vendor_id: item.vendor_id,
 		vendor_code: item.vendor_code,
 		prefix_id: item.og_prefixes_company_id ?? undefined,
