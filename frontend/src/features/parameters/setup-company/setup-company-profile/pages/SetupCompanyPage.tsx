@@ -289,7 +289,7 @@ const SetupCompanyPage = () => {
           <FormInput
             label="ชื่อบริษัท"
             placeholder="ระบุชื่อบริษัท"
-            value={formData.company_name}
+            value={formData.company_name ?? ""}
             onChange={(value) => updateField("company_name", String(value))}
             required
           />

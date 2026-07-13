@@ -41,3 +41,10 @@ coverage
 .cache
 .temp
 *.tsbuildinfo
+
+# Lockfile — โปรเจกต์นี้ใช้ bun.lock เท่านั้น
+# ถ้าเผลอรัน npm/yarn/pnpm install lockfile พวกนี้จะถูกสร้างขึ้นมาแข่งกับ bun.lock
+# แล้ว Docker build (bun install --frozen-lockfile) จะติดตั้งคนละเวอร์ชันกับที่เทสไว้
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

@@ -24,6 +24,10 @@ import {
 
 type RateRecord = SlInterestRateRecord | SlPenaltyRateRecord;
 
+/** interest กับ penalty ใช้ชื่อคีย์คนละตัว — ดึงตัวที่มีจริงในเรคอร์ดนั้น */
+export const getRateId = (item: RateRecord): number =>
+  'interest_rate_id' in item ? item.interest_rate_id : item.penalty_rate_id;
+
 type RateEntityHook = () => {
   data: RateRecord[];
   loading: boolean;
@@ -122,7 +126,7 @@ function createRateTabPageHook(rateType: RateType, useRatesHook: RateEntityHook)
 
     const handleEdit = useCallback(
       (item: RateRecord) => {
-        setEditingId(item.id);
+        setEditingId(getRateId(item));
         setFormData(recordToRateForm(item));
         document.getElementById(formSectionId)?.scrollIntoView({ behavior: 'smooth' });
       },

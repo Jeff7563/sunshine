@@ -1,5 +1,5 @@
 export interface SlInterestRateRecord {
-  id?: any; // auto-injected
+  id?: string | null;
   interest_rate_id: number;
   rate_value: number;
   effective_start_date: string;

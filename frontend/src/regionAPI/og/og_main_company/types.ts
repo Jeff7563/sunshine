@@ -1,6 +1,6 @@
 export interface OgMainCompanyRecord {
   id?: number;
-  og_main_company_id?: any; // auto-injected
+  og_main_company_id?: number | null;
   company_os_id?: number;
   company_os_name?: string;
   company_name?: string;
@@ -15,8 +15,8 @@ export interface OgMainCompanyRecord {
 export type OgMainCompany = OgMainCompanyRecord;
 
 export interface OgMainCompanyUpsertPayload {
-  License_Key?: any; // auto-injected
-  company_name?: any; // auto-injected
+  License_Key?: string | null;
+  company_name?: string | null;
   company_os_name?: string;
   address_line?: string;
   phone_number?: string;

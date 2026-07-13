@@ -217,7 +217,7 @@ const FinanceSetup = () => {
                   const selectedItem = companyList?.find((i) => i.license_key === code);
                   applyCompanySelection(
                     code,
-                    selectedItem ? selectedItem.company_os_name : formData.company_os_name,
+                    (selectedItem ? selectedItem.company_os_name : formData.company_os_name) ?? "",
                     formData,
                   );
                 }}
@@ -471,7 +471,7 @@ const FinanceSetup = () => {
             <FormInput
               label="ชื่อบริษัท"
               placeholder="กรอกชื่อบริษัท"
-              value={companyForm.company_name}
+              value={companyForm.company_name ?? ""}
               onChange={(v) =>
                 setCompanyForm((prev) => ({ ...prev, company_name: v as string }))
               }

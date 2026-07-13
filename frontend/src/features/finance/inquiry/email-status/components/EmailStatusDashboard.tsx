@@ -7,53 +7,8 @@ import { ScrollToTop } from '@/components/layout';
 import { formatMoney } from '../constants';
 import type { EmailStatusInquiryHistoryItem } from '../types';
 
-const MOCK_INQUIRY_HISTORY: EmailStatusInquiryHistoryItem[] = [
-  {
-    id: 1,
-    inquiry_date: '2026-07-10',
-    branch_code: '12',
-    branch_name: '12 เต่างอย',
-    machine_code: 'CSH-001',
-    machine_name: 'เครื่องเก็บเงิน 1',
-    date_from: '2026-07-10',
-    date_to: '2026-07-10',
-    total_deposit: 18000,
-    inquiry_by: 'admin',
-    inquiry_by_name: 'ผู้ดูแลระบบ',
-    created_at: '2026-07-10 09:30:00',
-    status: 'completed',
-  },
-  {
-    id: 2,
-    inquiry_date: '2026-07-10',
-    branch_code: '12',
-    branch_name: '12 เต่างอย',
-    machine_code: 'CSH-002',
-    machine_name: 'เครื่องเก็บเงิน 2',
-    date_from: '2026-07-10',
-    date_to: '2026-07-10',
-    total_deposit: 15000,
-    inquiry_by: 'finance01',
-    inquiry_by_name: 'วิไล การเงิน',
-    created_at: '2026-07-10 10:45:00',
-    status: 'completed',
-  },
-  {
-    id: 3,
-    inquiry_date: '2026-07-09',
-    branch_code: '11',
-    branch_name: '11 สำนักงานใหญ่',
-    machine_code: 'CSH-001',
-    machine_name: 'เครื่องเก็บเงิน 1',
-    date_from: '2026-07-09',
-    date_to: '2026-07-09',
-    total_deposit: 9000,
-    inquiry_by: 'user01',
-    inquiry_by_name: 'สมชาย พนักงาน',
-    created_at: '2026-07-09 14:20:00',
-    status: 'completed',
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+const MOCK_INQUIRY_HISTORY: EmailStatusInquiryHistoryItem[] = [];
 
 interface EmailStatusDashboardProps {
   onNewInquiry: () => void;

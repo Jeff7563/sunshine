@@ -39,7 +39,7 @@ export const rbacAPI = {
   deleteRole: async (id: number): Promise<void> => {
     await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'DELETE' }, 'Failed to delete role');
   },
-  updateRole: async (id: number, payload: { role_name?: string; description?: string }): Promise<void> => {
+  updateRole: async (id: number, payload: { role_name?: string; description?: string; is_global?: boolean }): Promise<void> => {
     await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'PUT', body: body(payload) }, 'Failed to update role');
   },
   assignRolePermissions: async (payload: AssignPermissionRequest): Promise<unknown> => {
@@ -121,8 +121,10 @@ export const rbacAPI = {
     return await requestJson<unknown>(`/api/rbac/menus/${id}/toggle`, { method: 'POST' }, 'Failed to toggle menu status');
   },
 
-  listUsers: async (): Promise<RbacUser[]> => {
-    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
+  /** ระบุ companyOsId เพื่อดูสิทธิ์ของผู้ใช้ในบริษัทนั้น (ไม่ระบุ = บริษัทที่กำลังทำงานอยู่) */
+  listUsers: async (companyOsId?: number): Promise<RbacUser[]> => {
+    const query = companyOsId ? `?company_os_id=${companyOsId}` : '';
+    const res = await requestJson<ApiResponse<RbacUser[]> | RbacUser[]>(`/api/rbac/users${query}`, { method: 'GET' }, 'Failed to fetch users');
     return normalizeOut(unwrapRows(res));
   },
   assignUserRoles: async (payload: AssignUserRolesRequest): Promise<unknown> => {
@@ -169,8 +171,13 @@ export const rbacAPI = {
   deleteTemplate: async (id: number): Promise<void> => {
     await requestJson<void>(`/api/rbac/templates/${id}`, { method: 'DELETE' }, 'Failed to delete template');
   },
-  applyTemplate: async (userId: number): Promise<void> => {
-    await requestJson<void>(`/api/rbac/users/${userId}/apply-template`, { method: 'POST' }, 'Failed to apply template');
+  /** เอาสิทธิ์ทั้งชุดจากเทมเพลตมาใส่ให้ผู้ใช้ในบริษัทที่ระบุ */
+  applyTemplate: async (userId: number, templateId: number, companyOsId?: number): Promise<void> => {
+    await requestJson<void>(
+      `/api/rbac/users/${userId}/apply-template`,
+      { method: 'POST', body: JSON.stringify({ ac_permission_templates_id: templateId, company_os_id: companyOsId }) },
+      'Failed to apply template',
+    );
   },
   getTemplatePermissions: async (id: number): Promise<any[]> => {
     const res = await requestJson<ApiResponse<any[]> | any[]>(`/api/rbac/templates/${id}/permissions`, { method: 'GET' }, 'Failed to fetch template permissions');

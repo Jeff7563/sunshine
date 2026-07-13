@@ -58,12 +58,12 @@ export const SalesFinancePage = () => {
   const referrerLookupData: any[] = [];
 
   const customerLookupData = customers.map((c) => ({
-    customerCode: c.customer_code,
+    customerCode: c.customerCode,
     customerName:
-      `${c.name_prefix || ""}${c.first_name || ""} ${c.last_name || ""}`.trim(),
-    prefix: c.name_prefix || "",
-    firstName: c.first_name || "",
-    lastName: c.last_name || "",
+      `${c.namePrefix || ""}${c.firstName || ""} ${c.lastName || ""}`.trim(),
+    prefix: c.namePrefix || "",
+    firstName: c.firstName || "",
+    lastName: c.lastName || "",
   }));
 
   const addAccessory = () => {

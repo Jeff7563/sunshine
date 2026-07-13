@@ -2,7 +2,7 @@
  * หน้า "ออกใบกำกับภาษี (ตัดสต็อก)" (Tax Invoice Page)
  * ทำหน้าที่จัดการการออกใบกำกับภาษีและตัดสต็อกสินค้า
  */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Swal from 'sweetalert2';
 import { TbPlus, TbDownload, TbFileInvoice, TbPrinter } from 'react-icons/tb';
 
@@ -31,15 +31,41 @@ import {
     TaxInvoiceTab,
 } from '@/regionAPI/pr/pr_product_return_tax_invoice/types';
 import { INITIAL_TAX_INVOICE_FORM, REQUIRED_FIELDS } from '@/regionAPI/pr/pr_product_return_tax_invoice/constants';
-
-const MOCK_WAREHOUSES: Array<{ id: number; name: string; code: string }> = [];
-
-const MOCK_CUSTOMERS: Array<{ id: number; code: string; name: string; taxId: string; address: string; level: string }> = [];
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses';
+import { useCtmCustomers } from '@/regionAPI/ctm';
 
 export default function TaxInvoicePageTemplate() {
     // API Data
     const { data: vatConfigs } = useVatConfig();
     const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+    // ตารางเลือกคลัง/ลูกค้าเคยเป็น array ว่าง — เปิดขึ้นมาแล้วไม่มีอะไรให้เลือก ต่อกับข้อมูลจริงแทน
+    const { data: warehouses } = useStWarehouses();
+    const { data: customers } = useCtmCustomers();
+
+    const warehouseRows = useMemo(
+        () =>
+            (warehouses ?? []).map((w: any) => ({
+                id: w.st_warehouses_id,
+                code: w.warehouse_code,
+                name: w.warehouse_name,
+            })),
+        [warehouses],
+    );
+
+    // backend ส่งคีย์เป็น camelCase (customer_to_json)
+    const customerRows = useMemo(
+        () =>
+            (customers ?? []).map((c: any) => ({
+                id: c.id,
+                code: c.customerCode,
+                name: `${c.namePrefix ?? ''}${c.firstName ?? ''} ${c.lastName ?? ''}`.trim() || c.fullName,
+                taxId: c.taxId ?? '',
+                address: '',
+                level: c.customerGrade ?? '',
+            })),
+        [customers],
+    );
 
     // Load users on mount
     useState(() => { fetchUsers(); });
@@ -356,7 +382,7 @@ export default function TaxInvoicePageTemplate() {
                     { key: 'code', label: 'รหัส' },
                     { key: 'name', label: 'ชื่อ' },
                 ]}
-                data={MOCK_WAREHOUSES}
+                data={warehouseRows}
                 onSelect={handleSelectWarehouse}
                 onClose={() => setShowWarehouseLookup(false)}
             />
@@ -370,7 +396,7 @@ export default function TaxInvoicePageTemplate() {
                     { key: 'taxId', label: 'เลขประจำตัวผู้เสียภาษี' },
                     { key: 'address', label: 'ที่อยู่' },
                 ]}
-                data={MOCK_CUSTOMERS}
+                data={customerRows}
                 onSelect={handleSelectCustomer}
                 onClose={() => setShowCustomerLookup(false)}
             />

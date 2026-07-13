@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbCheck, TbBuildingSkyscraper } from 'react-icons/tb';
-import { FIELD_TRANSLATIONS } from '@/constants/translations';
+import { FIELD_TRANSLATIONS } from './fieldLabels';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface ConfirmSubmitModalProps {

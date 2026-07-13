@@ -63,7 +63,7 @@ const defaultFormData: VendorCompanyFormData = {
   bank_account_no: "",
   bank_account_name: "",
   bank_branch: "",
-  vendor_company_types_id: null,
+  og_vendor_company_types_ids: [],
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -99,7 +99,9 @@ const VendorPage = () => {
   const customerOptions = useMemo(() => {
     return customers.map((c: any) => ({
       ...c,
-      full_name: `${c.prefix_id || ''} ${c.first_name || ''} ${c.last_name || ''}`
+      // backend ส่ง camelCase (namePrefix/firstName/lastName) ไม่ใช่ snake_case
+      customer_code: c.customerCode,
+      full_name: `${c.namePrefix || ''} ${c.firstName || ''} ${c.lastName || ''}`.trim()
     }));
   }, [customers]);
 
@@ -116,22 +118,23 @@ const VendorPage = () => {
     if (!editingId) {
       const updates: Partial<VendorCompanyFormData> = {};
       
-      // 1. กำหนด vendor_type default จาก DB
-      if (!formValues.vendor_type && vendorTypes && vendorTypes.length > 0) {
-        const defaultType = vendorTypes.find((t: any) => t.code === 'company') || vendorTypes[0];
-        if (defaultType) updates.vendor_type = defaultType.code;
+      // ใส่ default ให้เฉพาะตอนที่ยังว่างเท่านั้น — ห้ามเทียบกับ code ตายตัว
+      // (ของเดิมเช็ค org_type === 'head-office' / payment === 'CASH' ด้วย ทำให้
+      // ค่าที่ผู้ใช้เลือกเองโดนเขียนทับ เพราะแยกไม่ออกว่าเป็น default หรือคนเลือก)
+      // ตัวแรกที่ DB ส่งมาคือ default — ลำดับให้ DB เป็นคนกำหนด ไม่ใช่ frontend เดาเอง
+      const defaultVendorType = vendorTypes?.[0];
+      if (!formValues.vendor_type && defaultVendorType) {
+        updates.vendor_type = defaultVendorType.code;
       }
-      
-      // 2. กำหนด org_type default จาก DB
-      if ((!formValues.org_type || formValues.org_type === 'head-office') && orgTypes && orgTypes.length > 0) {
-        const defaultOrg = orgTypes.find((t: any) => t.code === 'head-office' || t.code === 'HO') || orgTypes[0];
-        if (defaultOrg) updates.org_type = defaultOrg.code;
+
+      const defaultOrgType = orgTypes?.[0];
+      if (!formValues.org_type && defaultOrgType) {
+        updates.org_type = defaultOrgType.code;
       }
-      
-      // 3. กำหนด default_payment_method จาก DB
-      if ((!formValues.default_payment_method || formValues.default_payment_method === 'CASH') && paymentTypes && paymentTypes.length > 0) {
-        const defaultPayment = paymentTypes.find((t: any) => t.code === 'CASH') || paymentTypes[0];
-        if (defaultPayment) updates.default_payment_method = defaultPayment.code;
+
+      const defaultPaymentType = paymentTypes?.[0];
+      if (!formValues.default_payment_method && defaultPaymentType) {
+        updates.default_payment_method = defaultPaymentType.code;
       }
       
       if (Object.keys(updates).length > 0) {
@@ -208,9 +211,76 @@ const VendorPage = () => {
       },
     },
     {
+      header: "สถานะบริษัท",
+      key: "og_vendor_company_types_ids",
+      width: "12%",
+      render: (item: VendorCompany) => {
+        const ids = item.og_vendor_company_types_ids ?? [];
+        if (ids.length === 0) return "-";
+        // vendor เป็นได้หลายสถานะ จึงโชว์เป็นป้ายหลายอัน
+        return (
+          <div className="flex flex-wrap gap-1">
+            {ids.map((id) => {
+              const t = vendorCompanyTypes?.find((x: any) => x.id === id);
+              return (
+                <span
+                  key={id}
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700"
+                >
+                  {t ? t.name : id}
+                </span>
+              );
+            })}
+          </div>
+        );
+      },
+    },
+    {
+      header: "ที่อยู่",
+      key: "address",
+      width: "18%",
+      render: (item: VendorCompany) => item.address || "-",
+    },
+    {
+      header: "เครดิต (วัน)",
+      key: "credit_term_days",
+      align: "center",
+      width: "8%",
+      render: (item: VendorCompany) => item.credit_term_days ?? 0,
+    },
+    {
+      header: "ชื่อธนาคาร",
+      key: "bank_id",
+      width: "12%",
+      render: (item: VendorCompany) => {
+        const bank = banks?.find(
+          (b: any) => (b.bk_bank_company_id ?? b.id) === item.bank_id,
+        );
+        return bank ? bank.bank_company_name : "-";
+      },
+    },
+    {
+      header: "ชื่อบัญชี",
+      key: "bank_account_name",
+      width: "12%",
+      render: (item: VendorCompany) => item.bank_account_name || "-",
+    },
+    {
+      header: "เลขที่บัญชี",
+      key: "bank_account_no",
+      width: "12%",
+      render: (item: VendorCompany) => item.bank_account_no || "-",
+    },
+    {
+      header: "สาขาธนาคาร",
+      key: "bank_branch",
+      width: "12%",
+      render: (item: VendorCompany) => item.bank_branch || "-",
+    },
+    {
       header: "สถานะ",
       align: "center",
-      width: "10%",
+      width: "8%",
       render: (item) => (
         <span
           className={
@@ -367,20 +437,31 @@ const VendorPage = () => {
                 <span className="block text-xs font-semibold text-gray-700 mb-2">
                   สถานะบริษัท
                 </span>
+                {/* เป็นได้หลายสถานะพร้อมกัน (เจ้าหนี้ + ไม่เจ้าหนี้) จึงเป็น checkbox ไม่ใช่ radio */}
                 <div className="flex items-center gap-6 h-11">
-                  {vendorCompanyTypes.map((t) => (
-                    <label key={t.id} className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="vendor_company_types_id"
-                        value={t.id}
-                        checked={formValues.vendor_company_types_id === t.id}
-                        onChange={() => patchForm({ ...formValues, vendor_company_types_id: t.id })}
-                        className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                      />
-                      <span className="text-sm text-gray-700">{t.name}</span>
-                    </label>
-                  ))}
+                  {vendorCompanyTypes.map((t) => {
+                    const selected: number[] = formValues.og_vendor_company_types_ids ?? [];
+                    const isChecked = selected.includes(t.id);
+                    return (
+                      <label key={t.id} className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          value={t.id}
+                          checked={isChecked}
+                          onChange={() =>
+                            patchForm({
+                              ...formValues,
+                              og_vendor_company_types_ids: isChecked
+                                ? selected.filter((id) => id !== t.id)
+                                : [...selected, t.id],
+                            })
+                          }
+                          className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                        />
+                        <span className="text-sm text-gray-700">{t.name}</span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
             </div>

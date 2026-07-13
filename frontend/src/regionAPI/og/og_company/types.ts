@@ -13,7 +13,7 @@ export interface OgCompanyRecord {
 export type OgCompany = OgCompanyRecord;
 
 export interface OgCompanyUpsertPayload {
-  company_name?: any; // auto-injected
+  company_name?: string | null;
   prefix_id?: number;
   company_os_name: string;
   address_line?: string;

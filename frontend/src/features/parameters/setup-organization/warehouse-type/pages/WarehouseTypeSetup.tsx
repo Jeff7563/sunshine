@@ -50,7 +50,7 @@ const WarehouseTypeSetup = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.st_warehouses_id)}
+          onDelete={() => { if (item.st_warehouses_id != null) handleDelete(item.st_warehouses_id); }}
         />
       ),
     },

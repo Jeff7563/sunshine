@@ -108,10 +108,15 @@ const CareersPage = () => {
         key: "occupation_group_id",
         width: "20%",
         render: (item) => {
-          const group = item.occupation_group_id
-            ? occupationGroupMap.get(item.occupation_group_id)
-            : undefined;
-          return group ? `${group.code} - ${group.name}` : "-";
+          if (!item.occupation_group_id) return "-";
+          const group = occupationGroupMap.get(item.occupation_group_id);
+          if (group) return `${group.code} - ${group.name}`;
+          // ผูกกับกลุ่มที่ถูกลบไปแล้ว — บอกความจริง ดีกว่าขึ้น "-" ให้เข้าใจผิดว่าไม่เคยเลือกไว้
+          return (
+            <span className="text-zinc-400 italic">
+              กลุ่มที่ถูกลบแล้ว (#{item.occupation_group_id})
+            </span>
+          );
         },
       },
       {

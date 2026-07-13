@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repo shape
 
-This is **not a monorepo** — there's no root `package.json` or workspace. All source code lives under `frontend/` (React + Vite + TypeScript). `backend/` contains only a prebuilt Go binary (`sunshine.exe`); there is no Go source in this repo. Always `cd frontend` before running Bun commands. Local package manager is **Bun** (`bun.lock`); Docker/CI may still use npm until migrated.
+This is **not a monorepo** — there's no root `package.json` or workspace. All source code lives under `frontend/` (React + Vite + TypeScript). `backend/` contains only a prebuilt Go binary (`sunshine.exe`); there is no Go source in this repo. Always `cd frontend` before running Bun commands. Package manager is **Bun** (`bun.lock`) everywhere — local, Docker (`oven/bun` build stage) and Jenkins. `package-lock.json`/`yarn.lock`/`pnpm-lock.yaml` are gitignored on purpose: a second lockfile would let `bun install --frozen-lockfile` in Docker install different versions than the ones tested.
 
 ## Commands (run from `frontend/`)
 
