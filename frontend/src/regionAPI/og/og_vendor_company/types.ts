@@ -23,13 +23,14 @@ export interface OgVendorCompanyRecord {
   bank_account_no: string;
   bank_account_name: string;
   bank_branch: string;
-  og_vendor_company_types_id?: number;
+  /** vendor เป็นได้หลายสถานะบริษัทพร้อมกัน (เจ้าหนี้ / ไม่เจ้าหนี้ / ...) */
+  og_vendor_company_types_ids: number[];
 }
 
 export type OgVendorCompany = OgVendorCompanyRecord;
 
 export interface OgVendorCompanyUpsertPayload {
-  vendor_company_types_id?: number | null;
+  og_vendor_company_types_ids?: number[];
   prefix_id?: number;
   bank_id?: number;
   og_prefixes_company_id?: number;
@@ -51,7 +52,6 @@ export interface OgVendorCompanyUpsertPayload {
   bank_account_no?: string;
   bank_account_name?: string;
   bank_branch?: string;
-  og_vendor_company_types_id?: number;
 }
 
 export type OgVendorCompanyUpsertRequest = OgVendorCompanyUpsertPayload;
@@ -78,7 +78,7 @@ export interface OgVendorCompanyResponse {
   bank_account_no: string;
   bank_account_name: string;
   bank_branch: string;
-  og_vendor_company_types_id?: number;
+  og_vendor_company_types_ids?: number[];
 }
 
 
