@@ -64,36 +64,8 @@ export const PAYMENT_TYPE_FILTER_OPTIONS: { val: PaymentTypeFilter; label: strin
   { val: 'all', label: 'ทั้งหมด' },
 ];
 
-export const MOCK_PAYMENT_REPORT_ROWS = [
-  {
-    id: 1,
-    branch: '12 เต่างอย',
-    receiptNo: 'TMP-20260711-001',
-    receiptDate: '2026-07-11',
-    payDate: '2026-07-11',
-    contractNo: 'HP-2400123',
-    customerName: 'นายสมชาย ใจดี',
-    paidBy: 'เงินสด',
-    paidFor: 'ค่างวด',
-    amount: 3500,
-    paymentType: 'สด',
-    recordedBy: 'user01',
-  },
-  {
-    id: 2,
-    branch: '12 เต่างอย',
-    receiptNo: 'TMP-20260711-002',
-    receiptDate: '2026-07-11',
-    payDate: '2026-07-11',
-    contractNo: 'HP-2400456',
-    customerName: 'นางวิไล การเงิน',
-    paidBy: 'โอนเงิน',
-    paidFor: 'ค่างวด',
-    amount: 4200,
-    paymentType: 'เครดิต',
-    recordedBy: 'user02',
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_PAYMENT_REPORT_ROWS = [];
 
 export const PAYMENT_RECORD_REPORT_FORMAT_OPTIONS: { val: PaymentRecordReportFormat; label: string }[] = [
   { val: 'all_items', label: 'แสดงรายการทั้งหมด' },
@@ -116,36 +88,9 @@ export const PAYMENT_RECORD_SORT_COLUMNS: { val: PaymentRecordSortBy; label: str
   ],
 ];
 
-export const MOCK_PAYMENT_RECORD_ROWS: PaymentByRecordDateRow[] = [
-  {
-    id: 1,
-    branch: '12 เต่างอย',
-    recordDate: '2026-07-11',
-    receiptNo: 'RCP-20260711-001',
-    referenceNo: 'REF-001',
-    contractNo: 'HP-2400123',
-    customerName: 'นายสมชาย ใจดี',
-    paidBy: 'เงินสด',
-    paidFor: 'ค่างวด',
-    amount: 3500,
-    recordedBy: 'user01',
-    receivingBranch: '12 เต่างอย',
-  },
-  {
-    id: 2,
-    branch: '12 เต่างอย',
-    recordDate: '2026-07-11',
-    receiptNo: 'RCP-20260711-002',
-    referenceNo: 'REF-002',
-    contractNo: 'HP-2400456',
-    customerName: 'นางวิไล การเงิน',
-    paidBy: 'โอนเงิน',
-    paidFor: 'ค่างวด',
-    amount: 4200,
-    recordedBy: 'user02',
-    receivingBranch: '12 เต่างอย',
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_PAYMENT_RECORD_ROWS: PaymentByRecordDateRow[] = [];
 
 export const PAYMENT_CONTRACT_SORT_OPTIONS: { val: PaymentContractSortBy; label: string }[] = [
   { val: 'receipt_no', label: 'เลขที่ใบรับ' },
@@ -167,53 +112,12 @@ export const PAYMENT_CONTRACT_SALES_TYPE_COLUMNS: { val: PaymentContractSalesTyp
   ],
 ];
 
-export const MOCK_CONTRACT_LOOKUP = [
-  {
-    contract_no: 'HP-2400123',
-    branch: '12 เต่างอย',
-    customer_name: 'นายสมชาย ใจดี',
-    sales_type: 'hire_purchase' as PaymentContractSalesType,
-  },
-  {
-    contract_no: 'HP-2400456',
-    branch: '12 เต่างอย',
-    customer_name: 'นางวิไล การเงิน',
-    sales_type: 'hire_purchase' as PaymentContractSalesType,
-  },
-  {
-    contract_no: 'CS-2400789',
-    branch: '11 สำนักงานใหญ่',
-    customer_name: 'บริษัท ตัวอย่าง จำกัด',
-    sales_type: 'cash_credit' as PaymentContractSalesType,
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_CONTRACT_LOOKUP = [];
 
-export const MOCK_PAYMENT_CONTRACT_ROWS: PaymentByContractNoRow[] = [
-  {
-    id: 1,
-    contractNo: 'HP-2400123',
-    receiptNo: 'RCP-001',
-    paymentDate: '2026-07-10',
-    chequeNo: '-',
-    chequeDate: '-',
-    paidBy: 'เงินสด',
-    paidFor: 'ค่างวด',
-    amount: 3500,
-    salesType: 'ขายผ่อนเช่าซื้อ',
-  },
-  {
-    id: 2,
-    contractNo: 'HP-2400123',
-    receiptNo: 'RCP-002',
-    paymentDate: '2026-06-10',
-    chequeNo: 'CHQ-8899',
-    chequeDate: '2026-06-12',
-    paidBy: 'เช็ค',
-    paidFor: 'ค่างวด',
-    amount: 3500,
-    salesType: 'ขายผ่อนเช่าซื้อ',
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_PAYMENT_CONTRACT_ROWS: PaymentByContractNoRow[] = [];
 
 export const PAYMENT_CUSTOMER_SORT_COLUMNS: { val: PaymentCustomerSortBy; label: string }[][] = [
   [
@@ -226,50 +130,12 @@ export const PAYMENT_CUSTOMER_SORT_COLUMNS: { val: PaymentCustomerSortBy; label:
   ],
 ];
 
-export const MOCK_CUSTOMER_LOOKUP = [
-  { customer_code: 'C001234', customer_name: 'นายสมชาย ใจดี' },
-  { customer_code: 'C005678', customer_name: 'นางวิไล การเงิน' },
-  { customer_code: 'C009999', customer_name: 'บริษัท ตัวอย่าง จำกัด' },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_CUSTOMER_LOOKUP = [];
 
-export const MOCK_PAYMENT_CUSTOMER_ROWS: PaymentByCustomerRow[] = [
-  {
-    id: 1,
-    customerCode: 'C001234',
-    customerName: 'นายสมชาย ใจดี',
-    contractNo: 'HP-2400123',
-    receiptNo: 'RCP-001',
-    paymentDate: '2026-07-10',
-    chequeDate: '-',
-    paidBy: 'เงินสด',
-    paidFor: 'ค่างวด',
-    amount: 3500,
-  },
-  {
-    id: 2,
-    customerCode: 'C001234',
-    customerName: 'นายสมชาย ใจดี',
-    contractNo: 'HP-2400123',
-    receiptNo: 'RCP-002',
-    paymentDate: '2026-06-10',
-    chequeDate: '2026-06-12',
-    paidBy: 'เช็ค',
-    paidFor: 'ค่างวด',
-    amount: 3500,
-  },
-  {
-    id: 3,
-    customerCode: 'C005678',
-    customerName: 'นางวิไล การเงิน',
-    contractNo: 'HP-2400456',
-    receiptNo: 'RCP-003',
-    paymentDate: '2026-07-08',
-    chequeDate: '-',
-    paidBy: 'โอนเงิน',
-    paidFor: 'ค่างวด',
-    amount: 4200,
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_PAYMENT_CUSTOMER_ROWS: PaymentByCustomerRow[] = [];
 
 export const PAYMENT_AFTER_CURRENT_DATE_TYPE_OPTIONS: { val: PaymentAfterCurrentDateType; label: string }[] = [
   { val: 'record_date', label: 'บันทึก' },
@@ -285,40 +151,9 @@ export const PAYMENT_AFTER_CURRENT_SORT_OPTIONS: { val: PaymentAfterCurrentSortB
   { val: 'receiving_branch', label: 'สาขาที่รับ' },
 ];
 
-export const MOCK_PAYMENT_AFTER_CURRENT_ROWS: PaymentAfterCurrentDateRow[] = [
-  {
-    id: 1,
-    branch: '12 เต่างอย',
-    tempReceiptNo: 'TMP-20260712-001',
-    receiptNo: 'RCP-20260712-001',
-    recordDate: '2026-07-12',
-    paymentDate: '2026-07-12',
-    receiptDate: '2026-07-12',
-    checkDate: '-',
-    depositDate: '2026-07-13',
-    receivingBranch: '12 เต่างอย',
-    paidBy: 'เงินสด',
-    paidFor: 'ค่างวด',
-    amount: 3500,
-    recordedBy: 'user01',
-  },
-  {
-    id: 2,
-    branch: '12 เต่างอย',
-    tempReceiptNo: 'TMP-20260715-002',
-    receiptNo: 'RCP-20260715-002',
-    recordDate: '2026-07-15',
-    paymentDate: '2026-07-15',
-    receiptDate: '2026-07-15',
-    checkDate: '2026-07-16',
-    depositDate: '2026-07-17',
-    receivingBranch: '12 เต่างอย',
-    paidBy: 'เช็ค',
-    paidFor: 'ค่างวด',
-    amount: 4200,
-    recordedBy: 'user02',
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_PAYMENT_AFTER_CURRENT_ROWS: PaymentAfterCurrentDateRow[] = [];
 
 export const PAYMENT_BILL_DATE_CRITERIA_OPTIONS: { val: PaymentBillDateCriteria; label: string }[] = [
   { val: 'receipt_date', label: 'ตามวันที่รับเงิน (TmBilDt)' },
@@ -363,44 +198,6 @@ export const DEFAULT_PAYMENT_BILL_CATEGORY_FLAGS = (): PaymentBillCategoryFlags 
   prepaid_refund: false,
 });
 
-export const MOCK_PAYMENT_BILL_RECEIPT_ROWS: PaymentByBillReceiptDateRow[] = [
-  {
-    id: 1,
-    branch: '12 เต่างอย',
-    receiptNo: 'BIL-20260711-001',
-    receiptDate: '2026-07-11',
-    recordDate: '2026-07-11',
-    cancelDate: '-',
-    paymentDate: '2026-07-11',
-    paymentCategory: 'installment_vehicle',
-    paymentCategoryLabel: 'ขายรถเงินผ่อน',
-    paidBy: 'เงินสด',
-    amount: 3500,
-  },
-  {
-    id: 2,
-    branch: '12 เต่างอย',
-    receiptNo: 'BIL-20260711-002',
-    receiptDate: '2026-07-11',
-    recordDate: '2026-07-11',
-    cancelDate: '-',
-    paymentDate: '2026-07-11',
-    paymentCategory: 'deposit',
-    paymentCategoryLabel: 'เงินมัดจำ',
-    paidBy: 'โอนเงิน',
-    amount: 5000,
-  },
-  {
-    id: 3,
-    branch: '12 เต่างอย',
-    receiptNo: 'BIL-20260710-003',
-    receiptDate: '2026-07-10',
-    recordDate: '2026-07-10',
-    cancelDate: '-',
-    paymentDate: '2026-07-10',
-    paymentCategory: 'spare_parts',
-    paymentCategoryLabel: 'ขายอะไหล่',
-    paidBy: 'เงินสด',
-    amount: 1200,
-  },
-];
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_PAYMENT_BILL_RECEIPT_ROWS: PaymentByBillReceiptDateRow[] = [];

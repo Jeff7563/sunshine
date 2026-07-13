@@ -99,7 +99,9 @@ const VendorPage = () => {
   const customerOptions = useMemo(() => {
     return customers.map((c: any) => ({
       ...c,
-      full_name: `${c.prefix_id || ''} ${c.first_name || ''} ${c.last_name || ''}`
+      // backend ส่ง camelCase (namePrefix/firstName/lastName) ไม่ใช่ snake_case
+      customer_code: c.customerCode,
+      full_name: `${c.namePrefix || ''} ${c.firstName || ''} ${c.lastName || ''}`.trim()
     }));
   }, [customers]);
 

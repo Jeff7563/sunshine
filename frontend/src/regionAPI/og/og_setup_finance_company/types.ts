@@ -21,8 +21,8 @@ export type OgSetupFinanceCompany = OgSetupFinanceCompanyRecord;
 
 export interface OgSetupFinanceCompanyUpsertPayload {
   branch_no?: string;
-  id?: any; // auto-injected
-  company_os_name?: any; // auto-injected
+  id?: string | null;
+  company_os_name?: string | null;
   company_code: string;
   prefix_id?: number;
   company_name?: string;

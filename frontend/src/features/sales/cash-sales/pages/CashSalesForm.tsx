@@ -151,15 +151,17 @@ export default function CashSalesForm() {
         ]}
         data={customers?.map(c => ({
           ...c,
-          full_name: `${c.og_prefixes_company_id || ''}${c.first_name || ''} ${c.last_name || ''}`,
+          // backend ส่งคีย์เป็น camelCase — ตารางข้างบนอ้าง customer_code/full_name จึงต้อง map ให้
+          customer_code: c.customerCode,
+          full_name: `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim(),
         })) || []}
         onSelect={(row: any) => {
           setField('customerCode', row.customer_code);
           setField('customerId', row.customer_code);
           setField('customerName', row.full_name);
-          setField('prefix', row.prefix_name || '');
-          setField('firstName', row.first_name || '');
-          setField('lastName', row.last_name || '');
+          setField('prefix', row.namePrefix || '');
+          setField('firstName', row.firstName || '');
+          setField('lastName', row.lastName || '');
           setField('idCard', row.citizen_card_no || row.cardNumber || '');
           setField('address', row.current_address || '');
           setField('contactAddress', row.current_address || '');

@@ -4,6 +4,7 @@ export { default as StockDashboardPage } from './stock-dashboard/pages/StockDash
 export { VehicleEditDetailPage, VehicleEditChassisPage, StockExtrasHubPage } from './pd/stock-extras';
 export { StockReceivePage, RetroactiveTaxInvoicePage, ReceiveHistoryPage } from './pd/stock-receive';
 export { StockCostPage } from './pd/stock-cost';
+export { PartsStockPage } from './st/parts-stock';
 export { StockRepairPage, RepairHistoryPage } from './st/stock-repair';
 export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage, TransferInquiryPage } from './tf/stock-transfer';
 export { default as VehicleShiftPage } from './tf/stock-transfer/pages/VehicleShiftPage';
