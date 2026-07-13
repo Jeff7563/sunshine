@@ -14,6 +14,7 @@ export const arSetupSchema = z.object({
   chassis_no: z.string().optional(),
   customer_name: z.string().min(1, 'กรุณาระบุชื่อ-นามสกุล'),
   details: z.string().optional(),
+  remark: z.string().optional(),
   amount: z.number().min(0, 'จำนวนเงินต้องไม่ติดลบ'),
   doc_no: z.string().optional(),
   doc_type: z.enum(['1', '2', '3']),
@@ -25,6 +26,7 @@ export const arSetupSchema = z.object({
   amount_before_tax: z.number().optional(),
   vat_amount: z.number().optional(),
   total_amount_with_tax: z.number().optional(),
+  cn_dn_remark: z.string().optional(),
 });
 
 export type ARSetupFormData = z.infer<typeof arSetupSchema>;

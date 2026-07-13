@@ -198,10 +198,14 @@ const SalesPromotionPage = () => {
                     onTabChange={setEntryTab}
                     selectedPromo={selectedPromo}
                     onBack={() => setView('list')}
+                    onNew={() => {
+                        setForm(INITIAL_PROMOTION_FORM as any);
+                        setSelectedPromo(null);
+                        setEntryTab('info');
+                    }}
                     onInquiry={() => setShowInquiryModal(true)}
                     onSubmit={submitPromotion}
-                />
-            )}
+                />            )}
 
             <PromotionInquiryModal
                 show={showInquiryModal}

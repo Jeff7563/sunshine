@@ -241,15 +241,15 @@ const ReceiveForm: React.FC<ReceiveFormProps> = (props) => {
                                 </div>
                             </FormField>
                             <FormField label="ส่วนลด Items เป็นบาท">
-                                <div className="flex items-center gap-3 text-sm text-slate-700">
+                                <label className="flex items-center gap-3 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100/50 hover:border-slate-300 transition-all cursor-pointer select-none w-full min-h-[42px]">
                                     <input
                                         type="checkbox"
                                         checked={form.discountItemBaht}
                                         onChange={(e) => setForm({ ...form, discountItemBaht: e.target.checked })}
-                                        className="h-4 w-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
+                                        className="h-4.5 w-4.5 rounded-md border-slate-300 text-primary-600 focus:ring-primary-500/20 focus:ring-2 cursor-pointer transition-all accent-primary-500"
                                     />
-                                    <span>ใช้ส่วนลด Item เป็นบาท</span>
-                                </div>
+                                    <span className="text-xs font-bold text-slate-500">ใช้ส่วนลด Item เป็นบาท</span>
+                                </label>
                             </FormField>
                             <div className="md:col-span-3">
                                 <FormField label="หมายเหตุ">

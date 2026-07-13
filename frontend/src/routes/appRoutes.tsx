@@ -187,6 +187,12 @@ const BrandSetupPage = lazy(() => import('@/features/premiums/setup').then(m => 
 const ProductGroupSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.ProductGroupSetupPage })));
 const ProductMasterPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.ProductMasterPage })));
 const ProductBranchSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.ProductBranchSetupPage })));
+const FreebieTypeSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.FreebieTypeSetupPage })));
+const FreebieGroupSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.FreebieGroupSetupPage })));
+const AccessoryTypeSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.AccessoryTypeSetupPage })));
+const PartGroupSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.PartGroupSetupPage })));
+const ReturnTypeSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.ReturnTypeSetupPage })));
+const GiftStockSetupPage = lazy(() => import('@/features/premiums/setup').then(m => ({ default: m.GiftStockSetupPage })));
 const ReceiveReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.ReceiveReportPage })));
 const StockBalanceReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.StockBalanceReportPage })));
 const MovementReportPage = lazy(() => import('@/features/premiums/reports/PremiumReports').then(m => ({ default: m.MovementReportPage })));
@@ -661,7 +667,15 @@ const AppRoutes = () => {
             <Route path="setup/brands" element={<BrandSetupPage />} />
             <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
             <Route path="setup/product-master" element={<ProductMasterPage />} />
+            <Route path="setup/product-master-list" element={<ProductMasterPage />} />
             <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
+            <Route path="setup/branch-product-master" element={<ProductBranchSetupPage />} />
+            <Route path="setup/freebie-type" element={<FreebieTypeSetupPage />} />
+            <Route path="setup/freebie-group" element={<FreebieGroupSetupPage />} />
+            <Route path="setup/accessory-type" element={<AccessoryTypeSetupPage />} />
+            <Route path="setup/part-group" element={<PartGroupSetupPage />} />
+            <Route path="setup/return-type" element={<ReturnTypeSetupPage />} />
+            <Route path="setup/gift-stock" element={<GiftStockSetupPage />} />
             <Route path="reports">
               <Route index element={<PremiumReportsOverview />} />
               <Route path="receive" element={<ReceiveReportPage />} />

@@ -263,7 +263,7 @@ const PaymentItemSetup = () => {
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐานรายการชำระเงิน
           </SectionTitle>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
             <LookupInput
               label="รหัสค่าชำระ"
               displayValue={getPaymentItemCodeDisplay(
@@ -327,7 +327,7 @@ const PaymentItemSetup = () => {
           </div>
         </div>
 
-        <div className="mb-6 pb-4 border-b border-gray-200">
+        <div className="mb-4 pb-3 border-b border-gray-200">
           <SectionTitle
             as="h3"
             className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"
@@ -335,7 +335,7 @@ const PaymentItemSetup = () => {
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลบัญชีที่เกี่ยวข้อง
           </SectionTitle>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
             <LookupInput
               label="รหัสบัญชีรับ"
               placeholder="เลือกบัญชีรับเงิน..."
@@ -423,7 +423,7 @@ const PaymentItemSetup = () => {
           </div>
         </div>
 
-        <div className="mb-6 pb-4 border-b border-gray-200">
+        <div className="mb-4 pb-3 border-b border-gray-200">
           <SectionTitle
             as="h3"
             className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"
