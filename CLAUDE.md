@@ -4,18 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repo shape
 
-This is **not a monorepo** — there's no root `package.json` or workspace. All source code lives under `frontend/` (React + Vite + TypeScript). `backend/` contains only a prebuilt Go binary (`sunshine.exe`); there is no Go source in this repo. Always `cd frontend` before running npm commands.
+This is **not a monorepo** — there's no root `package.json` or workspace. All source code lives under `frontend/` (React + Vite + TypeScript). `backend/` contains only a prebuilt Go binary (`sunshine.exe`); there is no Go source in this repo. Always `cd frontend` before running Bun commands. Local package manager is **Bun** (`bun.lock`); Docker/CI may still use npm until migrated.
 
 ## Commands (run from `frontend/`)
 
-- `npm run dev` — dev server on port 3009 (proxies `/api` to `VITE_BACKEND_URL`, default `http://10.10.10.70:8099`)
-- `npm run build` — production build (`vite build`)
-- `npm run check` (alias `type-check`) — `tsc --noEmit`, the primary correctness gate
-- `npm run watch` (alias `type-watch`) — `tsc --noEmit --watch`
-- `npm run lint` — ESLint (run `eslint . --fix` manually for autofix; there's no `lint:fix` script)
-- `npm run check:utf8` — runs `../scripts/check-utf8.mjs` to catch BOM / mojibake / invalid UTF-8 in `src` (see Thai encoding note below)
-
-There is no test runner configured in this project (no `test` script, no test files) — don't assume Jest/Vitest exist.
+- `bun run dev` — dev server on port 3009 (proxies `/api` to `VITE_BACKEND_URL`, default `http://10.10.10.70:8099`)
+- `bun run build` — production build (`vite build`)
+- `bun run check` (alias `type-check`) — `tsc --noEmit`, the primary correctness gate
+- `bun run watch` (alias `type-watch`) — `tsc --noEmit --watch`
+- `bun run lint` — ESLint (run `bun run lint -- --fix` manually for autofix; there's no `lint:fix` script)
+- `bun run check:utf8` — runs `../scripts/check-utf8.mjs` to catch BOM / mojibake / invalid UTF-8 in `src` (see Thai encoding note below)
+- `bun test` / `bun run test` — Vitest unit tests (`vitest run`)
 
 ## Architecture: strict layering
 
@@ -43,17 +42,17 @@ routes/ (+ routes/guards/)  →  features/*/pages, components/  →  regionAPI/{
 - **No type evasion.** Don't reach for `as any`, `@ts-ignore`, or `@ts-expect-error` to silence a TypeScript error — fix the actual type mismatch (update the interface, or fix the data being passed). This is a hard rule here, not a style preference.
 - **Large file edits are patches, not rewrites.** For files over ~250 lines, edit in place rather than regenerating the whole file, to avoid truncation.
 - If a change would ripple across more than ~3 pages via a shared component, prefer duplicating/isolating a new component over editing the shared one, and flag this tradeoff rather than forcing the edit through.
-- **Verify before declaring done.** After any code change, run both `npm run check` and `npm run lint` (from `frontend/`) — don't assume or imagine the result. If a terminal genuinely isn't available, explicitly tell the user to run `npx tsc --noEmit --watch` and `npm run lint` themselves before trusting the change.
+- **Verify before declaring done.** After any code change, run both `bun run check` and `bun run lint` (from `frontend/`) — don't assume or imagine the result. If a terminal genuinely isn't available, explicitly tell the user to run `bun run check` / `bunx tsc --noEmit --watch` and `bun run lint` themselves before trusting the change.
 - **Ask before mass-fixing pre-existing errors.** If `check`/`lint` surfaces a large number of errors unrelated to the current task (a pre-existing backlog), stop and ask the user whether to fix everything or stay focused on the current task — don't silently expand scope or silently ignore them.
 - **No ghost imports.** Double-check import paths character-for-character; never import something that doesn't exist yet, and watch for circular dependencies (A → B → A).
 - **Plan before large/risky edits, then pause for approval.** For nontrivial changes: (1) analyze impact first (search the codebase, identify affected pages/components), (2) post a short plan — files to touch, step order, blast radius — in plain text (no triple-backtick code fences in the plan itself) and stop there for the user to confirm, (3) only after approval, implement the plan, (4) finish with a short summary of what changed and which pages the user should manually test. Trivial/obvious fixes (e.g. a broken import, a typo) don't need this ceremony — use judgment.
 
 ## Thai (UTF-8) encoding
 
-Source must stay UTF-8 without BOM; `.editorconfig` and `.gitattributes` enforce `charset=utf-8` / LF repo-wide. Thai string literals that get corrupted by editor re-encoding show up as mojibake (garbled bytes, sometimes rendered as `"��..."` in `tsc` output) — these are silent data corruption, not just display glitches, and must be retyped as correct UTF-8, not cast around. Run `npm run check:utf8` (from `frontend/`) to scan for this.
+Source must stay UTF-8 without BOM; `.editorconfig` and `.gitattributes` enforce `charset=utf-8` / LF repo-wide. Thai string literals that get corrupted by editor re-encoding show up as mojibake (garbled bytes, sometimes rendered as `"��..."` in `tsc` output) — these are silent data corruption, not just display glitches, and must be retyped as correct UTF-8, not cast around. Run `bun run check:utf8` (from `frontend/`) to scan for this.
 
 ## Config notes
 
 - Path alias `@/*` → `src/*` (`tsconfig.json`, mirrored in `vite.config.js`).
 - `tsconfig.json` runs strict mode plus `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters` — array/string index access is typed `T | undefined` even when logically safe.
-- ESLint has `@typescript-eslint/no-unused-vars` and `no-explicit-any` turned **off** at the lint level, but the AGENTS.md rule above still bans `any`/`ts-ignore` as a way to dodge `tsc` errors — `npm run check` is the actual gate.
+- ESLint has `@typescript-eslint/no-unused-vars` and `no-explicit-any` turned **off** at the lint level, but the AGENTS.md rule above still bans `any`/`ts-ignore` as a way to dodge `tsc` errors — `bun run check` is the actual gate.
