@@ -34,7 +34,7 @@ export const ConditionsTab = ({
   salespersonLookupData,
   salesActivityLookupData,
 }: ConditionsTabProps) => (
-  <div className="pb-6 mb-6 border-b border-gray-200 space-y-6">
+  <div className="pb-6 mb-6 space-y-6">
     <LeasePricingSection
       formData={formData}
       set={set}

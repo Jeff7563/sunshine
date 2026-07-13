@@ -314,6 +314,8 @@ export function InstallmentContractPageShell({
         addAccessoryFromCatalog={formMethods.addAccessoryFromCatalog}
         applyFreebieSet={formMethods.applyFreebieSet}
         accessoryModalContext={formMethods.accessoryModalContext}
+        guarantors={formMethods.guarantors}
+        selectedG={formMethods.selectedG}
       />
 
       {isNewCustomerModalOpen &&

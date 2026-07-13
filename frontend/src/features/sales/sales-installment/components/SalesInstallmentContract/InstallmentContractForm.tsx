@@ -94,6 +94,7 @@ export const InstallmentContractForm = ({
         addCollateral={addCollateral}
         removeCollateral={removeCollateral}
         setSelectedC={setSelectedC}
+        setModal={setModal}
       />
       <FinanceTab
         formData={formData}

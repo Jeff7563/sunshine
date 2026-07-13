@@ -58,13 +58,13 @@ export type InstallmentContractFormProps = {
   selectedG: number | null;
   updateGuarantor: (id: number, key: keyof SalesInstallmentGuarantor, value: string) => void;
   addGuarantor: () => void;
-  removeGuarantor: (id: number) => void;
+  removeGuarantor: (ids?: number | number[]) => void;
   setSelectedG: (id: number | null) => void;
   collaterals: SalesInstallmentCollateral[];
   selectedC: number | null;
   updateCollateral: (id: number, key: keyof SalesInstallmentCollateral, value: string) => void;
   addCollateral: () => void;
-  removeCollateral: (id: number) => void;
+  removeCollateral: (ids?: number | number[]) => void;
   setSelectedC: (id: number | null) => void;
   setModal: ContractSetModal;
   openAccessoryLookup: ContractOpenAccessoryLookup;
