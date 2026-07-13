@@ -34,8 +34,10 @@ export const useVatConfig = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatConfig'] }),
   });
 
+  const data: VatConfigRecord[] = query.data ?? [];
+
   return {
-    data: query.data ?? [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

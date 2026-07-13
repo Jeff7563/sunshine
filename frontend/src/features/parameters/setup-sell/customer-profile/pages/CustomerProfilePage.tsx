@@ -19,7 +19,7 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import CustomerProfileConfirmModal from "../components/modals/CustomerProfileConfirmModal";
 import { useCustomerAddressForm } from "@/regionAPI/ctm/ctm_customers";
 import { useCustomerProfilePage } from "@/regionAPI/ctm/ctm_customers";
-import { useCtmPartyType } from "@/regionAPI/ctm";
+import { useCtmPartyType, type CtmPartyTypeRecord } from "@/regionAPI/ctm";
 import type { CustomerEntityTab } from "@/regionAPI/ctm/ctm_customers";
 
 const TARGET_PARTY_CODES = ["IND", "CORP"];
@@ -235,7 +235,7 @@ export default function CustomerProfilePage({
               className="inline-flex items-center gap-1 rounded-full bg-gray-100 p-1"
             >
               {TARGET_PARTY_CODES.map((code) => {
-                const pt = partyTypes.find((p) => p.code === code);
+                const pt = partyTypes.find((p: CtmPartyTypeRecord) => p.code === code);
                 if (!pt) return null;
                 const isActive = entityTab === code;
                 return (

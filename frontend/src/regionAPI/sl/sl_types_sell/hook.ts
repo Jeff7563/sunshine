@@ -27,8 +27,10 @@ export const useSlTypesSell = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['slTypesSell'] }),
   });
 
+  const data: SlTypesSellRecord[] = query.data ?? [];
+
   return {
-    data: query.data ?? [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,
