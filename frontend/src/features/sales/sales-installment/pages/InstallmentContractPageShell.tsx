@@ -31,8 +31,8 @@ const MODE_CONFIG: Record<
   { title: string; saveLabel: string; docLabel: string; saveTriggerId: string }
 > = {
   contract: {
-    title: 'ทำสัญญาเช่าซื้อ',
-    saveLabel: 'บันทึกสัญญา',
+    title: 'บันทึกการขายผ่อน/เช่าซื้อ',
+    saveLabel: 'บันทึกการขายผ่อน/เช่าซื้อ',
     docLabel: 'เลขที่เอกสาร',
     saveTriggerId: 'btn-installment-contract-save',
   },

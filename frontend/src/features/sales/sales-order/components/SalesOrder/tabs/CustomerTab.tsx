@@ -4,7 +4,10 @@ import { FormField as Field, Button } from "@/components";
 import { LookupField } from "../../../../../stock/components";
 import { InputField, LookupInput, SelectField } from "@/components/forms";
 import { useVatConfig, useVatTypes } from "@/regionAPI/vat";
-import { useSlTypesSell, type SlTypesSellRecord } from "@/regionAPI/sl/sl_types_sell";
+import {
+  useSlTypesSell,
+  type SlTypesSellRecord,
+} from "@/regionAPI/sl/sl_types_sell";
 
 type CustomerLookupRow = {
   customerCode: string;
@@ -323,12 +326,7 @@ export const CustomerTab = ({
               })}
             </div>
           ) : (
-            <InputField
-              hideLabel
-              disabled
-              value=""
-              placeholder="ไม่มีข้อมูล"
-            />
+            <InputField hideLabel disabled value="" placeholder="ไม่มีข้อมูล" />
           )}
         </Field>
         <Field label="รูปแบบการป้อนจำนวนเงิน">
@@ -355,12 +353,7 @@ export const CustomerTab = ({
               })}
             </div>
           ) : (
-            <InputField
-              hideLabel
-              disabled
-              value=""
-              placeholder="ไม่มีข้อมูล"
-            />
+            <InputField hideLabel disabled value="" placeholder="ไม่มีข้อมูล" />
           )}
         </Field>
         <Field label="วิธีการชำระเงิน">
@@ -369,21 +362,8 @@ export const CustomerTab = ({
             placeholder="เลือกวิธีการชำระเงิน"
             onClick={() => setModal("paymentMethod", true)}
           />
-          <LookupField
-            value={formData.paymentMethod ?? ""}
-            placeholder="เลือกวิธีการชำระเงิน"
-            onClick={() => setModal("paymentMethod", true)}
-          />
         </Field>
         <Field label="ที่อยู่พิมพ์">
-          <InputField
-            hideLabel
-            className="text-center"
-            type="text"
-            value={formData.printAddress ?? "1"}
-            maxLength={1}
-            onChange={(e) => setField("printAddress", e.target.value)}
-          />
           <InputField
             hideLabel
             className="text-center"
