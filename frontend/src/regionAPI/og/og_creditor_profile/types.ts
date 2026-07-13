@@ -1,6 +1,8 @@
-export type CreditorType = 'individual' | 'legal-entity';
+// ทั้งสามตัวเป็น code จากตาราง lookup ใน DB ไม่ใช่ enum ที่ fix ไว้ในโค้ด
+// อย่า union ค่าตายตัว ไม่งั้นเพิ่มประเภทใหม่ใน DB แล้ว TS จะตีตกก่อนถึง backend
+export type CreditorType = string;
 export type OrganizationType = string;
-export type DefaultPaymentMethod = 'cash' | 'credit' | 'advance';
+export type DefaultPaymentMethod = string;
 
 export interface CreditorProfile {
   id: number;
