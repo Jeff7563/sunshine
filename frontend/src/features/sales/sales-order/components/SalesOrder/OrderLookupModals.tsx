@@ -79,7 +79,6 @@ export const OrderLookupModals = ({
   branchLookupData, customerLookupData, bookingLookupData, quotationLookupData,
   chassisLookupData, paymentMethodLookupData, salespersonLookupData,
   salesActivityLookupData, referrerLookupData, prefixLookupData: _prefixLookupData,
-  customerLookupData,
   customerDetailOpen, setCustomerDetailOpen,
   chassisDetailOpen, setChassisDetailOpen,
   pricingDetailOpen, setPricingDetailOpen,
