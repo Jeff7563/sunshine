@@ -7,13 +7,9 @@ import type { OgSetInsurverseCompanyRecord } from './types';
 export const FORM_GRID =
   'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-5 items-start';
 
-export const ORG_TYPE_OPTIONS = [
-  { value: 'HQ', label: 'สำนักงานใหญ่' },
-  { value: 'BRANCH', label: 'สาขา' },
-];
+export const ORG_TYPE_OPTIONS: { value: string; label: string }[] = [];
 
 export const SEARCH_FIELDS: (keyof OgSetInsurverseCompanyRecord)[] = [
-  'insurance_type_code',
   'insurance_type_code',
   'insurverse_company_code',
   'insurverse_company_name',
@@ -34,7 +30,7 @@ export const INITIAL_FORM: OgSetInsurverseCompanyUpsertPayload = {
   insurverse_phone_number1: '',
   insurverse_phone_number2: '',
   insurverse_tax_id: '',
-  insurverse_organization_type: 'HQ',
+  insurverse_organization_type: '',
   insurverse_branch_no: '',
   insurverse_commission_insurance_pct: undefined,
   insurverse_commission_compulsory_pct: undefined,

@@ -17,6 +17,11 @@ import type { PaymentAfterCurrentDateFilters, PaymentAfterCurrentDateRow } from 
 
 type LookupKey = 'branch' | 'branchAccount' | 'paidBy' | 'paidFor' | 'recordedBy';
 
+type ReportCodeNameRow = {
+  code?: string | number;
+  name?: string;
+};
+
 const EMPTY_FILTERS = (): PaymentAfterCurrentDateFilters => {
   const today = new Date().toISOString().split('T')[0] ?? '';
   return {
@@ -160,12 +165,12 @@ const PaymentAfterCurrentDateReport = () => {
 
   const labelCls = 'mb-1 block text-sm font-semibold text-gray-700';
 
-  const lookupModal = (
+  const lookupModal = <T extends object>(
     key: LookupKey,
     title: string,
     columnsDef: { key: string; label: string }[],
-    data: Record<string, unknown>[],
-    onSelect: (row: Record<string, unknown>) => void,
+    data: T[],
+    onSelect: (row: T) => void,
   ) => (
     <LookupModal
       open={modals[key]}
@@ -308,7 +313,7 @@ const PaymentAfterCurrentDateReport = () => {
       {lookupModal('branchAccount', 'เลือก บ/ช ของสาขา', [
         { key: 'code', label: 'รหัส' },
         { key: 'name', label: 'ชื่อบัญชี' },
-      ], [], (row) => {
+      ], [] as ReportCodeNameRow[], (row) => {
         patchFilters({
           branchAccountCode: String(row.code ?? ''),
           branchAccountName: String(row.name ?? ''),
@@ -318,7 +323,7 @@ const PaymentAfterCurrentDateReport = () => {
       {lookupModal('paidBy', 'เลือกชำระโดย', [
         { key: 'code', label: 'รหัส' },
         { key: 'name', label: 'รายการ' },
-      ], [], (row) => {
+      ], [] as ReportCodeNameRow[], (row) => {
         patchFilters({
           paidByCode: String(row.code ?? ''),
           paidByName: String(row.name ?? ''),
@@ -328,7 +333,7 @@ const PaymentAfterCurrentDateReport = () => {
       {lookupModal('paidFor', 'เลือกชำระค่า', [
         { key: 'code', label: 'รหัส' },
         { key: 'name', label: 'รายการ' },
-      ], [], (row) => {
+      ], [] as ReportCodeNameRow[], (row) => {
         patchFilters({
           paidForCode: String(row.code ?? ''),
           paidForName: String(row.name ?? ''),
@@ -338,7 +343,7 @@ const PaymentAfterCurrentDateReport = () => {
       {lookupModal('recordedBy', 'เลือกพนักงานที่บันทึก', [
         { key: 'code', label: 'รหัส' },
         { key: 'name', label: 'ชื่อพนักงาน' },
-      ], [], (row) => {
+      ], [] as ReportCodeNameRow[], (row) => {
         patchFilters({
           recordedByCode: String(row.code ?? ''),
           recordedByName: String(row.name ?? ''),

@@ -1,8 +1,8 @@
 import React from 'react';
 
 interface OrganizationTypeRadioProps {
-  value: 'head-office' | 'branch';
-  onChange: (value: 'head-office' | 'branch') => void;
+  value: string;
+  onChange: (value: string) => void;
   branchValue?: string;
   onBranchChange?: (value: string) => void;
   label?: string;
@@ -17,6 +17,9 @@ const OrganizationTypeRadio: React.FC<OrganizationTypeRadioProps> = ({
   label = 'ประเภทองค์กร',
   className = '',
 }) => {
+  const isBranchSelected = value?.toLowerCase() === 'branch' || value?.includes('สาขา');
+  const isHeadOfficeSelected = value === 'head-office' || value === 'HQ' || (!isBranchSelected && value !== '');
+
   return (
     <div className={`space-y-3 ${className}`}>
       <label className="block text-sm font-medium text-gray-700">{label}</label>
@@ -26,8 +29,8 @@ const OrganizationTypeRadio: React.FC<OrganizationTypeRadioProps> = ({
             type="radio"
             name="organizationType"
             value="head-office"
-            checked={value === 'head-office'}
-            onChange={(e) => onChange(e.target.value as 'head-office' | 'branch')}
+            checked={isHeadOfficeSelected}
+            onChange={(e) => onChange(e.target.value)}
             className="w-4 h-4 text-primary-600 focus:ring-primary-500"
           />
           <span className="text-sm text-gray-700">สำนักงานใหญ่</span>
@@ -37,14 +40,14 @@ const OrganizationTypeRadio: React.FC<OrganizationTypeRadioProps> = ({
             type="radio"
             name="organizationType"
             value="branch"
-            checked={value === 'branch'}
-            onChange={(e) => onChange(e.target.value as 'head-office' | 'branch')}
+            checked={isBranchSelected}
+            onChange={(e) => onChange(e.target.value)}
             className="w-4 h-4 text-primary-600 focus:ring-primary-500"
           />
           <span className="text-sm text-gray-700">สาขาที่</span>
         </label>
       </div>
-      {value === 'branch' && onBranchChange && (
+      {isBranchSelected && onBranchChange && (
         <div className="mt-2">
           <input
             type="text"

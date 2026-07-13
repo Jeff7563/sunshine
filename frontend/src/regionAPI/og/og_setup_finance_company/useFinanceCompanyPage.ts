@@ -20,7 +20,7 @@ export const FINANCE_COMPANY_INITIAL_FORM: OgSetupFinanceCompanyUpsertPayload = 
   commition_rate: '',
   debtor_account_code: '',
   tax_id: '',
-  type_company: 'HQ',
+  type_company: '',
   branch_no: '',
   fix_term_years_actual: undefined,
   fix_term_years: undefined,
@@ -42,7 +42,7 @@ const toFinanceValidation = (form: OgSetupFinanceCompanyUpsertPayload) => ({
   compulsoryInsuranceSalesStaffCommission: undefined,
   debtorAccountCode: form.debtor_account_code,
   taxId: form.tax_id,
-  organizationType: form.type_company === 'BRANCH' ? 'branch' : 'head-office',
+  organizationType: form.type_company,
   branch: form.branch_no,
   commissionCalculationMethod:
     form.fix_term_years_actual !== undefined ? 'installment-years' : 'fix-years',

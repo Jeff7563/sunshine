@@ -188,11 +188,12 @@ export const customerProfileCompanySchema = z
     phone: requiredPhoneNumber,
     email: optionalEmail,
     companyType: z.string().min(1, 'กรุณาเลือกประเภทบริษัท'),
-    organizationType: z.enum(['head-office', 'branch']),
+    organizationType: z.string().min(1, 'กรุณาระบุประเภทองค์กร'),
     branchCode: z.string().optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.organizationType === 'branch' && !data.branchCode?.trim()) {
+    const isBranch = data.organizationType?.toLowerCase() === 'branch' || data.organizationType?.includes('สาขา');
+    if (isBranch && !data.branchCode?.trim()) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['branchCode'],
