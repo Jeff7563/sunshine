@@ -13,8 +13,8 @@ import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/t
 import { InquiryButton, LookupModal, ScrollToTop, StepFormLayout } from '@/components';
 import { StockStickyFormHeader, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
-import { useTransferForm } from '../../lib/transferFormState';
-import { useTransferVehicles } from '../../lib/transferVehicles';
+import { useTransferForm } from '@/regionAPI/st/st_stock_transfer/hooks/transferFormState';
+import { useTransferVehicles } from '@/regionAPI/st/st_stock_transfer/hooks/transferVehicles';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';

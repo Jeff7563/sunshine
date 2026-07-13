@@ -10,7 +10,7 @@ import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
-import { useTransferForm } from '../../lib/transferFormState';
+import { useTransferForm } from '@/regionAPI/st/st_stock_transfer/hooks/transferFormState';
 import { resolveBranchName } from '@/regionAPI/st/st_stock_transfer/utils/transferVehicleMappers';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';

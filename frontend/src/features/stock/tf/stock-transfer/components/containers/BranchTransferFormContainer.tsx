@@ -11,7 +11,7 @@ import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
-import { useTransferForm } from '../../lib/transferFormState';
+import { useTransferForm } from '@/regionAPI/st/st_stock_transfer/hooks/transferFormState';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/hook';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
