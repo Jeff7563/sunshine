@@ -1,10 +1,13 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { TbReportMoney } from "react-icons/tb";
+import { TbReportMoney, TbPrinter, TbTool, TbFileInvoice } from "react-icons/tb";
 import Swal from "sweetalert2";
-import { StepFormLayout, Button } from "@/components";
+import { StepFormLayout, Button, CustomizableToolsDropdown } from "@/components";
 import { SalesStickyFormHeader } from "@/features/sales/components";
+import { SALES_TOOLS_CATALOG } from "@/features/sales/components/salesToolsCatalog";
+import type { ToolCatalogItem } from "@/regionAPI/hooks";
+import { Alert } from "@/utils/alerts/sweetalert";
 import ScrollToTop from "@/components/layout/ScrollToTop";
 import { InquiryButton } from "@/components/forms";
 import { ModalFrame } from "@/components/ui/Modal";
@@ -12,6 +15,7 @@ import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profi
 import { useSalesFinanceForm } from "@/regionAPI/sl/sl_sales_finance/hooks/useSalesFinanceForm";
 import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { useCtmCustomers } from "@/regionAPI/ctm/ctm_customers";
+import type { CtmCustomerRecord } from "@/regionAPI/ctm/ctm_customers";
 import { SalesFinanceForm } from "../components/SalesFinance/SalesFinanceForm";
 import { FinanceLookupModals } from "../components/SalesFinance/FinanceLookupModals";
 
@@ -57,7 +61,7 @@ export const SalesFinancePage = () => {
   const salesActivityLookupData: any[] = [];
   const referrerLookupData: any[] = [];
 
-  const customerLookupData = customers.map((c) => ({
+  const customerLookupData = customers.map((c: CtmCustomerRecord) => ({
     customerCode: c.customerCode,
     customerName:
       `${c.namePrefix || ""}${c.firstName || ""} ${c.lastName || ""}`.trim(),
@@ -135,6 +139,45 @@ export const SalesFinancePage = () => {
     }
   };
 
+  const toolsCatalog = useMemo<ToolCatalogItem[]>(
+    () => [
+      {
+        id: "print-sales-finance",
+        label: "พิมพ์ใบจัดไฟแนนซ์",
+        icon: TbPrinter,
+        onClick: () =>
+          Alert.info("กำลังพิมพ์ใบจัดไฟแนนซ์...", "ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด"),
+      },
+      {
+        id: "installment-table",
+        label: "ตารางค่างวด",
+        icon: TbFileInvoice,
+        onClick: () => Alert.info("ตารางค่างวด", "ฟีเจอร์ตารางค่างวดกำลังพัฒนา"),
+      },
+      {
+        id: "print-form",
+        label: "พิมพ์ Form",
+        icon: TbPrinter,
+        onClick: () =>
+          Alert.info("กำลังพิมพ์ Form...", "ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด"),
+      },
+      {
+        id: "print-card",
+        label: "พิมพ์การ์ด",
+        icon: TbPrinter,
+        onClick: () =>
+          Alert.info("กำลังพิมพ์การ์ด...", "ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด"),
+      },
+      {
+        id: "external-work",
+        label: "งานนอก (External)",
+        icon: TbTool,
+        onClick: () => Alert.info("งานนอก", "ฟีเจอร์งานนอกกำลังพัฒนา"),
+      },
+    ],
+    [],
+  );
+
   return (
     <>
       <ScrollToTop />
@@ -161,7 +204,13 @@ export const SalesFinancePage = () => {
             docLabel="เลขที่เอกสาร"
             recorderName={"-"}
             recordDate={formData.contractDate || "-"}
-            leftActions={null}
+            leftActions={
+              <CustomizableToolsDropdown
+                catalog={toolsCatalog}
+                fullCatalog={SALES_TOOLS_CATALOG}
+                scope="sales-finance"
+              />
+            }
           />
         }
       >

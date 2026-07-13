@@ -10,6 +10,8 @@ export const SALES_TOOLS_CATALOG: ToolDefinition[] = [
   { id: 'print-quotation', label: 'พิมพ์ใบเสนอราคา', icon: TbPrinter },
   { id: 'send-email-quotation', label: 'ส่งอีเมลใบเสนอราคา', icon: TbMail },
   { id: 'print-booking', label: 'พิมพ์ใบจอง', icon: TbPrinter },
+  { id: 'print-sales-order', label: 'พิมพ์ใบสั่งขาย', icon: TbPrinter },
+  { id: 'print-sales-finance', label: 'พิมพ์ใบจัดไฟแนนซ์', icon: TbPrinter },
   { id: 'external-work', label: 'งานนอก (External)', icon: TbTool },
   { id: 'installment-table', label: 'ตารางค่างวด', icon: TbFileInvoice },
   { id: 'print-card', label: 'พิมพ์การ์ด', icon: TbPrinter },
