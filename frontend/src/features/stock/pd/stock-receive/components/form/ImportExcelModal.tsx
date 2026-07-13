@@ -627,7 +627,6 @@ const ImportExcelModal = memo(({
                 onClick={() => {
                   setSelectedFile(null);
                   setPreviewItems(null);
-                  setSelectedGroupKey(null);
                   setFilterTaxInvoice('all');
                 }}
                 className="w-full h-10 text-sm border-rose-200 text-rose-600 hover:bg-rose-50"
