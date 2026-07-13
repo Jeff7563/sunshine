@@ -97,7 +97,10 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
 
   const { users: internalActiveUsers, myId: internalMyId } = usePresence(
     account?.acc_user || 'Guest',
-    pageKey
+    pageKey,
+    account?.branch_name,
+    account?.department,
+    account?.acc_user,
   );
 
   const displayActiveUsers = propsActiveUsers || internalActiveUsers;

@@ -32,9 +32,9 @@ const SESSION_ID = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 export function usePresence(
   displayName: string,
   pageKey: string = 'global-page',
-  _companyName?: string,
-  _departmentName?: string,
-  employeeCode?: string,
+  _companyName?: string | null,
+  _departmentName?: string | null,
+  employeeCode?: string | null,
 ) {
     const [users, setUsers] = useState<PresenceUser[]>([]);
     const [myStatus, setMyStatusState] = useState<UserStatus>('viewing');
@@ -56,7 +56,7 @@ export function usePresence(
                 page_key: pageKey,
                 status,
                 avatar_color: myColor.current,
-                employee_code: employeeCode,
+                employee_code: employeeCode ?? undefined,
                 display_name: displayName,
                 name: encodedName,
             });

@@ -217,11 +217,12 @@ export default function CostFormContainer() {
 
   const presenceDocId = formData.cost_code || formData.receive_ref_no || 'stock-cost-new';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     presenceUserName,
     presenceDocId,
     account?.branch_name || 'Sunshine',
     account?.department || 'ไม่ระบุแผนก',
+    account?.acc_user,
   );
 
   useEffect(() => {
@@ -380,6 +381,7 @@ export default function CostFormContainer() {
             saveLabel="บันทึกข้อมูล"
             newLabel="เพิ่มรายการใหม่"
             activeUsers={activeUsers}
+            myPresenceId={presenceMyId}
             toolsScope="stock-cost"
             toolsFullCatalog={STOCK_TOOLS_CATALOG}
             toolsCatalog={[
