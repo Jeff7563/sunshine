@@ -92,6 +92,7 @@ export const FIELD_TRANSLATIONS: Record<string, string> = {
   type_company: 'ประเภทองค์กร',
   branch_no: 'เลขที่สาขา',
   debtor_account_code: 'รหัสบัญชีลูกหนี้',
+  prefix_id: 'รหัสคำนำหน้าบริษัท',
   vendor_code: 'รหัสผู้จำหน่าย',
   vendor_name: 'ชื่อผู้จำหน่าย',
   vendor_type: 'ประเภทผู้จำหน่าย',
