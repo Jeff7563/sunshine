@@ -16,13 +16,13 @@ interface OgVendorCompanyResponse {
 	phone_no: string;
 	email: string;
 	credit_term_days: number;
-	vendor_type: string; // 'COMPANY' | 'PERSON'
+	vendor_type: string; 
 	account_code: string;
 	customer_ref_id: number | null;
 	tax_id: string;
-	org_type: string; // 'HQ' | 'BRANCH'
+	org_type: string; 
 	branch_no: string;
-	default_payment_method: string; // 'CASH' | 'TRANSFER' | 'CHEQUE' | 'CREDIT'
+	default_payment_method: string; 
 	remark: string;
 	is_active: boolean;
 	bk_bank_company_id: number | null;
@@ -33,7 +33,7 @@ interface OgVendorCompanyResponse {
 }
 
 const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompanyRecord => {
-	const vendorType: 'company' | 'individual' = item.vendor_type === 'PERSON' ? 'individual' : 'company';
+	const vendorType = item.vendor_type || '';
 	const orgType = item.org_type || '';
 	const paymentMethod = item.default_payment_method || 'CASH';
 
@@ -65,7 +65,7 @@ const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompany
 };
 
 const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
-	const vendorType = payload.vendor_type === 'individual' ? 'PERSON' : 'COMPANY';
+	const vendorType = payload.vendor_type;
 	const orgType = payload.org_type || '';
 	const paymentMethod = payload.default_payment_method || 'CASH';
 

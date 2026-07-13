@@ -84,7 +84,9 @@ export const vendorCompanySchema = z.object({
   phone_no: requiredPhoneNumber,
   email: optionalEmail,
   credit_term_days: z.number().optional(),
-  vendor_type: z.enum(['company', 'individual']),
+  // code มาจากตาราง og_vendor_types ใน DB — อย่า enum ค่าตายตัวไว้
+  // ไม่งั้นเพิ่มประเภทใหม่ใน DB แล้วฟอร์มจะตีตกก่อนถึง backend
+  vendor_type: z.string().min(1, 'กรุณาระบุประเภทผู้จำหน่าย'),
   account_code: z.string().optional(),
   customer_ref_id: z.number().optional().nullable(),
   tax_id: optionalTaxId,
