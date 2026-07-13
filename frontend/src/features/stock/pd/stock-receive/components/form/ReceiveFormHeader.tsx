@@ -21,6 +21,7 @@ interface ReceiveFormHeaderProps {
   globalActive: Record<string, PresenceUser[]>;
   inquiryColumns: LookupColumn[];
   activeUsers: PresenceUser[];
+  myPresenceId?: string;
   formatMetaDate: (dateStr?: string) => string;
   onSave: () => void | Promise<void>;
   onGoBack: () => void;
@@ -39,6 +40,7 @@ export default function ReceiveFormHeader({
   globalActive,
   inquiryColumns,
   activeUsers,
+  myPresenceId,
   formatMetaDate,
   onSave,
   onGoBack,
@@ -143,6 +145,7 @@ export default function ReceiveFormHeader({
       }
       onCancel={onGoBack}
       activeUsers={activeUsers}
+      myPresenceId={myPresenceId}
     />
   );
 }

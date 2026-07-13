@@ -28,6 +28,28 @@ function getInitials(name: string): string {
         .toUpperCase();
 }
 
+function parseNameAndCode(user: PresenceUser, myId: string, myCode?: string) {
+    const rawName = user.name || '';
+    const bracketMatch = rawName.trim().match(/^\[([^\]]+)\]\s*(.+)$/);
+    
+    let code = user.employee_code || '';
+    let name = rawName;
+    
+    if (bracketMatch && bracketMatch[1] && bracketMatch[2]) {
+        code = bracketMatch[1].trim();
+        name = bracketMatch[2].trim();
+    }
+    
+    if (!code && user.id === myId && myCode) {
+        code = myCode;
+    }
+    
+    return {
+        code: code || user.id,
+        name: name
+    };
+}
+
 function createFallbackPresenceUser(id: string, name: string): PresenceUser {
     const now = Date.now();
     return {
@@ -59,13 +81,14 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
             <div className="flex -space-x-2">
                 {showUsers.map((u) => {
                     const cfg = STATUS_CONFIG[u.status as UserStatus] ?? STATUS_CONFIG.viewing;
+                    const parsed = parseNameAndCode(u, myId, myCode);
                     return (
                         <div key={u.id} className="relative group cursor-pointer transition-transform hover:scale-110 hover:z-20">
                             <div
                                 className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-white text-[10px] font-black shadow-sm select-none transition-colors"
                                 style={{ backgroundColor: 'var(--color-primary-500)' }}
                             >
-                                {getInitials(u.name)}
+                                {getInitials(parsed.name)}
                             </div>
                             <span className="absolute bottom-0 right-0 flex h-2.5 w-2.5">
                                 {cfg.pulse && <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: cfg.color }}></span>}
@@ -76,8 +99,8 @@ const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, my
                             <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 flex flex-col items-center">
                                 <div className="bg-slate-800 text-white text-xs rounded-lg py-1.5 px-3 whitespace-nowrap shadow-xl flex flex-col items-center gap-1">
                                     <span className="font-bold text-slate-100">
-                                        <span className="text-primary-300 mr-1">{u.id === myId && myCode ? myCode : u.id}</span>
-                                        | {u.name}
+                                        <span className="text-primary-300 mr-1">{parsed.code}</span>
+                                        | {parsed.name}
                                     </span>
                                     <div className="flex items-center gap-1.5 bg-slate-700/50 rounded-full px-2 py-0.5 mt-0.5">
                                         <span className="block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: cfg.color }}></span>

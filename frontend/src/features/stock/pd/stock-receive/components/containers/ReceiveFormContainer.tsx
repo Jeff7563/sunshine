@@ -540,6 +540,7 @@ export default function ReceiveFormContainer() {
     presenceRoom,
     account?.branch_name || 'Sunshine',
     account?.department || 'ไม่ระบุแผนก',
+    account?.acc_user,
   );
 
   useEffect(() => {
@@ -829,6 +830,7 @@ export default function ReceiveFormContainer() {
           globalActive={globalActive}
           inquiryColumns={inquiryColumns}
           activeUsers={activeUsers}
+          myPresenceId={myId}
           formatMetaDate={formatMetaDate}
           onSave={handleSave}
           onGoBack={handleGoBack}

@@ -39,6 +39,7 @@ const StockReportHubPage = () => {
     'report-page',
     _presenceAccount?.branch_name || 'Sunshine',
     _presenceAccount?.department || 'ไม่ระบุแผนก',
+    _presenceAccount?.acc_user,
   );
 
   const navigate = useNavigate();

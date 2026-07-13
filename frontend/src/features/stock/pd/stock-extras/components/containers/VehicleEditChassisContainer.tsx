@@ -191,18 +191,19 @@ const VehicleEditChassisContainer = () => {
   const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';
 
-  const { users: activeUsers } = usePresence(
+  const { users: activeUsers, myId: presenceMyId } = usePresence(
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || 'ไม่ระบุแผนก'
+    _presenceAccount?.department || 'ไม่ระบุแผนก',
+    _presenceAccount?.acc_user,
   );
 
   return (
       <div className="relative min-h-0 bg-slate-50/50">
       <StepFormLayout
          header={
-            <StockStickyFormHeader topOffset="top-0" activeUsers={activeUsers}
+            <StockStickyFormHeader topOffset="top-0" activeUsers={activeUsers} myPresenceId={presenceMyId}
                title="แก้ไขเลขตัวถัง (เปลี่ยนตัวถังรถ)"
                icon={TbReplace}
                onBack={handleGoBack}

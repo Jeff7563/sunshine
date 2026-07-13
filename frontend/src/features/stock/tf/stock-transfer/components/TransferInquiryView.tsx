@@ -109,7 +109,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
     _presenceUserName,
     _presenceDocId,
     _presenceAccount?.branch_name || 'Sunshine',
-    _presenceAccount?.department || 'ไม่ระบุแผนก'
+    _presenceAccount?.department || 'ไม่ระบุแผนก',
+    _presenceAccount?.acc_user,
   );
 
   // Tab configuration
