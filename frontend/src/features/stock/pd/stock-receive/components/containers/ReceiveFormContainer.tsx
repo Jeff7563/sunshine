@@ -17,21 +17,19 @@ import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { showVehicleConfirmAlert, type ConfirmHeaderField } from '@/utils/alerts/vehicleConfirmAlert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { ScrollToTop, StepFormLayout } from '@/components';
-import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
+import { VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { ModalFrame } from '@/components/ui/Modal';
-import { TbBuildingWarehouse, TbInfoCircle, TbFileSpreadsheet, TbX, TbFileExcel, TbBarcode, TbSearch, TbList, TbDownload, TbPrinter } from 'react-icons/tb';
+import { TbInfoCircle, TbFileExcel, TbBarcode, TbList } from 'react-icons/tb';
 import { Button } from '@/components';
 import ReceiveTabContent, { type ImportedFileInfo } from '../form/ReceiveTabContent';
+import ImportedFileBanner from '../form/ImportedFileBanner';
+import ReceiveExtraModals from '../form/ReceiveExtraModals';
+import ReceiveFormHeader from '../form/ReceiveFormHeader';
 import VehicleTabContent from '../form/VehicleTabContent';
 import ReceiveLookupModals from '../form/ReceiveLookupModals';
-import VehicleListTable from '../form/VehicleListTable';
-import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import ImportExcelModal from '../form/ImportExcelModal';
 import { usePresence, useGlobalPresence } from '@/regionAPI/presence/hook';
-import InquiryButton from '@/components/forms/InquiryButton';
 import {
-  VEHICLE_CONDITION,
   READY_TO_SELL,
   SYSTEM_USER,
 } from '@/regionAPI/st/st_stock_receive/constants';
@@ -822,101 +820,21 @@ export default function ReceiveFormContainer() {
   return (
     <StepFormLayout
       header={
-        <StockStickyFormHeader
-          title="บันทึกรับรถเข้าสต็อก"
-          icon={TbBuildingWarehouse}
-          topOffset="top-0"
-          onBack={handleGoBack}
-          notifySave={
-            formData.status === 'pending'
-              ? {
-                  editingId,
-                  onCancel: handleGoBack,
-                  onSubmit: handleSave,
-                  onBeforeSubmit: () => ({
-                    'เลขที่รับรถ': formData.receive_id || 'สร้างใหม่อัตโนมัติ',
-                    'วันที่รับรถ': formData.receive_date,
-                    'เจ้าหนี้': formData.creditor_name || '-',
-                    'เลขที่ใบส่งของ': formData.delivery_no || '-',
-                    'วันที่ใบส่งของ': formData.delivery_date || '-',
-                    'เลขที่ใบกำกับ/Invoice': formData.invoice_no || '-',
-                    'วันที่ใบกำกับ/Invoice': formData.invoice_date || '-',
-                    'ผู้ออกใบกำกับ': formData.invoice_issuer_name || '-',
-                    'สภาพรถ':
-                      formData.condition === 'new'
-                        ? VEHICLE_CONDITION.NEW
-                        : formData.condition === 'used'
-                          ? VEHICLE_CONDITION.USED
-                          : formData.condition || '-',
-                    'แหล่งที่มา': formData.source_from || '-',
-                    'หมายเหตุ': formData.remark || '-',
-                    'จำนวนรถ': `${vehicleList?.length || 0} คัน`,
-                  }),
-                  formData,
-                }
-              : undefined
-          }
-          onNew={() => handleNew(true)}
-          recorderName={formData.created_by || userName || '-'}
-          recordDate={formatMetaDate(formData.created_date) || '-'}
-          docNo={formData.receive_id || '--'}
-          docLabel="Receive ID"
-          saveLabel="บันทึกข้อมูล"
-          newLabel="เพิ่มรายการใหม่"
-          toolsScope="stock-receive"
-          toolsFullCatalog={STOCK_TOOLS_CATALOG}
-          toolsCatalog={[
-            {
-              id: 'print-form',
-              label: 'พิมพ์ Form',
-              icon: TbPrinter,
-              onClick: () => Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
-            },
-            {
-              id: 'download-template',
-              label: 'ดาวน์โหลด Template',
-              icon: TbDownload,
-              onClick: handleDownloadTemplate,
-            },
-          ]}
-          leftActions={
-            <InquiryButton
-              title="ค้นหาเอกสารรับรถ"
-              columns={inquiryColumns}
-              data={(allItems || []).map((item) => {
-                const activeUsersOnItem = globalActive[item.receive_id] || [];
-                const editingUser = activeUsersOnItem.find((u) => u.status === 'editing');
-
-                let displayStatus =
-                  item.status === 'pending'
-                    ? 'รอดำเนินการ'
-                    : item.status === 'received'
-                      ? 'รับเข้าสต็อกแล้ว'
-                      : item.status === 'cancelled'
-                        ? 'ยกเลิก'
-                        : item.status;
-
-                if (editingUser) {
-                  displayStatus = `กำลังแก้ไขโดย [${editingUser.name}]`;
-                }
-
-                return {
-                  ...item,
-                  _originalStatus: item.status,
-                  status: displayStatus,
-                };
-              })}
-              onSelect={handleSelectInquiry}
-              lazy={false}
-              customTrigger={(onClick) => (
-                <Button variant="outline" onClick={onClick} icon={TbSearch}>
-                  สอบถาม
-                </Button>
-              )}
-            />
-          }
-          onCancel={handleGoBack}
+        <ReceiveFormHeader
+          formData={formData}
+          editingId={editingId}
+          vehicleCount={vehicleList.length}
+          userName={userName}
+          allItems={allItems}
+          globalActive={globalActive}
+          inquiryColumns={inquiryColumns}
           activeUsers={activeUsers}
+          formatMetaDate={formatMetaDate}
+          onSave={handleSave}
+          onGoBack={handleGoBack}
+          onNew={() => handleNew(true)}
+          onDownloadTemplate={handleDownloadTemplate}
+          onSelectInquiry={handleSelectInquiry}
         />
       }
     >
@@ -989,48 +907,12 @@ export default function ReceiveFormContainer() {
         <div className="p-4">
           <div className="min-h-[500px]">
             {importedFile && (
-              <div className="flex items-center gap-4 bg-primary-500 text-white rounded-2xl px-6 py-4 mb-6 shadow-lg shadow-primary-200/40 animate-in slide-in-from-top duration-300">
-                <div className="p-2 bg-white/20 rounded-xl shrink-0">
-                  <TbFileSpreadsheet size={22} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <BodyText as="p" className="text-xs font-medium uppercase tracking-widest opacity-80 leading-none text-white">
-                    ไฟล์ที่นำเข้า
-                  </BodyText>
-                  <BodyText as="p" className="text-base font-medium leading-tight mt-0.5 truncate text-white">
-                    {importedFile.fileName}
-                  </BodyText>
-                </div>
-                <div className="text-center px-5 border-x border-white/20">
-                  <BodyText as="p" className="text-xs font-medium uppercase tracking-widest opacity-80 leading-none text-white">
-                    จำนวนรถรวม
-                  </BodyText>
-                  <BodyText as="p" className="text-base font-medium leading-tight mt-0.5 text-white">
-                    {importedFile.vehicleCount}{' '}
-                    <BodyText as="span" className="text-sm font-medium opacity-80 text-white">
-                      คัน
-                    </BodyText>
-                  </BodyText>
-                </div>
-                <div className="text-center px-5 border-r border-white/20">
-                  <BodyText as="p" className="text-xs font-medium uppercase tracking-widest opacity-80 leading-none text-white">
-                    นำเข้าตามสถานะ
-                  </BodyText>
-                  <BodyText as="p" className="text-base font-medium leading-tight mt-0.5 text-white">
-                    {formData.source_from || '-'}
-                  </BodyText>
-                </div>
-                {formData.status === 'pending' && (
-                  <button
-                    type="button"
-                    onClick={handleCancelImport}
-                    className="shrink-0 flex items-center gap-2 px-4 py-2 bg-white/15 hover:bg-white/25 border border-white/30 rounded-xl text-sm font-bold transition-all active:scale-95 text-white"
-                  >
-                    <TbX size={16} />
-                    ยกเลิก Excel นี้
-                  </button>
-                )}
-              </div>
+              <ImportedFileBanner
+                importedFile={importedFile}
+                sourceFrom={formData.source_from || ''}
+                status={formData.status}
+                onCancel={handleCancelImport}
+              />
             )}
 
             {formData.status === 'cancelled' && (
@@ -1239,37 +1121,22 @@ export default function ReceiveFormContainer() {
           setModalOpen('storage', false);
         }}
       />
-      {isNewCreditorModalOpen && (
-        <ModalFrame
-          onClose={() => setIsNewCreditorModalOpen(false)}
-          title="จัดการข้อมูลเจ้าหนี้ (Creditor Setup)"
-          maxWidth="6xl"
-        >
-          <div className="w-full flex flex-col p-4 sm:p-6 overflow-x-hidden">
-            <VendorPage />
-          </div>
-        </ModalFrame>
-      )}
-
-      {isVehicleListModalOpen && (
-        <ModalFrame title="รายการรับรถ" maxWidth="8xl" onClose={() => setIsVehicleListModalOpen(false)} flexBody={true}>
-          <div className="flex-1 flex flex-col -mt-4 p-1 min-h-0">
-            <VehicleListTable
-              vehicleList={vehicleList}
-              editingVehicleId={editingVehicleId}
-              onEditVehicle={(v) => {
-                setEditingVehicleId(v.id!);
-                setVehicleForm(v as any);
-                setActiveTab('vehicle_form');
-                setIsVehicleListModalOpen(false);
-              }}
-              onDeleteVehicle={(id) => setVehicleList((prev) => prev.filter((v) => v.id !== id))}
-              isReadOnly={formData.status !== 'pending'}
-              isModal={true}
-            />
-          </div>
-        </ModalFrame>
-      )}
+      <ReceiveExtraModals
+        isNewCreditorModalOpen={isNewCreditorModalOpen}
+        onCloseNewCreditor={() => setIsNewCreditorModalOpen(false)}
+        isVehicleListModalOpen={isVehicleListModalOpen}
+        onCloseVehicleList={() => setIsVehicleListModalOpen(false)}
+        vehicleList={vehicleList}
+        editingVehicleId={editingVehicleId}
+        onEditVehicle={(v) => {
+          setEditingVehicleId(v.id!);
+          setVehicleForm(v as any);
+          setActiveTab('vehicle_form');
+          setIsVehicleListModalOpen(false);
+        }}
+        onDeleteVehicle={(id) => setVehicleList((prev) => prev.filter((v) => v.id !== id))}
+        isReadOnly={formData.status !== 'pending'}
+      />
 
       <ScrollToTop />
     </StepFormLayout>
