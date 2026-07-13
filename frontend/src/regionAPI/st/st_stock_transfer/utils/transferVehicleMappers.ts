@@ -1,6 +1,5 @@
-import type { RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
+import type { RecallVehicle, ManualVehicleFormData } from '@/regionAPI/st/st_stock_recall/types';
 import type { TransferBranchVehicle, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
-import type { ManualVehicleFormData } from '@/features/stock/tf/stock-recall/components/modals/RecallManualVehicleModal';
 
 export type TransferVehicleSource = 'recall' | 'added';
 

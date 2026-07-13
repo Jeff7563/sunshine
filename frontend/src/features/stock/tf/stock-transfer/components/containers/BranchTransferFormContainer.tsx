@@ -25,9 +25,9 @@ import {
   type BranchTransferVehicleRow,
   loadRecallVehiclesForTransfer,
   mapMasterToAdded,
-} from '../../lib/transferVehicleMappers';
+} from '@/regionAPI/st/st_stock_transfer/utils/transferVehicleMappers';
 import { BodyText } from '@/components/data-display/Typography';
-import { recallDocumentStatusLabel } from '@/features/stock/tf/stock-recall/lib/recallHistoryUtils';
+import { recallDocumentStatusLabel } from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
 import type { WarehouseRecord } from '@/regionAPI/st/st_warehouses/types';
 
 const BRANCH_LOOKUP_COLUMNS = [

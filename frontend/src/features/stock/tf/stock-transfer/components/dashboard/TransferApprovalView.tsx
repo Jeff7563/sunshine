@@ -21,7 +21,7 @@ import { TbShieldCheck, TbX, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWa
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';
 import TransferApprovalBatchPreviewModal from '../form/TransferApprovalBatchPreviewModal';
 import TransferApprovalRejectModal, { type RejectReasonSelection } from '../form/TransferApprovalRejectModal';
-import { resolveBranchName as resolveBranchLabel } from '../../lib/transferVehicleMappers';
+import { resolveBranchName as resolveBranchLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferVehicleMappers';
 
 const ALL_COLUMN_KEYS = [
   'select',

@@ -16,7 +16,7 @@ import {
   matchesRecallFieldFilters,
   matchesRecallWarehouseFilters,
   recallStockStatusLabel,
-} from '../../lib/recallStockStatus';
+} from '@/regionAPI/st/st_stock_recall/utils/recallStockStatus';
 
 const RECALL_ALL_COLUMN_KEYS = [
   'select', 'chassis_no', 'engine_no', 'license_plate', 'brand_name',

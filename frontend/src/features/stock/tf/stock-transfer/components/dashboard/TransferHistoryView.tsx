@@ -24,7 +24,7 @@ import {
 } from '@/features/stock/components/dashboard';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import { TransferDocumentViewModal } from '../inquiry/LifecycleDetailModal';
-import { getTransferTypeLabel, getTransferStatusLabel as getStatusLabel } from '../../lib/transferStatusLabels';
+import { getTransferTypeLabel, getTransferStatusLabel as getStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 
 const ALL_COLUMN_KEYS = [
   'select',

@@ -7,7 +7,7 @@ import {
   defaultRecallHistoryFilters,
   filterRecallHistoryItems,
   type RecallHistoryFilters,
-} from '../../lib/recallHistoryUtils';
+} from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
 import RecallDashboardView from '../dashboard/RecallDashboardView';
 
 const today = new Date().toISOString().split('T')[0] ?? '';

@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components';
 import {
   recallDocumentStatusLabel,
   recallStatusBadgeType,
-} from '../../lib/recallHistoryUtils';
+} from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
 
 interface RecallFormHeaderProps {
   form: RecallFormData;

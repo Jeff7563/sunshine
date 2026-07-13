@@ -7,8 +7,8 @@ import { getAuditLogs } from '@/utils/audit/auditLogger';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
 import RecallStockTable from './RecallStockTable';
-import RecallManualVehicleModal, { type ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
-import type { RecallFormData, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
+import RecallManualVehicleModal from '../modals/RecallManualVehicleModal';
+import type { RecallFormData, RecallVehicle, ManualVehicleFormData } from '@/regionAPI/st/st_stock_recall/types';
 interface RecallFormViewProps {
   form: RecallFormData;
   setForm: React.Dispatch<React.SetStateAction<RecallFormData>>;

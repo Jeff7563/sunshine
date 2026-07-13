@@ -30,7 +30,7 @@ import type {
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
 import { useMotorcycleCategories as useSetupProduct } from '@/regionAPI/pd/pd_motorcycles';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
-import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '../../lib/vehicleEditDefaults';
+import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '@/regionAPI/st/st_stock_vehicle/utils/vehicleEditDefaults';
 
 const VehicleEditDetailContainer = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();

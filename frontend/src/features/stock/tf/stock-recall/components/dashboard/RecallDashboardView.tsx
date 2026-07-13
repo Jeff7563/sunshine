@@ -16,7 +16,7 @@ import {
   countRecallByDoneFilter,
   recallStatusLabel,
   type RecallHistoryFilters,
-} from '../../lib/recallHistoryUtils';
+} from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
 import RecallViewModal from '../modals/RecallViewModal';
 
 const ALL_COLUMN_KEYS = [

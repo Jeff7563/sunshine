@@ -21,7 +21,7 @@ import type {
   VehicleLifecycleStage,
 } from '../../lib/vehicleLifecycleTypes';
 import LifecycleDetailModal from './LifecycleDetailModal';
-import { getLifecycleEventStatusLabel as getStatusLabel } from '../../lib/transferStatusLabels';
+import { getLifecycleEventStatusLabel as getStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 
 interface LifecycleTimelineProps {
   events: VehicleLifecycleEvent[];

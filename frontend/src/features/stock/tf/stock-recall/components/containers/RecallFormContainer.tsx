@@ -15,7 +15,7 @@ import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
 import type { Account } from '@/regionAPI/auth/types';
-import type { ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
+import type { ManualVehicleFormData } from '@/regionAPI/st/st_stock_recall/types';
 import RecallFormView from '../form/RecallFormView';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
 

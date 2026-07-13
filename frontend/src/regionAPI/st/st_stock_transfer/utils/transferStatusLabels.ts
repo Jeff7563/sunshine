@@ -1,4 +1,4 @@
-import type { VehicleLifecycleEventStatus } from './vehicleLifecycleTypes';
+import type { VehicleLifecycleEventStatus } from '@/features/stock/tf/stock-transfer/lib/vehicleLifecycleTypes';
 
 /** ป้ายสถานะเอกสารโอนย้าย (StockTransferItem.status) ใช้ใน TransferHistoryContainer/TransferHistoryView */
 export const getTransferStatusLabel = (status?: string): string => {

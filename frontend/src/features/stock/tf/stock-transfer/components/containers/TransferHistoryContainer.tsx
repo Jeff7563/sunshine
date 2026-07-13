@@ -13,8 +13,8 @@ import {
   computeTransferHistorySummary,
   filterTransferHistoryItems,
   type TransferHistoryFilterState,
-} from '../../lib/transferHistoryFilters';
-import { getTransferTypeLabel, getTransferStatusLabel } from '../../lib/transferStatusLabels';
+} from '@/regionAPI/st/st_stock_transfer/utils/transferHistoryFilters';
+import { getTransferTypeLabel, getTransferStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 import TransferHistoryView from '../dashboard/TransferHistoryView';
 
 interface FilterOption {

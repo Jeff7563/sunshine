@@ -26,7 +26,7 @@ import type { StockCostItem, StockCostFormData, CostVehicleItem } from '@/region
 import CostInformationForm from '../form/CostInformationForm';
 import CostVehicleForm from '../form/CostVehicleForm';
 import CostLookupModals from '../form/CostLookupModals';
-import { createCostFormWithUser, computeDueDate } from '../../lib/costFormDefaults';
+import { createCostFormWithUser, computeDueDate } from '@/regionAPI/st/st_stock_cost/utils/costFormDefaults';
 
 interface ModalsState {
   branch: boolean;

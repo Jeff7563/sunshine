@@ -9,7 +9,7 @@ import {
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
 import { useRememberPreference, useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
-import type { BranchTransferVehicleRow } from '../../lib/transferVehicleMappers';
+import type { BranchTransferVehicleRow } from '@/regionAPI/st/st_stock_transfer/utils/transferVehicleMappers';
 
 type VehicleRow = BranchTransferVehicleRow & { _isSelected: boolean };
 

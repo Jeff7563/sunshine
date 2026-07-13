@@ -16,7 +16,7 @@ import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import ReceiveViewModal from '@/features/stock/pd/stock-receive/components/modals/ReceiveViewModal';
 import CostInformationForm from '@/features/stock/pd/stock-cost/components/form/CostInformationForm';
 import CostVehicleForm from '@/features/stock/pd/stock-cost/components/form/CostVehicleForm';
-import { computeDueDate } from '@/features/stock/pd/stock-cost/lib/costFormDefaults';
+import { computeDueDate } from '@/regionAPI/st/st_stock_cost/utils/costFormDefaults';
 import RepairViewModal from '@/features/stock/st/stock-repair/components/modals/RepairViewModal';
 import RecallViewModal from '@/features/stock/tf/stock-recall/components/modals/RecallViewModal';
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';
@@ -28,7 +28,7 @@ import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import type { VehicleLifecycleEvent, VehicleLifecycleEventStatus } from '../../lib/vehicleLifecycleTypes';
-import { getLifecycleEventStatusLabel as getStatusLabel } from '../../lib/transferStatusLabels';
+import { getLifecycleEventStatusLabel as getStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 
 interface LifecycleDetailModalProps {
   event: VehicleLifecycleEvent | null;
