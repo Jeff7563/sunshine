@@ -22,7 +22,9 @@ import {
   type OgSetInsurverseCompanyRecord,
   type InsInsuranceTypeUpsertPayload,
   type PdProductBrandUpsertPayload,
+  type PdProductModelRecord,
   type PdProductSubmodelUpsertPayload,
+  OgPrefixesCompanyRecord,
 } from "@/regionAPI";
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import { useInsurverseCompanyPage } from '@/regionAPI/og/og_set_insurverse_company/useInsurverseCompanyPage';
@@ -110,16 +112,15 @@ const InsuranceTypesPage = () => {
     formData.brand_id || undefined,
   );
 
-  const prefixOptions = useMemo(
-    () =>
-      (prefixes || [])
-        .filter((p) => p.og_prefixes_company_id != null)
-        .map((p) => ({
-          value: p.og_prefixes_company_id as number,
-          label: `${p.code_prefix} - ${p.prefix_name}`,
-        })),
-    [prefixes],
-  );
+  const prefixOptions = useMemo(() => {
+    const list: OgPrefixesCompanyRecord[] = prefixes || [];
+    return list
+      .filter((p) => p.og_prefixes_company_id != null)
+      .map((p) => ({
+        value: p.og_prefixes_company_id as number,
+        label: `${p.code_prefix} - ${p.prefix_name}`,
+      }));
+  }, [prefixes]);
 
   const insuranceTypeOptions = useMemo(
     () =>
@@ -142,7 +143,8 @@ const InsuranceTypesPage = () => {
 
   const submodelOptions = useMemo(() => {
     if (!formData.brand_id) return [];
-    const modelIds = new Set(brandModels.map((m) => m.id));
+    const models: PdProductModelRecord[] = brandModels;
+    const modelIds = new Set(models.map((m) => m.id));
     return allSubmodels
       .filter((s) => s.is_active !== false && modelIds.has(s.model_id))
       .map((s) => ({
@@ -151,10 +153,10 @@ const InsuranceTypesPage = () => {
       }));
   }, [allSubmodels, brandModels, formData.brand_id]);
 
-  const modelOptionsForSubmodelModal = useMemo(
-    () => brandModels.map((m) => ({ value: m.id, label: m.name })),
-    [brandModels],
-  );
+  const modelOptionsForSubmodelModal = useMemo(() => {
+    const models: PdProductModelRecord[] = brandModels;
+    return models.map((m) => ({ value: m.id, label: m.name }));
+  }, [brandModels]);
 
   const resetFormAndModals = useCallback(() => {
     resetForm();

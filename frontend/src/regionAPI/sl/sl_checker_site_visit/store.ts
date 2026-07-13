@@ -1,10 +1,7 @@
 import type { ProductSalesRequest, SiteVisitTask } from './types';
-// ⚠️ TEMP MOCK — ตั้งเป็น [] หลังตรวจ UI เสร็จ (และลบ mockRequests.ts / mockTasks.ts)
-import { MOCK_PRODUCT_REQUESTS } from './mockRequests';
-import { MOCK_SITE_VISIT_TASKS } from './mockTasks';
 
-let requests: ProductSalesRequest[] = [...MOCK_PRODUCT_REQUESTS];
-let tasks: SiteVisitTask[] = [...MOCK_SITE_VISIT_TASKS];
+let requests: ProductSalesRequest[] = [];
+let tasks: SiteVisitTask[] = [];
 let results: unknown[] = [];
 
 const listeners = new Set<() => void>();

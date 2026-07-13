@@ -28,9 +28,6 @@ import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 import NotifySave from "@/components/notifysave/NotifySave";
 import type { UploadedPhoto } from '@/regionAPI/sl/sl_checker_site_visit/types';
 
-const MY_STAFF_ID = "";
-const MY_STAFF_NAME = "";
-
 export default function SiteVisitSubmitPage() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -40,6 +37,8 @@ export default function SiteVisitSubmitPage() {
   const currentUser = account
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim()
     : (localStorage.getItem('userName') || localStorage.getItem('user_name') || 'ผู้ใช้งาน');
+  const myStaffId = account?.acc_id != null ? String(account.acc_id) : '';
+  const myStaffName = currentUser;
   const pageKey = typeof window !== 'undefined' ? window.location.pathname : 'checker-site-visit-submit';
   const { users: activeUsers, setMyStatus } = usePresence(
     currentUser,
@@ -189,7 +188,7 @@ export default function SiteVisitSubmitPage() {
       photos,
       gpsLat: lat,
       gpsLng: lng,
-      submittedBy: MY_STAFF_NAME,
+      submittedBy: myStaffName,
       submittedDate: new Date().toISOString(),
     };
 
@@ -477,17 +476,17 @@ export default function SiteVisitSubmitPage() {
               <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                 <div className="flex items-center gap-3">
                   <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-medium text-sm">
-                    {MY_STAFF_NAME.charAt(0)}
+                    {myStaffName.charAt(0)}
                   </div>
                   <div>
                     <BodyText as="p" className="text-[10px] uppercase tracking-widest text-gray-400">
                       ผู้บันทึก
                     </BodyText>
                     <BodyText as="p" className="text-sm font-medium text-gray-900">
-                      {MY_STAFF_NAME}
+                      {myStaffName}
                     </BodyText>
                     <BodyText as="p" className="text-xs text-gray-500">
-                      ID: {MY_STAFF_ID} | {new Date().toLocaleString("th-TH")}
+                      ID: {myStaffId} | {new Date().toLocaleString("th-TH")}
                     </BodyText>
                   </div>
                   <div className="ml-auto">
@@ -787,17 +786,17 @@ export default function SiteVisitSubmitPage() {
                   <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
                     <div className="flex items-center gap-3">
                       <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-medium text-sm">
-                        {MY_STAFF_NAME.charAt(0)}
+                        {myStaffName.charAt(0)}
                       </div>
                       <div>
                         <BodyText as="p" className="text-[10px] uppercase tracking-widest text-gray-400">
                           ผู้บันทึกตรวจคนค้ำ
                         </BodyText>
                         <BodyText as="p" className="text-sm font-medium text-gray-900">
-                          {MY_STAFF_NAME}
+                          {myStaffName}
                         </BodyText>
                         <BodyText as="p" className="text-xs text-gray-500">
-                          ID: {MY_STAFF_ID} | {new Date().toLocaleString("th-TH")}
+                          ID: {myStaffId} | {new Date().toLocaleString("th-TH")}
                         </BodyText>
                       </div>
                       <div className="ml-auto">

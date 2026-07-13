@@ -102,7 +102,7 @@ export const OrderLookupModals = ({
         open={modals.customer}
         onClose={() => close('customer')}
         title="เลือกลูกค้า"
-        data={customerLookupData}
+        data={customerLookupData ?? []}
         columns={[{ key: 'customerCode', label: 'รหัสลูกค้า' }, { key: 'customerName', label: 'ชื่อ-สกุลลูกค้า' }]}
         onSelect={(row) => { 
           setField('customerId', row.customerCode);
