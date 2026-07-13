@@ -5,5 +5,4 @@ export { default as CustomizableToolsDropdown } from './CustomizableToolsDropdow
 export type { ToolCatalogItem, ToolDefinition } from './CustomizableToolsDropdown';
 export { default as ToolsManagerModal } from './ToolsManagerModal';
 export * from './StepFormLayout';
-export { default as CustomizableToolsDropdown, type ToolCatalogItem, type ToolDefinition } from './CustomizableToolsDropdown';
-export { default as ToolsManagerModal } from './ToolsManagerModal';
+
