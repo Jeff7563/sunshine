@@ -4,7 +4,7 @@ import { FormField as Field, Button } from "@/components";
 import { LookupField } from "../../../../../stock/components";
 import { InputField, LookupInput, SelectField } from "@/components/forms";
 import { useVatConfig, useVatTypes } from "@/regionAPI/vat";
-import { useSlTypesSell } from "@/regionAPI/sl/sl_types_sell";
+import { useSlTypesSell, type SlTypesSellRecord } from "@/regionAPI/sl/sl_types_sell";
 
 type CustomerLookupRow = {
   customerCode: string;
@@ -72,7 +72,7 @@ export const CustomerTab = ({
     t.code?.trim() ? t.code : String(t.id);
 
   const activeSellTypes = useMemo(
-    () => (sellTypes ?? []).filter((t) => t.is_active),
+    () => (sellTypes ?? []).filter((t: SlTypesSellRecord) => t.is_active),
     [sellTypes],
   );
   const hasSellTypeOptions = activeSellTypes.length > 0;
@@ -212,7 +212,7 @@ export const CustomerTab = ({
         </div>
 
         <div className="w-full">
-          <Field label="คำนำหน้าชื่อ-นามสกุล">
+          <Field label="ชื่อ-นามสกุล">
             <div className="flex gap-2 items-stretch w-full mt-1">
               <div className="flex-1">
                 <InputField
@@ -238,11 +238,6 @@ export const CustomerTab = ({
         </div>
 
         <Field label="เลขตัวถัง">
-          <LookupField
-            value={formData.chassisNo ?? ""}
-            placeholder="เลือกเลขตัวถัง"
-            onClick={() => setModal("chassis", true)}
-          />
           <LookupField
             value={formData.chassisNo ?? ""}
             placeholder="เลือกเลขตัวถัง"

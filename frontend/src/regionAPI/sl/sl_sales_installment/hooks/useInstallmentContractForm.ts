@@ -153,6 +153,7 @@ export function useInstallmentContractForm(
     printAddress: false,
     customerDetail: false,
     chassisDetail: false,
+    guarantorAddress: false,
     accessory: false,
     freebie_set: false,
   });
@@ -298,16 +299,30 @@ export function useInstallmentContractForm(
     setSelectedC(r.id);
   };
 
-  const removeGuarantor = () => {
-    if (selectedG === null) return;
-    setGuarantors((p) => p.filter((g) => g.id !== selectedG));
-    setSelectedG(null);
+  const removeGuarantor = (ids?: number | number[]) => {
+    const targetIds = Array.isArray(ids)
+      ? ids
+      : ids != null
+        ? [ids]
+        : selectedG !== null
+          ? [selectedG]
+          : [];
+    if (targetIds.length === 0) return;
+    setGuarantors((p) => p.filter((g) => !targetIds.includes(g.id)));
+    if (selectedG !== null && targetIds.includes(selectedG)) setSelectedG(null);
   };
 
-  const removeCollateral = () => {
-    if (selectedC === null) return;
-    setCollaterals((p) => p.filter((c) => c.id !== selectedC));
-    setSelectedC(null);
+  const removeCollateral = (ids?: number | number[]) => {
+    const targetIds = Array.isArray(ids)
+      ? ids
+      : ids != null
+        ? [ids]
+        : selectedC !== null
+          ? [selectedC]
+          : [];
+    if (targetIds.length === 0) return;
+    setCollaterals((p) => p.filter((c) => !targetIds.includes(c.id)));
+    if (selectedC !== null && targetIds.includes(selectedC)) setSelectedC(null);
   };
 
   const addGuarantor = () => {

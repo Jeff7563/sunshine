@@ -30,8 +30,10 @@ export const useVatTypes = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vatTypes'] }),
   });
 
+  const data: VatTypesRecord[] = query.data ?? [];
+
   return {
-    data: query.data ?? [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

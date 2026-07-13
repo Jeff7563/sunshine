@@ -8,7 +8,7 @@ import RecallStockTable from '../form/RecallStockTable';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { formatDateCE } from '@/regionAPI/shared/formatDate';
-import { canEditRecallItem, recallStatusBadgeType, recallStatusLabel } from '../../lib/recallHistoryUtils';
+import { canEditRecallItem, recallStatusBadgeType, recallStatusLabel } from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
 
 interface RecallViewModalProps {
   open: boolean;

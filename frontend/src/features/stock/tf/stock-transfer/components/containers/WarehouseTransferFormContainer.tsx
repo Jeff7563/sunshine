@@ -1,19 +1,20 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useMemo, useEffect, useState } from 'react';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
 import { InquiryButton, LookupModal, ScrollToTop, StepFormLayout } from '@/components';
-import { StockStickyFormHeader } from '@/features/stock/components';
+import { StockStickyFormHeader, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
-import { useTransferForm } from '../../lib/transferFormState';
-import { useTransferVehicles } from '../../lib/transferVehicles';
+import { useTransferForm } from '@/regionAPI/st/st_stock_transfer/hooks/transferFormState';
+import { useTransferVehicles } from '@/regionAPI/st/st_stock_transfer/hooks/transferVehicles';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import WarehouseTransferHeaderForm from '../form/WarehouseTransferHeaderForm';
@@ -34,17 +35,6 @@ const emptyForm: TransferWarehouseFormData = {
   created_by: '', created_date: '',
 };
 
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    });
-  } catch { return dateStr; }
-};
-
 const WarehouseTransferFormContainer = () => {
   const navigate = useNavigate();
   const auth = useAuth();
@@ -63,7 +53,7 @@ const WarehouseTransferFormContainer = () => {
   const { data: colors } = usePdProductColor();
 
   const {
-    formData, modals, setModal, handleInputChange, resetForm,
+    formData, modals, setModal, handleInputChange, resetForm, confirmReset,
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false,
   });
@@ -71,9 +61,7 @@ const WarehouseTransferFormContainer = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
 
   const _fd = typeof formData !== 'undefined' ? formData : null;
   const _presenceDocId = _fd
@@ -177,6 +165,16 @@ const WarehouseTransferFormContainer = () => {
     };
   };
 
+  const handleNew = () => {
+    const isDirty = Boolean(formData.from_warehouse_id || formData.to_warehouse_id || targetVehicles.length > 0);
+    if (!isDirty) {
+      resetForm();
+      resetSelection([]);
+      return;
+    }
+    confirmReset(() => resetSelection([]));
+  };
+
   const activeBranches = (branches || []).filter((b: BranchItem) => b.is_active);
   const branchWarehouses = (warehouses || []).filter(
     (w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id),
@@ -216,7 +214,7 @@ const WarehouseTransferFormContainer = () => {
                   }
                 : undefined
             }
-            onNew={() => window.location.reload()}
+            onNew={handleNew}
             newLabel="เพิ่มรายการใหม่"
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -237,7 +235,9 @@ const WarehouseTransferFormContainer = () => {
                 />
               </div>
             }
-            toolItems={
+            toolsScope="stock-transfer-warehouse"
+            toolsFullCatalog={STOCK_TOOLS_CATALOG}
+            toolsCatalog={
               activeTab === 'form'
                 ? [
                     {

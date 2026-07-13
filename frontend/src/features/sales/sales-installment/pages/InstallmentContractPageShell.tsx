@@ -1,18 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import Swal from 'sweetalert2';
-import { TbFileText } from 'react-icons/tb';
+import { TbFileText, TbPrinter, TbTool, TbFileInvoice } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '@/regionAPI/sl/sl_sales_installment/hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers';
+import type { CtmCustomerRecord } from '@/regionAPI/ctm/ctm_customers';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
+import type { ToolCatalogItem } from '@/regionAPI/hooks';
 import { useInstallmentContractForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useInstallmentContractForm';
 
-import { StepFormLayout, Button } from '@/components';
+import { StepFormLayout, Button, CustomizableToolsDropdown } from '@/components';
 import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
+import { SALES_TOOLS_CATALOG } from '@/features/sales/components/salesToolsCatalog';
+import { Alert } from '@/utils/alerts/sweetalert';
 import { InquiryButton } from '@/components/forms';
 import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
@@ -103,7 +107,7 @@ export function InstallmentContractPageShell({
         ]),
     ).values(),
   );
-  const customerLookupDataFromApi = customers.map((c) => ({
+  const customerLookupDataFromApi = customers.map((c: CtmCustomerRecord) => ({
     customerCode: c.customerCode,
     customerName: `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim(),
     prefix: c.namePrefix || '',
@@ -160,6 +164,45 @@ export function InstallmentContractPageShell({
     backUrl: '/sales/installment/dashboard',
   });
 
+  const toolsCatalog = useMemo<ToolCatalogItem[]>(
+    () => [
+      {
+        id: 'print-installment-contract',
+        label: 'พิมพ์สัญญาเช่าซื้อ',
+        icon: TbPrinter,
+        onClick: () =>
+          Alert.info('กำลังพิมพ์สัญญาเช่าซื้อ...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+      },
+      {
+        id: 'installment-table',
+        label: 'ตารางค่างวด',
+        icon: TbFileInvoice,
+        onClick: () => Alert.info('ตารางค่างวด', 'ฟีเจอร์ตารางค่างวดกำลังพัฒนา'),
+      },
+      {
+        id: 'print-form',
+        label: 'พิมพ์ Form',
+        icon: TbPrinter,
+        onClick: () =>
+          Alert.info('กำลังพิมพ์ Form...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+      },
+      {
+        id: 'print-card',
+        label: 'พิมพ์การ์ด',
+        icon: TbPrinter,
+        onClick: () =>
+          Alert.info('กำลังพิมพ์การ์ด...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+      },
+      {
+        id: 'external-work',
+        label: 'งานนอก (External)',
+        icon: TbTool,
+        onClick: () => Alert.info('งานนอก', 'ฟีเจอร์งานนอกกำลังพัฒนา'),
+      },
+    ],
+    [],
+  );
+
   return (
     <>
       <StepFormLayout
@@ -188,7 +231,13 @@ export function InstallmentContractPageShell({
             docLabel={config.docLabel}
             recorderName={'-'}
             recordDate={formMethods.formData.contract_date || '-'}
-            leftActions={null}
+            leftActions={
+              <CustomizableToolsDropdown
+                catalog={toolsCatalog}
+                fullCatalog={SALES_TOOLS_CATALOG}
+                scope={`sales-installment-${mode}`}
+              />
+            }
           />
         }
       >
@@ -265,6 +314,8 @@ export function InstallmentContractPageShell({
         addAccessoryFromCatalog={formMethods.addAccessoryFromCatalog}
         applyFreebieSet={formMethods.applyFreebieSet}
         accessoryModalContext={formMethods.accessoryModalContext}
+        guarantors={formMethods.guarantors}
+        selectedG={formMethods.selectedG}
       />
 
       {isNewCustomerModalOpen &&

@@ -19,8 +19,9 @@ import type {
   VehicleLifecycleEventKind,
   VehicleLifecycleEventStatus,
   VehicleLifecycleStage,
-} from '../../lib/vehicleLifecycleTypes';
+} from '@/regionAPI/st/st_vehicle_lifecycle/types';
 import LifecycleDetailModal from './LifecycleDetailModal';
+import { getLifecycleEventStatusLabel as getStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 
 interface LifecycleTimelineProps {
   events: VehicleLifecycleEvent[];
@@ -59,23 +60,6 @@ const getEventIcon = (kind: VehicleLifecycleEventKind) => {
       return <TbBan className="text-rose-600" />;
     default:
       return <TbHistory className="text-slate-500" />;
-  }
-};
-
-const getStatusLabel = (status: VehicleLifecycleEventStatus) => {
-  switch (status) {
-    case 'completed':
-      return 'เสร็จสิ้น';
-    case 'pending':
-      return 'รอดำเนินการ';
-    case 'in_progress':
-      return 'กำลังดำเนินการ';
-    case 'rejected':
-      return 'ปฏิเสธ';
-    case 'cancelled':
-      return 'ยกเลิก';
-    default:
-      return 'ข้อมูล';
   }
 };
 

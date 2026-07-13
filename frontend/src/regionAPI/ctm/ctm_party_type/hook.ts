@@ -1,5 +1,5 @@
 import { ctmPartyTypeAPI } from './api';
-import type { CtmPartyTypeUpsertPayload } from './types';
+import type { CtmPartyTypeRecord, CtmPartyTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmPartyType = () => {
@@ -27,8 +27,10 @@ export const useCtmPartyType = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmPartyType'] }),
       });
 
+  const data: CtmPartyTypeRecord[] = query.data ?? [];
+
   return {
-    data: query.data || [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

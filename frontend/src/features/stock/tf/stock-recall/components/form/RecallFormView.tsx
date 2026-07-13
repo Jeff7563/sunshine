@@ -2,14 +2,13 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbArrowBackUp, TbBan, TbClockBolt, TbPlus } from 'react-icons/tb';
 import { LookupModal, ScrollToTop, StepFormLayout } from '@/components';
-import { StockStickyFormHeader, AuditLogTimeline, VoidModal, ActionSpeedDial, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
+import { StockStickyFormHeader, AuditLogTimeline, VoidModal, VoidInformationBanner, RecordCreatorInfo } from '@/features/stock/components';
 import { getAuditLogs } from '@/utils/audit/auditLogger';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import RecallFormHeader from './RecallFormHeader';
 import RecallStockTable from './RecallStockTable';
-import RecallManualVehicleModal, { type ManualVehicleFormData } from '../modals/RecallManualVehicleModal';
-import type { RecallFormData, RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
-import { Alert } from '@/utils/alerts/sweetalert';
+import RecallManualVehicleModal from '../modals/RecallManualVehicleModal';
+import type { RecallFormData, RecallVehicle, ManualVehicleFormData } from '@/regionAPI/st/st_stock_recall/types';
 interface RecallFormViewProps {
   form: RecallFormData;
   setForm: React.Dispatch<React.SetStateAction<RecallFormData>>;
@@ -73,7 +72,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   isCancelled,
   modals,
   setModal,
-  
+  handleNewRecall,
   handleSave,
   handleVoid,
   handleAddManualVehicle,
@@ -105,8 +104,8 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
           <StockStickyFormHeader topOffset="top-0" 
             onCancel={() => navigate('/stock/recall/history')} 
             activeUsers={activeUsers} myPresenceId={myPresenceId} 
-            newLabel="เพิ่มรายการใหม่" 
-            onNew={() => window.location.reload()}
+            newLabel="เพิ่มรายการใหม่"
+            onNew={handleNewRecall}
             title="เรียกเก็บรถเข้าสำนักงานใหญ่"
             icon={TbArrowBackUp}
             onBack={() => navigate('/stock/recall/history')} 
@@ -283,7 +282,6 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
         voidDate={new Date().toISOString().split('T')[0] ?? ''} 
       />
       <ScrollToTop containerRef={scrollRef} />
-      <ActionSpeedDial onAction={(action) => Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์')} />
     </div>
   );
 };

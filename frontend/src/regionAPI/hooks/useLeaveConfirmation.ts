@@ -18,8 +18,8 @@ export const useLeaveConfirmation = ({
 
   const handleGoBack = async () => {
     if (shouldConfirm) {
-      const isConfirmed = await Alert.confirm('ยืนยันการออกจากหน้าจอ', customMessage);
-      if (!isConfirmed) return;
+      const result = await Alert.confirm('ยืนยันการออกจากหน้าจอ', customMessage);
+      if (!result.isConfirmed) return;
     }
     
     if (onConfirmLeave) {

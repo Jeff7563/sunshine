@@ -29,7 +29,7 @@ export const OG_FIELD_LABELS: Record<string, string> = {
   vendor_code: 'รหัสผู้จำหน่าย',
   vendor_name: 'ชื่อผู้จำหน่าย',
   vendor_type: 'ประเภทผู้จำหน่าย',
-  vendor_company_types_id: 'ประเภทเจ้าหนี้',
+  og_vendor_company_types_ids: 'สถานะบริษัท',
   phone_no: 'เบอร์โทรศัพท์',
   credit_term_days: 'เครดิต (วัน)',
   customer_ref_id: 'รหัสด้านลูกหนี้',

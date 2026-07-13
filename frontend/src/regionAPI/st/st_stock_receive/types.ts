@@ -221,3 +221,15 @@ export const stockReceiveFormSchema = z.object({
   created_by: z.string().optional().nullable(),
   created_date: z.string().optional().nullable(),
 });
+
+export interface InvoiceVehicle {
+  id: number;
+  chassis_no: string;
+  model_name: string;
+  invoice_no: string;
+  invoice_date: string;
+  invoice_issuer_name: string;
+  selected: boolean;
+  isSold?: boolean;
+  error?: string;
+}

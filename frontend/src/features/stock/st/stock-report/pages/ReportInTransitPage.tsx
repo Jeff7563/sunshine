@@ -1,4 +1,4 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, LookupField, SegmentedControl,
@@ -18,7 +18,11 @@ import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
-import { DashboardMainTable } from '@/components/data-display';
+import {
+  StockHistoryTable,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 
 import type { Account } from '@/regionAPI/auth/types';
 import { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
@@ -26,6 +30,9 @@ import { stStockReportAPI } from '@/regionAPI/st/st_stock_report';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 
 type PrintType = 'horizontal' | 'vertical';
+
+const IN_TRANSIT_ALL_COLUMN_KEYS = ['index', 'transfer_no', 'transfer_date', 'from_branch_name', 'to_branch_name', 'model', 'chassis_no', 'status'];
+const IN_TRANSIT_DEFAULT_VISIBLE_KEYS = [...IN_TRANSIT_ALL_COLUMN_KEYS];
 
 interface InTransitVehicle extends TransferVehicle {
   transfer_no: string;
@@ -39,7 +46,7 @@ const ReportInTransitPage = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   usePresence(
     _presenceUserName,
     'report-page',
@@ -150,6 +157,72 @@ const ReportInTransitPage = () => {
   };
 
   const paginatedInTransit = processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'index',
+        header: '#',
+        align: 'center' as const,
+        width: '60px',
+        sortable: false,
+        render: (_row: InTransitVehicle, index?: number) => (
+          <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + (index ?? 0) + 1}</BodyText>
+        ),
+      },
+      {
+        key: 'transfer_no',
+        header: 'เลขที่ใบโอน',
+        render: (row: InTransitVehicle) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.transfer_no || '-'}</BodyText>,
+      },
+      {
+        key: 'transfer_date',
+        header: 'วันที่โอน',
+        render: (row: InTransitVehicle) => <BodyText as="span" className="text-slate-600 font-medium font-mono text-xs">{row.transfer_date}</BodyText>,
+      },
+      {
+        key: 'from_branch_name',
+        header: 'ต้นทาง (From)',
+        render: (row: InTransitVehicle) => <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.from_branch_name}</BodyText>,
+      },
+      {
+        key: 'to_branch_name',
+        header: 'ปลายทาง (To)',
+        render: (row: InTransitVehicle) => <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.to_branch_name}</BodyText>,
+      },
+      {
+        key: 'model',
+        header: 'รถ (ยี่ห้อ/รุ่น)',
+        render: (row: InTransitVehicle) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model}</BodyText>,
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง (VIN)',
+        render: (row: InTransitVehicle) => <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-xs">{row.chassis_no}</BodyText>,
+      },
+      {
+        key: 'status',
+        header: 'สถานะ',
+        align: 'center' as const,
+        render: (row: InTransitVehicle) => (
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
+            {row.status === 'approved' ? 'อนุมัติแล้ว - รอส่ง' : 'รอดำเนินการ'}
+          </span>
+        ),
+      },
+    ],
+    [currentPage, pageSize],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: IN_TRANSIT_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: IN_TRANSIT_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.report.inTransit.columns',
+    },
+  );
 
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden relative">
@@ -307,57 +380,14 @@ const ReportInTransitPage = () => {
 
               {/* Dashboard Table wrapper */}
               <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-                <DashboardMainTable
+                <StockHistoryTable
                   title="รายการสินค้าระหว่างทาง (Stock In Transit)"
                   subtitle={`ข้อมูล ณ วันที่ออกรายงาน | สินค้าระหว่างทางคงค้างทั้งหมด ${processedData.length} คัน`}
                   icon={TbChartBar}
-                  isWhiteHeader={true}
+                  headerActions={<StockColumnPicker {...columnPickerProps} />}
                   data={paginatedInTransit}
-                  columns={[
-                    {
-                      header: '#',
-                      width: '60px',
-                      align: 'center',
-                      render: (_, idx) => <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
-                    },
-                    {
-                      header: 'เลขที่ใบโอน',
-                      key: 'transfer_no',
-                      render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.transfer_no || '-'}</BodyText>
-                    },
-                    {
-                      header: 'วันที่โอน',
-                      render: (row) => <BodyText as="span" className="text-slate-600 font-medium font-mono text-xs">{row.transfer_date}</BodyText>
-                    },
-                    {
-                      header: 'ต้นทาง (From)',
-                      key: 'from_branch_name',
-                      render: (row) => <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.from_branch_name}</BodyText>
-                    },
-                    {
-                      header: 'ปลายทาง (To)',
-                      key: 'to_branch_name',
-                      render: (row) => <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.to_branch_name}</BodyText>
-                    },
-                    {
-                      header: 'รถ (ยี่ห้อ/รุ่น)',
-                      render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model}</BodyText>
-                    },
-                    {
-                      header: 'เลขตัวถัง (VIN)',
-                      key: 'chassis_no',
-                      render: (row) => <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-xs">{row.chassis_no}</BodyText>
-                    },
-                    {
-                      header: 'สถานะ',
-                      align: 'center',
-                      render: (row) => (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
-                          {row.status === 'approved' ? 'อนุมัติแล้ว - รอส่ง' : 'รอดำเนินการ'}
-                        </span>
-                      )
-                    }
-                  ]}
+                  visibleColumns={visibleColumns}
+                  onColumnOrderChange={handleColumnOrderChange}
                   pagination={{
                     currentPage,
                     totalItems: processedData.length,

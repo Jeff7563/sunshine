@@ -87,7 +87,14 @@ export const PRODUCT_SETUP_INITIAL_QUICK_ADD: ProductQuickAddForm = {
   product_type_id: '',
 };
 
-export function useProductSetupWizardPage() {
+export interface UseProductSetupWizardPageOptions {
+  // ใช้ตอนฝังเป็น popup จากหน้าอื่นที่รู้ชื่อแบรนด์อยู่แล้ว (เช่น /stock/receive)
+  // auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว จะได้ไม่ต้องเลือกเองก่อนกด +เพิ่ม รุ่น/สี
+  initialBrandName?: string;
+}
+
+export function useProductSetupWizardPage(options: UseProductSetupWizardPageOptions = {}) {
+  const { initialBrandName } = options;
   const [activeModal, setActiveModal] = useState<ProductSetupModalType>(null);
   const [quickAddForm, setQuickAddForm] = useState<ProductQuickAddForm>(PRODUCT_SETUP_INITIAL_QUICK_ADD);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -252,6 +259,16 @@ export function useProductSetupWizardPage() {
       );
     }
   }, [activeProductTypes, crud.editingId, crud.setFormData]);
+
+  // auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว (สะดวกตอนต้องกด +เพิ่ม รุ่น/สี ที่ต้องมี brand_id ก่อน)
+  useEffect(() => {
+    if (!initialBrandName) return;
+    const match = brands.find((b) => b.name.trim().toLowerCase() === initialBrandName.trim().toLowerCase());
+    if (match) {
+      crud.setFormData((prev) => (prev.brand_id ? prev : { ...prev, brand_id: match.id, brand_name: match.name }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [brands, initialBrandName]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

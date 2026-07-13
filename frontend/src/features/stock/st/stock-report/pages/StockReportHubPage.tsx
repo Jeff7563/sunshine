@@ -1,18 +1,11 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ScrollToTop, PageHeader, BodyText, SectionTitle } from '@/components';
 import {
-  TbBuildingWarehouse,
-  TbArrowsTransferDown,
-  TbArrowBackUp,
-  TbMapPin,
-  TbCurrencyBaht,
-  TbHistory,
   TbChartBar,
   TbSearch,
-  TbClipboardText,
   TbLayoutGrid,
   TbList,
   TbRefresh,
@@ -27,186 +20,20 @@ import {
   TbClockHour4,
 } from 'react-icons/tb';
 import { getCategoryBadgeStyle } from '@/utils';
+import { DataGrid } from '@/components';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import { reportCategories, getCategoryColors } from '../config/reportCatalog';
 
-type ReportItem = {
-  title: string;
-  description: string;
-  icon: React.ElementType;
-  path: string;
-  isExcel?: boolean;
-  featured?: boolean;
-  fieldsCount?: number;
-  columns?: string[];
-  parameters?: string[];
-  estimatedTime?: string;
-  primaryTable?: string;
-};
-
-type ReportCategory = {
-  id: string;
-  categoryLabel: string;
-  title: string;
-  subtitle: string;
-  description: string;
-  icon: React.ElementType;
-  items: ReportItem[];
-};
-
-const reportCategories: ReportCategory[] = [
-  {
-    id: 'receive',
-    categoryLabel: 'ระบบรับสินค้า',
-    title: 'รายงานระบบรับสินค้า',
-    subtitle: 'ประวัติการรับเข้าและตรวจสอบต้นทุน',
-    description: 'รวมรายงานที่เกี่ยวกับการรับสินค้าเข้าสต็อก ทั้งในรูปแบบสรุปรายวัน รายงานต้นทุน และการส่งออกข้อมูลสำหรับงานบัญชี',
-    icon: TbBuildingWarehouse,
-    items: [
-      {
-        title: 'รายงานสรุปการรับสินค้า',
-        description: 'ประวัติการรับสินค้าเข้าสต็อกและตรวจสอบยอดรับรวมแยกตามเจ้าหนี้',
-        icon: TbBuildingWarehouse,
-        path: '/stock/report/receive-summary',
-        featured: true,
-        fieldsCount: 8,
-        columns: ['วันที่รับสินค้า', 'เลขที่ใบรับสินค้า', 'รหัสเจ้าหนี้', 'ชื่อเจ้าหนี้', 'จำนวนรถ (คัน)', 'ราคาทุนรวม', 'ภาษีมูลค่าเพิ่ม', 'ยอดเงินรวมสุทธิ'],
-        parameters: ['ช่วงวันที่รับเข้า', 'คลังสินค้าหลัก', 'ชื่อเจ้าหนี้'],
-        estimatedTime: '< 1.5 วินาที',
-        primaryTable: 'st_stock_receive',
-      },
-      {
-        title: 'รายงานรับสินค้า (ราคาทุน)',
-        description: 'ตรวจสอบต้นทุนรวมและราคาแยกตามใบกำกับภาษีรถยนต์แต่ละคัน',
-        icon: TbCurrencyBaht,
-        path: '/stock/report/receive-cost',
-        fieldsCount: 8,
-        columns: ['เลขตัวถัง (VIN)', 'เลขเครื่องยนต์', 'ยี่ห้อ', 'รุ่นสินค้าย่อย', 'สีรถ', 'ราคาทุนสินค้า', 'ภาษีซื้อ', 'ต้นทุนรวมสุทธิ'],
-        parameters: ['ช่วงวันที่รับเข้า', 'ชื่อเจ้าหนี้', 'เลขที่ตัวถังรถ', 'สถานที่เก็บรักษา'],
-        estimatedTime: '< 2.0 วินาที',
-        primaryTable: 'st_receive_vehicle',
-      },
-    ],
-  },
-  {
-    id: 'inventory',
-    categoryLabel: 'สินค้าคงเหลือ',
-    title: 'รายงานระบบสินค้าคงเหลือ',
-    subtitle: 'ยอดสต็อกปัจจุบันและสินค้าพร้อมขาย',
-    description: 'ตรวจสอบจำนวนรถคงเหลือในคลังสินค้าแต่ละแห่ง แยกตามสถานะและประเภทสินค้า เพื่อการบริหารจัดการสต็อกที่แม่นยำ',
-    icon: TbChartBar,
-    items: [
-      {
-        title: 'รายงานสินค้าคงเหลือ',
-        description: 'ยอดคงเหลือปัจจุบันแยกตามคลังและสถานะสินค้า พร้อมการคำนวณอายุสต็อก',
-        icon: TbChartBar,
-        path: '/stock/report/inventory',
-        featured: true,
-        fieldsCount: 7,
-        columns: ['เลขตัวถัง (VIN)', 'ยี่ห้อ/รุ่น/แบบรถ', 'สีรถ', 'คลังสินค้าปัจจุบัน', 'สถานะสินค้า', 'วันที่รับเข้าคลัง', 'อายุสต็อก (วัน)'],
-        parameters: ['ข้อมูล ณ วันที่', 'คลังสินค้า/โชว์รูม', 'ยี่ห้อ', 'รุ่นสินค้าย่อย', 'สีรถ'],
-        estimatedTime: '< 1.8 วินาที',
-        primaryTable: 'st_vehicle_inventory',
-      },
-    ],
-  },
-  {
-    id: 'transfer',
-    categoryLabel: 'การโอนย้ายคลัง',
-    title: 'รายงานระบบการโอนย้าย',
-    subtitle: 'ประวัติการโอนสินค้าและรายการระหว่างทาง',
-    description: 'ติดตามการเคลื่อนย้ายสินค้าระหว่างสาขาและคลังสินค้า รวมถึงตรวจสอบสถานะรถที่อยู่ระหว่างการขนส่ง',
-    icon: TbArrowsTransferDown,
-    items: [
-      {
-        title: 'รายงานการโอนย้ายสินค้าออกจากสาขา',
-        description: 'ตรวจสอบการโอนย้ายรถและอุปกรณ์ไปยังสาขาหรือคลังอื่น',
-        icon: TbArrowBackUp,
-        path: '/stock/report/receive-transfer',
-        fieldsCount: 8,
-        columns: ['เลขที่เอกสารโอน', 'วันที่ทำรายการ', 'สาขาต้นทาง', 'สาขาปลายทาง', 'เลขตัวถังรถ', 'ยี่ห้อ/รุ่น', 'สถานะรับโอน', 'วันที่ตอบรับ'],
-        parameters: ['วันที่ทำรายการโอน', 'สาขาต้นทาง', 'สาขาปลายทาง', 'สถานะการรับโอน'],
-        estimatedTime: '< 2.2 วินาที',
-        primaryTable: 'st_transfer_out',
-      },
-      {
-        title: 'รายงานการโอนย้ายระหว่างคลัง',
-        description: 'ประวัติการโอนสินค้าคลัง-คลังภายในหน่วยงานและสาขาเดียวกัน',
-        icon: TbArrowsTransferDown,
-        path: '/stock/report/transfer-warehouse',
-        fieldsCount: 7,
-        columns: ['เลขที่ใบโอนคลัง', 'วันที่โอนย้าย', 'คลังต้นทาง', 'คลังปลายทาง', 'เลขตัวถังรถ', 'รุ่นรถ/สีรถ', 'ผู้โอน/ผู้ทำรายการ'],
-        parameters: ['ช่วงวันที่โอนย้าย', 'คลังสินค้าต้นทาง', 'คลังสินค้าปลายทาง', 'ค้นหาเลขตัวถังรถ'],
-        estimatedTime: '< 1.9 วินาที',
-        primaryTable: 'st_warehouse_transfer',
-      },
-      {
-        title: 'รายงานสินค้าระหว่างทาง',
-        description: 'รายการรถที่กำลังโอนย้ายและยังไม่ได้รับเข้าคลังปลายทาง (In-Transit)',
-        icon: TbMapPin,
-        path: '/stock/report/in-transit',
-        featured: true,
-        fieldsCount: 7,
-        columns: ['เลขที่ใบโอนย้าย', 'วันที่ส่งออก', 'คลังต้นทาง', 'คลังปลายทางเป้าหมาย', 'เลขตัวถังรถ', 'รุ่นรถ/สีรถ', 'จำนวนวันระหว่างทาง'],
-        parameters: ['ข้อมูล ณ วันที่', 'คลังสินค้าต้นทาง', 'คลังสินค้าปลายทาง'],
-        estimatedTime: '< 1.5 วินาที',
-        primaryTable: 'st_transfer_in_transit',
-      },
-      {
-        title: 'รายงานการโอนย้ายตามเลขตัวถัง',
-        description: 'ตรวจสอบเส้นทางประวัติการโอนย้ายรถแยกรายคันตามเลขตัวถัง (VIN)',
-        icon: TbHistory,
-        path: '/stock/report/transfer-chassis',
-        fieldsCount: 7,
-        columns: ['ลำดับเคลื่อนย้าย', 'เลขที่ใบโอน/รับ', 'วันที่เกิดรายการ', 'ประเภทความเคลื่อนไหว', 'คลังต้นทาง', 'คลังปลายทาง', 'ผู้บันทึกข้อมูล'],
-        parameters: ['ค้นหาเลขตัวถัง (VIN) (ค้นหาประวัติรายคัน)'],
-        estimatedTime: '< 0.8 วินาที',
-        primaryTable: 'st_chassis_history',
-      },
-    ],
-  },
-  {
-    id: 'audit',
-    categoryLabel: 'การยกเลิก/ตรวจสอบ',
-    title: 'ระบบตรวจสอบและประวัติ',
-    subtitle: 'ประวัติการทำรายการและล็อกการยกเลิก',
-    description: 'รวบรวมข้อมูลสำหรับการตรวจสอบความถูกต้องของรายการในระบบสต็อก รวมถึงประวัติการยกเลิกเอกสารต่างๆ',
-    icon: TbClipboardText,
-    items: [
-      {
-        title: 'รายงานการยกเลิกเอกสารสต็อก',
-        description: 'ตรวจสอบประวัติและเหตุผลการยกเลิกเอกสารรับเข้าและโอนย้ายทั้งหมด',
-        icon: TbHistory,
-        path: '/stock/report/cancel-log',
-        fieldsCount: 7,
-        columns: ['เลขที่เอกสาร', 'ประเภทเอกสาร', 'วันที่ยกเลิกรายการ', 'ผู้ยกเลิกรายการ', 'เหตุผลการยกเลิก', 'เลขตัวถังรถ', 'รายละเอียดรุ่น/สี'],
-        parameters: ['ช่วงวันที่ยกเลิก', 'ประเภทเอกสาร', 'รหัสผู้บันทึกรายการ'],
-        estimatedTime: '< 1.3 วินาที',
-        primaryTable: 'st_audit_cancel_log',
-      },
-    ],
-  },
-];
-
-const getCategoryColors = (categoryId: string) => {
-  switch (categoryId) {
-    case 'receive':
-      return { hex: '#3b82f6', glow: 'rgba(59, 130, 246, 0.10)' };
-    case 'inventory':
-      return { hex: '#10b981', glow: 'rgba(16, 185, 129, 0.10)' };
-    case 'transfer':
-      return { hex: '#f59e0b', glow: 'rgba(245, 158, 11, 0.10)' };
-    case 'audit':
-      return { hex: '#f43f5e', glow: 'rgba(244, 63, 94, 0.10)' };
-    default:
-      return { hex: '#64748b', glow: 'rgba(100, 116, 139, 0.10)' };
-  }
-};
+const HUB_TABLE_ALL_COLUMN_KEYS = ['index', 'category', 'title', 'description', 'action'];
+const HUB_TABLE_DEFAULT_VISIBLE_KEYS = [...HUB_TABLE_ALL_COLUMN_KEYS];
 
 const StockReportHubPage = () => {
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   usePresence(
     _presenceUserName,
     'report-page',
@@ -283,6 +110,85 @@ const StockReportHubPage = () => {
   };
 
   const hasActiveFilters = searchQuery || showOnlyExcel || showOnlyFeatured || activeTab !== 'all';
+
+  const hubColumnDefs = [
+    {
+      key: 'index',
+      header: '#',
+      align: 'center' as const,
+      width: '56px',
+      sortable: false,
+      render: (_report: (typeof filteredReports)[number], index?: number) => (
+        <span className="font-mono text-slate-400">{(index ?? 0) + 1}</span>
+      ),
+    },
+    {
+      key: 'category',
+      header: 'ระบบหลัก',
+      width: '176px',
+      render: (report: (typeof filteredReports)[number]) => {
+        const ItemIcon = report.icon;
+        return (
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
+            <ItemIcon size={12} />
+            {report.categoryLabel}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'title',
+      header: 'หัวข้อรายงาน',
+      render: (report: (typeof filteredReports)[number]) => (
+        <div className="flex items-center gap-1.5 font-bold text-slate-800">
+          {report.title}
+          {report.featured && (
+            <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-primary-500 text-primary-text font-extrabold uppercase leading-none">
+              HOT
+            </span>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'description',
+      header: 'รายละเอียด',
+      render: (report: (typeof filteredReports)[number]) => (
+        <span className="text-slate-500 font-medium max-w-[320px] truncate block" title={report.description}>
+          {report.description}
+        </span>
+      ),
+    },
+    {
+      key: 'action',
+      header: '',
+      align: 'center' as const,
+      width: '112px',
+      sortable: false,
+      render: (report: (typeof filteredReports)[number]) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(report.path);
+          }}
+          className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all active:scale-95 shadow-sm"
+        >
+          เปิดดู
+        </button>
+      ),
+    },
+  ];
+
+  const { visibleColumns: hubVisibleColumns, handleColumnOrderChange: handleHubColumnOrderChange, columnPickerProps: hubColumnPickerProps } = useStockTableColumns(
+    hubColumnDefs,
+    {
+      allKeys: HUB_TABLE_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: HUB_TABLE_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['action'],
+      storageKey: 'stock.report.hub.columns',
+    },
+  );
 
   return (
     <div className="bg-white min-h-[calc(100vh-140px)] flex flex-col gap-6 p-8 max-w-[1600px] mx-auto w-full">
@@ -407,6 +313,8 @@ const StockReportHubPage = () => {
                 </button>
               )}
 
+              {viewMode === 'list' && <StockColumnPicker {...hubColumnPickerProps} />}
+
               <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/50 shrink-0">
                 <button
                   type="button"
@@ -516,62 +424,14 @@ const StockReportHubPage = () => {
               </div>
             ) : (
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                        <th className="px-6 py-4 w-14 text-center">#</th>
-                        <th className="px-6 py-4 text-left w-44">ระบบหลัก</th>
-                        <th className="px-6 py-4 text-left">หัวข้อรายงาน</th>
-                        <th className="px-6 py-4 text-left">รายละเอียด</th>
-                        <th className="px-4 py-4 text-center w-28" />
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-sm text-slate-600">
-                      {filteredReports.map((report, idx) => {
-                        const ItemIcon = report.icon;
-                        const isSelected = selectedReportPath === report.uniqueId;
-                        return (
-                          <tr
-                            key={report.uniqueId}
-                            className={`transition-colors cursor-pointer ${isSelected ? 'bg-primary-50/30' : 'hover:bg-slate-50/50'}`}
-                            onClick={() => handleReportClick(report)}
-                          >
-                            <td className="px-6 py-4 text-center font-mono text-slate-400">{idx + 1}</td>
-                            <td className="px-6 py-4 text-left">
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg border text-[10px] font-bold uppercase tracking-wider ${getCategoryBadgeStyle(report.categoryId)}`}>
-                                <ItemIcon size={12} />
-                                {report.categoryLabel}
-                              </span>
-                            </td>
-                            <td className="px-6 py-4 text-left font-bold text-slate-800">
-                              <div className="flex items-center gap-1.5">
-                                {report.title}
-                                {report.featured && (
-                                  <span className="flex items-center px-1.5 py-0.5 rounded text-[8px] bg-primary-500 text-primary-text font-extrabold uppercase leading-none">
-                                    HOT
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-6 py-4 text-left text-slate-500 font-medium max-w-[320px] truncate" title={report.description}>
-                              {report.description}
-                            </td>
-                            <td className="px-4 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-                              <button
-                                type="button"
-                                onClick={() => navigate(report.path)}
-                                className="inline-flex items-center justify-center whitespace-nowrap px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition-all active:scale-95 shadow-sm"
-                              >
-                                เปิดดู
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <DataGrid
+                  columns={hubVisibleColumns}
+                  data={filteredReports.map((report) => ({ ...report, id: report.uniqueId }))}
+                  enableColumnReorder
+                  onColumnOrderChange={handleHubColumnOrderChange}
+                  onRowClick={handleReportClick}
+                  rowClassName={(report) => (selectedReportPath === report.uniqueId ? 'bg-primary-50/30' : '')}
+                />
               </div>
             )
           ) : (

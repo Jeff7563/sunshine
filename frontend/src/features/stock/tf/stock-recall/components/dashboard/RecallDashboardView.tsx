@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { TbBan, TbSearch, TbRefresh, TbArrowBackUp } from 'react-icons/tb';
 import { ScrollToTop } from '@/components';
-import { VoidModal, ActionSpeedDial } from '@/features/stock/components';
+import { VoidModal } from '@/features/stock/components';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -16,7 +16,7 @@ import {
   countRecallByDoneFilter,
   recallStatusLabel,
   type RecallHistoryFilters,
-} from '../../lib/recallHistoryUtils';
+} from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
 import RecallViewModal from '../modals/RecallViewModal';
 
 const ALL_COLUMN_KEYS = [
@@ -348,7 +348,6 @@ const RecallDashboardView: React.FC<RecallDashboardViewProps> = ({
         voidDate={today}
       />
       <ScrollToTop containerRef={scrollRef} />
-      <ActionSpeedDial onAction={() => {}} />
     </div>
   );
 };

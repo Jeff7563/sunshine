@@ -42,7 +42,7 @@ export const AccessoriesTab = ({
     setField(field as keyof SalesInstallmentContractFormData, value as never);
 
   return (
-    <div className="pb-6 mb-6 border-b border-gray-200 space-y-8">
+    <div className="pb-6 mb-6 space-y-8">
       <SharedAccessoriesForm
         accessories={accessories}
         setField={setFieldLoose}

@@ -2,7 +2,7 @@
  * หน้า "ออกใบเบิกสินค้า" (Picking Slip)
  * โครงหน้าอิง ProductSalesPage + LookupModal จาก components
  */
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
@@ -11,7 +11,8 @@ import { LookupModal, type LookupColumn, BodyText } from '@/components';
 import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
 import { StepFormLayout } from '@/components';
 import { ModalFrame } from '@/components/ui/Modal';
-import { CustomerProfilePage } from '@/features/parameters/setup-sell/customer-profile';
+
+const CustomerProfilePage = lazy(() => import('@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage'));
 
 import WithdrawalHistory from './components/WithdrawalHistory';
 import WithdrawalForm from './components/WithdrawalForm';
@@ -524,7 +525,9 @@ const PremiumsWithdrawalPage = () => {
                     maxWidth="full"
                     onClose={() => setShowCustomerProfileModal(false)}
                 >
-                    <CustomerProfilePage isModal={true} showSalesLevel={true} />
+                    <Suspense fallback={<div style={{ padding: 24, textAlign: 'center' }}>กำลังโหลด...</div>}>
+                        <CustomerProfilePage isModal={true} showSalesLevel={true} />
+                    </Suspense>
                 </ModalFrame>,
                 document.body
             )}

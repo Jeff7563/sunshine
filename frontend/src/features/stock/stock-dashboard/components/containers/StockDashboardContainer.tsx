@@ -1,7 +1,12 @@
 import { TbBuildingWarehouse, TbRefresh } from 'react-icons/tb';
-import { DashboardMainTable } from '@/components/data-display';
-import { StockFilterPanel } from '@/features/stock/components/dashboard';
+import {
+  StockHistoryTable,
+  StockFilterPanel,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 import { usePagination } from '@/components/pagination';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import {
   getStockDashboardColumns,
   useStStockDashboard,
@@ -10,6 +15,12 @@ import {
 } from '@/regionAPI/st/st_stock_dashboard';
 import { StockDashboardMetrics } from '../StockDashboardMetrics';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+
+const STOCK_DASHBOARD_ALL_COLUMN_KEYS = [
+  'documentNo', 'documentType', 'date', 'branch', 'chassisNo',
+  'licensePlate', 'sourceWarehouse', 'destinationWarehouse', 'status',
+];
+const STOCK_DASHBOARD_DEFAULT_VISIBLE_KEYS = [...STOCK_DASHBOARD_ALL_COLUMN_KEYS];
 
 const stockDocumentOptions = ['รับเข้าสต็อก', 'โอนย้ายสต็อก', 'แจ้งซ่อม/ต้นทุน', 'เรียกคืนรถ'];
 const stockStatusOptions = [
@@ -37,7 +48,19 @@ export default function StockDashboardContainer() {
     resetDeps: [cases],
   });
 
-  const columns = getStockDashboardColumns();
+  const rememberPreferences = useRememberPreference('stock.dashboard.remember');
+
+  const columnDefs = getStockDashboardColumns();
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: STOCK_DASHBOARD_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: STOCK_DASHBOARD_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'stock.dashboard.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
+  );
 
   const checkboxSections = [
     {
@@ -112,6 +135,21 @@ export default function StockDashboardContainer() {
               onDateToChange={(v) => updateFilters({ dateTo: v })}
               onReset={resetFilters}
               checkboxSections={checkboxSections}
+              rememberOptions={{
+                enabled: rememberPreferences.enabled,
+                onChange: rememberPreferences.setEnabled,
+                label: 'จำค่าตัวกรอง/คอลัมน์',
+              }}
+              extraActions={
+                <StockColumnPicker
+                  {...columnPickerProps}
+                  rememberOptions={{
+                    enabled: rememberPreferences.enabled,
+                    onChange: rememberPreferences.setEnabled,
+                    label: 'จำค่าคอลัมน์ของหน้านี้',
+                  }}
+                />
+              }
             />
             <button
               type="button"
@@ -128,11 +166,12 @@ export default function StockDashboardContainer() {
         </div>
       </div>
 
-      <DashboardMainTable
+      <StockHistoryTable
         title="รายการความเคลื่อนไหวสต็อกล่าสุด"
         subtitle={`กำลังแสดงผล ${pagedItems.length} จาก ${totalItems} รายการ`}
         icon={TbBuildingWarehouse}
-        columns={columns}
+        visibleColumns={visibleColumns}
+        onColumnOrderChange={handleColumnOrderChange}
         data={pagedItems}
         pagination={{
           currentPage,
@@ -141,7 +180,6 @@ export default function StockDashboardContainer() {
           onPageChange: setCurrentPage,
           onPageSizeChange: () => undefined,
         }}
-        isWhiteHeader
       />
     </div>
   );

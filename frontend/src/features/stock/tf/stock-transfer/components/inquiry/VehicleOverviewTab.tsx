@@ -16,7 +16,7 @@ import type {
   VehicleLifecycleMetrics,
   VehicleLifecycleSnapshot,
   VehicleLifecycleStep,
-} from '../../lib/vehicleLifecycleTypes';
+} from '@/regionAPI/st/st_vehicle_lifecycle/types';
 
 interface VehicleOverviewTabProps {
   vehicleInfo: VehicleLifecycleSnapshot;

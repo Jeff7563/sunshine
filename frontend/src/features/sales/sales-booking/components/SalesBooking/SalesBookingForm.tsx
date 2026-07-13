@@ -1,5 +1,5 @@
-import { StepFormLayout, Button } from '@/components';
-import { SalesStickyFormHeader } from '@/features/sales/components';
+import { StepFormLayout } from '@/components';
+import { SalesStickyFormHeader, SALES_TOOLS_CATALOG } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbReceipt, TbPrinter, TbTool } from 'react-icons/tb';
 
@@ -69,6 +69,22 @@ export const SalesBookingForm = ({
           recorderName={formData.first_name ? `${formData.prefix}${formData.first_name} ${formData.last_name}` : '-'}
           recordDate={formData.booking_date || '-'}
           leftActions={null}
+          toolsScope="sales-booking"
+          toolsFullCatalog={SALES_TOOLS_CATALOG}
+          toolsCatalog={[
+            {
+              id: 'print-booking',
+              label: 'พิมพ์ใบจอง',
+              icon: TbPrinter,
+              onClick: () => window.print(),
+            },
+            {
+              id: 'external-work',
+              label: 'งานนอก (External)',
+              icon: TbTool,
+              onClick: () => setModal({ ...modals, extWork: true }),
+            },
+          ]}
         />
       }
     >
@@ -86,24 +102,6 @@ export const SalesBookingForm = ({
               onChange={(id) => setActiveTab(id as any)}
               className="!z-10 !static !border-none !px-0 !pt-0"
             />
-          </div>
-          <div className="flex items-center gap-3 pl-4 py-2 shrink-0 border-l border-zinc-100">
-            <Button
-              variant="outline"
-              icon={TbPrinter}
-              onClick={() => window.print()}
-              className="h-8 text-xs px-3 font-semibold shadow-sm"
-            >
-              พิมพ์ใบจอง
-            </Button>
-            <Button
-              variant="outline"
-              icon={TbTool}
-              onClick={() => setModal({ ...modals, extWork: true })}
-              className="h-8 text-xs px-3 font-semibold shadow-sm"
-            >
-              งานนอก (External)
-            </Button>
           </div>
         </div>
 

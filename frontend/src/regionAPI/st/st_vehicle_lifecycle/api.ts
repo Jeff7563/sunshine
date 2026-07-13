@@ -21,7 +21,7 @@ import type {
   VehicleLifecycleSnapshot,
   VehicleLifecycleStage,
   VehicleLifecycleStep,
-} from './vehicleLifecycleTypes';
+} from './types';
 
 interface SearchVehicleLifecycleParams {
   query: string;

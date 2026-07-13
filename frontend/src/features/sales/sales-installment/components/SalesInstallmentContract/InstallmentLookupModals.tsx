@@ -1,5 +1,5 @@
 import { LookupModal } from '../../../../stock/components';
-import { CustomerDetailModal, VehicleDetailModal } from '@/components';
+import { CustomerDetailModal, GuarantorAddressModal, VehicleDetailModal } from '@/components';
 import {
   PREFIX_OPTIONS,
   PRODUCT_TYPE_OPTIONS,
@@ -11,12 +11,14 @@ import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { useCtmCustomers, useCtmPrefix } from '@/regionAPI/ctm';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { findDefaultIdCardAddressType, loadVehicleGiftSets } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
+import type { SalesInstallmentGuarantor } from '@/regionAPI/sl/sl_sales_installment/type';
 
 export const InstallmentLookupModals = ({
   modals, setModal, set, formData,
   customerLookupData, bookingLookupData, quotationLookupData, creditLookupData,
   salespersonLookupData, financeStaffLookupData, activeBranches,
   addAccessoryFromCatalog, applyFreebieSet, accessoryModalContext,
+  guarantors = [], selectedG = null,
 }: any) => {
   const { data: addressTypes } = useCtmAddressType();
   const { data: customers } = useCtmCustomers();
@@ -33,6 +35,11 @@ export const InstallmentLookupModals = ({
     address: formData.address,
     idCardNo: formData.id_card_no,
   };
+
+  const selectedGuarantor: SalesInstallmentGuarantor | undefined =
+    selectedG !== null
+      ? (guarantors as SalesInstallmentGuarantor[]).find((g) => g.id === selectedG)
+      : undefined;
 
   const vehicleDetailData = {
     chassisNo: formData.chassisNo || formData.chassis_no,
@@ -229,6 +236,12 @@ export const InstallmentLookupModals = ({
         isOpen={modals.chassisDetail}
         onClose={() => setModal('chassisDetail', false)}
         formData={vehicleDetailData}
+      />
+      <GuarantorAddressModal
+        isOpen={Boolean(modals.guarantorAddress)}
+        onClose={() => setModal('guarantorAddress', false)}
+        customerCode={selectedGuarantor?.code ?? ''}
+        fallbackName={selectedGuarantor?.name ?? ''}
       />
     </>
   );
