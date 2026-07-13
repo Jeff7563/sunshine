@@ -413,7 +413,6 @@ const SalesOrderPage = () => {
         salesActivityLookupData={salesActivityLookupData}
         referrerLookupData={referrerLookupData}
         prefixLookupData={prefixLookupData}
-        customerLookupData={customerLookupData}
         customerDetailOpen={customerDetailOpen}
         setCustomerDetailOpen={setCustomerDetailOpen}
         chassisDetailOpen={chassisDetailOpen}
