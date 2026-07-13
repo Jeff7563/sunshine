@@ -1,5 +1,5 @@
 import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
-import { InquiryButton, ScrollToTop, StepFormLayout, StatusBadge } from '@/components';
+import { InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
 import { StockStickyFormHeader, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { RecordCreatorInfo } from '@/features/stock/components';
 import { useState, useMemo, useEffect } from 'react';
@@ -13,14 +13,15 @@ import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
 import { useTransferForm } from '@/regionAPI/st/st_stock_transfer/hooks/transferFormState';
 import { resolveBranchName } from '@/regionAPI/st/st_stock_transfer/utils/transferVehicleMappers';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
-import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
+import type { TransferReceivingFormData, StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
+import { transferReceivingColumnDefs, type TransferReceivingVehicleRow } from './transferReceivingColumns';
 import ReceivingHeaderForm from '../form/ReceivingHeaderForm';
 import TransferReceivingLookupModal, { type TransferReceivingLookupItem } from '../form/TransferReceivingLookupModal';
 import { BodyText } from '@/components/data-display/Typography';
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { useStockBranchScope } from '@/regionAPI/shared/useStockBranchScope';
 import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/loginUser';
-import { formatDate, formatDateTimeThai as formatMetaDate } from '@/utils/core/format';
+import { formatDateTimeThai as formatMetaDate } from '@/utils/core/format';
 import {
   StockFilterPanel,
   StockColumnPicker,
@@ -35,15 +36,6 @@ const emptyForm: TransferReceivingFormData = {
   dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', receiver_staff_id: '', approver_id: '',
   created_by: '', created_date: '',
-};
-
-type TransferReceivingVehicleRow = TransferReceivingVehicle & {
-  transfer_no: string;
-  transfer_date: string;
-  from_branch_name?: string;
-  from_warehouse_name?: string;
-  to_branch_name?: string;
-  to_warehouse_name?: string;
 };
 
 const ALL_COLUMN_KEYS = [
@@ -257,11 +249,6 @@ const TransferReceivingFormContainer = () => {
     }));
   }, [savedItems, branches, warehouses, canViewAllBranches, branchId]);
 
-  const agingBadge = (days: number) => {
-    if (days > 180) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} วัน)</BodyText>;
-    if (days > 90) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-primary-50 text-primary-600 border border-primary-200 uppercase tracking-widest leading-none">{days} วัน</BodyText>;
-    return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-medium bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-widest leading-none">{days} วัน</BodyText>;
-  };
 
   const brandOptions = useMemo(
     () => Array.from(new Set(vehicles.map((item) => item.brand).filter(Boolean))).sort(),
@@ -419,137 +406,7 @@ const TransferReceivingFormContainer = () => {
     setSortDirection('asc');
   };
 
-  const columnDefs = useMemo(
-    () => [
-      {
-        key: 'transfer_no',
-        header: 'เลขที่ใบโอนย้าย',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm font-medium text-primary-600 whitespace-nowrap">
-            {row.transfer_no || '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'transfer_date',
-        header: 'วันที่โอนย้าย',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm text-gray-950 tabular-nums whitespace-nowrap">
-            {formatDate(row.transfer_date)}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'chassis_no',
-        header: 'เลขตัวถัง',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm font-medium text-slate-800 uppercase whitespace-nowrap">
-            {row.chassis_no || '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'brand',
-        header: 'ยี่ห้อ',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
-            {row.brand || '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'model_desc',
-        header: 'รุ่นสินค้าย่อย',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
-            {row.model_desc || row.model_name || '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'color',
-        header: 'สีรถ',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
-            {row.color || '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'condition',
-        header: 'สภาพรถ',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm text-gray-700 whitespace-nowrap">
-            {row.condition || '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'from_route',
-        header: 'ต้นทาง',
-        render: (row: TransferReceivingVehicleRow) => (
-          <div className="flex flex-col">
-            <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
-              {row.from_branch_name || '-'}
-            </BodyText>
-            <BodyText as="span" className="text-xs text-slate-500 whitespace-nowrap">
-              {row.from_warehouse_name || '-'}
-            </BodyText>
-          </div>
-        ),
-      },
-      {
-        key: 'to_route',
-        header: 'ปลายทาง',
-        render: (row: TransferReceivingVehicleRow) => (
-          <div className="flex flex-col">
-            <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
-              {row.to_branch_name || '-'}
-            </BodyText>
-            <BodyText as="span" className="text-xs text-slate-500 whitespace-nowrap">
-              {row.to_warehouse_name || '-'}
-            </BodyText>
-          </div>
-        ),
-      },
-      {
-        key: 'transfer_status',
-        header: 'สถานะ',
-        render: (row: TransferReceivingVehicleRow) => (
-          <StatusBadge
-            status={row.transfer_status === 'Pending' || row.transfer_status === 'รอโอนย้าย' ? 'pending' : 'completed'}
-            label={row.transfer_status === 'Pending' || row.transfer_status === 'รอโอนย้าย' ? 'รอโอนย้าย' : 'พร้อมขาย'}
-          />
-        ),
-      },
-      {
-        key: 'engine_size',
-        header: 'CC',
-        align: 'center' as const,
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm font-medium text-slate-500 tabular-nums">
-            {row.engine_size ? `${row.engine_size} CC` : '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'engine_no',
-        header: 'เลขเครื่อง',
-        render: (row: TransferReceivingVehicleRow) => (
-          <BodyText as="span" className="text-sm text-gray-950 whitespace-nowrap">
-            {row.engine_no || '-'}
-          </BodyText>
-        ),
-      },
-      {
-        key: 'aging_days',
-        header: 'จำนวนวันที่อยู่ในสต๊อค',
-        align: 'center' as const,
-        render: (row: TransferReceivingVehicleRow) => agingBadge(row.aging_days || 0),
-      },
-    ],
-    [],
-  );
+  const columnDefs = transferReceivingColumnDefs;
 
   const handleNew = () => {
     const resetState = () => {
