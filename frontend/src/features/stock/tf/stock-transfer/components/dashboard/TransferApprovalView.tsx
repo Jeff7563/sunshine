@@ -521,6 +521,74 @@ export default function TransferApprovalView({
     },
   );
 
+  const renderVehicleDetailTable = (title: string) => (
+    <div className="flex flex-col gap-4">
+      <div className="flex w-full justify-end">
+        <StockFilterPanel
+          variant="inline"
+          showDateInToolbar={false}
+          dropdownId="transfer-approval-detail-filter-dropdown"
+          dropdownClassName="z-[100100]"
+          searchTerm={detailSearchTerm}
+          onSearchChange={setDetailSearchTerm}
+          searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+          dateFrom=""
+          dateTo=""
+          onDateFromChange={() => {}}
+          onDateToChange={() => {}}
+          onReset={() => {
+            setDetailSearchTerm('');
+            setDetailBrandFilters([]);
+            setDetailModelFilters([]);
+            setDetailColorFilters([]);
+          }}
+          checkboxSections={detailCheckboxSections}
+          rememberOptions={{
+            enabled: rememberPreferences.enabled,
+            onChange: rememberPreferences.setEnabled,
+            label: 'จำค่าตัวกรอง/คอลัมน์',
+          }}
+          extraActions={
+            <StockColumnPicker
+              layout="triple"
+              columns={detailColumns.filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))}
+              visibleKeys={visibleColumnKeys}
+              onChange={onVisibleColumnKeysChange}
+              rememberOptions={{
+                enabled: rememberPreferences.enabled,
+                onChange: rememberPreferences.setEnabled,
+                label: 'จำค่าคอลัมน์ของหน้านี้',
+              }}
+            />
+          }
+        />
+      </div>
+      <DashboardMainTable
+        title={title}
+        icon={TbClipboardList}
+        isWhiteHeader={true}
+        columns={visibleDetailColumns}
+        data={filteredVehicles}
+        emptyMessage="ไม่มีรายการรถ"
+        containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+        enableColumnReorder={true}
+        onColumnOrderChange={handleDetailColumnOrderChange}
+        headerActions={
+          <div className="flex items-center gap-2">
+            {detailFilterHasActive && (
+              <BodyText className="text-xs text-slate-500">
+                แสดง {filteredVehicles.length} / {vehicles.length} คัน
+              </BodyText>
+            )}
+            <div className="px-3 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
+              <BodyText className="text-[11px] font-medium text-slate-500 uppercase tracking-widest">{vehicles.length} Units</BodyText>
+            </div>
+          </div>
+        }
+      />
+    </div>
+  );
+
   return (
     <div className="flex flex-col min-h-screen bg-slate-50/50">
       <div className="flex-1 p-4 sm:p-6 lg:p-8 w-full mx-auto">
@@ -804,71 +872,7 @@ export default function TransferApprovalView({
                           </section>
 
                           <section className="border-t border-slate-200 pt-4">
-                            <div className="flex flex-col gap-4">
-                              <div className="flex w-full justify-end">
-                                <StockFilterPanel
-                                  variant="inline"
-                                  showDateInToolbar={false}
-                                  dropdownId="transfer-approval-detail-filter-dropdown"
-                                  dropdownClassName="z-[100100]"
-                                  searchTerm={detailSearchTerm}
-                                  onSearchChange={setDetailSearchTerm}
-                                  searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
-                                  dateFrom=""
-                                  dateTo=""
-                                  onDateFromChange={() => {}}
-                                  onDateToChange={() => {}}
-                                  onReset={() => {
-                                    setDetailSearchTerm('');
-                                    setDetailBrandFilters([]);
-                                    setDetailModelFilters([]);
-                                    setDetailColorFilters([]);
-                                  }}
-                                  checkboxSections={detailCheckboxSections}
-                                  rememberOptions={{
-                                    enabled: rememberPreferences.enabled,
-                                    onChange: rememberPreferences.setEnabled,
-                                    label: 'จำค่าตัวกรอง/คอลัมน์',
-                                  }}
-                                  extraActions={
-                                    <StockColumnPicker
-                                      layout="triple"
-                                      columns={detailColumns.filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))}
-                                      visibleKeys={visibleColumnKeys}
-                                      onChange={onVisibleColumnKeysChange}
-                                      rememberOptions={{
-                                        enabled: rememberPreferences.enabled,
-                                        onChange: rememberPreferences.setEnabled,
-                                        label: 'จำค่าคอลัมน์ของหน้านี้',
-                                      }}
-                                    />
-                                  }
-                                />
-                              </div>
-                              <DashboardMainTable
-                                title="รายการรถที่จะถูกปฏิเสธในเอกสารนี้"
-                                icon={TbClipboardList}
-                                isWhiteHeader={true}
-                                columns={visibleDetailColumns}
-                                data={filteredVehicles}
-                                emptyMessage="ไม่มีรายการรถ"
-                                containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
-                                enableColumnReorder={true}
-                                onColumnOrderChange={handleDetailColumnOrderChange}
-                                headerActions={
-                                  <div className="flex items-center gap-2">
-                                    {detailFilterHasActive && (
-                                      <BodyText className="text-xs text-slate-500">
-                                        แสดง {filteredVehicles.length} / {vehicles.length} คัน
-                                      </BodyText>
-                                    )}
-                                    <div className="px-3 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
-                                      <BodyText className="text-[11px] font-medium text-slate-500 uppercase tracking-widest">{vehicles.length} Units</BodyText>
-                                    </div>
-                                  </div>
-                                }
-                              />
-                            </div>
+                            {renderVehicleDetailTable('รายการรถที่จะถูกปฏิเสธในเอกสารนี้')}
                           </section>
                         </div>
                       </div>
@@ -886,71 +890,7 @@ export default function TransferApprovalView({
 
                     <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
 
-                    <div className="flex flex-col gap-4">
-                      <div className="flex w-full justify-end">
-                        <StockFilterPanel
-                          variant="inline"
-                          showDateInToolbar={false}
-                          dropdownId="transfer-approval-detail-filter-dropdown"
-                          dropdownClassName="z-[100100]"
-                          searchTerm={detailSearchTerm}
-                          onSearchChange={setDetailSearchTerm}
-                          searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
-                          dateFrom=""
-                          dateTo=""
-                          onDateFromChange={() => {}}
-                          onDateToChange={() => {}}
-                          onReset={() => {
-                            setDetailSearchTerm('');
-                            setDetailBrandFilters([]);
-                            setDetailModelFilters([]);
-                            setDetailColorFilters([]);
-                          }}
-                          checkboxSections={detailCheckboxSections}
-                          rememberOptions={{
-                            enabled: rememberPreferences.enabled,
-                            onChange: rememberPreferences.setEnabled,
-                            label: 'จำค่าตัวกรอง/คอลัมน์',
-                          }}
-                          extraActions={
-                            <StockColumnPicker
-                              layout="triple"
-                              columns={detailColumns.filter(c => c.key).map(c => ({ key: c.key as string, header: c.header }))}
-                              visibleKeys={visibleColumnKeys}
-                              onChange={onVisibleColumnKeysChange}
-                              rememberOptions={{
-                                enabled: rememberPreferences.enabled,
-                                onChange: rememberPreferences.setEnabled,
-                                label: 'จำค่าคอลัมน์ของหน้านี้',
-                              }}
-                            />
-                          }
-                        />
-                      </div>
-                      <DashboardMainTable
-                        title="รายการรถที่โอนย้ายในเอกสารฉบับนี้"
-                        icon={TbClipboardList}
-                        isWhiteHeader={true}
-                        columns={visibleDetailColumns}
-                        data={filteredVehicles}
-                        emptyMessage="ไม่มีรายการรถ"
-                        containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
-                        enableColumnReorder={true}
-                        onColumnOrderChange={handleDetailColumnOrderChange}
-                        headerActions={
-                          <div className="flex items-center gap-2">
-                            {detailFilterHasActive && (
-                              <BodyText className="text-xs text-slate-500">
-                                แสดง {filteredVehicles.length} / {vehicles.length} คัน
-                              </BodyText>
-                            )}
-                            <div className="px-3 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
-                              <BodyText className="text-[11px] font-medium text-slate-500 uppercase tracking-widest">{vehicles.length} Units</BodyText>
-                            </div>
-                          </div>
-                        }
-                      />
-                    </div>
+                    {renderVehicleDetailTable('รายการรถที่โอนย้ายในเอกสารฉบับนี้')}
                   </>
                 )}
               </div>
