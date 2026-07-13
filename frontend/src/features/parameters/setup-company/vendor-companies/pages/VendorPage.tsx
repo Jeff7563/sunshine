@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/hook";
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types";
@@ -50,13 +50,13 @@ const defaultFormData: VendorCompanyFormData = {
   phone_no: "",
   email: "",
   credit_term_days: undefined,
-  vendor_type: "company",
+  vendor_type: "",
   account_code: "",
   customer_ref_id: undefined,
   tax_id: "",
-  org_type: "head-office",
+  org_type: "",
   branch_no: "",
-  default_payment_method: "CASH",
+  default_payment_method: "",
   remark: "",
   is_active: true,
   bank_id: undefined,
@@ -111,6 +111,43 @@ const VendorPage = () => {
   const { watch, setValue, reset, handleSubmit: rhfSubmit } = methods;
   const formValues = watch();
 
+  // กำหนดค่าเริ่มต้นของฟอร์ม (Default values) ตาม lookup data ที่ดึงมาจาก DB จริงๆ
+  useEffect(() => {
+    if (!editingId) {
+      const updates: Partial<VendorCompanyFormData> = {};
+      
+      // 1. กำหนด vendor_type default จาก DB
+      if (!formValues.vendor_type && vendorTypes && vendorTypes.length > 0) {
+        const defaultType = vendorTypes.find((t: any) => t.code === 'company') || vendorTypes[0];
+        if (defaultType) updates.vendor_type = defaultType.code;
+      }
+      
+      // 2. กำหนด org_type default จาก DB
+      if ((!formValues.org_type || formValues.org_type === 'head-office') && orgTypes && orgTypes.length > 0) {
+        const defaultOrg = orgTypes.find((t: any) => t.code === 'head-office' || t.code === 'HO') || orgTypes[0];
+        if (defaultOrg) updates.org_type = defaultOrg.code;
+      }
+      
+      // 3. กำหนด default_payment_method จาก DB
+      if ((!formValues.default_payment_method || formValues.default_payment_method === 'CASH') && paymentTypes && paymentTypes.length > 0) {
+        const defaultPayment = paymentTypes.find((t: any) => t.code === 'CASH') || paymentTypes[0];
+        if (defaultPayment) updates.default_payment_method = defaultPayment.code;
+      }
+      
+      if (Object.keys(updates).length > 0) {
+        patchForm(updates);
+      }
+    }
+  }, [vendorTypes, orgTypes, paymentTypes, editingId, formValues.vendor_type, formValues.org_type, formValues.default_payment_method]);
+
+  // เช็คว่าประเภทองค์กรที่เลือกคือประเภท "สาขา" หรือไม่ โดยดูจาก DB จริง
+  const isBranchSelected = useMemo(() => {
+    const selectedOrg = orgTypes?.find((t: any) => t.code === formValues.org_type);
+    return selectedOrg 
+      ? (selectedOrg.code?.toLowerCase() === 'branch' || selectedOrg.name?.includes('สาขา'))
+      : false;
+  }, [formValues.org_type, orgTypes]);
+
   // อัปเดตหลาย field เข้า react-hook-form พร้อมกัน (ใช้ตอน select/edit ที่เซ็ตหลายค่าทีเดียว)
   const patchForm = (values: Partial<VendorCompanyFormData>) => {
     Object.entries(values).forEach(([key, val]) => {
@@ -153,17 +190,22 @@ const VendorPage = () => {
       header: "ประเภท",
       key: "vendor_type",
       width: "10%",
-      render: (item: VendorCompany) => (
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            item.vendor_type === "company"
-              ? "bg-primary-50 text-primary-700"
-              : "bg-blue-50 text-blue-700"
-          }`}
-        >
-          {item.vendor_type === "company" ? "นิติบุคคล" : "บุคคลธรรมดา"}
-        </span>
-      ),
+      render: (item: VendorCompany) => {
+        const typeObj = vendorTypes?.find((vt: any) => vt.code === item.vendor_type);
+        const displayName = typeObj ? typeObj.name : item.vendor_type;
+        const isCompany = item.vendor_type === "company" || displayName?.includes("นิติบุคคล");
+        return (
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              isCompany
+                ? "bg-primary-50 text-primary-700"
+                : "bg-blue-50 text-blue-700"
+            }`}
+          >
+            {displayName}
+          </span>
+        );
+      },
     },
     {
       header: "สถานะ",
@@ -461,13 +503,14 @@ const VendorPage = () => {
                         name="org_type"
                         value={t.code}
                         checked={formValues.org_type === t.code}
-                        onChange={() =>
+                        onChange={() => {
+                          const isSelectedOrgBranch = t.code?.toLowerCase() === 'branch' || t.name?.includes('สาขา');
                           patchForm({
                             ...formValues,
                             org_type: t.code,
-                            branch_no: t.code?.toLowerCase() !== "branch" ? "" : formValues.branch_no,
-                          })
-                        }
+                            branch_no: !isSelectedOrgBranch ? "" : formValues.branch_no,
+                          });
+                        }}
                         className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
                       />
                       <span className="text-sm text-gray-700">{t.name}</span>
@@ -476,7 +519,7 @@ const VendorPage = () => {
                 </div>
               </div>
 
-              {formValues.org_type?.toLowerCase() === "branch" && (
+              {isBranchSelected && (
                 <div>
                   <FormInput
                     label="รหัสสาขา"

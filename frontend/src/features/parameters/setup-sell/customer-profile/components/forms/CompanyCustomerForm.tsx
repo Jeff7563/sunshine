@@ -4,6 +4,7 @@ import FormInput from "@/components/setup/FormInput";
 import CustomerProfileLookupField from "../fields/CustomerProfileLookupField";
 import SectionHeader from "../layout/SectionHeader";
 import { SmartImageUploader } from "@/components/forms/id-scanner/SmartImageUploader";
+import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 
 interface CompanyCustomerFormProps {
     form: CustomerProfileForm;
@@ -32,6 +33,10 @@ const CompanyCustomerForm = ({
 }: CompanyCustomerFormProps) => {
     const groupSelectOptions = [{ value: '', label: 'เลือกกลุ่มลูกค้า' }, ...customerGroupOptions];
     const gradeSelectOptions = [{ value: '', label: 'เลือกเกรดลูกค้า' }, ...customerGradeOptions];
+    const { data: orgTypes } = useOgOrgTypes();
+    const isBranchSelected = orgTypes?.find((t: any) => t.code === form.organizationType)?.code?.toLowerCase() === 'branch' 
+        || orgTypes?.find((t: any) => t.code === form.organizationType)?.name?.includes('สาขา') 
+        || form.organizationType === 'branch';
 
     return (
     <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
@@ -165,34 +170,57 @@ const CompanyCustomerForm = ({
             <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-gray-700 leading-tight">ประเภทองค์กร</label>
                 <div className="flex gap-6 items-center px-4 py-2.5 border border-gray-200 rounded-xl bg-white">
-                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                        <input
-                            type="radio"
-                            value="head-office"
-                            checked={form.organizationType === 'head-office'}
-                            onChange={() => {
-                                onFieldChange('organizationType', 'head-office');
-                                onFieldChange('branchCode', '');
-                            }}
-                            className="h-4 w-4 text-primary-500 focus:ring-primary-500"
-                        />
-                        สำนักงานใหญ่
-                    </label>
-                    <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                        <input
-                            type="radio"
-                            value="branch"
-                            checked={form.organizationType === 'branch'}
-                            onChange={() => onFieldChange('organizationType', 'branch')}
-                            className="h-4 w-4 text-primary-500 focus:ring-primary-500"
-                        />
-                        สาขา
-                    </label>
+                    {orgTypes?.map((t: any) => {
+                        const isBranch = t.code?.toLowerCase() === 'branch' || t.name?.includes('สาขา');
+                        return (
+                            <label key={t.code} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    value={t.code}
+                                    checked={form.organizationType === t.code}
+                                    onChange={() => {
+                                        onFieldChange('organizationType', t.code as any);
+                                        if (!isBranch) {
+                                            onFieldChange('branchCode', '');
+                                        }
+                                    }}
+                                    className="h-4 w-4 text-primary-500 focus:ring-primary-500"
+                                />
+                                {t.name}
+                            </label>
+                        );
+                    }) || (
+                        <>
+                            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    value="head-office"
+                                    checked={form.organizationType === 'head-office'}
+                                    onChange={() => {
+                                        onFieldChange('organizationType', 'head-office');
+                                        onFieldChange('branchCode', '');
+                                    }}
+                                    className="h-4 w-4 text-primary-500 focus:ring-primary-500"
+                                />
+                                สำนักงานใหญ่
+                            </label>
+                            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    value="branch"
+                                    checked={form.organizationType === 'branch'}
+                                    onChange={() => onFieldChange('organizationType', 'branch')}
+                                    className="h-4 w-4 text-primary-500 focus:ring-primary-500"
+                                />
+                                สาขา
+                            </label>
+                        </>
+                    )}
                 </div>
             </div>
 
             {/* รหัสสาขา */}
-            {form.organizationType === 'branch' && (
+            {isBranchSelected && (
                 <FormInput
                     label="รหัสสาขา"
                     value={form.branchCode}

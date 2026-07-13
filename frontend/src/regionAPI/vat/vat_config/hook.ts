@@ -2,7 +2,7 @@
 // File: vat\vat_config\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 import { vatConfigAPI } from './api';
-import type { VatConfigUpsertPayload } from './types';
+import type { VatConfigRecord, VatConfigUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useVatConfig = () => {

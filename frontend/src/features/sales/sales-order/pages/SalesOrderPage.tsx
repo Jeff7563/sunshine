@@ -404,6 +404,7 @@ const SalesOrderPage = () => {
         formData={formData}
         setField={setField}
         branchLookupData={branchLookupData}
+        customerLookupData={customerLookupData}
         bookingLookupData={bookingLookupData}
         quotationLookupData={quotationLookupData}
         chassisLookupData={chassisLookupData}
