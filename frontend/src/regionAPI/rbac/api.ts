@@ -39,7 +39,7 @@ export const rbacAPI = {
   deleteRole: async (id: number): Promise<void> => {
     await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'DELETE' }, 'Failed to delete role');
   },
-  updateRole: async (id: number, payload: { role_name?: string; description?: string }): Promise<void> => {
+  updateRole: async (id: number, payload: { role_name?: string; description?: string; is_global?: boolean }): Promise<void> => {
     await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'PUT', body: body(payload) }, 'Failed to update role');
   },
   assignRolePermissions: async (payload: AssignPermissionRequest): Promise<unknown> => {

@@ -55,8 +55,6 @@ export interface DocPurchaseUpsertPayload {
   updated_at: string;
 }
 
-export type DocPurchaseRequest = DocPurchaseUpsertPayload;
-
 export interface DocPurchaseRequestItemRecord {
   item_id: number;
   purchase_request_id: number;

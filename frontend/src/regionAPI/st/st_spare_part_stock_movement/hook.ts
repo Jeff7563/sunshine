@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { stSparePartStockMovementAPI } from './api';
-import type { ReceiveRequest, TransferRequest } from './types';
+import type { SparePartReceiveRequest, SparePartTransferRequest } from './types';
 
 export const useStSparePartStockMovement = () => {
     const queryClient = useQueryClient();
@@ -19,12 +19,12 @@ export const useStSparePartStockMovement = () => {
     };
 
     const receiveMutation = useMutation({
-        mutationFn: (req: ReceiveRequest) => stSparePartStockMovementAPI.receive(req),
+        mutationFn: (req: SparePartReceiveRequest) => stSparePartStockMovementAPI.receive(req),
         onSuccess: invalidate,
     });
 
     const transferMutation = useMutation({
-        mutationFn: (req: TransferRequest) => stSparePartStockMovementAPI.transfer(req),
+        mutationFn: (req: SparePartTransferRequest) => stSparePartStockMovementAPI.transfer(req),
         onSuccess: invalidate,
     });
 
@@ -33,8 +33,8 @@ export const useStSparePartStockMovement = () => {
         loading: query.isLoading,
         error: query.isError ? 'เกิดข้อผิดพลาด' : null,
         loadData: query.refetch,
-        receive: (req: ReceiveRequest) => receiveMutation.mutateAsync(req),
-        transfer: (req: TransferRequest) => transferMutation.mutateAsync(req),
+        receive: (req: SparePartReceiveRequest) => receiveMutation.mutateAsync(req),
+        transfer: (req: SparePartTransferRequest) => transferMutation.mutateAsync(req),
         isSubmitting: receiveMutation.isPending || transferMutation.isPending,
     };
 };

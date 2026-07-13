@@ -31,8 +31,20 @@ export const IMPLEMENTED_TABS = new Set<OutstandingContractTabId>([
 export const formatMoney = (value: number): string =>
   value.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
-export const MOCK_CUSTOMER_LOOKUP = [];
+export interface CustomerLookupRow {
+  code: string;
+  name: string;
+}
+
+export interface ContractLookupRow {
+  contract_no: string;
+  customer_id: string;
+  chassis_no: string;
+  license_plate: string;
+}
 
 // ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
-export const MOCK_CONTRACT_LOOKUP = [];
+export const MOCK_CUSTOMER_LOOKUP: CustomerLookupRow[] = [];
+
+// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ข้อมูลปลอมให้เข้าใจผิดว่าเป็นของจริง
+export const MOCK_CONTRACT_LOOKUP: ContractLookupRow[] = [];

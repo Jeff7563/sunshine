@@ -1,5 +1,5 @@
 import { requestJson } from '../../shared';
-import type { SparePartStockMovement, ReceiveRequest, TransferRequest } from './types';
+import type { SparePartStockMovement, SparePartReceiveRequest, SparePartTransferRequest } from './types';
 
 interface ApiResponse<T> {
     success?: boolean;
@@ -21,7 +21,7 @@ export const stSparePartStockMovementAPI = {
         return unwrap(res) ?? [];
     },
 
-    receive: async (req: ReceiveRequest): Promise<void> => {
+    receive: async (req: SparePartReceiveRequest): Promise<void> => {
         await requestJson(
             '/api/st/spare-part-stock-movements/receive',
             { method: 'POST', body: JSON.stringify(req) },
@@ -29,7 +29,7 @@ export const stSparePartStockMovementAPI = {
         );
     },
 
-    transfer: async (req: TransferRequest): Promise<void> => {
+    transfer: async (req: SparePartTransferRequest): Promise<void> => {
         await requestJson(
             '/api/st/spare-part-stock-movements/transfer',
             { method: 'POST', body: JSON.stringify(req) },

@@ -44,23 +44,8 @@ const EMPTY_FILTERS = (): PaymentAfterCurrentDateFilters => {
   };
 };
 
-const addDays = (base: Date, days: number): string => {
-  const next = new Date(base);
-  next.setDate(next.getDate() + days);
-  return next.toISOString().split('T')[0] ?? '';
-};
-
-const buildMockAfterCurrentRows = (): PaymentAfterCurrentDateRow[] => {
-  const today = new Date();
-  const day1 = addDays(today, 1);
-  const day4 = addDays(today, 4);
-  const day5 = addDays(today, 5);
-  const day6 = addDays(today, 6);
-
-  return [
-    // ยังไม่ได้เชื่อมต่อ backend — ไม่สร้างแถวปลอม
-  ];
-};
+// ยังไม่ได้เชื่อมต่อ backend — ไม่สร้างแถวปลอม
+const buildMockAfterCurrentRows = (): PaymentAfterCurrentDateRow[] => [];
 
 const PaymentAfterCurrentDateReport = () => {
   const navigate = useNavigate();

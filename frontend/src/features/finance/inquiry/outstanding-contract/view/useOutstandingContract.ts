@@ -13,19 +13,11 @@ import type {
   BuyerDetailsData,
   BuyerAddressRow,
   GuarantorTabData,
-  GuarantorRecord,
   StatusChangeTabData,
-  StatusChangeRow,
   OtherDebtorTabData,
-  OtherDebtorRow,
-  OtherDebtorPaymentRow,
   CollectionTabData,
-  CollectionTrackingRow,
   LegalTabData,
-  LegalCaseRow,
   SuspensionTabData,
-  SuspensionDetails,
-  SuspensionScheduleRow,
   ViewMode,
 } from '../types';
 
@@ -36,39 +28,6 @@ const EMPTY_FILTERS: OutstandingSearchFilters = {
   license_plate: '',
   show_bad_debt: false,
 };
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_ACCESSORIES: AccessoryRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_PAYMENT_ROWS: PaymentListRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_BUYER_ADDRESSES: BuyerAddressRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_GUARANTORS: GuarantorRecord[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_STATUS_CHANGES: StatusChangeRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_OTHER_DEBTORS: OtherDebtorRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_OTHER_DEBTOR_PAYMENTS: OtherDebtorPaymentRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_COLLECTION_ROWS: CollectionTrackingRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_LEGAL_ROWS: LegalCaseRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_SUSPENSION_SCHEDULE_BEFORE: SuspensionScheduleRow[] = [];
-
-// ยังไม่ได้เชื่อมต่อ backend — เว้นว่างไว้ ดีกว่าโชว์ตัวเลขปลอมให้เข้าใจผิดว่าเป็นข้อมูลจริง
-const MOCK_SUSPENSION_SCHEDULE_CURRENT: SuspensionScheduleRow[] = [];
 
 const matchesSearch = (filters: OutstandingSearchFilters): boolean => {
   const keys = [
@@ -180,11 +139,10 @@ export const useOutstandingContract = () => {
     setFilters((prev) => ({ ...prev, contract_no: contractNo, customer_id: customerId }));
     setViewMode('inquiry');
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 300));
-    loadMockData({ ...EMPTY_FILTERS, contract_no: contractNo, customer_id: customerId });
+    clearResults();
     setHasSearched(true);
     setLoading(false);
-  }, [loadMockData]);
+  }, [clearResults]);
 
   const handleBackToDashboard = useCallback(() => {
     setViewMode('dashboard');

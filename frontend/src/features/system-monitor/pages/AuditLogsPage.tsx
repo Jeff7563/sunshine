@@ -505,6 +505,7 @@ export default function AuditLogsPage() {
   const [filterModule, setFilterModule] = useState('All');
   // เจาะดูประวัติของ record เดียว — ref_no ซ้ำข้ามโมดูลได้ (id=1 มีทุกตาราง) จึงต้องจับคู่กับ module
   const [recordFilter, setRecordFilter] = useState<{ module: string; ref: string } | null>(null);
+  const [selectedLog, setSelectedLog] = useState<any>(null);
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [page, setPage] = useState(1);
   const perPage = 20;
@@ -697,7 +698,7 @@ export default function AuditLogsPage() {
                       return (
                         <tr
                           key={log.id}
-                          onClick={() => setRecordFilter({ module: log.module, ref: String(log.details?.ref_no ?? '') })}
+                          onClick={() => setSelectedLog(log)}
                           className="hover:bg-primary-50/40 cursor-pointer transition-colors"
                         >
                           <td className="px-4 py-3 whitespace-nowrap">
@@ -759,6 +760,16 @@ export default function AuditLogsPage() {
         </div>
       </div>
 
+      {selectedLog && (
+        <AuditDetailModal
+          log={selectedLog}
+          onClose={() => setSelectedLog(null)}
+          onViewHistory={(log: any) => {
+            setRecordFilter({ module: log.module, ref: String(log.details?.ref_no ?? '') });
+            setSelectedLog(null);
+          }}
+        />
+      )}
       <AuditLogExportModal isOpen={isExportOpen} onClose={() => setIsExportOpen(false)} filteredLogs={filtered} />
     </div>
   );

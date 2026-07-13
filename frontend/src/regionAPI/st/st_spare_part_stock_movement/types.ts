@@ -14,18 +14,18 @@ export interface SparePartStockMovementRecord {
 export type SparePartStockMovement = SparePartStockMovementRecord;
 
 /** รับอะไหล่เข้าคลัง — ส่งได้หลายรายการในครั้งเดียว */
-export interface ReceiveRequest {
+export interface SparePartReceiveRequest {
   warehouse_id: number;
-  items: ReceiveItem[];
+  items: SparePartReceiveItem[];
 }
 
-export interface ReceiveItem {
+export interface SparePartReceiveItem {
   spare_part_id: number;
   quantity: number;
 }
 
 /** ย้ายอะไหล่ระหว่างคลัง — ของไม่พอ backend จะปฏิเสธ */
-export interface TransferRequest {
+export interface SparePartTransferRequest {
   source_warehouse_id: number;
   destination_warehouse_id: number;
   spare_part_id: number;

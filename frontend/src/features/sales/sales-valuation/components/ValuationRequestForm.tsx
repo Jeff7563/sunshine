@@ -60,8 +60,8 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
       () =>
         (customerRecords || []).map((c) => ({
           id: String(c.id),
-          code: c.customer_code || String(c.id),
-          name: (c.full_name as string) || (c.first_name as string) || c.customer_code || '-',
+          code: c.customerCode || String(c.id),
+          name: c.fullName || c.firstName || c.customerCode || '-',
         })),
       [customerRecords],
     );

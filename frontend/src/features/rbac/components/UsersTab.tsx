@@ -136,7 +136,7 @@ export default function UsersTab({
         Number(selectedTemplateId),
         roleCompanyId ?? undefined,
       );
-      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${targetUser.username}`, []);
       toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
     } catch (err: any) {
       toast.error('ไม่สามารถดึงสิทธิ์จาก Template ได้');

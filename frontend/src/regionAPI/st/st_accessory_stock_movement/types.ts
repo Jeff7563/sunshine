@@ -14,18 +14,18 @@ export interface AccessoryStockMovementRecord {
 export type AccessoryStockMovement = AccessoryStockMovementRecord;
 
 /** รับอุปกรณ์เสริมเข้าคลัง — ส่งได้หลายรายการในครั้งเดียว */
-export interface ReceiveRequest {
+export interface AccessoryReceiveRequest {
   warehouse_id: number;
-  items: ReceiveItem[];
+  items: AccessoryReceiveItem[];
 }
 
-export interface ReceiveItem {
+export interface AccessoryReceiveItem {
   accessory_id: number;
   quantity: number;
 }
 
 /** ย้ายอุปกรณ์เสริมระหว่างคลัง — ของไม่พอ backend จะปฏิเสธ */
-export interface TransferRequest {
+export interface AccessoryTransferRequest {
   source_warehouse_id: number;
   destination_warehouse_id: number;
   accessory_id: number;
