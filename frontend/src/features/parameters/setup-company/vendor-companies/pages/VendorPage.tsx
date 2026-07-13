@@ -151,6 +151,56 @@ const VendorPage = () => {
       : false;
   }, [formValues.org_type, orgTypes]);
 
+  // ข้อมูลที่โชว์ใน modal ยืนยัน — ต้องเป็นชื่อที่คนอ่านรู้เรื่อง ไม่ใช่ id ดิบ
+  // (modal เป็น shared component ไม่รู้จัก lookup table ของหน้านี้ ต้องแปลงมาให้)
+  const confirmData = useMemo(() => {
+    const {
+      og_vendor_company_types_ids,
+      prefix_id,
+      bank_id,
+      customer_ref_id,
+      vendor_type,
+      org_type,
+      default_payment_method,
+      ...rest
+    } = formValues;
+
+    // lookup พวกนี้เก็บเป็น code ไม่ใช่ชื่อ — ต้องหาชื่อมาโชว์
+    const nameOfCode = (list: any[] | undefined, code: unknown) =>
+      list?.find((t: any) => t.code === code)?.name ?? (code ?? '');
+
+    const statusNames = (og_vendor_company_types_ids ?? [])
+      .map((id: number) => vendorCompanyTypes?.find((t: any) => t.id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+
+    const prefix = prefixes?.find(
+      (p: any) => p.og_prefixes_company_id === prefix_id,
+    );
+    const bank = banks?.find(
+      (b: any) => (b.bk_bank_company_id ?? b.id) === bank_id,
+    );
+
+    return {
+      ...rest,
+      prefix_id: prefix ? `${prefix.code_prefix} - ${prefix.prefix_name}` : '',
+      og_vendor_company_types_ids: statusNames,
+      bank_id: bank ? bank.bank_company_name : '',
+      customer_ref_id: customer_ref_id ?? '',
+      vendor_type: nameOfCode(vendorTypes, vendor_type),
+      org_type: nameOfCode(orgTypes, org_type),
+      default_payment_method: nameOfCode(paymentTypes, default_payment_method),
+    };
+  }, [
+    formValues,
+    vendorCompanyTypes,
+    prefixes,
+    banks,
+    vendorTypes,
+    orgTypes,
+    paymentTypes,
+  ]);
+
   // อัปเดตหลาย field เข้า react-hook-form พร้อมกัน (ใช้ตอน select/edit ที่เซ็ตหลายค่าทีเดียว)
   const patchForm = (values: Partial<VendorCompanyFormData>) => {
     Object.entries(values).forEach(([key, val]) => {
@@ -738,7 +788,7 @@ const VendorPage = () => {
           <NotifySave
             editingId={editingId}
             onCancel={resetForm}
-            formData={formValues}
+            formData={confirmData}
             onBeforeSubmit={async () => {
               const isValid = await methods.trigger();
               if (!isValid) {
