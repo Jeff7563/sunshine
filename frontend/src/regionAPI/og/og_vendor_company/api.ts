@@ -35,7 +35,8 @@ interface OgVendorCompanyResponse {
 const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompanyRecord => {
 	const vendorType = item.vendor_type || '';
 	const orgType = item.org_type || '';
-	const paymentMethod = item.default_payment_method || 'CASH';
+	// อย่าเสก 'CASH' ขึ้นมาเอง — vendor ที่ไม่ได้ตั้งวิธีจ่ายเงินจะดูเหมือนตั้งเป็น CASH
+	const paymentMethod = item.default_payment_method || '';
 
 	return {
 		id: String(item.vendor_id),
@@ -67,7 +68,9 @@ const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompany
 const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
 	const vendorType = payload.vendor_type;
 	const orgType = payload.org_type || '';
-	const paymentMethod = payload.default_payment_method || 'CASH';
+	// ห้าม default เป็น 'CASH' — DB อาจไม่มี code นี้ backend จะตีตกทันที
+	// ส่งค่าว่างไปได้ backend ข้าม validate ให้เองถ้าไม่ได้ระบุมา
+	const paymentMethod = payload.default_payment_method || '';
 
 	return {
 		og_prefixes_company_id: payload.prefix_id ?? null,
