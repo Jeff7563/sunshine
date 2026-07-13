@@ -136,6 +136,7 @@ const StockRepairPage = () => {
     presenceDocId,
     account?.branch_name || 'Sunshine',
     account?.department || 'ไม่ระบุแผนก',
+    account?.acc_user,
   );
 
   const handleAddRepairLine = useCallback(() => {

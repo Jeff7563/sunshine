@@ -46,6 +46,7 @@ const toPermissions = (codes: string[]): UserModule['permissions'] => {
     cancel: s.has('CANCEL'),
     export: s.has('EXPORT'),
     print: s.has('PRINT'),
+    edit_date: s.has('EDIT_DATE'),
   };
 };
 

@@ -28,6 +28,8 @@ export interface UserModule {
     cancel: boolean;
     export: boolean;
     print: boolean;
+    /** สิทธิ์แก้ไขวันที่/เวลาเอกสารในหน้านั้น (action code: EDIT_DATE) */
+    edit_date: boolean;
   };
   children?: UserModule[];
 }

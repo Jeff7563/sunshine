@@ -33,7 +33,8 @@ export default function SalesInstallmentCreditApprovalPage() {
     currentUser,
     pageKey,
     account?.branch_name || 'Sunshine',
-    account?.department || 'ไม่ระบุแผนก'
+    account?.department || 'ไม่ระบุแผนก',
+    account?.acc_user,
   );
   const request: ProductSalesRequest | undefined = location.state?.request;
 

@@ -6,6 +6,7 @@ import React from 'react';
 import { TbInfoCircle } from 'react-icons/tb';
 import { BodyText, FormRow as BaseFormRow, InputNew as BaseInputNew } from '@/features/premiums/components';
 import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 
 export const FormRow = BaseFormRow;
 export const InputNew = BaseInputNew;
@@ -177,7 +178,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                         <DatePicker value={headerForm.deliveryDate} onChange={val => setHeaderForm({ ...headerForm, deliveryDate: val })} />
                     </FormRow>
                     <FormRow label="วันที่ใบกำกับ">
-                        <DatePicker value={headerForm.invoiceDate} onChange={val => setHeaderForm({ ...headerForm, invoiceDate: val })} />
+                        <DocDatePicker value={headerForm.invoiceDate} onChange={val => setHeaderForm({ ...headerForm, invoiceDate: val })} />
                     </FormRow>
                     <FormRow label="วันครบดิว (Due)">
                         <DatePicker value={headerForm.dueDate} onChange={val => setHeaderForm({ ...headerForm, dueDate: val })} />

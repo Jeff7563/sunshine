@@ -1,5 +1,5 @@
 import { FormField, FormSection, Button } from '@/components';
-import { DatePicker } from '@/components/forms';
+import { DocDatePicker } from '@/components/forms';
 import {
   STOCK_INPUT_CLASS,
   STOCK_INPUT_READONLY_CLASS,
@@ -60,7 +60,7 @@ const RepairInfoForm = ({
         </FormField>
 
         <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
-          <DatePicker
+          <DocDatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
             disabled={isReadOnly}
