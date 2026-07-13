@@ -12,6 +12,8 @@ export const SALES_TOOLS_CATALOG: ToolDefinition[] = [
   { id: 'print-booking', label: 'พิมพ์ใบจอง', icon: TbPrinter },
   { id: 'print-sales-order', label: 'พิมพ์ใบสั่งขาย', icon: TbPrinter },
   { id: 'print-sales-finance', label: 'พิมพ์ใบจัดไฟแนนซ์', icon: TbPrinter },
+  { id: 'print-installment-contract', label: 'พิมพ์สัญญาเช่าซื้อ', icon: TbPrinter },
+  { id: 'print-sales-agent', label: 'พิมพ์ใบขายส่งเอเย่นต์', icon: TbPrinter },
   { id: 'external-work', label: 'งานนอก (External)', icon: TbTool },
   { id: 'installment-table', label: 'ตารางค่างวด', icon: TbFileInvoice },
   { id: 'print-card', label: 'พิมพ์การ์ด', icon: TbPrinter },

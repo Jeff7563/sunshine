@@ -150,7 +150,7 @@ export const CustomerTab = ({
         </div>
 
         <div className="w-full">
-          <Field label="คำนำหน้าชื่อ-นามสกุล">
+          <Field label="ชื่อ-นามสกุล">
             <div className="flex gap-2 items-stretch w-full mt-1">
               <div className="flex-1">
                 <InputField
