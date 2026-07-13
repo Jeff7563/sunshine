@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
-import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 import LookupModal from '@/components/forms/LookupModal';
 import type { VatConfigRecord } from '@/regionAPI/vat';
 import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
@@ -62,7 +62,7 @@ const ServiceReturnForm: React.FC<ServiceReturnFormProps> = ({ form, setForm, va
                         />
                     </FormField>
                     <FormField label="วันที่คืน" required>
-                        <DatePicker value={form.date ?? ''} onChange={val => patch({ date: val ?? '' })} />
+                        <DocDatePicker value={form.date ?? ''} onChange={val => patch({ date: val ?? '' })} />
                     </FormField>
                     <FormField label="อ้างถึงใบเบิก">
                         <LookupField

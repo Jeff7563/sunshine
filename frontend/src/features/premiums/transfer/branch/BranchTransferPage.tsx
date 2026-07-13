@@ -22,7 +22,7 @@ import {
     PremiumsPageHeader
 } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField } from '@/components/forms';
-import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 
 // Modals selection placeholders (similar to warehouse selection)
 import { 
@@ -331,7 +331,7 @@ const BranchTransferPage = () => {
                                     </FormField>
 
                                     <FormField label="วันที่โอนย้าย" required>
-                                        <DatePicker 
+                                        <DocDatePicker
                                             value={form.transfer_date}
                                             onChange={(val: string | null) => setForm({ ...form, transfer_date: val ?? '' })}
                                         />

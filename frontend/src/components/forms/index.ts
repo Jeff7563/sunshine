@@ -16,6 +16,7 @@ export { default as SearchBar } from './SearchBar';
 export { default as SegmentedControl } from './SegmentedControl';
 export { default as InquiryButton } from './InquiryButton';
 export { default as DatePicker } from './DatePicker';
+export { default as DocDatePicker } from './DocDatePicker';
 export * from './import';
 export * from './id-scanner';
 export * from './ThailandAddressSelector';

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { FormField, DatePicker, FormSection } from '@/components';
+import { FormField, DocDatePicker, FormSection } from '@/components';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import type { TransferWarehouseFormData } from '@/regionAPI/st/st_stock_transfer/types';
 import type { BranchItem, WarehouseItem } from '@/regionAPI/st/st_stock_shared/types';
@@ -49,7 +49,7 @@ const WarehouseTransferHeaderForm = ({
             </FormField>
 
             <FormField label="วันที่โอนย้าย" required>
-              <DatePicker
+              <DocDatePicker
                 value={formData.transfer_date}
                 onChange={(val: string) => handleInputChange('transfer_date', val)}
                 disabled={isReadOnly}

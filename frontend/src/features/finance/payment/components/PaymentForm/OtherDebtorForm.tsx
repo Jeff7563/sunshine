@@ -3,7 +3,7 @@ import { MdOutlinePayment } from 'react-icons/md'
 import { StepFormLayout } from '@/components'
 import { SalesStickyFormHeader } from '@/features/sales/components'
 import { FormField as Field, InputField, LookupModal } from '@/components/forms'
-import DatePicker from '@/components/forms/DatePicker'
+import DocDatePicker from '@/components/forms/DocDatePicker'
 import { Alert } from '@/utils/alerts/sweetalert'
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch'
 import { MOCK_CUSTOMERS } from '../../constants'
@@ -167,7 +167,7 @@ export const OtherDebtorForm = ({ onBack, onSave, onNavigate }: OtherDebtorFormP
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             <Field label="วันที่บันทึก" className="col-span-12 md:col-span-4">
-              <DatePicker value={recordDate} onChange={setRecordDate} />
+              <DocDatePicker value={recordDate} onChange={setRecordDate} />
             </Field>
 
             <Field label="เลขที่เอกสารอ้างอิง" className="col-span-12 md:col-span-4">

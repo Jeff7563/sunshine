@@ -1,5 +1,5 @@
 import { FormField as Field, InputField, LookupField } from '@/components/forms'
-import DatePicker from '@/components/forms/DatePicker'
+import DocDatePicker from '@/components/forms/DocDatePicker'
 import type { PaymentFormState } from '../../view/controller'
 
 export const TopSection = ({ formState }: { formState: PaymentFormState }) => {
@@ -70,7 +70,7 @@ export const TopSection = ({ formState }: { formState: PaymentFormState }) => {
             </Field>
 
             <Field label="วันที่รับเงิน" className="col-span-12 md:col-span-4" required>
-              <DatePicker
+              <DocDatePicker
                 value={formData.payment_date}
                 onChange={(val) => setField('payment_date', val)}
               />
