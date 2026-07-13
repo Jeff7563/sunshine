@@ -102,28 +102,21 @@ const SalesOrderPage = () => {
 
   const accessories = formData.accessories ?? [];
   const paymentItems = formData.paymentItems ?? [];
+  const lineTotal = (a: any) =>
+    Number(a.unit_price ?? 0) * Number(a.quantity ?? 0) - Number(a.discount ?? 0);
   const giftTotal = accessories
     .filter((a: any) => a.is_gift === "Y")
-    .reduce(
-      (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
-      0,
-    );
+    .reduce((sum: number, a: any) => sum + lineTotal(a), 0);
   const giftVat = giftTotal * 0.07;
   const nonGiftTotal = accessories
     .filter((a: any) => a.is_gift !== "Y")
-    .reduce(
-      (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
-      0,
-    );
+    .reduce((sum: number, a: any) => sum + lineTotal(a), 0);
   const totalWithGift = giftTotal + giftVat;
   const paidOnBehalf = accessories
     .filter((a: any) => a.source === "external")
-    .reduce(
-      (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
-      0,
-    );
+    .reduce((sum: number, a: any) => sum + lineTotal(a), 0);
   const accessoryTotal = accessories.reduce(
-    (sum: number, a: any) => sum + (a.unit_price * a.quantity - a.discount),
+    (sum: number, a: any) => sum + lineTotal(a),
     0,
   );
 

@@ -121,7 +121,7 @@ export const CustomerTab = ({
     : "";
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[1fr_1fr_260px] gap-6 pb-6 border-b border-gray-200">
+    <div className="grid grid-cols-1 xl:grid-cols-[1fr_1fr_260px] gap-6 pb-6">
       {/* ส่วนที่ 1 — ข้อมูลเอกสาร */}
       <div className="space-y-4 min-w-0 xl:border-r xl:pr-6 xl:border-gray-100">
         <Field label="ทำสัญญาขายที่สาขา">
