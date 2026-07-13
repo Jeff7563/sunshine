@@ -35,5 +35,5 @@ export * from './modals';
 export * from './void';
 export * from './audit';
 export * from './document';
-export * from './lib';
+export * from './constants';
 export * from './dashboard';

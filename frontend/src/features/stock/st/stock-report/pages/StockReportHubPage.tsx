@@ -25,7 +25,7 @@ import {
   StockColumnPicker,
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
-import { reportCategories, getCategoryColors } from '../lib/reportCatalog';
+import { reportCategories, getCategoryColors } from '../config/reportCatalog';
 
 const HUB_TABLE_ALL_COLUMN_KEYS = ['index', 'category', 'title', 'description', 'action'];
 const HUB_TABLE_DEFAULT_VISIBLE_KEYS = [...HUB_TABLE_ALL_COLUMN_KEYS];
