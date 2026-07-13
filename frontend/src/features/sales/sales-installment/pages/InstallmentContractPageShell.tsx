@@ -6,7 +6,6 @@ import { TbFileText } from 'react-icons/tb';
 import { useSalesInstallmentContract } from '@/regionAPI/sl/sl_sales_installment/hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers';
-import type { CtmCustomerRecord } from '@/regionAPI/ctm/ctm_customers';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
