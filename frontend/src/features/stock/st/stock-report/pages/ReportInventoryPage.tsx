@@ -1,5 +1,5 @@
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { 
   LookupModal, PageHeader, ScrollToTop,
   Button, DatePicker, InputField, LookupField, SegmentedControl,
@@ -20,10 +20,17 @@ import { useSetupWarehouse as useStockWarehouse } from '@/regionAPI/st/st_wareho
 import { useSetupProduct as useMotorcycleCategories } from '@/regionAPI/hooks';
 import { usePdProductTypeVehicle } from '@/regionAPI/pd/pd_product_type_vehicle/hook';
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
-import { DashboardMainTable } from '@/components/data-display';
+import {
+  StockHistoryTable,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 
 import { usePagination } from '@/regionAPI/hooks/usePagination';
 import { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
+
+const INVENTORY_ALL_COLUMN_KEYS = ['index', 'chassis_no', 'brand_model', 'color', 'warehouse_name', 'status', 'aging'];
+const INVENTORY_DEFAULT_VISIBLE_KEYS = [...INVENTORY_ALL_COLUMN_KEYS];
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -52,7 +59,7 @@ const ReportInventoryPage = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   usePresence(
     _presenceUserName,
     'report-page',
@@ -157,6 +164,79 @@ const ReportInventoryPage = () => {
     if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} วัน</BodyText>;
     return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-600 border border-primary-100">{days} วัน</BodyText>;
   };
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'index',
+        header: '#',
+        align: 'center' as const,
+        width: '60px',
+        sortable: false,
+        render: (_row: InventoryVehicle, index?: number) => (
+          <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
+            {(currentPage - 1) * pageSize + (index ?? 0) + 1}
+          </BodyText>
+        ),
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง (VIN)',
+        render: (row: InventoryVehicle) => (
+          <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.chassis_no || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'brand_model',
+        header: 'ยี่ห้อ / รุ่นรถ',
+        render: (row: InventoryVehicle) => (
+          <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model_desc}</BodyText>
+        ),
+      },
+      {
+        key: 'color',
+        header: 'สีรถ',
+        render: (row: InventoryVehicle) => (
+          <BodyText as="span" className="text-slate-600 font-medium text-sm">{row.color}</BodyText>
+        ),
+      },
+      {
+        key: 'warehouse_name',
+        header: 'คลังสินค้า',
+        render: (row: InventoryVehicle) => (
+          <BodyText as="span" className="text-slate-700 font-bold text-sm">{row.warehouse_name || '-'}</BodyText>
+        ),
+      },
+      {
+        key: 'status',
+        header: 'สถานะ',
+        align: 'center' as const,
+        render: (row: InventoryVehicle) =>
+          row.stock_status ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
+              {row.stock_status}
+            </span>
+          ) : '-',
+      },
+      {
+        key: 'aging',
+        header: 'อายุสต็อก',
+        align: 'center' as const,
+        render: (row: InventoryVehicle) => agingBadge(row.aging_days),
+      },
+    ],
+    [currentPage, pageSize],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: INVENTORY_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: INVENTORY_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.report.inventory.columns',
+    },
+  );
 
   return (
     <div className="flex flex-col h-full bg-slate-50/50 overflow-hidden">
@@ -347,53 +427,14 @@ const ReportInventoryPage = () => {
 
             {/* Dashboard Table wrapper */}
             <div className="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
-              <DashboardMainTable
+              <StockHistoryTable
                 title="รายการสินค้าคงเหลือ(รถ)"
                 subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รถทั้งหมด ${processedData.length} คัน`}
                 icon={TbChartBar}
-                isWhiteHeader={true}
+                headerActions={<StockColumnPicker {...columnPickerProps} />}
                 data={paginatedResults}
-                columns={[
-                  {
-                    header: '#',
-                    width: '60px',
-                    align: 'center',
-                    render: (_, idx) => <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
-                  },
-                  {
-                    header: 'เลขตัวถัง (VIN)',
-                    key: 'chassis_no',
-                    render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.chassis_no || '-'}</BodyText>
-                  },
-                  {
-                    header: 'ยี่ห้อ / รุ่นรถ',
-                    render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model_desc}</BodyText>
-                  },
-                  {
-                    header: 'สีรถ',
-                    key: 'color',
-                    render: (row) => <BodyText as="span" className="text-slate-600 font-medium text-sm">{row.color}</BodyText>
-                  },
-                  {
-                    header: 'คลังสินค้า',
-                    key: 'warehouse_name',
-                    render: (row) => <BodyText as="span" className="text-slate-700 font-bold text-sm">{row.warehouse_name || '-'}</BodyText>
-                  },
-                  {
-                    header: 'สถานะ',
-                    align: 'center',
-                    render: (row) => row.stock_status ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
-                        {row.stock_status}
-                      </span>
-                    ) : '-'
-                  },
-                  {
-                    header: 'อายุสต็อก',
-                    align: 'center',
-                    render: (row) => agingBadge(row.aging_days)
-                  }
-                ]}
+                visibleColumns={visibleColumns}
+                onColumnOrderChange={handleColumnOrderChange}
                 pagination={{
                   currentPage,
                   totalItems: totalResults,

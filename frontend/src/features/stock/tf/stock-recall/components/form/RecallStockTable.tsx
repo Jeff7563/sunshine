@@ -1,18 +1,28 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { FaCheck } from 'react-icons/fa6';
-import { TbSortAscending, TbSortDescending, TbArrowsSort, TbChecklist, TbClockBolt, TbFolder, TbTrash } from 'react-icons/tb';
-import { ColumnVisibilitySelector } from '@/components/data-display/ColumnVisibilitySelector';
-import { Pagination } from '@/features/stock/components';
-import { StockFilterPanel } from '@/features/stock/components/dashboard';
+import { TbChecklist, TbClockBolt, TbFolder, TbTrash } from 'react-icons/tb';
+import {
+  StockHistoryTable,
+  StockFilterPanel,
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
 import type { RecallVehicle } from '@/regionAPI/st/st_stock_recall/types';
 import type { StockStatus } from '@/regionAPI/st/st_stock_shared/types';
+import { useRememberPreference, useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';
 import { BodyText } from '@/components/data-display/Typography';
 import {
   buildRecallStatusFilterOptions,
   matchesRecallFieldFilters,
   matchesRecallWarehouseFilters,
   recallStockStatusLabel,
-} from '../../lib/recallStockStatus';
+} from '@/regionAPI/st/st_stock_recall/utils/recallStockStatus';
+
+const RECALL_ALL_COLUMN_KEYS = [
+  'select', 'chassis_no', 'engine_no', 'license_plate', 'brand_name',
+  'model_name', 'color_name', 'warehouse_id', 'aging_days', 'stock_status', 'status_date',
+];
+const RECALL_DEFAULT_VISIBLE_KEYS = [...RECALL_ALL_COLUMN_KEYS];
 interface SelectionSummary {
   count: number;
   avgAging: number;
@@ -79,26 +89,12 @@ const RecallStockTable = ({
   onRemoveManualVehicle,
   isReadOnly = false,
 }: RecallStockTableProps) => {
-  const [selectedBrandFilters, setSelectedBrandFilters] = useState<string[]>([]);
-  const [selectedModelFilters, setSelectedModelFilters] = useState<string[]>([]);
-  const [selectedColorFilters, setSelectedColorFilters] = useState<string[]>([]);
-  const [selectedStatusFilters, setSelectedStatusFilters] = useState<string[]>([]);
-  const [selectedWarehouseFilters, setSelectedWarehouseFilters] = useState<string[]>([]);
-  const ALL_COLUMNS = [
-    { key: 'chassis_no', header: 'เลขตัวถัง' },
-    { key: 'engine_no', header: 'เลขเครื่อง' },
-    { key: 'license_plate', header: 'เลขทะเบียน' },
-    { key: 'brand_name', header: 'ยี่ห้อ' },
-    { key: 'model_name', header: 'รุ่นสินค้าย่อย' },
-    { key: 'color_name', header: 'สีรถ' },
-    { key: 'warehouse_id', header: 'คลังสินค้า' },
-    { key: 'aging_days', header: 'จำนวนวันที่รถอยู่สต็อก' },
-    { key: 'stock_status', header: 'สถานะ' },
-    { key: 'status_date', header: 'วันที่ปิด/วันที่โอน' },
-  ];
-  const [visibleCols, setVisibleCols] = useState<string[]>(ALL_COLUMNS.map(c => c.key));
-
-  const isColVisible = (key: string) => visibleCols.includes(key);
+  const rememberPreferences = useRememberPreference('stock.recall.form.remember');
+  const [selectedBrandFilters, setSelectedBrandFilters] = useLocalStorageState('stock.recall.form.brand', [] as string[], { enabled: rememberPreferences.enabled });
+  const [selectedModelFilters, setSelectedModelFilters] = useLocalStorageState('stock.recall.form.model', [] as string[], { enabled: rememberPreferences.enabled });
+  const [selectedColorFilters, setSelectedColorFilters] = useLocalStorageState('stock.recall.form.color', [] as string[], { enabled: rememberPreferences.enabled });
+  const [selectedStatusFilters, setSelectedStatusFilters] = useLocalStorageState('stock.recall.form.status', [] as string[], { enabled: rememberPreferences.enabled });
+  const [selectedWarehouseFilters, setSelectedWarehouseFilters] = useLocalStorageState('stock.recall.form.warehouse', [] as string[], { enabled: rememberPreferences.enabled });
 
   const filterSource = useMemo(() => vehicles.filter((v) => !v.is_manual), [vehicles]);
 
@@ -156,6 +152,143 @@ const RecallStockTable = ({
     setSelectedStatusFilters([]);
     setSelectedWarehouseFilters([]);
     setVehiclePage(1);
+  };
+
+  const toggleSelected = (id: number) => {
+    if (isReadOnly) return;
+    const next = new Set(selectedIds);
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    setSelectedIds(next);
+  };
+
+  const columnDefs = useMemo(
+    () => [
+      {
+        key: 'select',
+        header: 'เลือก',
+        align: 'center' as const,
+        width: '56px',
+        sortable: false,
+        render: (v: RecallVehicle) => {
+          const isSelected = selectedIds.has(v.id);
+          return (
+            <div className={`w-5 h-5 mx-auto rounded border flex items-center justify-center transition-all ${isSelected ? 'bg-primary-500 border-primary-500 text-white shadow-sm' : 'border-zinc-300 bg-white'} ${isReadOnly && isSelected ? 'opacity-50' : ''}`}>
+              {isSelected && <FaCheck size={8} />}
+            </div>
+          );
+        },
+      },
+      {
+        key: 'chassis_no',
+        header: 'เลขตัวถัง',
+        render: (v: RecallVehicle) => (
+          <div className="flex items-center gap-2 font-semibold text-primary-600 tracking-tight text-xs tabular-nums">
+            {v.chassis_no}
+            {v.is_manual && (
+              <BodyText as="span" className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+                นอกระบบ
+              </BodyText>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: 'engine_no',
+        header: 'เลขเครื่อง',
+        render: (v: RecallVehicle) => <span className="font-semibold text-zinc-600 text-xs tabular-nums">{v.engine_no}</span>,
+      },
+      {
+        key: 'license_plate',
+        header: 'เลขทะเบียน',
+        render: (v: RecallVehicle) => <span className="font-semibold text-zinc-700 text-xs">{v.license_plate || '-'}</span>,
+      },
+      {
+        key: 'brand_name',
+        header: 'ยี่ห้อ',
+        render: (v: RecallVehicle) => (
+          <div className="flex items-center gap-2">
+            {conditionBadge(v.condition)}
+            <BodyText as="span" className="text-xs font-medium text-zinc-800">{v.brand_name}</BodyText>
+          </div>
+        ),
+      },
+      {
+        key: 'model_name',
+        header: 'รุ่นสินค้าย่อย',
+        render: (v: RecallVehicle) => <span className="text-xs font-semibold text-zinc-800">{v.model_name}</span>,
+      },
+      {
+        key: 'color_name',
+        header: 'สีรถ',
+        render: (v: RecallVehicle) => <span className="text-xs font-semibold text-zinc-600 uppercase">{v.color_name}</span>,
+      },
+      {
+        key: 'warehouse_id',
+        header: 'คลังสินค้า',
+        align: 'center' as const,
+        render: (v: RecallVehicle) => <span className="text-xs font-semibold text-zinc-600 tabular-nums">{v.warehouse_id}</span>,
+      },
+      {
+        key: 'aging_days',
+        header: 'จำนวนวันที่รถอยู่สต็อก',
+        align: 'center' as const,
+        render: (v: RecallVehicle) => agingBadge(v.aging_days),
+      },
+      {
+        key: 'stock_status',
+        header: 'สถานะ',
+        align: 'center' as const,
+        render: (v: RecallVehicle) => statusBadge(v.stock_status),
+      },
+      {
+        key: 'status_date',
+        header: 'วันที่ปิด/วันที่โอน',
+        align: 'center' as const,
+        render: (v: RecallVehicle) => (
+          <div className="flex items-center justify-center gap-2 text-xs font-semibold text-zinc-600 tabular-nums">
+            {v.status_date || '-'}
+            {v.is_manual && !isReadOnly && onRemoveManualVehicle && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onRemoveManualVehicle(v.id); }}
+                className="p-1 text-red-500 hover:bg-red-50 rounded"
+                title="ลบรายการนอกระบบ"
+              >
+                <TbTrash size={14} />
+              </button>
+            )}
+          </div>
+        ),
+      },
+    ],
+    [selectedIds, isReadOnly, onRemoveManualVehicle],
+  );
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: RECALL_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: RECALL_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['select'],
+      storageKey: 'stock.recall.form.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
+  );
+
+  const sortKey = agingSort !== 'none' ? 'aging_days' : dateSort !== 'none' ? 'status_date' : null;
+  const sortDirection = agingSort !== 'none' ? agingSort : dateSort !== 'none' ? dateSort : null;
+  const handleSortChange = (key: string) => {
+    if (key === 'aging_days') {
+      setDateSort('none');
+      setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc');
+    } else if (key === 'status_date') {
+      setAgingSort('none');
+      setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc');
+    }
   };
 
   return (
@@ -232,14 +365,20 @@ const RecallStockTable = ({
           },
         ]}
         onReset={handleResetFilters}
+        rememberOptions={{
+          enabled: rememberPreferences.enabled,
+          onChange: rememberPreferences.setEnabled,
+          label: 'จำค่าตัวกรอง/คอลัมน์',
+        }}
         extraActions={
           <div className="shrink-0">
-            <ColumnVisibilitySelector
-              columns={ALL_COLUMNS}
-              visibleKeys={visibleCols}
-              onChange={setVisibleCols}
-              hideIcon={true}
-              layout="triple"
+            <StockColumnPicker
+              {...columnPickerProps}
+              rememberOptions={{
+                enabled: rememberPreferences.enabled,
+                onChange: rememberPreferences.setEnabled,
+                label: 'จำค่าคอลัมน์ของหน้านี้',
+              }}
             />
           </div>
         }
@@ -287,129 +426,25 @@ const RecallStockTable = ({
         </div>
       )}
 
-      <div className="overflow-x-auto relative border border-zinc-200 rounded-xl bg-white">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-zinc-50 border-b border-zinc-200 text-xs font-semibold text-zinc-500 uppercase tracking-wide">
-              <th className="px-4 py-3 w-14 text-center border-r border-zinc-200">เลือก</th>
-              {isColVisible('chassis_no') && <th className="px-4 py-3 border-r border-zinc-200">เลขตัวถัง</th>}
-              {isColVisible('engine_no') && <th className="px-4 py-3 border-r border-zinc-200">เลขเครื่อง</th>}
-              {isColVisible('license_plate') && <th className="px-4 py-3 border-r border-zinc-200">เลขทะเบียน</th>}
-              {isColVisible('brand_name') && <th className="px-4 py-3 border-r border-zinc-200">ยี่ห้อ</th>}
-              {isColVisible('model_name') && <th className="px-4 py-3 border-r border-zinc-200">รุ่น</th>}
-              {isColVisible('color_name') && <th className="px-4 py-3 border-r border-zinc-200">สี</th>}
-              {isColVisible('warehouse_id') && <th className="px-4 py-3 text-center border-r border-zinc-200">คลัง</th>}
-              {isColVisible('aging_days') && (
-                <th className="px-4 py-3 text-center border-r border-zinc-200 cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
-                  <div className="flex items-center justify-center gap-1.5">
-                    จำนวนวันที่รถอยู่สต็อก
-                    {agingSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
-                    {agingSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
-                    {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
-                  </div>
-                </th>
-              )}
-              {isColVisible('stock_status') && <th className="px-4 py-3 text-center border-r border-zinc-200">สถานะ</th>}
-              {isColVisible('status_date') && (
-                <th className="px-4 py-3 text-center cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
-                  <div className="flex items-center justify-center gap-1.5">
-                    วันที่ปิด/วันที่โอน
-                    {dateSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
-                    {dateSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
-                    {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
-                  </div>
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 uppercase tracking-tight">
-            {tableFilteredVehicles.length === 0 ? (
-              <tr>
-                <td colSpan={visibleCols.length + 1} className="px-4 py-12 text-center text-zinc-400 font-medium">
-                  ไม่พบรถในคลัง
-                </td>
-              </tr>
-            ) : paginated.map(v => {
-              const isSelected = selectedIds.has(v.id);
-              return (
-                <tr key={v.id} className={`transition-all border-b border-zinc-100 last:border-0 ${isSelected ? 'bg-primary-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-primary-50/20'}`}
-                  onClick={() => { 
-                    if (isReadOnly) return;
-                    const n = new Set(selectedIds);
-                    if (n.has(v.id)) {
-                      n.delete(v.id);
-                    } else {
-                      n.add(v.id);
-                    }
-                    setSelectedIds(n); 
-                  }}>
-                  <td className="px-4 py-3 text-center border-r border-zinc-100">
-                    <div className={`w-5 h-5 mx-auto rounded border flex items-center justify-center transition-all ${isSelected ? 'bg-primary-500 border-primary-500 text-white shadow-sm' : 'border-zinc-300 bg-white'} ${isReadOnly && isSelected ? 'opacity-50' : ''}`}>
-                      {isSelected && <FaCheck size={8} />}
-                    </div>
-                  </td>
-                  {isColVisible('chassis_no') && (
-                    <td className="px-4 py-3 font-semibold text-primary-600 tracking-tight text-xs tabular-nums border-r border-zinc-100">
-                      <div className="flex items-center gap-2">
-                        {v.chassis_no}
-                        {v.is_manual && (
-                          <BodyText as="span" className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
-                            นอกระบบ
-                          </BodyText>
-                        )}
-                      </div>
-                    </td>
-                  )}
-                  {isColVisible('engine_no') && <td className="px-4 py-3 font-semibold text-zinc-600 text-xs tabular-nums border-r border-zinc-100">{v.engine_no}</td>}
-                  {isColVisible('license_plate') && <td className="px-4 py-3 font-semibold text-zinc-700 text-xs border-r border-zinc-100">{v.license_plate || '-'}</td>}
-                  {isColVisible('brand_name') && (
-                    <td className="px-4 py-3 border-r border-zinc-100">
-                      <div className="flex items-center gap-2">
-                        {conditionBadge(v.condition)}
-                        <BodyText as="span" className="text-xs font-medium text-zinc-800">{v.brand_name}</BodyText>
-                      </div>
-                    </td>
-                  )}
-                  {isColVisible('model_name') && <td className="px-4 py-3 text-xs font-semibold text-zinc-800 border-r border-zinc-100">{v.model_name}</td>}
-                  {isColVisible('color_name') && <td className="px-4 py-3 text-xs font-semibold text-zinc-600 uppercase border-r border-zinc-100">{v.color_name}</td>}
-                  {isColVisible('warehouse_id') && <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums border-r border-zinc-100">{v.warehouse_id}</td>}
-                  {isColVisible('aging_days') && <td className="px-4 py-3 text-center border-r border-zinc-100">{agingBadge(v.aging_days)}</td>}
-                  {isColVisible('stock_status') && <td className="px-4 py-3 text-center border-r border-zinc-100">{statusBadge(v.stock_status)}</td>}
-                  {isColVisible('status_date') && (
-                    <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums">
-                      <div className="flex items-center justify-center gap-2">
-                        {v.status_date || '-'}
-                        {v.is_manual && !isReadOnly && onRemoveManualVehicle && (
-                          <button
-                            type="button"
-                            onClick={(e) => { e.stopPropagation(); onRemoveManualVehicle(v.id); }}
-                            className="p-1 text-red-500 hover:bg-red-50 rounded"
-                            title="ลบรายการนอกระบบ"
-                          >
-                            <TbTrash size={14} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <Pagination
-        currentPage={vehiclePage}
-        totalItems={tableFilteredVehicles.length}
-        pageSize={vehiclePageSize}
-        onPageChange={setVehiclePage}
-        onPageSizeChange={(size) => {
-          setVehiclePageSize(size);
-          setVehiclePage(1);
+      <StockHistoryTable
+        data={paginated}
+        visibleColumns={visibleColumns}
+        onColumnOrderChange={handleColumnOrderChange}
+        onRowClick={isReadOnly ? undefined : (v) => toggleSelected(v.id)}
+        rowClassName={(v) => selectedIds.has(v.id) ? 'bg-primary-50/40' : ''}
+        emptyMessage="ไม่พบรถในคลัง"
+        controlledSort={{ sortKey, sortDirection, onSortChange: handleSortChange }}
+        pagination={{
+          currentPage: vehiclePage,
+          totalItems: tableFilteredVehicles.length,
+          pageSize: vehiclePageSize,
+          onPageChange: setVehiclePage,
+          onPageSizeChange: (size) => {
+            setVehiclePageSize(size);
+            setVehiclePage(1);
+          },
         }}
       />
-
     </div>
   );
 };

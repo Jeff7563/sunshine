@@ -25,9 +25,9 @@ interface PdProductSegmentResponse {
 const toPdProductSegmentRecord = (
   item: PdProductSegmentResponse,
 ): PdProductsegmentRecord => ({
-  id: (item as any).pd_product_segment_id ?? item.id ?? item.Segment_id ?? 0,
-  code: (item as any).pd_product_segment_code ?? item.code ?? item.Segment_code ?? "",
-  name: (item as any).pd_product_segment_name ?? item.name ?? item.Segment_name ?? "",
+  id: item.pd_product_segment_id ?? item.id ?? item.Segment_id ?? 0,
+  code: item.pd_product_segment_code ?? item.code ?? item.Segment_code ?? '',
+  name: item.pd_product_segment_name ?? item.name ?? item.Segment_name ?? '',
   is_active: item.is_active,
 });
 

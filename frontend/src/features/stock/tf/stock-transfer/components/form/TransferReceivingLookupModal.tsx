@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
+import { DataGrid } from '@/components';
+import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
 import { TbChecklist, TbChevronLeft, TbChevronRight, TbFileDescription, TbFilter, TbMotorbike, TbSearch, TbX } from 'react-icons/tb';
 import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import InlineCreateSelect, { type SelectOption } from '@/components/forms/InlineCreateSelect';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+
+const LOOKUP_VEHICLE_ALL_COLUMN_KEYS = ['chassis_no', 'brand', 'model_desc', 'transfer_status'];
+const LOOKUP_VEHICLE_DEFAULT_VISIBLE_KEYS = [...LOOKUP_VEHICLE_ALL_COLUMN_KEYS];
 
 export type TransferReceivingLookupItem = StockTransferItem & {
   from_branch_name?: string;
@@ -175,6 +183,39 @@ export default function TransferReceivingLookupModal({
   }, [filteredData, listPage]);
 
   const selectedItem = filteredData.find((item) => item.id === selectedId) ?? null;
+
+  const vehicleColumnDefs = [
+    {
+      key: 'chassis_no',
+      header: 'เลขตัวถัง',
+      render: (vehicle: TransferVehicle) => <span className="font-medium text-slate-800">{vehicle.chassis_no || '-'}</span>,
+    },
+    {
+      key: 'brand',
+      header: 'ยี่ห้อ',
+      render: (vehicle: TransferVehicle) => <span className="text-slate-700">{vehicle.brand || '-'}</span>,
+    },
+    {
+      key: 'model_desc',
+      header: 'รุ่น',
+      render: (vehicle: TransferVehicle) => <span className="text-slate-700">{vehicle.model_desc || vehicle.model_name || '-'}</span>,
+    },
+    {
+      key: 'transfer_status',
+      header: 'สถานะ',
+      render: (vehicle: TransferVehicle) => <span className="text-slate-500">{vehicle.transfer_status || '-'}</span>,
+    },
+  ];
+
+  const {
+    visibleColumns: visibleVehicleColumns,
+    handleColumnOrderChange: handleVehicleColumnOrderChange,
+    columnPickerProps: vehicleColumnPickerProps,
+  } = useStockTableColumns(vehicleColumnDefs, {
+    allKeys: LOOKUP_VEHICLE_ALL_COLUMN_KEYS,
+    defaultVisibleKeys: LOOKUP_VEHICLE_DEFAULT_VISIBLE_KEYS,
+    storageKey: 'stock.transfer.receivingLookup.vehicleColumns',
+  });
 
   if (!open) return null;
 
@@ -466,31 +507,20 @@ export default function TransferReceivingLookupModal({
                   </div>
 
                   <div className="min-h-0 flex-1 rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col">
-                    <div className="shrink-0 px-4 py-3 border-b border-slate-100 flex items-center gap-2">
-                      <TbMotorbike size={18} className="text-primary-500" />
-                      <BodyText className="text-sm font-semibold text-slate-700">รายการรถในใบโอนย้าย</BodyText>
+                    <div className="shrink-0 px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <TbMotorbike size={18} className="text-primary-500" />
+                        <BodyText className="text-sm font-semibold text-slate-700">รายการรถในใบโอนย้าย</BodyText>
+                      </div>
+                      <StockColumnPicker {...vehicleColumnPickerProps} />
                     </div>
                     <div className="flex-1 min-h-0 overflow-y-auto">
-                      <table className="w-full text-sm">
-                        <thead className="bg-slate-50/80 sticky top-0">
-                          <tr className="text-slate-500">
-                            <th className="px-4 py-2.5 text-left font-semibold">เลขตัวถัง</th>
-                            <th className="px-4 py-2.5 text-left font-semibold">ยี่ห้อ</th>
-                            <th className="px-4 py-2.5 text-left font-semibold">รุ่น</th>
-                            <th className="px-4 py-2.5 text-left font-semibold">สถานะ</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {selectedItem.vehicles.map((vehicle) => (
-                            <tr key={`${selectedItem.id}-${vehicle.id}`} className="hover:bg-slate-50/60">
-                              <td className="px-4 py-2.5 font-medium text-slate-800">{vehicle.chassis_no || '-'}</td>
-                              <td className="px-4 py-2.5 text-slate-700">{vehicle.brand || '-'}</td>
-                              <td className="px-4 py-2.5 text-slate-700">{vehicle.model_desc || vehicle.model_name || '-'}</td>
-                              <td className="px-4 py-2.5 text-slate-500">{vehicle.transfer_status || '-'}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                      <DataGrid<TransferVehicle>
+                        columns={visibleVehicleColumns}
+                        data={selectedItem.vehicles}
+                        enableColumnReorder
+                        onColumnOrderChange={handleVehicleColumnOrderChange}
+                      />
                     </div>
                   </div>
                 </div>

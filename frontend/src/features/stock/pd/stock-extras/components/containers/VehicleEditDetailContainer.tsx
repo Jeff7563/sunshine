@@ -1,8 +1,9 @@
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useCallback } from 'react';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import {
   LookupModal,
   InputField,
@@ -29,15 +30,7 @@ import type {
 import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
 import { useMotorcycleCategories as useSetupProduct } from '@/regionAPI/pd/pd_motorcycles';
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/hook';
-import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '../../lib/vehicleEditDefaults';
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  } catch { return dateStr; }
-};
+import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '@/regionAPI/st/st_stock_vehicle/utils/vehicleEditDefaults';
 
 const VehicleEditDetailContainer = () => {
   const { vehicles, upsertVehicle } = useVehicleMaster();
@@ -193,7 +186,7 @@ const VehicleEditDetailContainer = () => {
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() || _presenceAccount.acc_user || 'User' : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
 
   const _fd = typeof formData !== 'undefined' ? (formData as any) : null;
   const _presenceDocId = _fd ? (_fd.transfer_no || _fd.receive_id || _fd.recall_no || _fd.id || 'new-document') : 'new-document';

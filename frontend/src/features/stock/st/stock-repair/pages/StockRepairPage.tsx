@@ -2,16 +2,17 @@ import { usePresence } from '@/regionAPI/presence/hook';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
 import { useState, useEffect, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { TbTools } from 'react-icons/tb';
+import { TbTools, TbPrinter, TbFileExport, TbDownload } from 'react-icons/tb';
 import { useStStockRepair } from '@/regionAPI/st/st_stock_repair/hook';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import {
   StockStickyFormHeader,
-  ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
   RecordCreatorInfo,
+  STOCK_TOOLS_CATALOG,
 } from '@/features/stock/components';
 import type {
   StockRepairItem,
@@ -22,6 +23,7 @@ import type {
 } from '@/regionAPI/st/st_stock_repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/form/RepairInfoForm';
 import RepairImportHeaderForm from '../components/form/RepairImportHeaderForm';
@@ -29,6 +31,7 @@ import RepairPartsTable from '../components/form/RepairPartsTable';
 import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
 import StockFormPageShell from '@/features/stock/components/layout/StockFormPageShell';
 import type { RepairLineVehicleFields } from '../components/form/RepairPartsTable';
+import { groupImportLinesByChassis, stripImportLineFields, stripSingleLineFields } from '../components/form/repairImportGrouping';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { showRepairConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
@@ -59,21 +62,6 @@ const emptyForm: StockRepairFormData = {
   created_date: '',
 };
 
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return dateStr;
-  }
-};
 
 const StockRepairPage = () => {
   const auth = useAuth();
@@ -223,6 +211,33 @@ const StockRepairPage = () => {
     setModalOpen('void', true);
   };
 
+  const handleDownloadTemplate = () => {
+    try {
+      const ws_data = [
+        ['ชื่ออะไหล่ / รายการซ่อม', 'จำนวน', 'ราคาต่อหน่วย'],
+        ['(Item Name)', '(Quantity)', '(Unit Cost)'],
+        ['', '', ''],
+        ['', '', ''],
+        ['', '', ''],
+      ];
+
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      ws['!cols'] = [{ wch: 30 }, { wch: 12 }, { wch: 15 }];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template');
+
+      const dateStr = new Date().toISOString().split('T')[0];
+      const filename = `Stock_Repair_Template_${dateStr}.xlsx`;
+
+      XLSX.writeFile(wb, filename);
+      Alert.success('ดาวน์โหลดสำเร็จ', `ไฟล์ ${filename} ได้รับการดาวน์โหลดเรียบร้อย`);
+    } catch (error) {
+      console.error('Error downloading template:', error);
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถดาวน์โหลดไฟล์ได้');
+    }
+  };
+
   const handleConfirmVoid = (reason: string) => {
     if (itemToVoid) {
       requestCancel(itemToVoid, reason);
@@ -254,9 +269,8 @@ const StockRepairPage = () => {
       })) as { isConfirmed?: boolean };
 
       Alert.loading('กำลังบันทึกข้อมูล...');
-      const cleanedLines = activeLines.map(
-        ({ _isSelected, tempId, originalIndex, id, ...rest }: RepairLineFormData & Record<string, unknown>) =>
-          rest,
+      const cleanedLines = activeLines.map((line) =>
+        stripSingleLineFields(line as RepairLineFormData & Record<string, unknown>),
       );
 
       if (editingId) {
@@ -308,14 +322,9 @@ const StockRepairPage = () => {
     try {
       Alert.loading('กำลังบันทึกข้อมูล...');
 
-      const grouped = new Map<string, (RepairLineFormData & RepairLineVehicleFields)[]>();
-      for (const line of activeLines) {
-        const ext = line as RepairLineFormData & RepairLineVehicleFields;
-        const chassis = ext.chassis_no!.trim();
-        const bucket = grouped.get(chassis) || [];
-        bucket.push(ext);
-        grouped.set(chassis, bucket);
-      }
+      const grouped = groupImportLinesByChassis(
+        activeLines as (RepairLineFormData & RepairLineVehicleFields)[],
+      );
 
       let saved = 0;
       for (const [chassis, lines] of grouped) {
@@ -331,23 +340,7 @@ const StockRepairPage = () => {
           engine_size: first.engine_size || '',
         };
 
-        const cleanedLines = lines.map((line) => {
-          const {
-            _isSelected,
-            tempId,
-            originalIndex,
-            id,
-            chassis_no: _c,
-            engine_no: _e,
-            brand: _b,
-            model_desc: _m,
-            sub_model: _s,
-            color: _col,
-            engine_size: _cc,
-            ...rest
-          } = line as RepairLineFormData & RepairLineVehicleFields & Record<string, unknown>;
-          return rest;
-        });
+        const cleanedLines = lines.map(stripImportLineFields);
 
         await addItem(vehicleForm, cleanedLines);
         await upsertVehicle({
@@ -423,6 +416,28 @@ const StockRepairPage = () => {
             saveLabel="บันทึกงานซ่อม"
             newLabel="เพิ่มรายการใหม่"
             activeUsers={activeUsers} myPresenceId={presenceMyId}
+            toolsScope="stock-repair"
+            toolsFullCatalog={STOCK_TOOLS_CATALOG}
+            toolsCatalog={[
+              {
+                id: 'print-form',
+                label: 'พิมพ์ Form',
+                icon: TbPrinter,
+                onClick: () => Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'),
+              },
+              {
+                id: 'export-excel',
+                label: 'Export to Excel',
+                icon: TbFileExport,
+                onClick: () => Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel'),
+              },
+              {
+                id: 'download-template',
+                label: 'ดาวน์โหลด Template',
+                icon: TbDownload,
+                onClick: handleDownloadTemplate,
+              },
+            ]}
             leftActions={
               <InquiryButton
                 title="สอบถามรายการซ่อม"
@@ -609,17 +624,6 @@ const StockRepairPage = () => {
       />
 
       <ScrollToTop />
-      <ActionSpeedDial
-        actions={['export_excel', 'print_form']}
-        onAction={(action) => {
-          if (action === 'print_form') {
-            Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
-          }
-          if (action === 'export_excel') {
-            Alert.info('กำลังส่งออกข้อมูล...', 'ระบบกำลังเตรียมไฟล์ Excel');
-          }
-        }}
-      />
     </div>
   );
 };

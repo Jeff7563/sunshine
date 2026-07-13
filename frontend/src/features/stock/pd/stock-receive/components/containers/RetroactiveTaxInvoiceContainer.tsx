@@ -1,18 +1,18 @@
-import { usePresence } from '@/regionAPI/presence/hook';
-import { LookupModal, StickyFormHeader, StepFormLayout } from '@/components';
+import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
+import { LookupModal, StickyFormHeader, Button } from '@/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { TbFileInvoice } from 'react-icons/tb';
+import { TbFileInvoice, TbFilePlus, TbEdit, TbSearch, TbFilter } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
 import type { StockReceiveItem, ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
 import { formatDateDMY as formatDate } from '@/utils/core/format';
-import RetroactiveSearch from '../retroactive/RetroactiveSearch';
 import RetroactiveBatchForm from '../retroactive/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../retroactive/RetroactiveVehicleTable';
 import RetroactiveConfirmModal from '../retroactive/RetroactiveConfirmModal';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { isInvoiceNoDuplicate, applyBatchInvoiceNo } from '@/regionAPI/st/st_stock_receive/utils/retroactiveInvoiceBatch';
 
 interface ReceiveDocument {
   id: number;
@@ -143,82 +143,20 @@ export default function RetroactiveTaxInvoiceContainer() {
       setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, error: undefined } : v)));
       return;
     }
-    const trimmedNo = invoiceNo.trim().toUpperCase();
-    const isDuplicateInDb = items.some(
-      (item) =>
-        item.receive_id !== receiveDoc?.receive_id &&
-        (item.invoice_no?.toUpperCase() === trimmedNo ||
-          item.vehicles.some((v) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)),
+    const hasDuplicate = isInvoiceNoDuplicate(items, invoiceNo, receiveDoc?.receive_id);
+    setVehicles((prev) =>
+      prev.map((v) => (v.id === id ? { ...v, error: hasDuplicate ? 'เลขที่ใบกำกับนี้ใช้แล้ว' : undefined } : v)),
     );
-    if (isDuplicateInDb) {
-      setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, error: 'เลขที่ใบกำกับนี้ใช้แล้ว' } : v)));
-    } else {
-      setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, error: undefined } : v)));
-    }
   };
 
   const handleApplyAll = () => {
-    const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo
-      ? items.some(
-          (item) =>
-            item.receive_id !== receiveDoc?.receive_id &&
-            (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase() ||
-              item.vehicles.some(
-                (v) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase(),
-              )),
-        )
-      : false;
-
-    setVehicles((prev) =>
-      prev.map((v) => {
-        if (v.isSold) return v;
-        const finalInvoiceNo = newInvoiceNo || v.invoice_no;
-        const errorMsg =
-          finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb
-            ? 'เลขที่ใบกำกับนี้ใช้แล้ว'
-            : undefined;
-        return {
-          ...v,
-          invoice_no: finalInvoiceNo,
-          invoice_date: batchForm.invoice_date || v.invoice_date,
-          invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
-          error: errorMsg,
-        };
-      }),
-    );
+    const isDuplicate = isInvoiceNoDuplicate(items, batchForm.invoice_no, receiveDoc?.receive_id);
+    setVehicles((prev) => applyBatchInvoiceNo(prev, batchForm, { onlySelected: false, isDuplicate }));
   };
 
   const handleApplySelected = () => {
-    const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo
-      ? items.some(
-          (item) =>
-            item.receive_id !== receiveDoc?.receive_id &&
-            (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase() ||
-              item.vehicles.some(
-                (v) => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === newInvoiceNo.toUpperCase(),
-              )),
-        )
-      : false;
-
-    setVehicles((prev) =>
-      prev.map((v) => {
-        if (!v.selected || v.isSold) return v;
-        const finalInvoiceNo = newInvoiceNo || v.invoice_no;
-        const errorMsg =
-          finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb
-            ? 'เลขที่ใบกำกับนี้ใช้แล้ว'
-            : undefined;
-        return {
-          ...v,
-          invoice_no: finalInvoiceNo,
-          invoice_date: batchForm.invoice_date || v.invoice_date,
-          invoice_issuer_name: batchForm.invoice_issuer_name || v.invoice_issuer_name,
-          error: errorMsg,
-        };
-      }),
-    );
+    const isDuplicate = isInvoiceNoDuplicate(items, batchForm.invoice_no, receiveDoc?.receive_id);
+    setVehicles((prev) => applyBatchInvoiceNo(prev, batchForm, { onlySelected: true, isDuplicate }));
   };
 
   const handleSave = () => {
@@ -278,30 +216,24 @@ export default function RetroactiveTaxInvoiceContainer() {
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.selected);
   const someSelected = vehicles.some((v) => v.selected);
 
-  const stepItems = [
+  const stepTabs = [
     {
-      id: 'add',
-      title: 'เพิ่มใบกำกับใหม่',
-      subtitle: 'ลงบันทึกภาษีรถที่ยังไม่มี',
-      isActive: mode === 'add',
+      id: 'add' as const,
+      label: 'เพิ่มใบกำกับใหม่',
+      icon: TbFilePlus,
       onClick: () => handleTabChange('add'),
     },
     {
-      id: 'edit',
-      title: 'แก้ไขใบกำกับ',
-      subtitle: 'แก้ไขหรือลบภาษีที่มีอยู่',
-      isActive: mode === 'edit',
+      id: 'edit' as const,
+      label: 'แก้ไขใบกำกับ',
+      icon: TbEdit,
       onClick: () => handleTabChange('edit'),
     },
   ];
 
   const _presenceAuth = useAuth();
   const _presenceAccount = _presenceAuth?.account;
-  const _presenceUserName = _presenceAccount
-    ? `${_presenceAccount.acc_fname || ''} ${_presenceAccount.acc_lname || ''}`.trim() ||
-      _presenceAccount.acc_user ||
-      'User'
-    : 'User';
+  const _presenceUserName = getPresenceUserName(_presenceAccount);
   const _presenceDocId = receiveDoc?.receive_id || 'retroactive-tax-invoice';
 
   const { users: activeUsers } = usePresence(
@@ -312,8 +244,8 @@ export default function RetroactiveTaxInvoiceContainer() {
   );
 
   return (
-    <StepFormLayout
-      header={
+    <>
+      <div className="flex flex-col min-h-screen bg-slate-50/50 pb-10">
         <StickyFormHeader
           topOffset="top-0"
           activeUsers={activeUsers}
@@ -333,29 +265,87 @@ export default function RetroactiveTaxInvoiceContainer() {
           docNo={receiveDoc?.receive_id || '--'}
           docLabel="Receive ID"
           recorderName={userName}
+          leftActions={
+            <div className="flex items-center gap-2">
+              <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-200 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSearchType('receive_id')}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    searchType === 'receive_id'
+                      ? 'bg-white text-primary-600 shadow-sm border border-slate-100'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  เลขที่รับเข้า
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchType('chassis_no')}
+                  className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                    searchType === 'chassis_no'
+                      ? 'bg-white text-primary-600 shadow-sm border border-slate-100'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  เลขตัวถัง
+                </button>
+              </div>
+              <div className="relative w-[240px]">
+                <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                <input
+                  type="text"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleSearch();
+                  }}
+                  placeholder={searchType === 'receive_id' ? 'ระบุเลขที่รับเข้า...' : 'ระบุหมายเลขตัวถัง...'}
+                  className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:bg-white focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-semibold text-gray-800"
+                />
+                <button
+                  type="button"
+                  onClick={() => setIsLookupOpen(true)}
+                  title="เลือกจากรายการ"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center bg-white border border-slate-200 rounded-md text-slate-400 hover:text-primary-600 hover:border-primary-200 transition-all cursor-pointer shadow-sm"
+                >
+                  <TbFilter size={14} />
+                </button>
+              </div>
+              <Button variant="dark" onClick={handleSearch}>
+                ค้นหา
+              </Button>
+            </div>
+          }
         />
-      }
-      steps={stepItems}
-      tools={
-        <RetroactiveSearch
-          searchType={searchType}
-          setSearchType={setSearchType}
-          searchValue={searchValue}
-          setSearchValue={setSearchValue}
-          onSearch={handleSearch}
-          onLookup={() => setIsLookupOpen(true)}
-        />
-      }
-    >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-zinc-800">
-            <TbFileInvoice className="text-primary-500 w-6 h-6" />
-            <SectionTitle as="h2" className="text-lg font-bold">
-              {mode === 'add' ? 'บันทึกใบกำกับภาษีใหม่' : 'แก้ไขประวัติใบกำกับภาษี'}
-            </SectionTitle>
+
+        <div className="flex-1 p-4 sm:p-6 lg:p-8 w-full mx-auto max-w-[calc(1600px-3rem)]">
+        <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+          <div className="px-6 border-b border-zinc-200 flex flex-col xl:flex-row xl:items-end justify-between gap-4 bg-white pt-4">
+            <div className="flex gap-6 self-start">
+              {stepTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = mode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={tab.onClick}
+                    className={`flex items-center gap-2 pb-3 border-b-2 transition-all cursor-pointer ${
+                      isActive
+                        ? 'border-primary-500 text-primary-600'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                    }`}
+                  >
+                    <Icon size={18} className={isActive ? 'text-primary-600' : 'text-slate-400'} />
+                    <BodyText as="span" className={`font-semibold text-[13px] ${isActive ? 'text-primary-700' : 'text-slate-600'}`}>
+                      {tab.label}
+                    </BodyText>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
 
         <div className="p-6 space-y-4">
           {receiveDoc && (
@@ -490,7 +480,9 @@ export default function RetroactiveTaxInvoiceContainer() {
           vehicles={vehiclesToSave}
           totalToSave={vehiclesToSave.length}
         />
+        </div>
+        </div>
       </div>
-    </StepFormLayout>
+    </>
   );
 }

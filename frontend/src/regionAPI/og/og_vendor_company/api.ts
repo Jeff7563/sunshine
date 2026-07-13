@@ -29,7 +29,7 @@ interface OgVendorCompanyResponse {
 	bank_account_no: string;
 	bank_account_name: string;
 	bank_branch: string;
-	og_vendor_company_types_id: number | null;
+	og_vendor_company_types_ids?: number[];
 }
 
 const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompanyRecord => {
@@ -61,7 +61,7 @@ const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompany
 		bank_account_no: item.bank_account_no || '',
 		bank_account_name: item.bank_account_name || '',
 		bank_branch: item.bank_branch || '',
-		og_vendor_company_types_id: item.og_vendor_company_types_id ?? undefined,
+		og_vendor_company_types_ids: item.og_vendor_company_types_ids ?? [],
 	};
 };
 
@@ -92,7 +92,7 @@ const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
 		bank_account_no: payload.bank_account_no || '',
 		bank_account_name: payload.bank_account_name || '',
 		bank_branch: payload.bank_branch || '',
-		og_vendor_company_types_id: payload.og_vendor_company_types_id ?? null,
+		og_vendor_company_types_ids: payload.og_vendor_company_types_ids ?? [],
 	};
 };
 

@@ -2,7 +2,6 @@ import { createPortal } from 'react-dom';
 import { TbPrinter, TbSearch, TbX, TbFileText, TbReportMoney, TbCoins } from 'react-icons/tb';
 import { Button, DatePicker } from '@/components/forms';
 import { FormField as Field, InputField, LookupField, LookupModal, SectionTitle } from '@/components';
-import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 import { MonthYearPicker, BranchPickerModal } from './IncomeLookupModals';
 import { contracts } from './IncomeContractConstants';
 
@@ -205,17 +204,6 @@ export const IncomeContractForm = ({
                 </div>,
                 document.body
             )}
-
-            <div className="print:hidden">
-                <ActionSpeedDial
-                    actions={['print_card']}
-                    onAction={(action) => {
-                        if (action === 'print_card') {
-                            setPrintModalOpen(true);
-                        }
-                    }}
-                />
-            </div>
 
             <BranchPickerModal
                 open={branchPickerOpen}

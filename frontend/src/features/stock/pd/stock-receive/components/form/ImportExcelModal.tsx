@@ -1,10 +1,12 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { memo, useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { ModalFrame } from '@/components/ui/Modal';
-import { Button } from '@/components';
-import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter, TbTrash } from 'react-icons/tb';
+import { Button, DataGrid } from '@/components';
+import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter } from 'react-icons/tb';
+import ProductSetupWizard from '@/features/parameters/setup-product/pages/ProductSetupWizard';
 import { BodyText } from '@/components/data-display/Typography';
 import { importFromExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateDMY } from '@/utils/core/format';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '@/regionAPI/st/st_stock_receive/types';
 import type { ImportedFileInfo } from './ReceiveTabContent';
 import {
@@ -13,6 +15,17 @@ import {
   type ImportPreviewItem,
   type ImportValidationContext,
 } from '@/regionAPI/st/st_stock_receive/utils/importValidation';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+  type StockTableColumnDef,
+} from '@/features/stock/components/dashboard';
+import {
+  EDITABLE_FIELDS,
+  IMPORT_PREVIEW_ALL_COLUMN_KEYS,
+  IMPORT_PREVIEW_DEFAULT_VISIBLE_KEYS,
+  getImportPreviewColumns,
+} from './importPreviewColumns';
 
 export interface BillContextInfo {
   branchName: string;
@@ -40,18 +53,8 @@ interface ImportExcelModalProps {
   onImport: (items: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => void;
 }
 
-const EDITABLE_FIELDS: { key: keyof ReceiveVehicleItem; label: string; className?: string }[] = [
-  { key: 'chassis_no', label: 'เลขตัวถัง', className: 'uppercase font-medium' },
-  { key: 'engine_no', label: 'เลขเครื่อง', className: 'uppercase' },
-  { key: 'brand', label: 'ยี่ห้อ' },
-  { key: 'model_desc', label: 'รุ่นสินค้าย่อย' },
-  { key: 'type_code', label: 'แบบ' },
-  { key: 'color', label: 'สีรถ' },
-  { key: 'invoice_no', label: 'เลข Invoice' },
-  { key: 'tax_invoice_no', label: 'เลขใบกำกับ', className: 'font-semibold text-indigo-700' },
-];
 
-const ImportExcelModal = ({
+const ImportExcelModal = memo(({
   isOpen,
   onClose,
   formData,
@@ -63,11 +66,35 @@ const ImportExcelModal = ({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewItems, setPreviewItems] = useState<ImportPreviewItem[] | null>(null);
   const [isParsing, setIsParsing] = useState(false);
-  const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const [filterTaxInvoice, setFilterTaxInvoice] = useState<string>('all');
   // เก็บ id ของแถวที่ผู้ใช้กด "ดูเพิ่มเติม" เพื่อกางแสดง error ทุกบรรทัด
   const [expandedErrorRows, setExpandedErrorRows] = useState<Set<number>>(new Set());
+  const [setupTarget, setSetupTarget] = useState<{ type: 'brand' | 'model' | 'color'; name: string; brandName?: string } | null>(null);
+  // เลือกหลายแถว (กด # ในตาราง) เพื่อแก้ไขทีเดียวหลายคัน
+  const [selectedRowIds, setSelectedRowIds] = useState<Set<number>>(new Set());
+  const [bulkColumn, setBulkColumn] = useState<keyof ReceiveVehicleItem | ''>('');
+  const [bulkValue, setBulkValue] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const toggleRowSelect = (id: number) => {
+    setSelectedRowIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleBulkReplace = () => {
+    if (!previewItems || !bulkColumn || selectedRowIds.size === 0) return;
+    const field = bulkColumn;
+    const normalized = field === 'chassis_no' || field === 'engine_no' ? bulkValue.toUpperCase() : bulkValue;
+    const next = previewItems.map((item) =>
+      selectedRowIds.has(item.id) ? { ...item, [field]: normalized } : item,
+    );
+    setPreviewItems(revalidate(next));
+    Alert.toast(`แทนที่ข้อมูล ${selectedRowIds.size} แถวเรียบร้อยแล้ว`, 'success');
+  };
 
   const toggleErrorRow = (id: number) => {
     setExpandedErrorRows((prev) => {
@@ -89,14 +116,6 @@ const ImportExcelModal = ({
     return groups;
   }, [previewItems]);
 
-  useEffect(() => {
-    if (previewItems && previewItems.length > 0) {
-      setSelectedGroupKey('ALL');
-    } else {
-      setSelectedGroupKey(null);
-    }
-  }, [previewItems]);
-
   const fullValidationContext: ImportValidationContext = useMemo(
     () => ({ ...validationContext, formData }),
     [validationContext, formData],
@@ -107,6 +126,17 @@ const ImportExcelModal = ({
     [fullValidationContext],
   );
 
+  // master data (ยี่ห้อ/รุ่น/สี) เปลี่ยน เช่น หลังสร้างเพิ่มจากป็อปอัพตั้งค่าสินค้า -> เช็คซ้ำอัตโนมัติ
+  // แถวที่เคย error เพราะไม่พบยี่ห้อ/รุ่น/สี จะเขียวเองโดยไม่ต้องแก้ตาราง
+  // หมายเหตุ: ข้าม re-validate ระหว่างที่ popup ตั้งค่าสินค้ายังเปิดอยู่ (setupTarget ไม่ว่าง) เพราะการเปิด
+  // ProductSetupWizard ทำให้ query ยี่ห้อ/รุ่น/สี refetch ใหม่ ถ้าคำนวณ error ทั้งตารางซ้ำๆ ตอนนั้นจะกระตุก
+  // (ตารางนำเข้าอาจมีหลายสิบ-ร้อยแถว) จึงรอคำนวณครั้งเดียวตอนปิด popup แทน
+  useEffect(() => {
+    if (setupTarget) return;
+    setPreviewItems((prev) => (prev ? revalidate(prev) : prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fullValidationContext, setupTarget]);
+
   const processFile = async (file: File) => {
     const lower = file.name.toLowerCase();
     if (!lower.endsWith('.xlsx') && !lower.endsWith('.xls') && !lower.endsWith('.csv')) {
@@ -116,6 +146,9 @@ const ImportExcelModal = ({
     setSelectedFile(file);
     setIsParsing(true);
     setFilterTaxInvoice('all');
+    setSelectedRowIds(new Set());
+    setBulkColumn('');
+    setBulkValue('');
     try {
       const items = await importFromExcel(file);
       const preview = buildImportPreviewItems(items, fullValidationContext);
@@ -164,21 +197,25 @@ const ImportExcelModal = ({
   const handleDeleteRow = (id: number) => {
     if (!previewItems) return;
     setPreviewItems(revalidate(previewItems.filter((item) => item.id !== id)));
+    setSelectedRowIds((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
   };
 
   const handleConfirm = () => {
-    if (!previewItems || !selectedFile || !selectedGroupKey) return;
+    if (!previewItems || !selectedFile) return;
     const groupItems =
-      selectedGroupKey === 'ALL'
-        ? previewItems
-        : groupedItems?.[selectedGroupKey] || previewItems;
+      filterTaxInvoice === 'all' ? previewItems : groupedItems?.[filterTaxInvoice] || previewItems;
 
     const validItems = groupItems
       .filter((i) => !i.importError)
       .map(({ importError: _e, ...rest }) => rest);
 
     if (validItems.length === 0) {
-      Alert.warning('ไม่มีรายการที่นำเข้าได้', 'กรุณาแก้ไขข้อผิดพลาดหรือเลือกกลุ่มอื่น');
+      Alert.warning('ไม่มีรายการที่นำเข้าได้', 'กรุณาแก้ไขข้อผิดพลาดหรือเลือกตัวกรองอื่น');
       return;
     }
 
@@ -189,64 +226,79 @@ const ImportExcelModal = ({
   const handleClose = () => {
     setSelectedFile(null);
     setPreviewItems(null);
-    setSelectedGroupKey(null);
     setFilterTaxInvoice('all');
     setExpandedErrorRows(new Set());
     setIsDragging(false);
+    setSelectedRowIds(new Set());
+    setBulkColumn('');
+    setBulkValue('');
     onClose();
   };
+
+  const columnDefs: StockTableColumnDef<ImportPreviewItem>[] = getImportPreviewColumns({
+    selectedRowIds,
+    expandedErrorRows,
+    onEditCell: handleEditCell,
+    onToggleErrorRow: toggleErrorRow,
+    onDeleteRow: handleDeleteRow,
+    onOpenSetup: setSetupTarget,
+  });
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: IMPORT_PREVIEW_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: IMPORT_PREVIEW_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index', 'status', 'actions'],
+      storageKey: 'stock.receive.importExcel.columns',
+    },
+  );
 
   if (!isOpen) return null;
 
   const baseDisplayItems =
-    selectedGroupKey === 'ALL'
+    filterTaxInvoice === 'all'
       ? previewItems || []
-      : selectedGroupKey && groupedItems
-        ? groupedItems[selectedGroupKey] || []
-        : previewItems || [];
+      : groupedItems?.[filterTaxInvoice] || [];
 
-  const displayItems = baseDisplayItems.filter((item) => {
-    if (filterTaxInvoice === 'all') return true;
-    const key = item.tax_invoice_no || 'ไม่ระบุเลขที่ใบกำกับ';
-    return key === filterTaxInvoice;
-  });
+  const displayItems = baseDisplayItems;
 
   const validCount = baseDisplayItems.filter((i) => !i.importError).length;
   const errorCount = baseDisplayItems.filter((i) => i.importError).length;
 
   const taxInvoiceOptions = [
-    { value: 'all', label: 'แสดงทั้งหมด' },
-    ...Array.from(new Set((previewItems || []).map((i) => i.tax_invoice_no || 'ไม่ระบุเลขที่ใบกำกับ'))).map(
-      (inv) => ({ value: inv, label: inv }),
-    ),
+    { value: 'all', label: `แสดงทั้งหมด (${previewItems?.length ?? 0})` },
+    ...Object.entries(groupedItems || {}).map(([key, items]) => ({
+      value: key,
+      label: `${key} (${items.length})`,
+    })),
   ];
 
-  const groupOptions = previewItems && groupedItems
-    ? [
-        { value: 'ALL', label: `รถทั้งหมด (${previewItems.length})` },
-        ...Object.entries(groupedItems).map(([key, items]) => ({
-          value: key,
-          label: `${key} (${items.length})`,
-        })),
-      ]
-    : [];
-
+  // ใช้ ModalFrame ใบเดียว สลับเนื้อหาแทนการซ้อน popup อีกชั้น
+  // (ซ้อน 2 ModalFrame = backdrop-blur ซ้อนกัน 2 ชั้น ทำให้เบราว์เซอร์กระตุกหนักเวลาพิมพ์/scroll)
   return (
     <ModalFrame
-      onClose={handleClose}
-      title="นำเข้าข้อมูลจาก Excel / CSV"
+      onClose={setupTarget ? () => setSetupTarget(null) : handleClose}
+      title={setupTarget ? 'ตั้งค่าสินค้า (Product Setup)' : 'นำเข้าข้อมูลจาก Excel / CSV'}
       subtitle={
-        previewItems
-          ? `พบรถทั้งหมด ${previewItems.length} คัน — ตรวจสอบ แก้ไข และยืนยันในหน้านี้`
-          : 'อัปโหลดไฟล์เพื่อตรวจสอบและนำเข้ารถ'
+        setupTarget
+          ? 'เพิ่มข้อมูลที่ขาดหายให้ระบบ แล้วกลับมาที่หน้านำเข้านี้ได้ทันที ไม่ต้องเริ่มไฟล์ใหม่'
+          : previewItems
+            ? `พบรถทั้งหมด ${previewItems.length} คัน — ตรวจสอบ แก้ไข และยืนยันในหน้านี้`
+            : 'อัปโหลดไฟล์เพื่อตรวจสอบและนำเข้ารถ'
       }
-      maxWidth="full"
+      maxWidth={setupTarget ? '8xl' : 'full'}
+      disableAnimation
+      flexBody={!setupTarget}
     >
-      <div className="flex flex-col md:flex-row w-full bg-slate-50 min-h-[500px] h-[75vh] overflow-hidden rounded-xl border border-slate-200">
+      {setupTarget ? (
+        <ProductSetupWizard initialBrandName={setupTarget.brandName} />
+      ) : (
+      <div className="flex flex-col md:flex-row w-full bg-slate-50 min-h-[500px] flex-1 overflow-hidden rounded-xl border border-slate-200">
         <div className="flex-1 flex flex-col bg-white border-r border-slate-200 overflow-hidden min-w-0">
           {!selectedFile || isParsing ? (
             <div
-              className={`flex-1 flex flex-col items-center justify-center p-10 transition-all ${isDragging ? 'bg-primary-50' : 'bg-white'}`}
+              className={`flex-1 flex flex-col items-center justify-center p-10 ${isDragging ? 'bg-primary-50' : 'bg-white'}`}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -261,9 +313,9 @@ const ImportExcelModal = ({
               ) : (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className={`w-full max-w-md border-2 border-dashed rounded-2xl p-12 flex flex-col items-center justify-center transition-all cursor-pointer ${
+                  className={`w-full max-w-md border-2 border-dashed rounded-2xl p-12 flex flex-col items-center justify-center cursor-pointer ${
                     isDragging
-                      ? 'border-primary-500 bg-primary-50 scale-105'
+                      ? 'border-primary-500 bg-primary-50'
                       : 'border-slate-300 hover:bg-slate-50 hover:border-primary-300'
                   }`}
                 >
@@ -290,31 +342,14 @@ const ImportExcelModal = ({
             </div>
           ) : (
             <div className="flex-1 flex flex-col overflow-hidden">
-              <div className="px-4 py-3 bg-emerald-50 border-b border-emerald-100">
+              <div className="px-4 py-3 bg-white border-b border-slate-200">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <div className="flex items-center gap-2 shrink-0">
-                    <TbTable className="text-emerald-600" size={20} />
-                    <BodyText as="h3" className="text-sm font-bold text-emerald-800 whitespace-nowrap">
+                    <TbTable className="text-slate-500" size={20} />
+                    <BodyText as="h3" className="text-sm font-bold text-slate-800 whitespace-nowrap">
                       ตรวจสอบข้อมูลนำเข้า
                     </BodyText>
                   </div>
-
-                  {groupOptions.length > 0 && (
-                    <div className="flex items-center gap-2">
-                      <BodyText as="span" className="text-xs font-semibold text-slate-600 whitespace-nowrap">
-                        เลือกกลุ่มเลขที่ใบกำกับ:
-                      </BodyText>
-                      <select
-                        value={selectedGroupKey || 'ALL'}
-                        onChange={(e) => setSelectedGroupKey(e.target.value)}
-                        className="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white min-w-[200px] max-w-[280px] outline-none focus:border-primary-400"
-                      >
-                        {groupOptions.map((opt) => (
-                          <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
 
                   <div className="flex items-center gap-2 ml-auto flex-wrap">
                     <div className="flex items-center gap-1.5">
@@ -329,7 +364,7 @@ const ImportExcelModal = ({
                         ))}
                       </select>
                     </div>
-                    <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-semibold">
+                    <span className="bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded text-xs font-semibold">
                       {displayItems.length} แถว
                     </span>
                     {errorCount > 0 && (
@@ -337,88 +372,65 @@ const ImportExcelModal = ({
                         ผิดพลาด {errorCount}
                       </span>
                     )}
+                    <StockColumnPicker {...columnPickerProps} />
                   </div>
                 </div>
               </div>
+              {selectedRowIds.size > 0 && (
+                <div className="px-4 py-2.5 bg-primary-50 border-b border-primary-100 flex flex-wrap items-center gap-2">
+                  <BodyText as="span" className="text-xs font-bold text-primary-700 whitespace-nowrap">
+                    เลือกแล้ว {selectedRowIds.size} แถว
+                  </BodyText>
+                  <select
+                    value={bulkColumn}
+                    onChange={(e) => setBulkColumn(e.target.value as keyof ReceiveVehicleItem | '')}
+                    className="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white outline-none focus:border-primary-400"
+                  >
+                    <option value="">-- เลือกคอลัมน์ --</option>
+                    {EDITABLE_FIELDS.map((f) => (
+                      <option key={f.key as string} value={f.key as string}>{f.label}</option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={bulkValue}
+                    onChange={(e) => setBulkValue(e.target.value)}
+                    placeholder="กรอกค่าที่ต้องการแทนที่..."
+                    disabled={!bulkColumn}
+                    className="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white flex-1 min-w-[160px] outline-none focus:border-primary-400 disabled:opacity-50"
+                  />
+                  <Button
+                    variant="primary"
+                    onClick={handleBulkReplace}
+                    disabled={!bulkColumn}
+                    className="h-8 text-xs px-3 shrink-0"
+                  >
+                    แทนที่ทั้งหมด
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRowIds(new Set())}
+                    className="text-xs font-semibold text-slate-500 hover:text-slate-700 hover:underline shrink-0"
+                  >
+                    ยกเลิกเลือก
+                  </button>
+                </div>
+              )}
               <div className="flex-1 overflow-hidden bg-slate-50 p-4 flex flex-col min-h-0">
                 {displayItems.length > 0 ? (
                   <div className="bg-white border border-slate-200 rounded shadow-sm flex-1 overflow-auto text-xs relative">
-                    <table className="w-full text-left border-collapse table-auto">
-                      <thead className="sticky top-0 bg-slate-100 z-10">
-                        <tr className="text-slate-600">
-                          <th className="px-2 py-1.5 border border-slate-300 font-semibold w-8 text-center">#</th>
-                          {EDITABLE_FIELDS.map((f) => (
-                            <th key={f.key} className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">
-                              {f.label}
-                            </th>
-                          ))}
-                          <th className="px-2 py-1.5 border border-slate-300 font-semibold whitespace-nowrap">สถานะ</th>
-                          <th className="px-2 py-1.5 border border-slate-300 font-semibold w-10 text-center">ลบ</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {displayItems.map((item, idx) => (
-                          <tr
-                            key={item.id}
-                            className={item.importError ? 'bg-red-50' : 'hover:bg-slate-50'}
-                          >
-                            <td className="px-2 py-1 border border-slate-300 text-slate-400 text-center">{idx + 1}</td>
-                            {EDITABLE_FIELDS.map((f) => {
-                              const cellVal = String(item[f.key] ?? '');
-                              return (
-                              <td key={f.key} className="px-1 py-0.5 border border-slate-300">
-                                <input
-                                  type="text"
-                                  value={cellVal}
-                                  onChange={(e) => handleEditCell(item.id, f.key, e.target.value)}
-                                  size={Math.max(cellVal.length + 1, f.label.length)}
-                                  className={`px-1 py-0.5 rounded border-0 hover:bg-slate-50 focus:bg-white focus:border focus:border-primary-400 focus:ring-0 outline-none bg-transparent text-xs ${f.className || ''}`}
-                                />
-                              </td>
-                            );})}
-                            <td className="px-2 py-1 border border-slate-300 align-top min-w-[220px]">
-                              {(() => {
-                                const errs = item.importErrors ?? (item.importError ? [item.importError] : []);
-                                if (errs.length === 0) {
-                                  return <span className="text-green-600 font-bold text-[11px]">พร้อมนำเข้า</span>;
-                                }
-                                const isExpanded = expandedErrorRows.has(item.id);
-                                // ถ้ามี error เดียว หรือกดกางแล้ว -> แสดงทุกบรรทัด, ไม่งั้นแสดงแค่บรรทัดแรก
-                                const shown = errs.length === 1 || isExpanded ? errs : errs.slice(0, 1);
-                                return (
-                                  <div className="flex flex-col gap-0.5">
-                                    {shown.map((err, i) => (
-                                      <span key={i} className="text-red-600 font-bold text-[11px] leading-tight">
-                                        {err}
-                                      </span>
-                                    ))}
-                                    {errs.length > 1 && (
-                                      <button
-                                        type="button"
-                                        onClick={() => toggleErrorRow(item.id)}
-                                        className="self-start text-[11px] font-semibold text-primary-600 hover:text-primary-700 hover:underline mt-0.5"
-                                      >
-                                        {isExpanded ? 'ย่อ' : `ดูเพิ่มเติม (+${errs.length - 1})`}
-                                      </button>
-                                    )}
-                                  </div>
-                                );
-                              })()}
-                            </td>
-                            <td className="px-1 py-1 border border-slate-300 text-center">
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteRow(item.id)}
-                                className="p-0.5 text-rose-500 hover:bg-rose-50 rounded transition-colors"
-                                title="ลบแถว"
-                              >
-                                <TbTrash size={14} />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <DataGrid<ImportPreviewItem>
+                      columns={visibleColumns}
+                      data={displayItems}
+                      enableColumnReorder
+                      onColumnOrderChange={handleColumnOrderChange}
+                      onRowClick={(item) => toggleRowSelect(item.id)}
+                      rowClassName={(item) =>
+                        `!border-b !border-gray-300 cursor-pointer ${item.importError ? '!bg-white border-l-4 !border-l-red-400' : ''} ${
+                          selectedRowIds.has(item.id) ? '!bg-primary-50 hover:!bg-primary-100' : 'hover:!bg-slate-100'
+                        }`
+                      }
+                    />
                   </div>
                 ) : (
                   <div className="h-full flex flex-col items-center justify-center text-slate-400 gap-2">
@@ -438,7 +450,7 @@ const ImportExcelModal = ({
               <div className="bg-primary-50 border border-primary-100 rounded-lg p-3 space-y-1.5 text-xs">
                 <p><span className="text-slate-500">สาขา:</span> <b>{billContext.branchName || '-'}</b></p>
                 <p><span className="text-slate-500">คลังหลัก:</span> <b>{billContext.warehouseName || '-'}</b></p>
-                <p><span className="text-slate-500">วันที่รับรถ:</span> <b>{billContext.receiveDate || '-'}</b></p>
+                <p><span className="text-slate-500">วันที่รับรถ:</span> <b>{billContext.receiveDate ? formatDateDMY(billContext.receiveDate) : '-'}</b></p>
                 <p><span className="text-slate-500">สภาพรถ:</span> <b>{billContext.condition || '-'}</b></p>
                 <p><span className="text-slate-500">กลุ่มประเภท:</span> <b>{billContext.sourceFrom || '-'}</b></p>
                 <p><span className="text-slate-500">แหล่งที่มา:</span> <b>{billContext.vehicleSource || '-'}</b></p>
@@ -494,7 +506,6 @@ const ImportExcelModal = ({
                 onClick={() => {
                   setSelectedFile(null);
                   setPreviewItems(null);
-                  setSelectedGroupKey(null);
                   setFilterTaxInvoice('all');
                 }}
                 className="w-full h-10 text-sm border-rose-200 text-rose-600 hover:bg-rose-50"
@@ -506,7 +517,7 @@ const ImportExcelModal = ({
             <Button
               variant="primary"
               onClick={handleConfirm}
-              disabled={!previewItems || previewItems.length === 0 || !selectedGroupKey || validCount === 0}
+              disabled={!previewItems || previewItems.length === 0 || validCount === 0}
               className="w-full h-10 text-sm shadow-sm"
               icon={TbCheck}
             >
@@ -518,8 +529,9 @@ const ImportExcelModal = ({
           </div>
         </div>
       </div>
+      )}
     </ModalFrame>
   );
-};
+});
 
 export default ImportExcelModal;

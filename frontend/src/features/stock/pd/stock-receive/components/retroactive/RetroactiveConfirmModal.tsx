@@ -1,8 +1,17 @@
 import { createPortal } from 'react-dom';
 import { TbX, TbFileInvoice } from 'react-icons/tb';
+import { DataGrid } from '@/components';
 import { formatDateDMY as formatDate } from '@/utils/core/format';
 import type { InvoiceVehicle } from './RetroactiveVehicleTable';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import type { StockTableColumnDef } from '@/features/stock/components/dashboard';
+
+const CONFIRM_ALL_COLUMN_KEYS = ['index', 'chassis_no', 'invoice_no', 'invoice_date', 'invoice_issuer_name'];
+const CONFIRM_DEFAULT_VISIBLE_KEYS = [...CONFIRM_ALL_COLUMN_KEYS];
 
 interface RetroactiveConfirmModalProps {
   open: boolean;
@@ -19,6 +28,56 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
   vehicles,
   totalToSave
 }) => {
+  const columnDefs: StockTableColumnDef<InvoiceVehicle>[] = [
+    {
+      key: 'index',
+      header: 'ลำดับ',
+      align: 'center',
+      width: '64px',
+      sortable: false,
+      render: (_v, index) => <span className="text-gray-500 font-semibold">{(index ?? 0) + 1}</span>,
+    },
+    {
+      key: 'chassis_no',
+      header: 'เลขตัวถัง',
+      render: (v) => (
+        <div className="flex items-center gap-2">
+          <span className="font-bold text-gray-800">{v.chassis_no}</span>
+          {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-200 text-gray-600">ขายแล้ว</BodyText>}
+        </div>
+      ),
+    },
+    {
+      key: 'invoice_no',
+      header: 'เลขที่ใบกำกับ',
+      render: (v) => <span className={`font-bold ${v.isSold ? 'text-gray-500' : 'text-primary-600'}`}>{v.invoice_no}</span>,
+    },
+    {
+      key: 'invoice_date',
+      header: 'วันที่ใบกำกับ',
+      render: (v) => <span className="font-medium text-gray-700">{formatDate(v.invoice_date)}</span>,
+    },
+    {
+      key: 'invoice_issuer_name',
+      header: 'ผู้ออกใบกำกับ',
+      render: (v) => (
+        <span className="font-medium text-gray-700 truncate max-w-[200px] block" title={v.invoice_issuer_name}>
+          {v.invoice_issuer_name}
+        </span>
+      ),
+    },
+  ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: CONFIRM_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: CONFIRM_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['index'],
+      storageKey: 'stock.receive.retroactiveConfirm.columns',
+    },
+  );
+
   if (!open) return null;
   if (typeof document === 'undefined') return null;
 
@@ -36,46 +95,27 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
               <BodyText as="p" className="text-sm font-medium text-gray-500">กรุณาตรวจสอบความถูกต้องของข้อมูลก่อนยืนยัน (จำนวน {totalToSave} คัน)</BodyText>
             </div>
           </div>
-          <button 
-            onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 transition-colors"
-          >
-            <TbX size={20} />
-          </button>
+          <div className="flex items-center gap-2">
+            <StockColumnPicker {...columnPickerProps} />
+            <button
+              onClick={onClose}
+              className="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 transition-colors"
+            >
+              <TbX size={20} />
+            </button>
+          </div>
         </div>
 
         {/* Content (Scrollable) */}
         <div className="flex-1 overflow-auto p-6 bg-gray-50/50">
           <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50/50 border-b border-gray-100">
-                  <th className="px-4 py-3 text-[13px] font-bold text-gray-500 uppercase tracking-wider">ลำดับ</th>
-                  <th className="px-4 py-3 text-[13px] font-bold text-gray-500 uppercase tracking-wider">เลขตัวถัง</th>
-                  <th className="px-4 py-3 text-[13px] font-bold text-gray-500 uppercase tracking-wider">เลขที่ใบกำกับ</th>
-                  <th className="px-4 py-3 text-[13px] font-bold text-gray-500 uppercase tracking-wider">วันที่ใบกำกับ</th>
-                  <th className="px-4 py-3 text-[13px] font-bold text-gray-500 uppercase tracking-wider">ผู้ออกใบกำกับ</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {vehicles.map((v, idx) => (
-                  <tr key={v.id} className={`transition-colors ${v.isSold ? 'bg-gray-50/50' : 'hover:bg-primary-50/30'}`}>
-                    <td className="px-4 py-3 text-sm text-gray-500 font-semibold text-center w-16">{idx + 1}</td>
-                    <td className="px-4 py-3 text-sm font-bold text-gray-800">
-                      <div className="flex items-center gap-2">
-                        {v.chassis_no}
-                        {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-200 text-gray-600">ขายแล้ว</BodyText>}
-                      </div>
-                    </td>
-                    <td className={`px-4 py-3 text-sm font-bold ${v.isSold ? 'text-gray-500' : 'text-primary-600'}`}>{v.invoice_no}</td>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-700">{formatDate(v.invoice_date)}</td>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-700 truncate max-w-[200px]" title={v.invoice_issuer_name}>
-                      {v.invoice_issuer_name}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataGrid<InvoiceVehicle>
+              columns={visibleColumns}
+              data={vehicles}
+              enableColumnReorder
+              onColumnOrderChange={handleColumnOrderChange}
+              rowClassName={(v) => (v.isSold ? 'bg-gray-50/50' : '')}
+            />
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 export { default as StockStickyFormHeader } from './StockStickyFormHeader';
-export type { StockNotifySaveConfig, StockHeaderToolItem } from './StockStickyFormHeader';
-export { default as StockHeaderToolsDropdown } from './StockHeaderToolsDropdown';
+export type { StockNotifySaveConfig, ToolCatalogItem, ToolDefinition } from './StockStickyFormHeader';
+export { STOCK_TOOLS_CATALOG } from './stockToolsCatalog';
 export { default as StockFormPageShell } from './StockFormPageShell';
 export type { StockFormTab } from './StockFormPageShell';

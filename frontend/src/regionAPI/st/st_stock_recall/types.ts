@@ -48,3 +48,15 @@ export interface RecallHistoryItem {
   cancelled_by?: string;
   cancelled_date?: string;
 }
+
+export type ManualVehicleCondition = 'รถใหม่' | 'มือสอง';
+
+export interface ManualVehicleFormData {
+  chassis_no: string;
+  engine_no: string;
+  license_plate: string;
+  brand_name: string;
+  model_name: string;
+  color_name: string;
+  condition: ManualVehicleCondition;
+}

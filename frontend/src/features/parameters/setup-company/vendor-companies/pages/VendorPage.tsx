@@ -63,7 +63,7 @@ const defaultFormData: VendorCompanyFormData = {
   bank_account_no: "",
   bank_account_name: "",
   bank_branch: "",
-  vendor_company_types_id: null,
+  og_vendor_company_types_ids: [],
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -151,6 +151,56 @@ const VendorPage = () => {
       : false;
   }, [formValues.org_type, orgTypes]);
 
+  // ข้อมูลที่โชว์ใน modal ยืนยัน — ต้องเป็นชื่อที่คนอ่านรู้เรื่อง ไม่ใช่ id ดิบ
+  // (modal เป็น shared component ไม่รู้จัก lookup table ของหน้านี้ ต้องแปลงมาให้)
+  const confirmData = useMemo(() => {
+    const {
+      og_vendor_company_types_ids,
+      prefix_id,
+      bank_id,
+      customer_ref_id,
+      vendor_type,
+      org_type,
+      default_payment_method,
+      ...rest
+    } = formValues;
+
+    // lookup พวกนี้เก็บเป็น code ไม่ใช่ชื่อ — ต้องหาชื่อมาโชว์
+    const nameOfCode = (list: any[] | undefined, code: unknown) =>
+      list?.find((t: any) => t.code === code)?.name ?? (code ?? '');
+
+    const statusNames = (og_vendor_company_types_ids ?? [])
+      .map((id: number) => vendorCompanyTypes?.find((t: any) => t.id === id)?.name)
+      .filter(Boolean)
+      .join(', ');
+
+    const prefix = prefixes?.find(
+      (p: any) => p.og_prefixes_company_id === prefix_id,
+    );
+    const bank = banks?.find(
+      (b: any) => (b.bk_bank_company_id ?? b.id) === bank_id,
+    );
+
+    return {
+      ...rest,
+      prefix_id: prefix ? `${prefix.code_prefix} - ${prefix.prefix_name}` : '',
+      og_vendor_company_types_ids: statusNames,
+      bank_id: bank ? bank.bank_company_name : '',
+      customer_ref_id: customer_ref_id ?? '',
+      vendor_type: nameOfCode(vendorTypes, vendor_type),
+      org_type: nameOfCode(orgTypes, org_type),
+      default_payment_method: nameOfCode(paymentTypes, default_payment_method),
+    };
+  }, [
+    formValues,
+    vendorCompanyTypes,
+    prefixes,
+    banks,
+    vendorTypes,
+    orgTypes,
+    paymentTypes,
+  ]);
+
   // อัปเดตหลาย field เข้า react-hook-form พร้อมกัน (ใช้ตอน select/edit ที่เซ็ตหลายค่าทีเดียว)
   const patchForm = (values: Partial<VendorCompanyFormData>) => {
     Object.entries(values).forEach(([key, val]) => {
@@ -211,9 +261,76 @@ const VendorPage = () => {
       },
     },
     {
+      header: "สถานะบริษัท",
+      key: "og_vendor_company_types_ids",
+      width: "12%",
+      render: (item: VendorCompany) => {
+        const ids = item.og_vendor_company_types_ids ?? [];
+        if (ids.length === 0) return "-";
+        // vendor เป็นได้หลายสถานะ จึงโชว์เป็นป้ายหลายอัน
+        return (
+          <div className="flex flex-wrap gap-1">
+            {ids.map((id) => {
+              const t = vendorCompanyTypes?.find((x: any) => x.id === id);
+              return (
+                <span
+                  key={id}
+                  className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700"
+                >
+                  {t ? t.name : id}
+                </span>
+              );
+            })}
+          </div>
+        );
+      },
+    },
+    {
+      header: "ที่อยู่",
+      key: "address",
+      width: "18%",
+      render: (item: VendorCompany) => item.address || "-",
+    },
+    {
+      header: "เครดิต (วัน)",
+      key: "credit_term_days",
+      align: "center",
+      width: "8%",
+      render: (item: VendorCompany) => item.credit_term_days ?? 0,
+    },
+    {
+      header: "ชื่อธนาคาร",
+      key: "bank_id",
+      width: "12%",
+      render: (item: VendorCompany) => {
+        const bank = banks?.find(
+          (b: any) => (b.bk_bank_company_id ?? b.id) === item.bank_id,
+        );
+        return bank ? bank.bank_company_name : "-";
+      },
+    },
+    {
+      header: "ชื่อบัญชี",
+      key: "bank_account_name",
+      width: "12%",
+      render: (item: VendorCompany) => item.bank_account_name || "-",
+    },
+    {
+      header: "เลขที่บัญชี",
+      key: "bank_account_no",
+      width: "12%",
+      render: (item: VendorCompany) => item.bank_account_no || "-",
+    },
+    {
+      header: "สาขาธนาคาร",
+      key: "bank_branch",
+      width: "12%",
+      render: (item: VendorCompany) => item.bank_branch || "-",
+    },
+    {
       header: "สถานะ",
       align: "center",
-      width: "10%",
+      width: "8%",
       render: (item) => (
         <span
           className={
@@ -370,20 +487,31 @@ const VendorPage = () => {
                 <span className="block text-xs font-semibold text-gray-700 mb-2">
                   สถานะบริษัท
                 </span>
+                {/* เป็นได้หลายสถานะพร้อมกัน (เจ้าหนี้ + ไม่เจ้าหนี้) จึงเป็น checkbox ไม่ใช่ radio */}
                 <div className="flex items-center gap-6 h-11">
-                  {vendorCompanyTypes.map((t) => (
-                    <label key={t.id} className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="vendor_company_types_id"
-                        value={t.id}
-                        checked={formValues.vendor_company_types_id === t.id}
-                        onChange={() => patchForm({ ...formValues, vendor_company_types_id: t.id })}
-                        className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
-                      />
-                      <span className="text-sm text-gray-700">{t.name}</span>
-                    </label>
-                  ))}
+                  {vendorCompanyTypes.map((t) => {
+                    const selected: number[] = formValues.og_vendor_company_types_ids ?? [];
+                    const isChecked = selected.includes(t.id);
+                    return (
+                      <label key={t.id} className="flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          value={t.id}
+                          checked={isChecked}
+                          onChange={() =>
+                            patchForm({
+                              ...formValues,
+                              og_vendor_company_types_ids: isChecked
+                                ? selected.filter((id) => id !== t.id)
+                                : [...selected, t.id],
+                            })
+                          }
+                          className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                        />
+                        <span className="text-sm text-gray-700">{t.name}</span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -660,7 +788,7 @@ const VendorPage = () => {
           <NotifySave
             editingId={editingId}
             onCancel={resetForm}
-            formData={formValues}
+            formData={confirmData}
             onBeforeSubmit={async () => {
               const isValid = await methods.trigger();
               if (!isValid) {

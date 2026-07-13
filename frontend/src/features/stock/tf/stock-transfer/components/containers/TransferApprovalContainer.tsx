@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
 import type { StockTransferItem, TransferVehicle } from '@/regionAPI/st/st_stock_transfer/types';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
@@ -30,17 +31,6 @@ const resolveBranchName = (
   branches.find(
     (branch) => Number(branch.id || branch.branch_id || 0) === Number(branchId || 0),
   )?.branch_name || fallbackName || '-';
-
-const formatMetaDate = (dateStr?: string) => {
-  if (!dateStr) return '-';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleString('th-TH', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    });
-  } catch { return dateStr; }
-};
 
 export default function TransferApprovalContainer() {
   const auth = useAuth();

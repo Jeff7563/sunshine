@@ -2,7 +2,8 @@
 // Barrel exports for sales shared components
 
 export { default as SalesStickyFormHeader } from './SalesStickyFormHeader';
-export type { SalesNotifySaveConfig } from './SalesStickyFormHeader';
+export type { SalesNotifySaveConfig, ToolCatalogItem, ToolDefinition } from './SalesStickyFormHeader';
+export { SALES_TOOLS_CATALOG } from './salesToolsCatalog';
 export { CostTable } from './costtable';
 export { DataTable } from './datatable';
 export { FilterView } from './filterview';

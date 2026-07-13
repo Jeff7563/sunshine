@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
 import { Outlet } from "react-router-dom";
 
 import { ModalFrame } from "@/components/ui/Modal";
 import SubNavbar from "@/components/navigation/SubNavbar";
 import { useDbMenu } from "@/regionAPI/auth/useDbMenu";
-import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage";
-import NamePrefixSetup from "@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup";
+
+const CustomerProfilePage = lazy(() => import("@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage"));
+const NamePrefixSetup = lazy(() => import("@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup"));
+
+const modalLoadingFallback = <div style={{ padding: 24, textAlign: "center" }}>กำลังโหลด...</div>;
 
 const SalesLayout = () => {
   const [modalState, setModalState] = useState<
@@ -47,7 +50,9 @@ const SalesLayout = () => {
             maxWidth="8xl"
             onClose={() => setModalState(null)}
           >
-            <NamePrefixSetup />
+            <Suspense fallback={modalLoadingFallback}>
+              <NamePrefixSetup />
+            </Suspense>
           </ModalFrame>,
           document.body,
         )}
@@ -64,7 +69,9 @@ const SalesLayout = () => {
             maxWidth="8xl"
             onClose={() => setModalState(null)}
           >
-            <CustomerProfilePage />
+            <Suspense fallback={modalLoadingFallback}>
+              <CustomerProfilePage />
+            </Suspense>
           </ModalFrame>,
           document.body,
         )}

@@ -26,7 +26,7 @@ import {
   filterRepairHistoryItems,
   REPAIR_STATUS_OPTIONS,
   type RepairHistoryFilters,
-} from '../lib/repairHistoryUtils';
+} from '@/regionAPI/st/st_stock_repair/utils/repairHistoryUtils';
 import RepairViewModal from '../components/modals/RepairViewModal';
 import RepairCancelModal from '../components/modals/RepairCancelModal';
 

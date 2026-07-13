@@ -4,18 +4,7 @@ import { DetailModalShell } from '@/components/modals/DetailModalShell';
 import { BodyText } from '@/components/data-display/Typography';
 import { SegmentedControl } from '@/components';
 import { STOCK_INPUT_CLASS } from '@/features/stock/components';
-
-export type ManualVehicleCondition = 'รถใหม่' | 'มือสอง';
-
-export interface ManualVehicleFormData {
-  chassis_no: string;
-  engine_no: string;
-  license_plate: string;
-  brand_name: string;
-  model_name: string;
-  color_name: string;
-  condition: ManualVehicleCondition;
-}
+import type { ManualVehicleFormData } from '@/regionAPI/st/st_stock_recall/types';
 
 const EMPTY_FORM: ManualVehicleFormData = {
   chassis_no: '',

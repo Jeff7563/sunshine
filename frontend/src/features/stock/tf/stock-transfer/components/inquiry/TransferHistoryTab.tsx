@@ -9,7 +9,7 @@ import {
   useStockTableColumns,
 } from '@/features/stock/components/dashboard';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import type { TransferHistoryRecord } from '../../lib/vehicleLifecycleTypes';
+import type { TransferHistoryRecord } from '@/regionAPI/st/st_vehicle_lifecycle/types';
 
 interface TransferHistoryTabProps {
   transferHistory: TransferHistoryRecord[];

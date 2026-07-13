@@ -1,10 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import { TbSearch, TbMotorbike, TbInfoCircle } from 'react-icons/tb';
 import { FaCheck } from 'react-icons/fa6';
-import { DataGrid, ColumnVisibilitySelector } from '@/components';
-import type { DataGridColumn } from '@/components/data-display/DataGrid';
+import { DataGrid } from '@/components';
 import type { CostVehicleItem } from '@/regionAPI/st/st_stock_cost/types';
 import { BodyText } from '@/components/data-display/Typography';
+import {
+  StockColumnPicker,
+  useStockTableColumns,
+} from '@/features/stock/components/dashboard';
+import type { StockTableColumnDef } from '@/features/stock/components/dashboard';
+
+const COST_VEHICLE_ALL_COLUMN_KEYS = [
+  'select', 'index', 'brand', 'model_desc', 'color', 'chassis_no',
+  'engine_no', 'manufacture_year', 'cost_price', 'vat', 'total',
+];
+const COST_VEHICLE_DEFAULT_VISIBLE_KEYS = [...COST_VEHICLE_ALL_COLUMN_KEYS];
 
 interface CostVehicleFormProps {
   vehicleList: CostVehicleItem[];
@@ -48,20 +58,6 @@ const CostVehicleForm = ({
   const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const toggleableColumnKeys = [
-    'brand',
-    'model_desc',
-    'color',
-    'chassis_no',
-    'engine_no',
-    'manufacture_year',
-    'cost_price',
-    'vat',
-    'total',
-  ] as const;
-
-  const [visibleColumnKeys, setVisibleColumnKeys] = useState<string[]>([...toggleableColumnKeys]);
-
   // 1. Calculate stats based on _isSelected !== false
   const selectedCount = useMemo(() => {
     return vehicleList.filter(v => (v as any)._isSelected !== false).length;
@@ -101,8 +97,10 @@ const CostVehicleForm = ({
   };
 
   // 4. DataGrid Columns
-  const columns: DataGridColumn<CostVehicleUI>[] = [
+  const columns: StockTableColumnDef<CostVehicleUI>[] = [
     {
+      key: 'select',
+      sortable: false,
       header: (
         <button
           type="button"
@@ -144,9 +142,11 @@ const CostVehicleForm = ({
       }
     },
     {
+      key: 'index',
       header: 'ลำดับ',
       width: '65px',
       align: 'center',
+      sortable: false,
       render: (row) => (
         <BodyText as="span" className="w-6 h-6 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-xs font-semibold mx-auto">
           {row.originalIndex + 1}
@@ -256,22 +256,15 @@ const CostVehicleForm = ({
     }
   ];
 
-  const activeColumns = columns.filter((col) => {
-    if (!col.key) return true;
-    return visibleColumnKeys.includes(col.key as string);
-  });
-
-  const columnPickerOptions = [
-    { key: 'brand', header: 'ยี่ห้อ' },
-    { key: 'model_desc', header: 'รุ่นสินค้าย่อย' },
-    { key: 'color', header: 'สีรถ' },
-    { key: 'chassis_no', header: 'เลขตัวถัง' },
-    { key: 'engine_no', header: 'เลขเครื่อง' },
-    { key: 'manufacture_year', header: 'ปีผลิต/จดทะเบียน' },
-    { key: 'cost_price', header: 'ราคาก่อนภาษี' },
-    { key: 'vat', header: 'ภาษี' },
-    { key: 'total', header: 'รวมสุทธิ' },
-  ];
+  const { visibleColumns: activeColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(
+    columns,
+    {
+      allKeys: COST_VEHICLE_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: COST_VEHICLE_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['select', 'index'],
+      storageKey: 'stock.cost.vehicleForm.columns',
+    },
+  );
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -318,12 +311,7 @@ const CostVehicleForm = ({
             </button>
           </div>
 
-          <ColumnVisibilitySelector
-            columns={columnPickerOptions}
-            visibleKeys={visibleColumnKeys}
-            onChange={setVisibleColumnKeys}
-            layout="triple"
-          />
+          <StockColumnPicker {...columnPickerProps} layout="triple" />
 
           {/* Search Box */}
           <div className="relative">
@@ -343,6 +331,8 @@ const CostVehicleForm = ({
       <div className={tableWrapClass}>
         <DataGrid<CostVehicleUI>
           columns={activeColumns}
+          enableColumnReorder
+          onColumnOrderChange={handleColumnOrderChange}
           data={displayedVehicles}
           emptyMessage={
             <div className="py-16 flex flex-col items-center justify-center text-gray-400">
