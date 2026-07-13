@@ -99,7 +99,9 @@ const VendorPage = () => {
   const customerOptions = useMemo(() => {
     return customers.map((c: any) => ({
       ...c,
-      full_name: `${c.prefix_id || ''} ${c.first_name || ''} ${c.last_name || ''}`
+      // backend ส่ง camelCase (namePrefix/firstName/lastName) ไม่ใช่ snake_case
+      customer_code: c.customerCode,
+      full_name: `${c.namePrefix || ''} ${c.firstName || ''} ${c.lastName || ''}`.trim()
     }));
   }, [customers]);
 
@@ -116,22 +118,23 @@ const VendorPage = () => {
     if (!editingId) {
       const updates: Partial<VendorCompanyFormData> = {};
       
-      // 1. กำหนด vendor_type default จาก DB
-      if (!formValues.vendor_type && vendorTypes && vendorTypes.length > 0) {
-        const defaultType = vendorTypes.find((t: any) => t.code === 'company') || vendorTypes[0];
-        if (defaultType) updates.vendor_type = defaultType.code;
+      // ใส่ default ให้เฉพาะตอนที่ยังว่างเท่านั้น — ห้ามเทียบกับ code ตายตัว
+      // (ของเดิมเช็ค org_type === 'head-office' / payment === 'CASH' ด้วย ทำให้
+      // ค่าที่ผู้ใช้เลือกเองโดนเขียนทับ เพราะแยกไม่ออกว่าเป็น default หรือคนเลือก)
+      // ตัวแรกที่ DB ส่งมาคือ default — ลำดับให้ DB เป็นคนกำหนด ไม่ใช่ frontend เดาเอง
+      const defaultVendorType = vendorTypes?.[0];
+      if (!formValues.vendor_type && defaultVendorType) {
+        updates.vendor_type = defaultVendorType.code;
       }
-      
-      // 2. กำหนด org_type default จาก DB
-      if ((!formValues.org_type || formValues.org_type === 'head-office') && orgTypes && orgTypes.length > 0) {
-        const defaultOrg = orgTypes.find((t: any) => t.code === 'head-office' || t.code === 'HO') || orgTypes[0];
-        if (defaultOrg) updates.org_type = defaultOrg.code;
+
+      const defaultOrgType = orgTypes?.[0];
+      if (!formValues.org_type && defaultOrgType) {
+        updates.org_type = defaultOrgType.code;
       }
-      
-      // 3. กำหนด default_payment_method จาก DB
-      if ((!formValues.default_payment_method || formValues.default_payment_method === 'CASH') && paymentTypes && paymentTypes.length > 0) {
-        const defaultPayment = paymentTypes.find((t: any) => t.code === 'CASH') || paymentTypes[0];
-        if (defaultPayment) updates.default_payment_method = defaultPayment.code;
+
+      const defaultPaymentType = paymentTypes?.[0];
+      if (!formValues.default_payment_method && defaultPaymentType) {
+        updates.default_payment_method = defaultPaymentType.code;
       }
       
       if (Object.keys(updates).length > 0) {

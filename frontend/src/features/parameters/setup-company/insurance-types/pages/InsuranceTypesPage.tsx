@@ -77,11 +77,10 @@ const InsuranceTypesPage = () => {
   // กำหนดค่าเริ่มต้นของประเภทองค์กรแบบ Dynamic จาก DB
   useEffect(() => {
     if (!editingId) {
-      if (!formData.insurverse_organization_type && orgTypes && orgTypes.length > 0) {
-        const defaultOrg = orgTypes.find((t: any) => t.code === 'head-office' || t.code === 'HO') || orgTypes[0];
-        if (defaultOrg) {
-          updateField("insurverse_organization_type", defaultOrg.code);
-        }
+      // ตัวแรกที่ DB ส่งมาคือ default — ลำดับให้ DB เป็นคนกำหนด ไม่ใช่เดา code เอง
+      const defaultOrg = orgTypes?.[0];
+      if (!formData.insurverse_organization_type && defaultOrg) {
+        updateField("insurverse_organization_type", defaultOrg.code);
       }
     }
   }, [orgTypes, editingId, formData.insurverse_organization_type, updateField]);

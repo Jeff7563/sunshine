@@ -1,10 +1,10 @@
 export interface OgSetInsurverseCompanyRecord {
   id?: number;
-  ins_insurance_types_id?: any; // auto-injected
-  insurance_type_code?: any; // auto-injected
-  pd_product_brand_id?: any; // auto-injected
-  pd_product_sub_model_id?: any; // auto-injected
-  og_set_insurverse_company_id?: any; // auto-injected
+  ins_insurance_types_id?: number | null;
+  insurance_type_code?: string | null;
+  pd_product_brand_id?: number | null;
+  pd_product_sub_model_id?: number | null;
+  og_set_insurverse_company_id?: number | null;
   insurance_type_id?: number;
   brand_name?: string;
   submodel_name?: string;

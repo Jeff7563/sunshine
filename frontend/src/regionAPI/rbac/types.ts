@@ -8,6 +8,8 @@ export interface RbacRole {
   role_name: string;
   description?: string | null;
   is_active: boolean;
+  /** ใช้ได้ทุกบริษัทโดยไม่ต้องผูก role ซ้ำทีละบริษัท (เช่น ทีมดูแลระบบ) */
+  is_global?: boolean;
 }
 
 export interface RbacModule {
@@ -89,6 +91,8 @@ export interface RbacAssignUserRolesRequest {
 }
 
 export interface RbacUpdateUserRolesRequest {
+  /** บริษัทที่ต้องการกำหนดสิทธิ์ — ไม่ส่ง = บริษัทที่กำลังทำงานอยู่ */
+  company_os_id?: number;
   role_codes: string[];
 }
 
@@ -379,6 +383,8 @@ export interface UserPermissionModelRecord {
 export type UserPermissionModel = UserPermissionModelRecord;
 
 export interface BulkUserPermissionsUpsertPayload {
+  /** บริษัทที่ให้สิทธิ์ — ไม่ส่ง = บริษัทที่กำลังทำงานอยู่ */
+  company_os_id?: number;
   permissions: UserPermissionModel[];
 }
 
@@ -404,6 +410,8 @@ export type AddIntraUserRequest = AddIntraUserUpsertPayload;
 
 export interface UpdateUserRolesUpsertPayload {
   role_codes: string[];
+  /** บริษัทที่ต้องการกำหนดสิทธิ์ — ไม่ส่ง = บริษัทที่กำลังทำงานอยู่ */
+  company_os_id?: number;
 }
 
 export type UpdateUserRolesRequest = UpdateUserRolesUpsertPayload;

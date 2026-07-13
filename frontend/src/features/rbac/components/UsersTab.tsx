@@ -16,7 +16,8 @@ interface UsersTabProps {
   branchesList?: any[];
   selectedUser: any | null;
   setSelectedUser: (user: any | null) => void;
-  handleSaveUserRoles: (userId: number, roleCodes: string[]) => void;
+  handleSaveUserRoles: (userId: number, roleCodes: string[], companyOsId?: number) => void;
+  reloadUsersForCompany?: (companyOsId: number) => void;
   handleSaveUserCompanies?: (userId: number, companyIds: number[]) => void;
   handleSaveUserBranches?: (userId: number, branchIds: number[]) => void;
   handleToggleUserStatus?: (userId: number, isActive: boolean) => void;
@@ -32,6 +33,7 @@ export default function UsersTab({
   selectedUser,
   setSelectedUser,
   handleSaveUserRoles,
+  reloadUsersForCompany,
   handleSaveUserCompanies,
   handleSaveUserBranches,
   handleToggleUserStatus,
@@ -57,11 +59,15 @@ export default function UsersTab({
   const [copyUserSearch, setCopyUserSearch] = useState('');
   const [previewPerms, setPreviewPerms] = useState<any[]>([]);
   const [previewLoading, setPreviewLoading] = useState(false);
+  // สิทธิ์ผูกกับบริษัท — ต้องรู้ว่ากำลังกำหนดให้บริษัทไหน ไม่งั้นติ๊กไปก็ไม่รู้ว่ามีผลที่ไหน
+  const [roleCompanyId, setRoleCompanyId] = useState<number | null>(null);
 
   useMemo(() => {
     if (selectedUser) {
       setEditedRoles(Array.isArray(selectedUser.roles) ? selectedUser.roles : []);
-      setEditedCompanies(Array.isArray(selectedUser.company_os_ids) ? selectedUser.company_os_ids : []);
+      const userCompanies = Array.isArray(selectedUser.company_os_ids) ? selectedUser.company_os_ids : [];
+      setEditedCompanies(userCompanies);
+      setRoleCompanyId((prev) => (prev && userCompanies.includes(prev) ? prev : (userCompanies[0] ?? null)));
       setEditedBranches(Array.isArray(selectedUser.branch_ids) ? selectedUser.branch_ids : []);
     } else {
       setEditedRoles([]);
@@ -109,7 +115,7 @@ export default function UsersTab({
         action_id: p.action_id,
         is_active: p.is_active,
       }));
-      await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
+      await rbacAPI.saveUserPermissionsBulk({ permissions: payload, company_os_id: roleCompanyId ?? undefined });
       await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก User ID: ${copyFromUserId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
       toast.success('Copy สิทธิ์จาก User สำเร็จ!');
     } catch {
@@ -124,21 +130,13 @@ export default function UsersTab({
     if (!selectedTemplateId || !targetUser) return;
     setApplyingTemplate(true);
     try {
-      const perms = await rbacAPI.getTemplatePermissions(Number(selectedTemplateId));
-      if (!perms || perms.length === 0) {
-        toast.info('Template นี้ยังไม่มีการตั้งค่าสิทธิ์ใดๆ');
-        return;
-      }
-      
-      const payload = perms.map((p: any) => ({
-        user_id: targetUser.user_id,
-        resource_id: p.resource_id,
-        action_id: p.action_id,
-        is_active: p.is_active
-      }));
-
-      await rbacAPI.saveUserPermissionsBulk({ permissions: payload });
-      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${targetUser.username} (${payload.length} รายการ)`, []);
+      // ให้ backend คัดลอกให้ในทีเดียว — ปลอดภัยกว่าดึงมา map เองแล้วยิงกลับ
+      await rbacAPI.applyTemplate(
+        targetUser.user_id,
+        Number(selectedTemplateId),
+        roleCompanyId ?? undefined,
+      );
+      await auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(targetUser.user_id), `Copy สิทธิ์จาก Template ID: ${selectedTemplateId} ไปให้ ${targetUser.username}`, []);
       toast.success('ดึงสิทธิ์จาก Template มาใส่พนักงานสำเร็จ!');
     } catch (err: any) {
       toast.error('ไม่สามารถดึงสิทธิ์จาก Template ได้');
@@ -161,7 +159,7 @@ export default function UsersTab({
 
   const handleSaveAll = () => {
     if (!selectedUser) return;
-    handleSaveUserRoles(selectedUser.user_id, editedRoles);
+    handleSaveUserRoles(selectedUser.user_id, editedRoles, roleCompanyId ?? undefined);
     if (handleSaveUserCompanies) handleSaveUserCompanies(selectedUser.user_id, editedCompanies);
     if (handleSaveUserBranches) handleSaveUserBranches(selectedUser.user_id, editedBranches);
     void auditLogger.logAction('UPDATE', 'SETUP_RBAC_USER', String(selectedUser.user_id), `บันทึก Roles/Companies/Branches ของ ${selectedUser.username}`, []);
@@ -218,6 +216,38 @@ export default function UsersTab({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <h3 className="text-xs font-bold text-slate-700 flex items-center gap-2 mb-3"><Shield className="w-3.5 h-3.5 text-slate-400" /> Assigned Roles</h3>
+
+          {/* สิทธิ์แยกตามบริษัท — เลือกบริษัทที่จะกำหนดสิทธิ์ได้จากหน้านี้ ไม่ต้องออกไปสลับบริษัท */}
+          <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 p-2.5">
+            <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-amber-700">
+              กำหนดสิทธิ์สำหรับบริษัท
+            </label>
+            <select
+              value={roleCompanyId ?? ''}
+              onChange={(e) => {
+                const id = e.target.value === '' ? null : Number(e.target.value);
+                setRoleCompanyId(id);
+                // สิทธิ์คนละบริษัทคนละชุด — ต้องโหลดของบริษัทที่เลือกมาแสดง
+                if (id && reloadUsersForCompany) reloadUsersForCompany(id);
+              }}
+              className="w-full rounded-lg border border-amber-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 focus:border-amber-400 focus:outline-none"
+            >
+              {editedCompanies.length === 0 && <option value="">— ผู้ใช้ยังไม่สังกัดบริษัทใด —</option>}
+              {companies
+                .filter((c: any) => editedCompanies.includes(c.OgMainCompanyId || c.company_os_id || c.id))
+                .map((c: any) => {
+                  const cId = c.OgMainCompanyId || c.company_os_id || c.id;
+                  return (
+                    <option key={cId} value={cId}>
+                      {c.OgCompanyName || c.company_name || c.name || `บริษัท ${cId}`}
+                    </option>
+                  );
+                })}
+            </select>
+            <p className="mt-1 text-[10px] leading-relaxed text-amber-700">
+              ติ๊ก role ด้านล่างแล้วกดบันทึก จะมีผลกับบริษัทนี้เท่านั้น สิทธิ์ในบริษัทอื่นของผู้ใช้คนนี้ไม่ถูกแตะ
+            </p>
+          </div>
           <div className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-1">
             {roles.map((r: any) => {
               const hasRole = editedRoles.includes(r.role_code);

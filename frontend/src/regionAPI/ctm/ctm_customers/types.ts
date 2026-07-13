@@ -1,48 +1,48 @@
+// คีย์ตรงกับที่ backend ส่งจริง (customer_to_json) — เป็น camelCase ไม่ใช่ snake_case
 export interface CtmCustomerRecord {
-  og_prefixes_company_id?: any; // auto-injected
   id: number;
-  customer_code: string;
-  customer_type: string;
-  full_name: string;
-  first_name: string;
-  last_name: string;
-  name_prefix: string;
-  customer_group: string;
-  customer_grade: string;
-  card_type: string;
-  card_number?: string;
-  tax_id?: string;
+  customerCode: string;
+  customerType: string;
+  fullName: string;
+  firstName: string;
+  lastName: string;
+  namePrefix: string;
+  customerGroup: string;
+  customerGrade: string;
+  cardType: string;
+  cardNumber?: string | null;
+  taxId?: string | null;
   nationality: string;
-  director_name: string;
-  company_type: string;
-  id_card_picture?: string;
-  updated_by: string;
-  gps: any;
-  created_at: string;
-  updated_at: string;
-  phone: string;
+  directorName: string;
+  companyType: string;
+  id_card_picture?: string | null;
+  gps?: unknown;
+  updatedBy?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export type CtmCustomer = CtmCustomerRecord;
 
+/** payload ที่ backend อ่านตอน create/update — คีย์เดียวกับ response */
 export interface CtmCustomerMutationInputRecord {
-  customer_code: string;
-  customer_type: string;
-  full_name: string;
-  first_name: string;
-  last_name: string;
-  name_prefix: string;
-  customer_group: string;
-  customer_grade: string;
-  card_type: string;
-  card_number?: string;
-  tax_id?: string;
+  customerCode: string;
+  customerType: string;
+  fullName: string;
+  firstName: string;
+  lastName: string;
+  namePrefix: string;
+  customerGroup: string;
+  customerGrade: string;
+  cardType: string;
+  cardNumber?: string | null;
+  taxId?: string | null;
   nationality: string;
-  director_name: string;
-  company_type: string;
-  id_card_picture?: string;
-  updated_by: string;
-  gps: any;
+  directorName: string;
+  companyType: string;
+  id_card_picture?: string | null;
+  gps?: unknown;
+  updatedBy?: string | null;
 }
 
 export type CtmCustomerMutationInput = CtmCustomerMutationInputRecord;

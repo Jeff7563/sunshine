@@ -16,13 +16,13 @@ interface OgVendorCompanyResponse {
 	phone_no: string;
 	email: string;
 	credit_term_days: number;
-	vendor_type: string; // 'COMPANY' | 'PERSON'
+	vendor_type: string; 
 	account_code: string;
 	customer_ref_id: number | null;
 	tax_id: string;
-	org_type: string; // 'HQ' | 'BRANCH'
+	org_type: string; 
 	branch_no: string;
-	default_payment_method: string; // 'CASH' | 'TRANSFER' | 'CHEQUE' | 'CREDIT'
+	default_payment_method: string; 
 	remark: string;
 	is_active: boolean;
 	bk_bank_company_id: number | null;
@@ -33,12 +33,13 @@ interface OgVendorCompanyResponse {
 }
 
 const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompanyRecord => {
-	const vendorType: 'company' | 'individual' = item.vendor_type === 'PERSON' ? 'individual' : 'company';
+	const vendorType = item.vendor_type || '';
 	const orgType = item.org_type || '';
-	const paymentMethod = item.default_payment_method || 'CASH';
+	// อย่าเสก 'CASH' ขึ้นมาเอง — vendor ที่ไม่ได้ตั้งวิธีจ่ายเงินจะดูเหมือนตั้งเป็น CASH
+	const paymentMethod = item.default_payment_method || '';
 
 	return {
-		id: item.vendor_id,
+		id: String(item.vendor_id),
 		vendor_id: item.vendor_id,
 		vendor_code: item.vendor_code,
 		prefix_id: item.og_prefixes_company_id ?? undefined,
@@ -65,9 +66,11 @@ const toOgVendorCompanyRecord = (item: OgVendorCompanyResponse): OgVendorCompany
 };
 
 const toOgVendorCompanyRequest = (payload: OgVendorCompanyUpsertPayload) => {
-	const vendorType = payload.vendor_type === 'individual' ? 'PERSON' : 'COMPANY';
+	const vendorType = payload.vendor_type;
 	const orgType = payload.org_type || '';
-	const paymentMethod = payload.default_payment_method || 'CASH';
+	// ห้าม default เป็น 'CASH' — DB อาจไม่มี code นี้ backend จะตีตกทันที
+	// ส่งค่าว่างไปได้ backend ข้าม validate ให้เองถ้าไม่ได้ระบุมา
+	const paymentMethod = payload.default_payment_method || '';
 
 	return {
 		og_prefixes_company_id: payload.prefix_id ?? null,
