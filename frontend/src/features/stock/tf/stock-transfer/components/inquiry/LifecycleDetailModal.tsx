@@ -27,7 +27,7 @@ import type { StockReceiveItem } from '@/regionAPI/st/st_stock_receive/types';
 import type { StockRepairItem } from '@/regionAPI/st/st_stock_repair/types';
 import type { RecallHistoryItem } from '@/regionAPI/st/st_stock_recall/types';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
-import type { VehicleLifecycleEvent, VehicleLifecycleEventStatus } from '../../lib/vehicleLifecycleTypes';
+import type { VehicleLifecycleEvent, VehicleLifecycleEventStatus } from '@/regionAPI/st/st_vehicle_lifecycle/types';
 import { getLifecycleEventStatusLabel as getStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 
 interface LifecycleDetailModalProps {

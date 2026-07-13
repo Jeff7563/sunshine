@@ -14,8 +14,8 @@ import { Alert } from '@/utils/alerts/sweetalert';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-import { searchVehicleLifecycle } from '../lib/vehicleLifecycle';
-import type { VehicleLifecycleResult } from '../lib/vehicleLifecycleTypes';
+import { searchVehicleLifecycle } from '@/regionAPI/st/st_vehicle_lifecycle/api';
+import type { VehicleLifecycleResult } from '@/regionAPI/st/st_vehicle_lifecycle/types';
 
 import { 
   VehicleOverviewTab, 

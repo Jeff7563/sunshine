@@ -19,7 +19,7 @@ import type {
   VehicleLifecycleEventKind,
   VehicleLifecycleEventStatus,
   VehicleLifecycleStage,
-} from '../../lib/vehicleLifecycleTypes';
+} from '@/regionAPI/st/st_vehicle_lifecycle/types';
 import LifecycleDetailModal from './LifecycleDetailModal';
 import { getLifecycleEventStatusLabel as getStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 
