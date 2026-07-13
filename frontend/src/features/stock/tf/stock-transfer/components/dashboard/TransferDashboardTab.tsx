@@ -91,7 +91,7 @@ const TransferDashboardTab = () => {
         header: 'เลขตัวถัง',
         render: (row: (typeof dashboardData)[number]) => <span className="font-mono font-bold text-slate-800">{row.chassis_no}</span>,
       },
-      { key: 'branch_name', header: 'สาขา', render: (row: (typeof dashboardData)[number]) => row.branch_name },
+      { key: 'branch_name', header: 'สาขา', render: (row: (typeof dashboardData)[number]) => row.og_branch_name },
       { key: 'warehouse_name', header: 'คลังสินค้า', render: (row: (typeof dashboardData)[number]) => row.warehouse_name },
       { key: 'brand', header: 'ยี่ห้อ', render: (row: (typeof dashboardData)[number]) => row.brand },
       { key: 'model_name', header: 'รุ่นสินค้าย่อย', render: (row: (typeof dashboardData)[number]) => row.model_name },
