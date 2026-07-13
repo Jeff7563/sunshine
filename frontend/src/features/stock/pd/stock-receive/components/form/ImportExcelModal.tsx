@@ -1,7 +1,8 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { memo, useState, useRef, useMemo, useEffect, useCallback } from 'react';
 import { ModalFrame } from '@/components/ui/Modal';
 import { Button, DataGrid } from '@/components';
-import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter, TbTrash } from 'react-icons/tb';
+import { TbUpload, TbCheck, TbX, TbFileExcel, TbTable, TbFilter, TbTrash, TbSettings } from 'react-icons/tb';
+import ProductSetupWizard from '@/features/parameters/setup-product/pages/ProductSetupWizard';
 import { BodyText } from '@/components/data-display/Typography';
 import { importFromExcel } from '@/regionAPI/st/st_excel_utils/utils/excelUtils';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -60,7 +61,7 @@ const EDITABLE_FIELDS: { key: keyof ReceiveVehicleItem; label: string; className
 const IMPORT_PREVIEW_ALL_COLUMN_KEYS = ['index', ...EDITABLE_FIELDS.map((f) => f.key as string), 'status', 'actions'];
 const IMPORT_PREVIEW_DEFAULT_VISIBLE_KEYS = [...IMPORT_PREVIEW_ALL_COLUMN_KEYS];
 
-const ImportExcelModal = ({
+const ImportExcelModal = memo(({
   isOpen,
   onClose,
   formData,
@@ -76,7 +77,23 @@ const ImportExcelModal = ({
   const [filterTaxInvoice, setFilterTaxInvoice] = useState<string>('all');
   // เก็บ id ของแถวที่ผู้ใช้กด "ดูเพิ่มเติม" เพื่อกางแสดง error ทุกบรรทัด
   const [expandedErrorRows, setExpandedErrorRows] = useState<Set<number>>(new Set());
+  const [setupTarget, setSetupTarget] = useState<{ type: 'brand' | 'model' | 'color'; name: string; brandName?: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // เจอ error แถวไหนเป็น "ไม่พบยี่ห้อ/รุ่น/สี ในระบบ" ให้คืน type+ค่าที่พิมพ์มา เพื่อเปิด Quick Add ตรงจุดได้เลย
+  const getMissingSetup = (item: ImportPreviewItem) => {
+    const errs = item.importErrors ?? [];
+    if (errs.some((e) => e.startsWith('ไม่พบยี่ห้อ'))) {
+      return { type: 'brand' as const, name: (item.brand || '').trim() };
+    }
+    if (errs.some((e) => e.startsWith('ไม่พบรุ่น'))) {
+      return { type: 'model' as const, name: (item.model_desc || '').trim(), brandName: (item.brand || '').trim() };
+    }
+    if (errs.some((e) => e.startsWith('ไม่พบสี'))) {
+      return { type: 'color' as const, name: (item.color || '').trim(), brandName: (item.brand || '').trim() };
+    }
+    return null;
+  };
 
   const toggleErrorRow = (id: number) => {
     setExpandedErrorRows((prev) => {
@@ -115,6 +132,17 @@ const ImportExcelModal = ({
     (items: ImportPreviewItem[]) => revalidatePreviewItems(items, fullValidationContext),
     [fullValidationContext],
   );
+
+  // master data (ยี่ห้อ/รุ่น/สี) เปลี่ยน เช่น หลังสร้างเพิ่มจากป็อปอัพตั้งค่าสินค้า -> เช็คซ้ำอัตโนมัติ
+  // แถวที่เคย error เพราะไม่พบยี่ห้อ/รุ่น/สี จะเขียวเองโดยไม่ต้องแก้ตาราง
+  // หมายเหตุ: ข้าม re-validate ระหว่างที่ popup ตั้งค่าสินค้ายังเปิดอยู่ (setupTarget ไม่ว่าง) เพราะการเปิด
+  // ProductSetupWizard ทำให้ query ยี่ห้อ/รุ่น/สี refetch ใหม่ ถ้าคำนวณ error ทั้งตารางซ้ำๆ ตอนนั้นจะกระตุก
+  // (ตารางนำเข้าอาจมีหลายสิบ-ร้อยแถว) จึงรอคำนวณครั้งเดียวตอนปิด popup แทน
+  useEffect(() => {
+    if (setupTarget) return;
+    setPreviewItems((prev) => (prev ? revalidate(prev) : prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fullValidationContext, setupTarget]);
 
   const processFile = async (file: File) => {
     const lower = file.name.toLowerCase();
@@ -242,6 +270,7 @@ const ImportExcelModal = ({
         const isExpanded = expandedErrorRows.has(item.id);
         // ถ้ามี error เดียว หรือกดกางแล้ว -> แสดงทุกบรรทัด, ไม่งั้นแสดงแค่บรรทัดแรก
         const shown = errs.length === 1 || isExpanded ? errs : errs.slice(0, 1);
+        const missing = getMissingSetup(item);
         return (
           <div className="flex flex-col gap-0.5">
             {shown.map((err, i) => (
@@ -256,6 +285,16 @@ const ImportExcelModal = ({
                 className="self-start text-[11px] font-semibold text-primary-600 hover:text-primary-700 hover:underline mt-0.5"
               >
                 {isExpanded ? 'ย่อ' : `ดูเพิ่มเติม (+${errs.length - 1})`}
+              </button>
+            )}
+            {missing && (
+              <button
+                type="button"
+                onClick={() => setSetupTarget(missing)}
+                className="self-start flex items-center gap-1 text-[11px] font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded px-1.5 py-0.5 mt-0.5"
+              >
+                <TbSettings size={12} />
+                ตั้งค่า{missing.type === 'brand' ? 'ยี่ห้อ' : missing.type === 'model' ? 'รุ่น' : 'สี'}
               </button>
             )}
           </div>
@@ -327,6 +366,7 @@ const ImportExcelModal = ({
     : [];
 
   return (
+    <>
     <ModalFrame
       onClose={handleClose}
       title="นำเข้าข้อมูลจาก Excel / CSV"
@@ -546,7 +586,23 @@ const ImportExcelModal = ({
         </div>
       </div>
     </ModalFrame>
+    {setupTarget && (
+      <ModalFrame
+        onClose={() => setSetupTarget(null)}
+        title="ตั้งค่าสินค้า (Product Setup)"
+        subtitle="เพิ่มข้อมูลที่ขาดหายให้ระบบ แล้วกลับมาที่หน้านำเข้านี้ได้ทันที ไม่ต้องเริ่มไฟล์ใหม่"
+        maxWidth="8xl"
+      >
+        <ProductSetupWizard
+          initialQuickAddType={setupTarget.type}
+          initialQuickAddName={setupTarget.name}
+          initialBrandName={setupTarget.brandName}
+          onQuickAddSuccess={() => setSetupTarget(null)}
+        />
+      </ModalFrame>
+    )}
+    </>
   );
-};
+});
 
 export default ImportExcelModal;

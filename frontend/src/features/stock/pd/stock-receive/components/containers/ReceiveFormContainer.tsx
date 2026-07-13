@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -584,13 +584,15 @@ export default function ReceiveFormContainer() {
     Alert.toast('บันทึกการแก้ไขรถคันนี้เรียบร้อย', 'success');
   };
 
-  const handleImportExcel = (importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {
+  const handleImportExcel = useCallback((importedItems: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => {
     if (importedItems.length === 0) return;
     setVehicleList((prev) => [...prev, ...importedItems]);
     setImportedFile({ ...fileInfo, vehicleCount: importedItems.length });
     Alert.success(`นำเข้าข้อมูลรถจำนวน ${importedItems.length} รายการเรียบร้อยแล้ว`);
     setActiveTab('vehicle_form');
-  };
+  }, []);
+
+  const closeImportModal = useCallback(() => setIsImportModalOpen(false), []);
 
   const handleCancelImport = () => {
     Alert.confirm('ยกเลิกไฟล์ Excel นี้?', 'รายการรถที่นำเข้าจากไฟล์นี้จะถูกลบออกทั้งหมด').then((r) => {
@@ -887,32 +889,53 @@ export default function ReceiveFormContainer() {
     ? selectedWarehouse.warehouse_code || selectedWarehouse.warehouse_name
     : '';
 
-  const billContext = {
-    branchName,
-    warehouseName,
-    receiveDate: formData.receive_date,
-    condition: formData.condition,
-    sourceFrom: formData.source_from || '-',
-    vehicleSource: vehicleSourceLabel,
-    incomingCondition: formData.incoming_condition || '-',
-    outgoingGrade: formData.outgoing_grade || '-',
-    deliveryNo: formData.delivery_no,
-    deliveryDate: formData.delivery_date,
-    taxInvoiceNo: formData.invoice_no,
-    taxInvoiceDate: formData.invoice_date,
-    invoiceIssuer: formData.invoice_issuer_name,
-    isSeparateInvoice: !!formData.is_separate_invoice,
-  };
+  const billContext = useMemo(
+    () => ({
+      branchName,
+      warehouseName,
+      receiveDate: formData.receive_date,
+      condition: formData.condition,
+      sourceFrom: formData.source_from || '-',
+      vehicleSource: vehicleSourceLabel,
+      incomingCondition: formData.incoming_condition || '-',
+      outgoingGrade: formData.outgoing_grade || '-',
+      deliveryNo: formData.delivery_no,
+      deliveryDate: formData.delivery_date,
+      taxInvoiceNo: formData.invoice_no,
+      taxInvoiceDate: formData.invoice_date,
+      invoiceIssuer: formData.invoice_issuer_name,
+      isSeparateInvoice: !!formData.is_separate_invoice,
+    }),
+    [
+      branchName,
+      warehouseName,
+      formData.receive_date,
+      formData.condition,
+      formData.source_from,
+      vehicleSourceLabel,
+      formData.incoming_condition,
+      formData.outgoing_grade,
+      formData.delivery_no,
+      formData.delivery_date,
+      formData.invoice_no,
+      formData.invoice_date,
+      formData.invoice_issuer_name,
+      formData.is_separate_invoice,
+    ],
+  );
 
-  const importValidationContext = {
-    vehicleList,
-    masterVehicles,
-    allItems,
-    defaultLocation: defaultImportLocation,
-    masterBrands: brands,
-    masterModels: models,
-    masterColors: colors,
-  };
+  const importValidationContext = useMemo(
+    () => ({
+      vehicleList,
+      masterVehicles,
+      allItems,
+      defaultLocation: defaultImportLocation,
+      masterBrands: brands,
+      masterModels: models,
+      masterColors: colors,
+    }),
+    [vehicleList, masterVehicles, allItems, defaultImportLocation, brands, models, colors],
+  );
 
   return (
     <StepFormLayout
@@ -1017,11 +1040,11 @@ export default function ReceiveFormContainer() {
     >
       <ImportExcelModal
         isOpen={isImportModalOpen}
-        onClose={() => setIsImportModalOpen(false)}
+        onClose={closeImportModal}
         formData={formData}
         billContext={billContext}
         validationContext={importValidationContext}
-        onImport={(items, fileInfo) => handleImportExcel(items, fileInfo)}
+        onImport={handleImportExcel}
       />
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
         <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-between">
