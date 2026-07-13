@@ -215,8 +215,8 @@ export const SalesFinancePage = () => {
         }
       >
         <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
-          <div className="px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
-            <div className="flex items-center gap-3 py-2 shrink-0">
+          <div className="px-4 sm:px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 py-2 min-w-0">
               <InquiryButton
                 title="สอบถามจัดไฟแนนซ์"
                 columns={[
@@ -256,7 +256,7 @@ export const SalesFinancePage = () => {
             </div>
           </div>
 
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <SalesFinanceForm
               formData={formData}
               setField={setField}

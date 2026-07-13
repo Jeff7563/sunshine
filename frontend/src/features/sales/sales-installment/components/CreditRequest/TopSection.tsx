@@ -16,7 +16,7 @@ export const TopSection = ({
   return (
     <fieldset
       disabled={readOnly}
-      className={`p-6 pb-2 flex flex-col gap-4 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}
+      className={`p-4 sm:p-6 pb-2 flex flex-col gap-4 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Main fields */}
@@ -32,8 +32,8 @@ export const TopSection = ({
             </Field>
 
             <Field label="รหัสลูกค้า" className="col-span-12 md:col-span-4" required>
-              <div className="flex gap-2">
-                <div className="w-2/5">
+              <div className="flex flex-col sm:flex-row gap-2 min-w-0">
+                <div className="w-full sm:w-2/5 min-w-0">
                   <LookupField
                     label=""
                     value={formData.customerCode || formData.customerId}
@@ -41,7 +41,7 @@ export const TopSection = ({
                     onClick={() => setShowCustomerLookup?.(true)}
                   />
                 </div>
-                <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
+                <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px] min-w-0">
                   {formData.customerName || formData.firstName
                     ? `${formData.customerName || `${formData.firstName || ''} ${formData.lastName || ''}`.trim()}`
                     : '—'}
@@ -58,8 +58,8 @@ export const TopSection = ({
 
           <div className="grid grid-cols-12 gap-4">
             <Field label="รหัสพนักงานขาย" className="col-span-12 md:col-span-4" required>
-              <div className="flex gap-2">
-                <div className="w-2/5">
+              <div className="flex flex-col sm:flex-row gap-2 min-w-0">
+                <div className="w-full sm:w-2/5 min-w-0">
                   <LookupField
                     label=""
                     value={formData.salespersonId}
@@ -67,7 +67,7 @@ export const TopSection = ({
                     onClick={() => setModalOpen?.('salesperson', true)}
                   />
                 </div>
-                <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px]">
+                <div className="flex-1 flex items-center px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-700 truncate min-h-[42px] min-w-0">
                   {formData.salespersonName || formData.salesperson || '—'}
                 </div>
               </div>
