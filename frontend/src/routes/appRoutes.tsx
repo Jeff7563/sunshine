@@ -234,6 +234,8 @@ const PaymentByContractNoReport = lazy(() => import('@/features/finance/reports/
 const PaymentByCustomerReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByCustomerReport'));
 const PaymentAfterCurrentDateReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentAfterCurrentDateReport'));
 const PaymentByBillReceiptDateReport = lazy(() => import('@/features/finance/reports/payment/pages/PaymentByBillReceiptDateReport'));
+const CancelTempReceiptReport = lazy(() => import('@/features/finance/reports/cancel-receipt/pages/CancelTempReceiptReport'));
+const CancelChequeReceiptReport = lazy(() => import('@/features/finance/reports/cancel-receipt/pages/CancelChequeReceiptReport'));
 
 const SalesCalculatePage = lazy(() => import('@/features/sales/components/salepricecalculator'));
 const CheckOrderReport = lazy(() => import('@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport'));
@@ -598,6 +600,8 @@ const AppRoutes = () => {
             <Route path="reports/payment/by-bill-receipt-date" element={<PaymentByBillReceiptDateReport />} />
             <Route path="reports/cashier" element={<FinanceRoutePlaceholderPage />} />
             <Route path="reports/email-status" element={<EmailStatusReportPage />} />
+            <Route path="reports/cancel-receipt/temporary" element={<CancelTempReceiptReport />} />
+            <Route path="reports/cancel-receipt/cheque" element={<CancelChequeReceiptReport />} />
             <Route path="account-receivable-setup" element={<AccountReceivableSetupPage />} />
           </Route>
 
