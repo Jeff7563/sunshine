@@ -31,6 +31,7 @@ import RepairPartsTable from '../components/form/RepairPartsTable';
 import RepairImportExcelModal from '../components/form/RepairImportExcelModal';
 import StockFormPageShell from '@/features/stock/components/layout/StockFormPageShell';
 import type { RepairLineVehicleFields } from '../components/form/RepairPartsTable';
+import { groupImportLinesByChassis, stripImportLineFields, stripSingleLineFields } from '../components/form/repairImportGrouping';
 import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { showRepairConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';
@@ -268,9 +269,8 @@ const StockRepairPage = () => {
       })) as { isConfirmed?: boolean };
 
       Alert.loading('กำลังบันทึกข้อมูล...');
-      const cleanedLines = activeLines.map(
-        ({ _isSelected, tempId, originalIndex, id, ...rest }: RepairLineFormData & Record<string, unknown>) =>
-          rest,
+      const cleanedLines = activeLines.map((line) =>
+        stripSingleLineFields(line as RepairLineFormData & Record<string, unknown>),
       );
 
       if (editingId) {
@@ -322,14 +322,9 @@ const StockRepairPage = () => {
     try {
       Alert.loading('กำลังบันทึกข้อมูล...');
 
-      const grouped = new Map<string, (RepairLineFormData & RepairLineVehicleFields)[]>();
-      for (const line of activeLines) {
-        const ext = line as RepairLineFormData & RepairLineVehicleFields;
-        const chassis = ext.chassis_no!.trim();
-        const bucket = grouped.get(chassis) || [];
-        bucket.push(ext);
-        grouped.set(chassis, bucket);
-      }
+      const grouped = groupImportLinesByChassis(
+        activeLines as (RepairLineFormData & RepairLineVehicleFields)[],
+      );
 
       let saved = 0;
       for (const [chassis, lines] of grouped) {
@@ -345,23 +340,7 @@ const StockRepairPage = () => {
           engine_size: first.engine_size || '',
         };
 
-        const cleanedLines = lines.map((line) => {
-          const {
-            _isSelected,
-            tempId,
-            originalIndex,
-            id,
-            chassis_no: _c,
-            engine_no: _e,
-            brand: _b,
-            model_desc: _m,
-            sub_model: _s,
-            color: _col,
-            engine_size: _cc,
-            ...rest
-          } = line as RepairLineFormData & RepairLineVehicleFields & Record<string, unknown>;
-          return rest;
-        });
+        const cleanedLines = lines.map(stripImportLineFields);
 
         await addItem(vehicleForm, cleanedLines);
         await upsertVehicle({
