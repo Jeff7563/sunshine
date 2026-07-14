@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { TbFolder, TbCalendar } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 interface BaseFieldProps {
   label: string;
@@ -26,6 +27,11 @@ const toDisplayDate = (val: string | number | readonly string[] | undefined): st
 export const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, onChange, value, readOnly, disabled, ...rest }) => {
   const hiddenRef = useRef<HTMLInputElement>(null);
   const displayValue = toDisplayDate(value);
+  // ต้องมีสิทธิ์ RBAC action EDIT_DATE ของเมนูปัจจุบันถึงแก้วันที่ได้
+  const canEditDate = useCanEditDate();
+  if (!canEditDate) {
+    disabled = true;
+  }
 
   return (
     <div className="relative">

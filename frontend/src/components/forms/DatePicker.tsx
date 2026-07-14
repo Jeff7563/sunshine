@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FiCalendar, FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { BodyText } from '../data-display/Typography';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 interface DatePickerProps {
   label?: string;
@@ -14,9 +15,18 @@ interface DatePickerProps {
   yearMode?: 'be' | 'ce'; // 'be' = พ.ศ. (add 543), 'ce' = ค.ศ. (no conversion)
   displayFormat?: 'text' | 'DD/MM/YYYY';
   compact?: boolean;
+  /**
+   * เช็คสิทธิ์ RBAC action `EDIT_DATE` ของเมนูปัจจุบันก่อนให้แก้ค่า (เปิดเป็นค่าเริ่มต้นทุกช่องวันที่)
+   * ส่ง false เพื่อยกเว้น เช่น ช่องกรองที่ทุกคนต้องใช้ได้
+   */
+  rbacEditDate?: boolean;
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'ce', displayFormat = 'DD/MM/YYYY', compact = false }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'ce', displayFormat = 'DD/MM/YYYY', compact = false, rbacEditDate = true }: DatePickerProps) => {
+  const canEditDate = useCanEditDate();
+  if (rbacEditDate && !canEditDate) {
+    disabled = true;
+  }
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);

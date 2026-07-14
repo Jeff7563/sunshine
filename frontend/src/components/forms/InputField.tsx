@@ -9,6 +9,9 @@
 
 import React from 'react';
 import { BodyText } from '../data-display/Typography';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
+
+const DATE_INPUT_TYPES = new Set(['date', 'datetime-local', 'time', 'month', 'week']);
 
 interface InputFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string;
@@ -16,6 +19,11 @@ interface InputFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElemen
   error?: string;
   hideLabel?: boolean;
   wrapperClass?: string;
+  /**
+   * ช่อง type วันที่/เวลา จะเช็คสิทธิ์ RBAC action `EDIT_DATE` ของเมนูปัจจุบันโดยอัตโนมัติ
+   * ส่ง false เพื่อยกเว้น เช่น ช่องกรองที่ทุกคนต้องใช้ได้
+   */
+  rbacEditDate?: boolean;
 }
 
 const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
@@ -29,10 +37,15 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
       className = '',
       type = 'text',
       disabled,
+      rbacEditDate = true,
       ...props
     },
     ref
   ) => {
+    const canEditDate = useCanEditDate();
+    if (rbacEditDate && DATE_INPUT_TYPES.has(type) && !canEditDate) {
+      disabled = true;
+    }
     return (
       <div className={`flex flex-col gap-1.5 ${wrapperClass}`.trim()}>
         {!hideLabel && label && (

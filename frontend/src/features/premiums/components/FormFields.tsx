@@ -4,6 +4,9 @@
 import React from 'react';
 import type { IconType } from 'react-icons';
 import { TbFolder } from 'react-icons/tb';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
+
+const DATE_INPUT_TYPES = new Set(['date', 'datetime-local', 'time', 'month', 'week']);
 
 export const FormRow = ({
     label,
@@ -53,6 +56,11 @@ export const InputNew = ({
     iconAlign?: 'left' | 'right';
 }) => {
     const isLeftIcon = hasBtn && iconAlign === 'left';
+    // ช่อง type วันที่/เวลา ต้องมีสิทธิ์ RBAC action EDIT_DATE ของเมนูปัจจุบันถึงแก้ได้
+    const canEditDate = useCanEditDate();
+    if (DATE_INPUT_TYPES.has(props.type ?? '') && !canEditDate) {
+        props = { ...props, disabled: true };
+    }
     return (
         <div className="flex-1 flex relative items-center">
             {isLeftIcon && (

@@ -5,7 +5,7 @@ import type { SlTypesSellRecord, SlTypesSellUpsertPayload } from './types';
 export const slTypesSellAPI = {
   list: async (): Promise<SlTypesSellRecord[]> => {
     const res = await requestJson<SlApiResponse<SlTypesSellRecord[]> | SlTypesSellRecord[]>(
-      '/api/sl/sl_types_sell',
+      '/api/sl/sl_payment_types',
       { method: 'GET' },
       'Failed to fetch sell types'
     );
@@ -14,7 +14,7 @@ export const slTypesSellAPI = {
 
   create: async (payload: SlTypesSellUpsertPayload): Promise<SlTypesSellRecord> => {
     const res = await requestJson<SlApiResponse<SlTypesSellRecord> | SlTypesSellRecord>(
-      '/api/sl/sl_types_sell',
+      '/api/sl/sl_payment_types',
       { method: 'POST', body: JSON.stringify(payload) },
       'Failed to create sell type'
     );
@@ -25,7 +25,7 @@ export const slTypesSellAPI = {
 
   update: async (id: number, payload: SlTypesSellUpsertPayload): Promise<SlTypesSellRecord> => {
     const res = await requestJson<SlApiResponse<SlTypesSellRecord> | SlTypesSellRecord>(
-      `/api/sl/sl_types_sell/${id}`,
+      `/api/sl/sl_payment_types/${id}`,
       { method: 'PUT', body: JSON.stringify(payload) },
       'Failed to update sell type'
     );
@@ -35,6 +35,6 @@ export const slTypesSellAPI = {
   },
 
   delete: async (id: number): Promise<void> => {
-    await requestJson<unknown>(`/sl_types_sell/${id}`, { method: 'DELETE' }, 'Failed to delete sell type');
+    await requestJson<unknown>(`/api/sl/sl_payment_types/${id}`, { method: 'DELETE' }, 'Failed to delete sell type');
   },
 };

@@ -15,6 +15,7 @@ import {
   useProductSetupWizardPage,
   type ProductSetupItem,
 } from '@/regionAPI/pd/controller';
+import { useVatConfig } from '@/regionAPI/vat';
 
 export interface ProductSetupWizardProps {
   // ใช้ตอนฝังเป็น popup จากหน้าอื่น (เช่น /stock/receive ตอนนำเข้า Excel เจอ ยี่ห้อ/รุ่น/สี ที่ยังไม่มีในระบบ)
@@ -50,11 +51,11 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     models,
     submodels,
     searchedColorOptions,
+    colors,
     productTypeOptions,
     filteredBrands,
     filteredModels,
     filteredSubmodels,
-    handleSaveDraft,
     handleSubmitForApproval,
     updateQuickAdd,
     handleTypeSelect,
@@ -68,6 +69,42 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     handleEditItem,
     getApprovalStatusLabel,
   } = useProductSetupWizardPage({ initialBrandName });
+
+  // อัตรา VAT จากหน้า setup-vat (vat_config) — แสดงทุกอัตราที่ active ให้เลือกว่าจะใช้ตัวไหนคำนวณ
+  const { data: vatConfigs } = useVatConfig();
+  const vatRateOptions = React.useMemo(() => {
+    const rates = vatConfigs.filter((v) => v.is_active).map((v) => Number(v.rate));
+    return rates.length > 0 ? Array.from(new Set(rates)).sort((a, b) => a - b) : [7];
+  }, [vatConfigs]);
+  const [selectedVatRate, setSelectedVatRate] = React.useState<number | null>(null);
+  const vatRate = selectedVatRate ?? vatRateOptions[0] ?? 7;
+
+  // ค่าที่คำนวณให้แสดงทศนิยม 2 ตำแหน่งเสมอ เช่น 107.00
+  const round2 = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+  const priceWithVat = (price: string, rate: number) => {
+    const n = Number(price);
+    return price !== "" && Number.isFinite(n) ? round2(n * (1 + rate / 100)) : "";
+  };
+  // กรอกราคาก่อน VAT → คำนวณราคารวม VAT ให้อัตโนมัติ (และกลับกัน) — ช่องที่ถูกคำนวณยังแก้ทับเองได้
+  const handleSellingPriceChange = (val: string) => {
+    updateField("selling_price", val);
+    updateField("selling_price_vat", priceWithVat(val, vatRate));
+  };
+  const handleSellingPriceVatChange = (val: string) => {
+    updateField("selling_price_vat", val);
+    const priceVat = Number(val);
+    updateField(
+      "selling_price",
+      val !== "" && Number.isFinite(priceVat) ? round2(priceVat / (1 + vatRate / 100)) : "",
+    );
+  };
+  // เปลี่ยนอัตรา → คำนวณราคารวม VAT ใหม่จากราคาก่อน VAT ที่กรอกไว้
+  const handleSelectVatRate = (rate: number) => {
+    setSelectedVatRate(rate);
+    if (formData.selling_price !== "") {
+      updateField("selling_price_vat", priceWithVat(formData.selling_price, rate));
+    }
+  };
 
   const columns: ColumnDefinition<ProductSetupItem>[] = [
     {
@@ -387,33 +424,68 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
             label="ราคาขายสด (บาท) ก่อน VAT"
             placeholder="0.00"
             value={formData.selling_price}
-            onChange={(val) => updateField("selling_price", String(val))}
+            onChange={(val) => handleSellingPriceChange(String(val))}
             type="number"
           />
-          <FormInput
-            label="ราคาขายสด (บาท) รวม VAT 7%"
-            placeholder="0.00"
-            value={formData.selling_price_vat}
-            onChange={(val) => updateField("selling_price_vat", String(val))}
-            type="number"
-          />
+          <div className="space-y-2">
+            <FormInput
+              label={`ราคาขายสด (บาท) รวม VAT ${vatRate}%`}
+              placeholder="0.00"
+              value={formData.selling_price_vat}
+              onChange={(val) => handleSellingPriceVatChange(String(val))}
+              type="number"
+            />
+            {/* อัตรา VAT จาก vat_config — เลือกตัวที่ใช้คำนวณ */}
+            <div className="flex flex-wrap gap-2">
+              {vatRateOptions.map((rate) => (
+                <button
+                  key={rate}
+                  type="button"
+                  onClick={() => handleSelectVatRate(rate)}
+                  className={`flex-1 min-w-[50px] py-1.5 rounded-xl text-[11px] font-bold transition-all ${
+                    vatRate === rate
+                      ? 'bg-primary-600 text-white shadow-lg shadow-primary-100'
+                      : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
+                  }`}
+                >
+                  {rate}%
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <NotifySave
           editingId={editingId}
           onCancel={handleClearForm}
-          onDraft={handleSaveDraft}
           onSubmit={handleSubmitForApproval}
           formData={formData}
+          onBeforeSubmit={() => {
+            // จัดข้อมูลให้อ่านง่ายใน modal ยืนยัน: ตัด id ภายใน/สถานะออก และแปลง color_ids เป็นชื่อสี
+            const {
+              approval_status: _approvalStatus,
+              color_ids,
+              type_id: _typeId,
+              brand_id: _brandId,
+              model_id: _modelId,
+              submodel_id: _submodelId,
+              size_id: _sizeId,
+              style_id: _styleId,
+              segment_id: _segmentId,
+              ...rest
+            } = formData;
+            const colorNames = (color_ids as number[])
+              .map((id) => colors.find((c) => c.id === id)?.name)
+              .filter(Boolean)
+              .join(', ');
+            return { ...rest, color_names: colorNames };
+          }}
           disabled={isSubmitting}
           submitLabel={
             editingId !== null ? "ส่งขออนุมัติ" : "บันทึกเพื่อรออนุมัติ"
           }
-          draftLabel="บันทึกฉบับร่าง"
           confirmTitle="ยืนยันส่งขออนุมัติ"
           confirmDescription="ข้อมูลจะถูกส่งไปรออนุมัติจาก CEO หลังจากยืนยันแล้วจะไม่สามารถแก้ไขได้จนกว่าจะได้รับผลอนุมัติ"
-          draftConfirmTitle="ตรวจสอบข้อมูลฉบับร่าง"
-          draftConfirmDescription="ข้อมูลจะถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้ภายหลัง"
         />
       </FormSection>
 

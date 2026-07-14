@@ -14,6 +14,7 @@ import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFo
 import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '@/utils/core/format';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -24,6 +25,7 @@ const formatDateInputValue = (date: Date) => {
 
 const StockOnDatePage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useStockOnDate();
+  const canEditDate = useCanEditDate();
 
   const defaultAsOfDate = formatDateInputValue(new Date());
 
@@ -204,6 +206,7 @@ const StockOnDatePage = () => {
               type="date"
               value={asOfDate}
               onChange={(e) => setAsOfDate(e.target.value)}
+              disabled={!canEditDate}
               className={inquiryInputClass}
             />
           </div>

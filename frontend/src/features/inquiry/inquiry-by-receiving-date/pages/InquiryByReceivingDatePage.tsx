@@ -15,6 +15,7 @@ import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFo
 import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '@/utils/core/format';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 const formatDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -25,6 +26,7 @@ const formatDateInputValue = (date: Date) => {
 
 const InquiryByReceivingDatePage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryByReceivingDate();
+  const canEditDate = useCanEditDate();
 
   const today = new Date();
   const defaultToDate = formatDateInputValue(today);
@@ -238,6 +240,7 @@ const InquiryByReceivingDatePage = () => {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
+              disabled={!canEditDate}
               className={inquiryInputClass}
             />
           </div>
@@ -248,6 +251,7 @@ const InquiryByReceivingDatePage = () => {
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
+              disabled={!canEditDate}
               className={inquiryInputClass}
             />
           </div>

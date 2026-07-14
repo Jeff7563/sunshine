@@ -8,6 +8,7 @@ import {
   recallDocumentStatusLabel,
   recallStatusBadgeType,
 } from '@/regionAPI/st/st_stock_recall/utils/recallHistoryUtils';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 interface RecallFormHeaderProps {
   form: RecallFormData;
@@ -25,6 +26,7 @@ const RecallFormHeader = ({
   isReadOnly = false,
   isNew = false,
 }: RecallFormHeaderProps) => {
+  const canEditDate = useCanEditDate();
   const statusBadgeType = isNew ? 'draft' : recallStatusBadgeType(form.status);
   const statusLabel = recallDocumentStatusLabel(form.status, { isNew });
   return (
@@ -52,7 +54,7 @@ const RecallFormHeader = ({
               type="date"
               value={form.recall_date}
               onChange={e => setForm(p => ({ ...p, recall_date: e.target.value }))}
-              disabled={isReadOnly}
+              disabled={isReadOnly || !canEditDate}
               className="w-full px-3 py-2 rounded-lg border border-zinc-200 bg-white text-sm font-normal text-zinc-950 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all shadow-sm disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed"
             />
           </div>
