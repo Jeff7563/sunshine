@@ -13,7 +13,7 @@ export function HttpResponsePreview({ status, showTechnicalDetails = false }: Ht
   return (
     <div className="space-y-3">
       <StatusSummaryCard status={status} showTechnicalDetails={showTechnicalDetails} />
-      {showTechnicalDetails ? <HttpResponseTechnicalBlock status={status} /> : null}
+      {showTechnicalDetails ? <HttpResponseTechnicalBlock status={status} apiError={null} /> : null}
     </div>
   );
 }
