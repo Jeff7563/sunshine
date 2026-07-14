@@ -7,6 +7,7 @@ import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/queries';
 import { usePdProductStatus } from '@/regionAPI/pd/pd_product_status/queries';
 import { useFinanceCompanySetup } from '@/regionAPI/og/og_setup_finance_company/queries';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 import { findDefaultIdCardAddressType, loadVehicleGiftSets } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
 import { useMemo } from 'react';
 import type { SalesInstallmentGuarantor } from '@/regionAPI/sl/sl_sales_installment/type';
@@ -51,6 +52,18 @@ export const InstallmentLookupModals = ({
   const financeCompanyOptions = useMemo(
     () => financeCompanies.map((f) => ({ code: f.company_code, name: f.company_name || f.company_code })),
     [financeCompanies],
+  );
+
+  const { vehicles: vehiclesData } = useVehicleMaster();
+  const chassisOptions = useMemo(
+    () => (vehiclesData ?? []).map((v) => ({
+      chassisNo: v.chassis_no,
+      brand: v.brand_name,
+      model: v.model_name,
+      engine_no: v.engine_no,
+      license_plate: v.license_plate,
+    })),
+    [vehiclesData],
   );
 
   const customerDetailData = {
@@ -100,7 +113,7 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.chassis} title="เลือกเลขตัวถัง"
         columns={[{ key: 'chassisNo', label: 'เลขตัวถัง' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model', label: 'รุ่น' }]}
-        data={[]}
+        data={chassisOptions}
         onClose={() => setModal('chassis', false)}
         onSelect={(row) => {
           set({
