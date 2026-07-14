@@ -1,26 +1,28 @@
 import DatePicker from "@/components/forms/DatePicker";
 import { FormField as Field, InputField, Button } from "@/components/forms";
 import { FormSection } from "@/components/forms/FormLayout";
-import { LookupField } from "../../../../../stock/components";
-import { NumField } from "../../../../components";
+import { LookupField } from "../../../../stock/components";
+import { NumField } from "../../../components";
 import { RiFileTextLine } from "react-icons/ri";
 
-export const CustomerTab = ({
+export const CustomerSection = ({
   formData,
   setField,
   setModalOpen,
   activeBranches,
 }: any) => {
   return (
-    <div className="space-y-8 bg-white p-6 rounded-3xl border border-gray-200">
-      {/* กลุ่ม 1: ข้อมูลเอกสาร */}
+    <div className="space-y-8 pb-6 mb-6 border-b border-gray-200">
       <FormSection title="ข้อมูลเอกสาร" cols={3} showDivider={false}>
         <Field label="ทำสัญญาขายที่สาขา">
           <LookupField
             label=""
             value={
               activeBranches.find((b: any) => b.id === formData.branch_id)
-                ?.branch_name ?? ""
+                ?.branch_name ??
+              activeBranches.find((b: any) => b.id === formData.branch_id)
+                ?.og_branch_name ??
+              ""
             }
             placeholder="เลือกสาขา"
             onClick={() => setModalOpen("branchModalOpen", true)}
@@ -55,7 +57,6 @@ export const CustomerTab = ({
         </Field>
       </FormSection>
 
-      {/* กลุ่ม 2: ข้อมูลลูกค้า */}
       <FormSection title="ข้อมูลลูกค้า" cols={3}>
         <Field label="คำนำหน้า">
           <LookupField
@@ -93,7 +94,6 @@ export const CustomerTab = ({
         </Field>
       </FormSection>
 
-      {/* กลุ่ม 3: ข้อมูลการเงิน */}
       <FormSection title="ข้อมูลการเงิน" cols={3}>
         <Field label="รูปแบบการป้อนจำนวนเงิน">
           <div className="flex items-center gap-6 h-[42px] px-4 border border-gray-200 rounded-xl bg-gray-50/50">
@@ -131,7 +131,6 @@ export const CustomerTab = ({
         </Field>
       </FormSection>
 
-      {/* กลุ่ม 4: เครดิตและการขาย */}
       <FormSection title="เครดิตและการขาย" cols={3}>
         <Field label="เครดิต (วัน)">
           <NumField
