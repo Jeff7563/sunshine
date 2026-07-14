@@ -39,6 +39,8 @@ export const InstallmentContractForm = ({
   grandTotal,
   onNewCustomerClick,
   customerLookupData,
+  bookingLookupData,
+  creditLookupData,
   collectionZoneLookupData,
   collectorLookupData,
   inspectorLookupData,
@@ -54,6 +56,8 @@ export const InstallmentContractForm = ({
         setModal={setModal}
         onNewCustomerClick={onNewCustomerClick}
         customerLookupData={customerLookupData}
+        bookingLookupData={bookingLookupData}
+        creditLookupData={creditLookupData}
       />
       <AccessoriesTab
         formData={formData}

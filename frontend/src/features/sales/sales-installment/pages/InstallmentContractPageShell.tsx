@@ -303,6 +303,8 @@ export function InstallmentContractPageShell({
               activeBranches={activeBranches}
               freebieCatalog={freebieCatalog}
               customerLookupData={customerLookupData}
+              bookingLookupData={bookingLookupData}
+              creditLookupData={creditLookupData}
               collectionZoneLookupData={collectionZoneLookupData}
               collectorLookupData={collectorLookupData}
               inspectorLookupData={inspectorLookupData}
