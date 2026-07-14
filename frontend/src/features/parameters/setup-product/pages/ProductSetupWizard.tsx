@@ -1,6 +1,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { FaBoxOpen, FaXmark, FaChevronDown } from "react-icons/fa6";
+import { TbFilter, TbX } from "react-icons/tb";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
@@ -11,6 +12,7 @@ import SegmentedControl from "@/components/forms/SegmentedControl";
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import StatusBadge from "@/components/data-display/StatusBadge";
+import ProductListFilterDrawer from "@/features/parameters/setup-product/components/ProductListFilterDrawer";
 import {
   useProductSetupWizardPage,
   type ProductSetupItem,
@@ -41,7 +43,6 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     isOpenColorDropdown,
     colorSearchTerm,
     setColorSearchTerm,
-    listFilterType,
     colorDropdownRef,
     brands,
     productTypes,
@@ -56,6 +57,18 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     filteredBrands,
     filteredModels,
     filteredSubmodels,
+    listFilters,
+    setListFilters,
+    resetListFilters,
+    listFilterActiveCount,
+    isFilterDrawerOpen,
+    setIsFilterDrawerOpen,
+    listFilterTypeOptions,
+    listFilterBrandOptions,
+    listFilterModelOptions,
+    listFilterSubmodelOptions,
+    listFilterColorOptions,
+    listFilterStatusOptions,
     handleSubmitForApproval,
     updateQuickAdd,
     handleTypeSelect,
@@ -182,7 +195,7 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
           <SegmentedControl
             label="ประเภทสินค้า"
             options={productTypeOptions}
-            value={formData.type_id || listFilterType}
+            value={formData.type_id}
             onChange={handleTypeSelect}
           />
         </div>
@@ -495,15 +508,43 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
         icon={FaBoxOpen}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+        emptyMessage={
+          searchTerm || listFilterActiveCount > 0
+            ? "ไม่พบข้อมูลที่ตรงกับเงื่อนไข"
+            : "ไม่พบข้อมูล"
+        }
         headerActions={
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto items-stretch sm:items-center">
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto items-stretch sm:items-center">
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
               placeholder="ค้นหา แบรนด์, รุ่น, สี, ราคา..."
             />
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsFilterDrawerOpen(true)}
+              className="shrink-0 flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-[13px] font-medium hover:bg-slate-50 hover:text-primary-600 transition-colors shadow-sm"
+            >
+              <TbFilter size={17} />
+              <span>ตัวกรอง</span>
+              {listFilterActiveCount > 0 && (
+                <span className="bg-primary-500 text-white text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1 font-semibold">
+                  {listFilterActiveCount}
+                </span>
+              )}
+            </button>
+            {listFilterActiveCount > 0 && (
+              <button
+                type="button"
+                onClick={resetListFilters}
+                className="shrink-0 flex items-center justify-center gap-1 px-2 py-2 text-slate-500 hover:text-rose-600 text-[13px] font-medium transition-colors"
+                title="ล้างตัวกรอง"
+              >
+                <TbX size={16} />
+                <span>ล้าง</span>
+              </button>
+            )}
+          </div>
         }
         pagination={{
           currentPage: pagination.currentPage,
@@ -513,6 +554,20 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}
+      />
+
+      <ProductListFilterDrawer
+        open={isFilterDrawerOpen}
+        onClose={() => setIsFilterDrawerOpen(false)}
+        filters={listFilters}
+        onChange={setListFilters}
+        onReset={resetListFilters}
+        typeOptions={listFilterTypeOptions}
+        brandOptions={listFilterBrandOptions}
+        modelOptions={listFilterModelOptions}
+        submodelOptions={listFilterSubmodelOptions}
+        colorOptions={listFilterColorOptions}
+        statusOptions={listFilterStatusOptions}
       />
 
       {/* Lightweight Quick Add Modal using Portal */}

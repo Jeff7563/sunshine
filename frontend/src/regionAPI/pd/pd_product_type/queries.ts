@@ -1,5 +1,5 @@
 import { pdProductTypeAPI } from './api';
-import type { PdProductTypeUpsertPayload } from './types';
+import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductType = () => {
@@ -27,8 +27,10 @@ export const usePdProductType = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductType'] }),
       });
 
+  const data: PdProductTypeRecord[] = query.data ?? [];
+
   return {
-    data: query.data || [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

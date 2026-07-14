@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { z } from 'zod';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { getFirstValidationError, requiredText } from '@/utils/schemas';
+import { getFirstValidationError, requiredText, scoreField } from '@/utils/schemas';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { useCtmCareer } from './queries';
@@ -15,10 +15,7 @@ const careerFormSchema = z.object({
     .refine((v) => v != null && v !== 0, 'กรุณาเลือกกลุ่มอาชีพ กรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน'),
   code: requiredText('กรุณาเลือกกลุ่มอาชีพ กรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน'),
   name: requiredText('กรุณาเลือกกลุ่มอาชีพ กรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน'),
-  score: z.union([z.string(), z.number()]).refine(
-    (v) => !Number.isNaN(Number(v)),
-    'กรุณาเลือกกลุ่มอาชีพ กรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน',
-  ),
+  score: scoreField('กรุณาเลือกกลุ่มอาชีพ กรอกรหัสอาชีพ ชื่ออาชีพ และคะแนน'),
 });
 
 const INITIAL_FORM: CtmCareerUpsertPayload = {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { getFirstValidationError, requiredText } from '@/utils/schemas';
+import { getFirstValidationError, requiredText, SCORE_DB_MAX } from '@/utils/schemas';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { auditLogger, trackChanges } from '@/utils/audit/auditLogger';
 import { useSlActivity } from './queries';
@@ -34,10 +34,10 @@ const activityFormSchema = z
       return;
     }
     const scoreVal = Number(data.score);
-    if (Number.isNaN(scoreVal) || scoreVal < 0) {
+    if (Number.isNaN(scoreVal) || scoreVal < 0 || scoreVal > SCORE_DB_MAX) {
       ctx.addIssue({
         code: 'custom',
-        message: 'คะแนนต้องเป็นตัวเลขและมากกว่าหรือเท่ากับ 0',
+        message: `คะแนนต้องเป็นตัวเลขระหว่าง 0 ถึง ${SCORE_DB_MAX.toLocaleString('en-US')}`,
         path: ['score'],
       });
     }
