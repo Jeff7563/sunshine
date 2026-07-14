@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { InputField as Input, DatePicker as InputDate, FormSection } from '@/components/forms';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
@@ -6,6 +6,7 @@ import { ImageAttachmentUpload } from './ImageAttachmentUpload';
 import { useSalesBooking } from '@/regionAPI/sl/sl_sales_booking';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { useOgBranch } from '@/regionAPI/og';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 interface BookingRefundFormProps {
   formData: any;
@@ -14,12 +15,37 @@ interface BookingRefundFormProps {
   activeTab?: string;
 }
 
+// ยังไม่มี master table ให้ backend ค้นหาจริง — ใช้ placeholder จากค่าที่เคย
+// hardcode ไว้ใน onSelect เดิมไปก่อน แก้เป็น API จริงได้ทันทีเมื่อมี endpoint
+const PAYMENT_FOR_OPTIONS = [
+  { code: '008', name: 'รับชำระค่าเงินจอง' },
+];
+const REFUND_METHOD_OPTIONS = [
+  { code: '01', name: 'เงินสด' },
+  { code: '02', name: 'โอนเงิน' },
+  { code: '03', name: 'เช็ค' },
+];
+const CREDIT_NOTE_REASON_OPTIONS = [
+  { code: 'A0002', name: 'คืนเงินจองลูกค้าสินเชื่อไม่อนุมัติ' },
+];
+const REVENUE_RECOGNITION_OPTIONS: { code: string; name: string }[] = [];
+
 export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, setFormData, handleChange, activeTab }) => {
   const [isBookingLookupOpen, setIsBookingLookupOpen] = useState(false);
 
   const { items: bookings } = useSalesBooking();
   const { data: customers } = useCtmCustomers();
   const { data: branches } = useOgBranch();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const userOptions = (systemUsers || []).map((u: any) => ({
+    value: u.username,
+    label: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
+  }));
 
   const bookingLookupData = bookings.map((b) => ({
     booking_code: b.booking_code,
@@ -87,33 +113,51 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
             disabled 
             className="bg-gray-50"
           />
-          <LookupField 
-            label="รับชำระค่า" 
-            value={formData.payment_for_code} 
+          <LookupField
+            label="รับชำระค่า"
+            value={formData.payment_for_code}
+            onChange={(val: string | number) => {
+              const found = PAYMENT_FOR_OPTIONS.find((o) => o.code === val);
+              setFormData((prev: any) => ({ ...prev, payment_for_code: String(val), payment_for_details: found?.name || prev.payment_for_details }));
+            }}
             onClick={() => {}}
+            placeholder="พิมพ์ค้นหา..."
+            options={PAYMENT_FOR_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
           />
-          <Input 
-            label="รายละเอียด" 
-            value={formData.payment_for_details} 
-            disabled 
+          <Input
+            label="รายละเอียด"
+            value={formData.payment_for_details}
+            disabled
             className="bg-gray-50"
           />
 
-          <LookupField 
-            label="ผู้บันทึกขอคืนเงิน" 
-            value={formData.payer_code} 
+          <LookupField
+            label="ผู้บันทึกขอคืนเงิน"
+            value={formData.payer_code}
+            onChange={(val: string | number) => {
+              const found = userOptions.find((o) => o.value === val);
+              setFormData((prev: any) => ({ ...prev, payer_code: String(val), payer_name: found?.label || prev.payer_name }));
+            }}
             onClick={() => {}}
+            placeholder="พิมพ์ค้นหาพนักงาน..."
+            options={userOptions}
           />
-          <Input 
-            label="ชื่อผู้บันทึก" 
-            value={formData.payer_name} 
-            disabled 
+          <Input
+            label="ชื่อผู้บันทึก"
+            value={formData.payer_name}
+            disabled
             className="bg-gray-50"
           />
-          <LookupField 
-            label="คืนเงินโดย" 
-            value={formData.refund_method_code} 
+          <LookupField
+            label="คืนเงินโดย"
+            value={formData.refund_method_code}
+            onChange={(val: string | number) => {
+              const found = REFUND_METHOD_OPTIONS.find((o) => o.code === val);
+              setFormData((prev: any) => ({ ...prev, refund_method_code: String(val), refund_method_details: found?.name || prev.refund_method_details }));
+            }}
             onClick={() => {}}
+            placeholder="พิมพ์ค้นหา..."
+            options={REFUND_METHOD_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
           />
           <Input 
             label="รายละเอียด" 
@@ -122,21 +166,33 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
             className="bg-gray-50"
           />
 
-          <LookupField 
-            label="สาเหตุที่ลดหนี้" 
-            value={formData.credit_note_reason_code} 
+          <LookupField
+            label="สาเหตุที่ลดหนี้"
+            value={formData.credit_note_reason_code}
+            onChange={(val: string | number) => {
+              const found = CREDIT_NOTE_REASON_OPTIONS.find((o) => o.code === val);
+              setFormData((prev: any) => ({ ...prev, credit_note_reason_code: String(val), credit_note_details: found?.name || prev.credit_note_details }));
+            }}
             onClick={() => {}}
+            placeholder="พิมพ์ค้นหา..."
+            options={CREDIT_NOTE_REASON_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
           />
-          <Input 
-            label="รายละเอียดสาเหตุ" 
-            value={formData.credit_note_details} 
-            disabled 
+          <Input
+            label="รายละเอียดสาเหตุ"
+            value={formData.credit_note_details}
+            disabled
             className="bg-gray-50"
           />
-          <LookupField 
+          <LookupField
             label="รับรู้รายได้(ผลต่างมากว่า0)"
-            value={formData.revenue_recognition_code} 
+            value={formData.revenue_recognition_code}
+            onChange={(val: string | number) => {
+              const found = REVENUE_RECOGNITION_OPTIONS.find((o) => o.code === val);
+              setFormData((prev: any) => ({ ...prev, revenue_recognition_code: String(val), revenue_recognition_details: found?.name || prev.revenue_recognition_details }));
+            }}
             onClick={() => {}}
+            placeholder="พิมพ์ค้นหา... (ยังไม่มีรายการ)"
+            options={REVENUE_RECOGNITION_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
           />
           <Input 
             label="รายละเอียดรับรู้รายได้" 
