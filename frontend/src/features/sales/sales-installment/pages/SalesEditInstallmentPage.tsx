@@ -11,7 +11,8 @@ import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
+import { useCtmPrefix, useCtmCustomers, useCtmActivity, type CtmPrefixRecord } from '@/regionAPI/ctm';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 export interface ContractFormData {
   contract_no: string;
@@ -81,14 +82,28 @@ const emptyForm: ContractFormData = {
 type FieldLookupType = 'contract_status' | 'checker_code' | 'sales_activity_code' | 'collector_code' | 'payment_method_code' | 'salesperson_code' | 'customer_code_tab';
 
 const LOOKUP_CONFIG = {
-  contract_status: { title: 'ค้นหาสถานะสัญญา', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อสถานะ'}], data: [] as {code: string, name: string}[] },
-  checker_code: { title: 'ค้นหา Checker', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
-  sales_activity_code: { title: 'ค้นหากิจกรรมการขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'กิจกรรม'}], data: [] as {code: string, name: string}[] },
-  collector_code: { title: 'ค้นหาพนักงานเก็บเงิน', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
-  payment_method_code: { title: 'ค้นหาวิธีการชำระ', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'วิธีการ'}], data: [] as {code: string, name: string}[] },
-  salesperson_code: { title: 'ค้นหาพนักงานขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
-  customer_code_tab: { title: 'ค้นหารหัสลูกค้า', columns: [{key: 'code', label: 'รหัสลูกค้า'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
+  contract_status: { title: 'ค้นหาสถานะสัญญา', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อสถานะ'}] },
+  checker_code: { title: 'ค้นหา Checker', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
+  sales_activity_code: { title: 'ค้นหากิจกรรมการขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'กิจกรรม'}] },
+  collector_code: { title: 'ค้นหาพนักงานเก็บเงิน', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
+  payment_method_code: { title: 'ค้นหาวิธีการชำระ', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'วิธีการ'}] },
+  salesperson_code: { title: 'ค้นหาพนักงานขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
+  customer_code_tab: { title: 'ค้นหารหัสลูกค้า', columns: [{key: 'code', label: 'รหัสลูกค้า'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
 };
+
+// ยังไม่มี master table เรื่องสถานะสัญญา/วิธีการชำระค่างวด ใช้ placeholder
+// list ไปก่อน ค่อยสลับเป็น API จริงเมื่อมี endpoint
+const CONTRACT_STATUS_OPTIONS = [
+  { code: 'active', name: 'ปกติ' },
+  { code: 'closed', name: 'ปิดบัญชี' },
+  { code: 'default', name: 'ผิดนัดชำระ' },
+  { code: 'cancelled', name: 'ยกเลิก' },
+];
+const PAYMENT_METHOD_OPTIONS = [
+  { code: 'cash', name: 'เงินสด' },
+  { code: 'transfer', name: 'โอนเงิน' },
+  { code: 'auto_debit', name: 'หักบัญชีอัตโนมัติ' },
+];
 
 const SalesEditInstallmentPage: React.FC = () => {
   const navigate = useNavigate();
@@ -97,6 +112,33 @@ const SalesEditInstallmentPage: React.FC = () => {
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [activeLookup, setActiveLookup] = useState<FieldLookupType | null>(null);
   const { data: prefixes } = useCtmPrefix();
+  const { data: customers } = useCtmCustomers();
+  const { data: activities } = useCtmActivity();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  React.useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const staffOptions = (systemUsers || []).map((u: any) => ({
+    code: u.username,
+    name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
+  }));
+  const customerOptions = (customers || []).map((c) => ({
+    code: c.customerCode,
+    name: c.fullName || `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim() || c.customerCode,
+  }));
+  const activityOptions = (activities || []).map((a) => ({ code: a.code, name: a.name }));
+
+  const lookupData: Record<FieldLookupType, { code: string; name: string }[]> = {
+    contract_status: CONTRACT_STATUS_OPTIONS,
+    checker_code: staffOptions,
+    sales_activity_code: activityOptions,
+    collector_code: staffOptions,
+    payment_method_code: PAYMENT_METHOD_OPTIONS,
+    salesperson_code: staffOptions,
+    customer_code_tab: customerOptions,
+  };
 
   const prefixName = useMemo(() => {
     const raw = String(formData.prefix ?? '').trim();
@@ -342,42 +384,59 @@ const SalesEditInstallmentPage: React.FC = () => {
           {activeTab === 'edit' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <LookupField 
-                  id="contract_status" 
-                  label="สถานะสัญญา" 
+                <LookupField
+                  id="contract_status"
+                  label="สถานะสัญญา"
                   value={formData.contract_status}
-                  onClick={() => setActiveLookup('contract_status')} 
-                  placeholder="เลือกสถานะ" 
+                  onChange={(val: string | number) => set('contract_status', String(val))}
+                  onClick={() => setActiveLookup('contract_status')}
+                  placeholder="พิมพ์ค้นหาสถานะ..."
+                  options={lookupData.contract_status.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="checker_code" 
-                  label="Checker" 
+                <LookupField
+                  id="checker_code"
+                  label="Checker"
                   value={formData.checker_code}
-                  onClick={() => setActiveLookup('checker_code')} 
+                  onChange={(val: string | number) => set('checker_code', String(val))}
+                  onClick={() => setActiveLookup('checker_code')}
+                  placeholder="พิมพ์ค้นหา Checker..."
+                  options={lookupData.checker_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="sales_activity_code" 
-                  label="กิจกรรมการขาย" 
+                <LookupField
+                  id="sales_activity_code"
+                  label="กิจกรรมการขาย"
                   value={formData.sales_activity_code}
-                  onClick={() => setActiveLookup('sales_activity_code')} 
+                  onChange={(val: string | number) => set('sales_activity_code', String(val))}
+                  onClick={() => setActiveLookup('sales_activity_code')}
+                  placeholder="พิมพ์ค้นหากิจกรรมการขาย..."
+                  options={lookupData.sales_activity_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="collector_code" 
-                  label="พนักงานเก็บเงิน" 
+                <LookupField
+                  id="collector_code"
+                  label="พนักงานเก็บเงิน"
                   value={formData.collector_code}
-                  onClick={() => setActiveLookup('collector_code')} 
+                  onChange={(val: string | number) => set('collector_code', String(val))}
+                  onClick={() => setActiveLookup('collector_code')}
+                  placeholder="พิมพ์ค้นหาพนักงานเก็บเงิน..."
+                  options={lookupData.collector_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="payment_method_code" 
-                  label="วิธีการชำระค่างวด" 
+                <LookupField
+                  id="payment_method_code"
+                  label="วิธีการชำระค่างวด"
                   value={formData.payment_method_code}
-                  onClick={() => setActiveLookup('payment_method_code')} 
+                  onChange={(val: string | number) => set('payment_method_code', String(val))}
+                  onClick={() => setActiveLookup('payment_method_code')}
+                  placeholder="พิมพ์ค้นหาวิธีการชำระ..."
+                  options={lookupData.payment_method_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="salesperson_code" 
-                  label="พนักงานขาย" 
+                <LookupField
+                  id="salesperson_code"
+                  label="พนักงานขาย"
                   value={formData.salesperson_code}
-                  onClick={() => setActiveLookup('salesperson_code')} 
+                  onChange={(val: string | number) => set('salesperson_code', String(val))}
+                  onClick={() => setActiveLookup('salesperson_code')}
+                  placeholder="พิมพ์ค้นหาพนักงานขาย..."
+                  options={lookupData.salesperson_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
               </div>
 
@@ -400,11 +459,14 @@ const SalesEditInstallmentPage: React.FC = () => {
                     <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">วัน</span>
                   </div>
                 </div>
-                <LookupField 
-                  id="customer_code_tab" 
-                  label="รหัสลูกค้า" 
+                <LookupField
+                  id="customer_code_tab"
+                  label="รหัสลูกค้า"
                   value={formData.customer_code_tab}
-                  onClick={() => setActiveLookup('customer_code_tab')} 
+                  onChange={(val: string | number) => set('customer_code_tab', String(val))}
+                  onClick={() => setActiveLookup('customer_code_tab')}
+                  placeholder="พิมพ์ค้นหารหัสลูกค้า..."
+                  options={lookupData.customer_code_tab.map((o) => ({ value: o.code, label: o.name }))}
                 />
               </div>
 
@@ -521,7 +583,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           onClose={() => setActiveLookup(null)}
           title={LOOKUP_CONFIG[activeLookup].title}
           columns={LOOKUP_CONFIG[activeLookup].columns}
-          data={LOOKUP_CONFIG[activeLookup].data}
+          data={lookupData[activeLookup]}
           onSelect={(item) => {
             set(activeLookup, item.code);
             setActiveLookup(null);
