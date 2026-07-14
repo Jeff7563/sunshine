@@ -1,8 +1,9 @@
-import { SectionTitle, BodyText } from '../data-display/Typography';
-//// Lookup Modal Component
-//// ใช้สำหรับแสดง popup/modal เพื่อค้นหา เลือก และคืนค่าข้อมูลกลับไปยังฟอร์ม
-//// รองรับการค้นหา ตารางข้อมูล pagination และเลือกข้อมูลจากรายการ
+//// LookupModal — หน้าต่าง popup ค้นหาและเลือกข้อมูลจากตาราง
+//// หน้าที่: แสดงตาราง + ค้นหา + sort + pagination → คืนค่าแถวผ่าน onSelect(row)
+//// เป็น primitive ที่ LookupInput ใช้ภายใน และที่ parent เปิดเองเมื่อใช้คู่กับ LookupField
+//// ต่างจาก LookupField/LookupInput: นี่เป็นแต่ modal ไม่มีช่องกรอกบนฟอร์ม
 
+import { SectionTitle, BodyText } from '../data-display/Typography';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark, FaSort, FaSortUp, FaSortDown } from 'react-icons/fa6';
@@ -263,9 +264,9 @@ const LookupModal = ({
           </button>
         </div>
 
-        {/* Table */}
+        {/* Table — lookup-modal-table ชดเชย global th { text-align:center } ใน index.css ให้หัวคอลัมน์ชิดซ้ายตรงกับ td */}
         <div className="flex-1 overflow-auto custom-scrollbar bg-slate-50/30">
-          <table className="w-full text-left border-collapse">
+          <table className="lookup-modal-table w-full table-fixed text-left border-collapse">
             <thead className="sticky top-0 z-20">
               <tr className="bg-slate-50 border-b border-slate-200">
                 <th className="px-6 py-3 w-16 text-center">
@@ -274,11 +275,11 @@ const LookupModal = ({
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
-                    className={`px-6 py-3 cursor-pointer whitespace-nowrap hover:bg-slate-100 transition-colors select-none ${searchColumn === col.key ? 'text-primary-600' : ''}`}
+                    className={`lookup-modal-col px-6 py-3 cursor-pointer whitespace-nowrap hover:bg-slate-100 transition-colors select-none ${searchColumn === col.key ? 'text-primary-600' : ''}`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={() => handleSort(col.key)}
                   >
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 justify-start">
                       <BodyText as="span" className="text-xs font-medium text-slate-500 uppercase tracking-widest">{col.label}</BodyText>
                       <span className="text-slate-400 flex flex-col justify-center text-[10px]">
                         {sortConfig?.key !== col.key && <FaSort className="opacity-30" />}

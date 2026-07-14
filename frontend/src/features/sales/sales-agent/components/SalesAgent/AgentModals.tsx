@@ -36,7 +36,7 @@ export const AgentModals = ({
         open={!!modalStates.branchModalOpen}
         title="เลือกสาขา"
         columns={[
-          { key: "branch_code", label: "รหัสสาขา" },
+          { key: "branch_code", label: "รหัสสาขา", width: "30%" },
           { key: "branch_name", label: "ชื่อสาขา" },
         ]}
         data={branchLookupData}
