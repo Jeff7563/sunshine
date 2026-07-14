@@ -1,25 +1,25 @@
 import { useMemo, useState } from "react";
 import { TbX, TbBriefcase } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
-import { Alert } from '@/utils/alerts/sweetalert';
+import { Alert } from "@/utils/alerts/sweetalert";
 
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import FormSection from "@/components/setup/FormSection";
 import SearchFilter from "@/components/setup/SearchFilter";
-import { DashboardMainTable, InlineCreateSelect } from "@/components";
+import { InlineCreateSelect, SectionTitle, BodyText, Pagination } from "@/components";
+import { usePagination } from "@/components/pagination";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import { useCtmOccupationGroup } from "@/regionAPI/ctm/ctm_occupation_group";
-import type { CtmCareerRecord } from "@/regionAPI/ctm/ctm_career/types";
 import type {
   CtmOccupationGroupRecord,
   CtmOccupationGroupUpsertPayload,
 } from "@/regionAPI/ctm/ctm_occupation_group/types";
-import type { ColumnDefinition } from "@/components";
-import ActionButtons from "@/components/setup/ActionButtons";
 import { useCareerPage } from "@/regionAPI/ctm/ctm_career/controller";
+import CareerGroupList from "../components/CareerGroupList";
+import type { CareerGroupSection } from "../components/CareerGroupList";
 
 const defaultOccupationGroupForm: CtmOccupationGroupUpsertPayload = {
   code: "",
@@ -43,10 +43,7 @@ const CareersPage = () => {
     error,
   } = useCareerPage();
 
-  const {
-    data,
-    createItem: createOccupationGroup,
-  } = useCtmOccupationGroup();
+  const { data, createItem: createOccupationGroup } = useCtmOccupationGroup();
   const occupationGroups: CtmOccupationGroupRecord[] = data;
 
   const [isOccupationGroupModalOpen, setIsOccupationGroupModalOpen] =
@@ -55,6 +52,9 @@ const CareersPage = () => {
     useState<CtmOccupationGroupUpsertPayload>(defaultOccupationGroupForm);
   const [isSubmittingOccupationGroup, setIsSubmittingOccupationGroup] =
     useState(false);
+  /** null = แสดงทุกกลุ่ม */
+  const [groupFilterId, setGroupFilterId] = useState<number | null>(null);
+  const [pageSize, setPageSize] = useState(10);
 
   const occupationGroupOptions = useMemo(
     () =>
@@ -75,12 +75,78 @@ const CareersPage = () => {
     [occupationGroups],
   );
 
+  const groupFilteredItems = useMemo(() => {
+    if (groupFilterId == null) return filteredItems;
+    return filteredItems.filter(
+      (item) => item.occupation_group_id === groupFilterId,
+    );
+  }, [filteredItems, groupFilterId]);
+
+  const pagination = usePagination({
+    items: groupFilteredItems,
+    pageSize,
+    resetDeps: [searchTerm, groupFilterId, pageSize],
+  });
+
+  const totalGroupCount = useMemo(() => {
+    const keys = new Set(
+      groupFilteredItems.map((item) =>
+        item.occupation_group_id == null
+          ? "ungrouped"
+          : String(item.occupation_group_id),
+      ),
+    );
+    return keys.size;
+  }, [groupFilteredItems]);
+
+  const careerGroups: CareerGroupSection[] = useMemo(() => {
+    type Bucket = CareerGroupSection & { sortCode: string };
+    const buckets = new Map<string, Bucket>();
+
+    for (const item of pagination.pagedItems) {
+      const groupId = item.occupation_group_id ?? null;
+      let key: string;
+      let label: string;
+      let sortCode: string;
+
+      if (groupId == null) {
+        key = "ungrouped";
+        label = "ไม่ระบุกลุ่ม";
+        sortCode = "\uffff";
+      } else {
+        const group = occupationGroupMap.get(groupId);
+        if (group) {
+          key = `group-${groupId}`;
+          label = `${group.code} - ${group.name}`;
+          sortCode = group.code;
+        } else {
+          key = `deleted-${groupId}`;
+          label = `กลุ่มที่ถูกลบแล้ว (#${groupId})`;
+          sortCode = `\ufffe-${groupId}`;
+        }
+      }
+
+      const existing = buckets.get(key);
+      if (existing) {
+        existing.items.push(item);
+      } else {
+        buckets.set(key, { key, groupId, label, items: [item], sortCode });
+      }
+    }
+
+    return Array.from(buckets.values())
+      .sort((a, b) => a.sortCode.localeCompare(b.sortCode, "th"))
+      .map(({ key, groupId, label, items }) => ({
+        key,
+        groupId,
+        label,
+        items,
+      }));
+  }, [pagination.pagedItems, occupationGroupMap]);
+
   const handleOccupationGroupSubmit = async () => {
     if (!occupationGroupForm.code.trim() || !occupationGroupForm.name.trim()) {
-      await Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกรหัสและชื่อกลุ่มอาชีพ",
-      );
+      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อกลุ่มอาชีพ");
       return;
     }
 
@@ -107,75 +173,6 @@ const CareersPage = () => {
       setIsSubmittingOccupationGroup(false);
     }
   };
-
-  const columns: ColumnDefinition<CtmCareerRecord>[] = useMemo(
-    () => [
-      {
-        header: "ลำดับ",
-        key: "id",
-        width: "10%",
-        render: (_item, index) => index + 1,
-      },
-      {
-        header: "กลุ่มอาชีพ",
-        key: "occupation_group_id",
-        width: "20%",
-        render: (item) => {
-          if (!item.occupation_group_id) return "-";
-          const group = occupationGroupMap.get(item.occupation_group_id);
-          if (group) return `${group.code} - ${group.name}`;
-          // ผูกกับกลุ่มที่ถูกลบไปแล้ว — บอกความจริง ดีกว่าขึ้น "-" ให้เข้าใจผิดว่าไม่เคยเลือกไว้
-          return (
-            <span className="text-zinc-400 italic">
-              กลุ่มที่ถูกลบแล้ว (#{item.occupation_group_id})
-            </span>
-          );
-        },
-      },
-      {
-        header: "รหัสอาชีพ",
-        key: "code",
-        width: "15%",
-      },
-      {
-        header: "ชื่ออาชีพ",
-        key: "name",
-        width: "25%",
-      },
-      {
-        header: "คะแนน",
-        key: "score",
-        align: "center",
-        width: "15%",
-        render: (item) => (
-          <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
-            {item.score ?? ""}
-          </span>
-        ),
-      },
-      {
-        header: "สถานะ",
-        align: "center",
-        width: "10%",
-        render: (item) => (
-          <span
-            className={
-              item.is_active !== false ? "text-green-600" : "text-red-600"
-            }
-          >
-            {item.is_active !== false ? "เปิด" : "ปิด"}
-          </span>
-        ),
-      },
-      {
-        header: "จัดการ",
-        align: "center",
-        width: "15%",
-        render: (item) => <ActionButtons onEdit={() => handleEdit(item)} />,
-      },
-    ],
-    [occupationGroupMap, handleEdit],
-  );
 
   return (
     <div className="space-y-6">
@@ -268,24 +265,74 @@ const CareersPage = () => {
         </div>
       </FormSection>
 
-      <DashboardMainTable
-        title="รายการข้อมูลอาชีพ"
-        subtitle={`${filteredItems.length} รายการ`}
-        icon={FaListUl}
-        columns={columns}
-        data={filteredItems}
-        loading={loading}
-        error={error}
-        headerActions={
+      <section className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
+        <div className="bg-white border-b border-gray-100 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="shrink-0 p-1.5 rounded-lg bg-primary-50 border border-primary-100 text-primary-500">
+              <FaListUl size={16} />
+            </div>
+            <div>
+              <SectionTitle
+                as="h3"
+                className="font-semibold leading-tight tracking-tight text-[15px] text-gray-900"
+              >
+                รายการข้อมูลอาชีพ
+              </SectionTitle>
+              <BodyText className="text-xs font-normal text-gray-400 mt-0.5 tracking-wide">
+                {groupFilteredItems.length} รายการ · {totalGroupCount} กลุ่ม
+              </BodyText>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <select
+              value={groupFilterId ?? ""}
+              onChange={(e) => {
+                const v = e.target.value;
+                setGroupFilterId(v === "" ? null : Number(v));
+              }}
+              className="min-w-[200px] py-2 px-3 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all"
+              aria-label="กรองกลุ่มอาชีพ"
+            >
+              <option value="">กลุ่มอาชีพทั้งหมด</option>
+              {occupationGroups
+                .slice()
+                .sort((a, b) => a.code.localeCompare(b.code, "th"))
+                .map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.code} - {g.name}
+                  </option>
+                ))}
+            </select>
+            <div className="w-64">
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหาชื่ออาชีพ..."
+              />
+            </div>
+          </div>
+        </div>
+
+        {error ? (
+          <div className="px-6 py-4 text-sm text-red-600">{error}</div>
+        ) : (
           <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหาชื่ออาชีพ..."
+            <CareerGroupList
+              groups={careerGroups}
+              loading={loading}
+              onEdit={handleEdit}
+            />
+            <Pagination
+              currentPage={pagination.currentPage}
+              totalItems={pagination.totalItems}
+              pageSize={pageSize}
+              onPageChange={pagination.setCurrentPage}
+              onPageSizeChange={setPageSize}
+              pageSizeOptions={[10, 20, 50]}
             />
           </>
-        }
-      />
+        )}
+      </section>
 
       {isOccupationGroupModalOpen && (
         <ModalFrame
