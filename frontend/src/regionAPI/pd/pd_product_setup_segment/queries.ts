@@ -1,5 +1,5 @@
 import { pdProductSegmentAPI } from './api';
-import type { PdProductSegmentUpsertPayload } from './types';
+import type { PdProductsegmentRecord, PdProductSegmentUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductSegment = () => {
@@ -27,8 +27,10 @@ export const usePdProductSegment = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductSegment'] }),
       });
 
+  const data: PdProductsegmentRecord[] = query.data ?? [];
+
   return {
-    data: query.data || [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

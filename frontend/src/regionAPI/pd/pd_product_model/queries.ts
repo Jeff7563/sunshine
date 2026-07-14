@@ -4,7 +4,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { pdProductModelAPI } from './api';
-import type { PdProductModelUpsertPayload } from './types';
+import type { PdProductModelRecord, PdProductModelUpsertPayload } from './types';
 
 export const usePdProductModel = (brandId?: number) => {
   const queryClient = useQueryClient();
@@ -34,8 +34,10 @@ export const usePdProductModel = (brandId?: number) => {
     await invalidate();
   };
 
+  const data: PdProductModelRecord[] = query.data ?? [];
+
   return {
-    data: query.data ?? [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'ไม่สามารถดึงข้อมูลรุ่นสินค้าได้' : null,
     refetch: query.refetch,

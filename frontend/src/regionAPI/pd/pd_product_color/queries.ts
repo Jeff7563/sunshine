@@ -1,5 +1,5 @@
 import { pdProductColorAPI } from './api';
-import type { PdProductColorUpsertPayload } from './types';
+import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const usePdProductColor = (brandId?: number) => {
@@ -27,8 +27,10 @@ export const usePdProductColor = (brandId?: number) => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['pdProductColor'], exact: false }),
       });
 
+  const data: PdProductColorRecord[] = query.data ?? [];
+
   return {
-    data: query.data || [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,
