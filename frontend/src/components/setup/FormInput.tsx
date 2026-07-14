@@ -87,8 +87,11 @@ const FormInput = ({
             className={`flex-1 px-4 py-2.5 rounded-xl border outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm bg-white ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20'}`}
           >
             {/* ต้องมี option ค่าว่างเสมอ ไม่งั้นตอนยังไม่เลือก (value="") เบราว์เซอร์จะโชว์
-                option แรกให้ดูเหมือนเลือกแล้ว ทั้งที่ค่าจริงยังว่างและไม่เคยมี onChange */}
-            <option value="">{placeholder ?? '-- เลือก --'}</option>
+                option แรกให้ดูเหมือนเลือกแล้ว ทั้งที่ค่าจริงยังว่างและไม่เคยมี onChange
+                — แต่ถ้า caller ส่ง option ค่าว่างมาเองแล้ว (เช่น "-- เลือกคำนำหน้า --") ห้ามเติมซ้ำ */}
+            {!options.some((o) => o.value === '') && (
+              <option value="">{placeholder ?? '-- เลือก --'}</option>
+            )}
             {options.map((option) => (
               <option key={String(option.value)} value={option.value}>
                 {option.label}

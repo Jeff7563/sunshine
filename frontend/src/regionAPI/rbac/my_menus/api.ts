@@ -53,6 +53,8 @@ export interface UserMenu {
     cancel: boolean;
     export: boolean;
     print: boolean;
+    /** สิทธิ์แก้ไขวันที่/เวลาเอกสารในหน้านั้น (action code: EDIT_DATE) */
+    edit_date: boolean;
   };
   children?: UserMenu[];
 }
@@ -72,6 +74,7 @@ const toPermissions = (codes: string[]): UserMenu['permissions'] => {
     cancel: s.has('CANCEL'),
     export: s.has('EXPORT'),
     print: s.has('PRINT'),
+    edit_date: s.has('EDIT_DATE'),
   };
 };
 

@@ -3,9 +3,9 @@ import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
-import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/hook';
+import { useSetupWarehouse } from '@/regionAPI/st/st_warehouses/queries';
 
 
 

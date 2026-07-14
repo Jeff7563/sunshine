@@ -1,8 +1,9 @@
 import type { IconType } from 'react-icons';
 import type { RefObject, ReactNode } from 'react';
-import { TbArrowLeft } from 'react-icons/tb';
-import { Button, PageHeader } from '@/components';
-import { ScrollToTop } from '@/features/premiums/components';
+import { TbFileSearch } from 'react-icons/tb';
+import { Button } from '@/components';
+import ScrollToTop from '@/components/layout/ScrollToTop';
+import { PremiumsPageHeader } from './PremiumsPageHeader';
 
 type BreadcrumbItem = {
     label: string;
@@ -23,6 +24,10 @@ type ReportPageShellProps = {
     footer?: ReactNode;
 };
 
+/**
+ * Shell สำหรับหน้ารายงาน premiums
+ * หัวข้อใช้ PremiumsPageHeader (แบบ stock/receive) + เลย์เอาต์ที่ไม่ยุบบนจอใหญ่
+ */
 const ReportPageShell = ({
     icon,
     title,
@@ -35,40 +40,41 @@ const ReportPageShell = ({
     scrollRef,
     footer,
 }: ReportPageShellProps) => (
-    <div className="flex min-h-full flex-col bg-white xl:overflow-hidden">
-        <div className="sticky top-0 z-10 flex shrink-0 flex-col gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:gap-4 md:flex-row md:items-center md:justify-between md:px-6 md:py-4 lg:px-8">
-            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
-                <button
-                    type="button"
-                    onClick={onBack}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50 sm:h-10 sm:w-10"
-                >
-                    <TbArrowLeft size={20} />
-                </button>
+    <div className="flex min-h-[calc(100vh-10rem)] flex-col bg-white">
+        <div className="sticky top-0 z-10 shrink-0 border-b border-gray-200 bg-white px-4 py-3.5 md:px-6 lg:px-8">
+            <PremiumsPageHeader
+                icon={icon}
+                title={title}
+                breadcrumbs={breadcrumbs}
+                onBack={onBack}
+            >
+                {actions}
+            </PremiumsPageHeader>
+        </div>
 
-                <div className="hidden h-6 w-px bg-gray-200 sm:block" />
-
-                <div className="min-w-0 flex-1">
-                    <PageHeader icon={icon} title={title} breadcrumbs={breadcrumbs} />
+        <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div
+                ref={scrollRef}
+                className="order-2 min-w-0 px-4 py-4 md:px-6 md:py-6 lg:order-1 lg:px-8"
+            >
+                <div className="border-b border-gray-200 pb-4 md:pb-6 print:hidden">{filters}</div>
+                <div className="pt-4 md:pt-6">
+                    {results ?? (
+                        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-gray-200 bg-gray-50/60 px-6 py-16 text-center">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-primary-500 shadow-sm">
+                                <TbFileSearch size={24} />
+                            </div>
+                            <p className="text-sm font-semibold text-gray-700">ยังไม่มีผลรายงาน</p>
+                            <p className="max-w-sm text-xs text-gray-400">
+                                กำหนดเงื่อนไขแล้วกด &quot;ประมวลผลหน้าจอ&quot; เพื่อแสดงผล
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end sm:gap-3">{actions}</div>
-        </div>
-
-        <div className="flex-1 xl:overflow-hidden">
-            <div className="flex flex-col xl:grid xl:h-full xl:grid-cols-[minmax(0,1fr)_320px] xl:overflow-hidden">
-                <div
-                    ref={scrollRef}
-                    className="order-2 overflow-y-auto px-4 py-4 md:px-6 md:py-6 lg:px-8 xl:order-1"
-                >
-                    <div className="border-b border-gray-200 pb-4 md:pb-6 print:hidden">{filters}</div>
-                    {results ? <div className="pt-4 md:pt-6">{results}</div> : null}
-                </div>
-
-                <div className="order-1 border-b border-gray-200 bg-white px-4 py-4 md:px-6 md:py-6 xl:order-2 xl:border-b-0 xl:border-l xl:overflow-y-auto print:hidden">
-                    {optionsPanel}
-                </div>
+            <div className="order-1 border-b border-gray-200 bg-white px-4 py-4 md:px-6 md:py-6 lg:order-2 lg:border-b-0 lg:border-l print:hidden">
+                {optionsPanel}
             </div>
         </div>
 

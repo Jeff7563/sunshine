@@ -1,10 +1,10 @@
 import { LookupModal } from '../../../../stock/components';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
-import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers/hook';
-import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/hook';
-import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
-import { usePdProductSubmodel } from '@/regionAPI/pd/pd_product_submodel/hook';
+import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers/queries';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
+import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/queries';
+import { usePdProductSubmodel } from '@/regionAPI/pd/pd_product_submodel/queries';
 import { useEffect, useMemo, useState } from 'react';
 import { salesBookingAPI } from '@/regionAPI/sl/sl_sales_booking';
 import { Alert } from '@/utils/alerts/sweetalert';

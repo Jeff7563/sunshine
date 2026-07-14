@@ -3,7 +3,7 @@ import { TbBan, TbSearch } from 'react-icons/tb';
 import { BodyText } from '@/components/data-display/Typography';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
 import { formatDateCE } from '@/regionAPI/shared/formatDate';
-import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason/hook';
+import { useRejectionReason } from '@/regionAPI/sl/sl_rejection_reason/queries';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 
 export interface RejectReasonSelection {

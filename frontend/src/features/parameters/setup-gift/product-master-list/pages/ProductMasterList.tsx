@@ -4,7 +4,7 @@ import FormSection from "@/components/setup/FormSection";
 import { LookupInput, SectionTitle } from '@/components';
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useProductMasterListPage } from '@/regionAPI/pr/pr_product_master_list/useProductMasterListPage';
+import { useProductMasterListPage } from '@/regionAPI/pr/pr_product_master_list/controller';
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";

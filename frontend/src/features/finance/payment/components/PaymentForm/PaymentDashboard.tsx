@@ -12,7 +12,7 @@ import DashboardMainTable, { type DateFilterValue } from '@/components/data-disp
 import FeatureCard from '@/components/data-display/FeatureCard'
 import { ScrollToTop } from '@/components/layout'
 import { PAYMENT_METHOD_OPTIONS } from '../../constants'
-import type { PaymentFormState } from '../../view/usePaymentForm'
+import type { PaymentFormState } from '../../view/controller'
 import type { PaymentItem } from '../../type'
 
 const statusLabel = (status: PaymentItem['status']) => {

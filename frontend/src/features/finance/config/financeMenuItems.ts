@@ -64,8 +64,19 @@ export const FINANCE_SUB_NAV_ITEMS: SubNavbarItem[] = [
           },
         ],
       },
-      { label: 'รายงาน Cashier', path: '/finance/reports/cashier' },
-      { label: 'รายงาน Status การส่ง Email', path: '/finance/reports/email-status' },
+      {
+        label: 'ยกเลิกการรับชำระ',
+        children: [
+          {
+            label: 'ยกเลิกใบรับชั่วคราว',
+            path: '/finance/reports/cancel-receipt/temporary',
+          },
+          {
+            label: 'ยกเลิกใบเสร็จ(เช็ค)',
+            path: '/finance/reports/cancel-receipt/cheque',
+          },
+        ],
+      },
     ],
   },
   {
@@ -91,4 +102,6 @@ export const FINANCE_PLACEHOLDER_ROUTES = [
   '/finance/reports/payment/by-bill-receipt-date',
   '/finance/reports/cashier',
   '/finance/reports/email-status',
+  '/finance/reports/cancel-receipt/temporary',
+  '/finance/reports/cancel-receipt/cheque',
 ] as const

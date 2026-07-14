@@ -14,7 +14,7 @@ import {
   TbDownload, TbRefresh, 
   TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse
 } from 'react-icons/tb';
-import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/hook';
+import { useStStockTransfer } from '@/regionAPI/st/st_stock_transfer/queries';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useLocalStorageState } from '@/regionAPI/shared/useLocalStorageState';

@@ -11,7 +11,7 @@ import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from '@/components/notifysave/NotifySave';
-import { useCustomerGradePage } from "@/regionAPI/ctm/ctm_grade/useCustomerGradePage";
+import { useCustomerGradePage } from "@/regionAPI/ctm/ctm_grade/controller";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

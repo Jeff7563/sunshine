@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { filterItems } from '@/utils/core/filterUtils';
-import { usePdProductPrice } from './hook';
+import { usePdProductPrice } from './queries';
 import {
   calcFinanceDerived,
   type InstallmentCalculatorApplyPayload,

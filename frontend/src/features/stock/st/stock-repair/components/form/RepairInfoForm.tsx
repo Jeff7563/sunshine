@@ -1,5 +1,5 @@
 import { FormField, FormSection, Button } from '@/components';
-import { DatePicker } from '@/components/forms';
+import { DocDatePicker } from '@/components/forms';
 import {
   STOCK_INPUT_CLASS,
   STOCK_INPUT_READONLY_CLASS,
@@ -8,7 +8,7 @@ import {
 import type { StockRepairFormData } from '@/regionAPI/st/st_stock_repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
 import { BodyText } from '@/components/data-display/Typography';
-import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/hook';
+import { usePdProductGrade } from '@/regionAPI/pd/pd_product_grade/queries';
 import { FaCheck } from 'react-icons/fa6';
 import { TbPlus } from 'react-icons/tb';
 import { useAuth } from '@/regionAPI/auth/useAuth';
@@ -60,7 +60,7 @@ const RepairInfoForm = ({
         </FormField>
 
         <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
-          <DatePicker
+          <DocDatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
             disabled={isReadOnly}

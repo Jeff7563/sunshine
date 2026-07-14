@@ -1,4 +1,4 @@
-import { FormField, DatePicker, FormSection, LookupField } from '@/components';
+import { FormField, DatePicker, DocDatePicker, FormSection, LookupField } from '@/components';
 import type { TransferReceivingFormData } from '@/regionAPI/st/st_stock_transfer/types';
 
 interface ReceivingHeaderFormProps {
@@ -27,7 +27,7 @@ const ReceivingHeaderForm = ({
           />
 
           <FormField label="วันที่รับโอนย้าย" required>
-            <DatePicker
+            <DocDatePicker
               value={formData.receive_date}
               onChange={(val: string) => handleInputChange('receive_date', val)}
               disabled={!canEditReceiveDate}

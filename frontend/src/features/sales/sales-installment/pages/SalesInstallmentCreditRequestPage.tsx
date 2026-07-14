@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { useCreditRequestForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditRequestForm';
 import { CreditRequestForm } from '../components/CreditRequest/CreditRequestForm';
 import { useNavigate } from 'react-router-dom';
-import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/hook';
-import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/hook';
-import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/hook';
-import { usePrPromotion } from '@/regionAPI/pr/pr_promotion/hook';
+import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
+import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/queries';
+import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/queries';
+import { usePrPromotion } from '@/regionAPI/pr/pr_promotion/queries';
 import { PRODUCT_TYPE_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 
 const VARIANT_OPTIONS = [

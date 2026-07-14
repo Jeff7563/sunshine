@@ -1,3 +1,3 @@
 export * from './types';
-export * from './hook';
-export * from './useFreebieGroupPage';
+export * from './queries';
+export * from './controller';

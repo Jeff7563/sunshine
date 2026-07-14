@@ -8,7 +8,7 @@ import type { ColumnDefinition } from '@/components';
 import NotifySave from '@/components/notifysave/NotifySave';
 import ActionButtons from '@/components/setup/ActionButtons';
 import SearchFilter from '@/components/setup/SearchFilter';
-import { useRejectionReasonPage } from '@/regionAPI/sl/sl_rejection_reason/useRejectionReasonPage';
+import { useRejectionReasonPage } from '@/regionAPI/sl/sl_rejection_reason/controller';
 import type { RejectionReasonItem } from '@/regionAPI/sl/sl_rejection_reason/types';
 
 const RejectionReasonPage = () => {

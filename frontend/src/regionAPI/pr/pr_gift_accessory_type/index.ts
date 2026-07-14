@@ -1,3 +1,3 @@
 export * from './types';
-export * from './hook';
-export * from './useAccessoryTypePage';
+export * from './queries';
+export * from './controller';

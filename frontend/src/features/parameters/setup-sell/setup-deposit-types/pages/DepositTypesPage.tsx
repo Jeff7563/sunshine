@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { DepositTypeItem } from '@/regionAPI/sl/sl_deposit_type/types';
 import type { ColumnDefinition } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useDepositTypePage } from '@/regionAPI/sl/sl_deposit_type/useDepositTypePage';
+import { useDepositTypePage } from '@/regionAPI/sl/sl_deposit_type/controller';
 
 const DepositTypesPage = () => {
   const formSectionRef = useRef<HTMLDivElement>(null);

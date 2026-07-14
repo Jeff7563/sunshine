@@ -5,6 +5,7 @@ import { StepFormLayout } from '@/components'
 import { SalesStickyFormHeader } from '@/features/sales/components'
 import { FormField as Field, InputField, LookupModal } from '@/components/forms'
 import DatePicker from '@/components/forms/DatePicker'
+import DocDatePicker from '@/components/forms/DocDatePicker'
 import { Alert } from '@/utils/alerts/sweetalert'
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch'
 import { MOCK_CUSTOMERS } from '../../constants'
@@ -18,7 +19,7 @@ interface SparePartItem {
   total: number
 }
 
-import type { PaymentViewMode } from '../../view/usePaymentForm'
+import type { PaymentViewMode } from '../../view/controller'
 import { PaymentToolsButtons } from './PaymentToolsButtons'
 
 interface DepositFormProps {
@@ -252,7 +253,7 @@ export const DepositForm = ({ onBack, onSave, onNavigate }: DepositFormProps) =>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
             <Field label="วันที่มัดจำ" className="col-span-12 md:col-span-3">
-              <DatePicker value={depositDate} onChange={setDepositDate} />
+              <DocDatePicker value={depositDate} onChange={setDepositDate} />
             </Field>
 
             <Field label="เลขที่สัญญา" className="col-span-12 md:col-span-3">

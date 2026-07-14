@@ -22,4 +22,6 @@ export const FINANCE_ROUTE_TITLES: Record<string, string> = {
   '/finance/reports/payment/by-bill-receipt-date': 'รายงานการรับชำระเงินตามวันที่รับเงิน',
   '/finance/reports/cashier': 'รายงาน Cashier',
   '/finance/reports/email-status': 'รายงาน Status การส่ง Email',
+  '/finance/reports/cancel-receipt/temporary': 'รายงานยกเลิกการรับชำระ',
+  '/finance/reports/cancel-receipt/cheque': 'รายงานการยกเลิกใบเสร็จ',
 }

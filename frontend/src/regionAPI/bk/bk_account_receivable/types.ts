@@ -1,4 +1,4 @@
-import type { ARSetupFormData } from '@/utils/schemas';
+import type { ARSetupFormData } from './schemas';
 
 /** รายการตั้งลูกหนี้ที่บันทึกแล้ว (list / table row) */
 export interface BkAccountReceivableRecord {
@@ -15,6 +15,7 @@ export interface BkAccountReceivableRecord {
   chassis_no?: string;
   customer_name: string;
   details?: string;
+  remark?: string;
   amount: number;
   doc_no?: string;
   doc_type: '1' | '2' | '3';
@@ -26,6 +27,7 @@ export interface BkAccountReceivableRecord {
   amount_before_tax?: number;
   vat_amount?: number;
   total_amount_with_tax?: number;
+  cn_dn_remark?: string;
 }
 
 export type ARSetupRecord = BkAccountReceivableRecord;
@@ -43,6 +45,7 @@ export const defaultARFormData: ARSetupFormData = {
   chassis_no: '',
   customer_name: '',
   details: '',
+  remark: '',
   amount: 0,
   doc_no: '',
   doc_type: '1',
@@ -54,4 +57,5 @@ export const defaultARFormData: ARSetupFormData = {
   amount_before_tax: 0,
   vat_amount: 0,
   total_amount_with_tax: 0,
+  cn_dn_remark: '',
 };

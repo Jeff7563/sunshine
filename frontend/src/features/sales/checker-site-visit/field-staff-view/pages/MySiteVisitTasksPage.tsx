@@ -32,7 +32,7 @@ import {
 import { StatusBadge, RiskBadge, RequestDetailModal, ExportFormatModal } from "../../components";
 import { TaskCard } from "../components";
 import { useAuth } from "@/regionAPI/auth/useAuth";
-import { usePresence } from "@/regionAPI/presence/hook";
+import { usePresence } from "@/regionAPI/presence/queries";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
 const PAGE_SIZE = 10;

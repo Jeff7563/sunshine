@@ -16,7 +16,7 @@ import type { CtmCareerRecord } from "@/regionAPI/ctm/ctm_career/types";
 import type { CtmOccupationGroupUpsertPayload } from "@/regionAPI/ctm/ctm_occupation_group/types";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useCareerPage } from "@/regionAPI/ctm/ctm_career/useCareerPage";
+import { useCareerPage } from "@/regionAPI/ctm/ctm_career/controller";
 
 const defaultOccupationGroupForm: CtmOccupationGroupUpsertPayload = {
   code: "",

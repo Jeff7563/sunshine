@@ -3,6 +3,7 @@ import { TbTruckReturn, TbFileText, TbPlus, TbPrinter, TbEdit } from 'react-icon
 import { StickyFormHeader, BodyText, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField, StepFormLayout } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 import ReturnVendorSidebar from './ReturnVendorSidebar';
 import type { ReturnVendorFormData } from '@/regionAPI/pr/pr_product_return_vendor/constants';
 
@@ -169,7 +170,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                     </FormField>
 
                                     <FormField label="วันที่คืนสินค้า" required>
-                                        <DatePicker value={f.returnDate} onChange={val => patch({ returnDate: val })} />
+                                        <DocDatePicker value={f.returnDate} onChange={val => patch({ returnDate: val })} />
                                     </FormField>
 
                                     <FormField label="เลขที่ Invoice">

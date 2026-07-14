@@ -29,7 +29,7 @@ import {
 } from "@/regionAPI/sl/sl_checker_site_visit/constants/statusConfigs";
 import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { useAuth } from "@/regionAPI/auth/useAuth";
-import { usePresence } from "@/regionAPI/presence/hook";
+import { usePresence } from "@/regionAPI/presence/queries";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 
 // ─── Constants ────────────────────────────────────────────────────────────────

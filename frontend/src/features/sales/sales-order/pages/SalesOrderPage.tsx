@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { useSalesOrder } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
-import { useSalesOrderForm } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrderForm";
+import { useSalesOrderForm } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrderForm';
 import SalesOrderForm from "../components/SalesOrderForm";
 import { OrderLookupModals } from "../components/SalesOrder/OrderLookupModals";
 

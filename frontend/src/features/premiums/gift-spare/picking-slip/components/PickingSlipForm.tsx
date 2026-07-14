@@ -2,7 +2,7 @@ import React from 'react';
 import { TbInfoCircle } from 'react-icons/tb';
 import { BodyText } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
-import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 import { PickingSlipFormType } from '@/regionAPI/pr/pr_gift_spare_picking_slip/constants';
 
 interface PickingSlipFormProps {
@@ -89,7 +89,7 @@ const PickingSlipForm: React.FC<PickingSlipFormProps> = ({
                 </FormField>
 
                 <FormField label="วันที่เบิก" required>
-                    <DatePicker value={form.date ?? ''} onChange={val => patch({ date: val ?? '' })} />
+                    <DocDatePicker value={form.date ?? ''} onChange={val => patch({ date: val ?? '' })} />
                 </FormField>
 
                 <FormField label="อ้างใบขอเบิก">

@@ -15,13 +15,13 @@ import ActionButtons from "@/components/setup/ActionButtons";
 
 import type { WarehouseRecord } from "@/regionAPI/st/st_warehouses/types";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
-import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/hook";
+import { useStWarehouseTypes } from "@/regionAPI/st/st_warehouse_types/queries";
 import { useOgBranch } from "@/regionAPI";
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import {
   useWarehousePage,
   EMPTY_WAREHOUSE_FORM,
-} from "@/regionAPI/st/st_warehouses/useWarehousePage";
+} from '@/regionAPI/st/st_warehouses/controller';
 
 const WarehouseSetup = () => {
   const { account } = useAuth();

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { TbDiscount, TbPlus, TbHistory } from 'react-icons/tb';
 import { PromotionConfig } from '@/regionAPI/pr/pr_sales/types';
-import { DashboardMainTable, PageHeader, BodyText } from '@/features/premiums/components';
+import { DashboardMainTable, PremiumsPageHeader, BodyText } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
 
 interface PromotionHistoryProps {
@@ -23,6 +24,7 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
     onSelect,
     getStatus
 }) => {
+    const navigate = useNavigate();
     const [dateFilter, setDateFilter] = useState<any>({
         mode: 'range',
         from: '',
@@ -33,12 +35,12 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
         <div className="p-4 sm:p-6 lg:p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
             <div className="max-w-[1600px] mx-auto space-y-4 sm:space-y-6 lg:space-y-8">
                 <div className="bg-white p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-[2rem] lg:rounded-[2.5rem] border border-slate-100 shadow-sm">
-                    <PageHeader
+                    <PremiumsPageHeader
                         icon={TbDiscount}
                         title="โปรโมชันการขาย"
-                        onBack={() => window.history.back()}
+                        onBack={() => navigate('/premiums')}
                         breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'พรีเมียม / ของแถม', onClick: () => navigate('/premiums') },
                             { label: 'โปรโมชันการขาย', active: true }
                         ]}
                     />

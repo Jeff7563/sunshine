@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { LookupField, LookupModal, SectionTitle } from '@/components'
 import { DatePicker } from '@/components/forms';
+import type { CtmCustomerRecord } from '@/regionAPI/ctm/ctm_customers/types';
 
 const Card = ({ children, className = '' }: any) => (
   <div className={`rounded-2xl border border-gray-100 bg-white ${className}`}>
@@ -14,8 +15,17 @@ const CardHeader = ({ title }: any) => (
   </div>
 );
 
+export interface CustomerHistoryFilters {
+  customerCode: string;
+  idCard: string;
+  nickname: string;
+}
+
 interface CustomerHistorySearchProps {
   activeTab: 'profile' | 'purchased' | 'canceled';
+  customers: CtmCustomerRecord[];
+  filters: CustomerHistoryFilters;
+  onFiltersChange: (f: CustomerHistoryFilters) => void;
   onClear?: () => void;
 }
 
@@ -25,13 +35,23 @@ const lookupColumns = [
   { key: 'idCard', label: 'เลขประจำตัว' },
 ];
 
-const lookupData: any[] = [];
-
-export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ activeTab }) => {
-  const [customerCode, setCustomerCode] = useState('');
+export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ activeTab, customers, filters, onFiltersChange }) => {
   const [isLookupOpen, setIsLookupOpen] = useState(false);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+
+  const setFilter = (key: keyof CustomerHistoryFilters, value: string) =>
+    onFiltersChange({ ...filters, [key]: value });
+
+  const lookupData = useMemo(
+    () =>
+      customers.map((c) => ({
+        customerCode: c.customerCode,
+        customerName: c.fullName || [c.namePrefix, c.firstName, c.lastName].filter(Boolean).join(' '),
+        idCard: c.cardNumber || c.taxId || '-',
+      })),
+    [customers],
+  );
 
   const inputCls = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none transition-all hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10";
   const readonlyCls = "w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-500 outline-none";
@@ -45,7 +65,8 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
         data={lookupData}
         onClose={() => setIsLookupOpen(false)}
         onSelect={(row) => {
-          setCustomerCode(row.customerCode);
+          setFilter('customerCode', String(row.customerCode ?? ''));
+          setIsLookupOpen(false);
         }}
       />
 
@@ -54,12 +75,12 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
         <div className="p-6">
           <div className="flex flex-col lg:flex-row gap-6">
             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              
+
               {/* Common Field: รหัสลูกค้า */}
               <div>
                 <LookupField
                   label="รหัสลูกค้า"
-                  value={customerCode}
+                  value={filters.customerCode}
                   onClick={() => setIsLookupOpen(true)}
                   placeholder="ค้นหารหัสลูกค้า..."
                 />
@@ -70,11 +91,23 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
               <>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-gray-500">เลขที่บัตรประจำตัว</label>
-                  <input type="text" className={inputCls} placeholder="เลขที่บัตร..." />
+                  <input
+                    type="text"
+                    className={inputCls}
+                    placeholder="เลขที่บัตร..."
+                    value={filters.idCard}
+                    onChange={(e) => setFilter('idCard', e.target.value)}
+                  />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-gray-500">ชื่อเล่น</label>
-                  <input type="text" className={inputCls} placeholder="ชื่อเล่น..." />
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">ชื่อ / นามสกุล / ชื่อเล่น</label>
+                  <input
+                    type="text"
+                    className={inputCls}
+                    placeholder="ค้นหาชื่อ..."
+                    value={filters.nickname}
+                    onChange={(e) => setFilter('nickname', e.target.value)}
+                  />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-gray-500">วงเงินเครดิต</label>

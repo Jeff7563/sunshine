@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { usePrFreebie } from '../hook';
+import { usePrFreebie } from '../queries';
 
 export const usePrFreebiePage = () => {
   const {

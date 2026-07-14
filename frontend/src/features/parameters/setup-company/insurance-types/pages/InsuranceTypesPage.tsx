@@ -27,7 +27,7 @@ import {
   OgPrefixesCompanyRecord,
 } from "@/regionAPI";
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
-import { useInsurverseCompanyPage } from '@/regionAPI/og/og_set_insurverse_company/useInsurverseCompanyPage';
+import { useInsurverseCompanyPage } from '@/regionAPI/og/og_set_insurverse_company/controller';
 import { pdProductSubmodelAPI } from "@/regionAPI/pd/pd_product_submodel/api";
 import {
   DEFAULT_BRAND_FORM,

@@ -9,8 +9,8 @@ import {
 } from '@/features/stock/components/dashboard';
 import { formatDateCE } from '@/regionAPI/shared/formatDate';
 import ApprovalReviewHeader from '../form/ApprovalReviewHeader';
-import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
-import { useStWarehouses } from '@/regionAPI/st/st_warehouses/hook';
+import { useOgBranch } from '@/regionAPI/og/og_branch/queries';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
 import type { StockTransferItem } from '@/regionAPI/st/st_stock_transfer/types';
 import { getLifecycleEventStatusLabel as getStatusLabel } from '@/regionAPI/st/st_stock_transfer/utils/transferStatusLabels';
 import { getBadgeStatus, mapTransferStatusToLifecycleStatus } from './lifecycleDetailStatus';

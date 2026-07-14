@@ -1,4 +1,5 @@
 export * from './PremiumsPageHeader';
+export { PREMIUMS_TOOLS_CATALOG } from './premiumsToolsCatalog';
 
 /**
  * Standardized UI V4 — re-export global components from reorganized @/components paths

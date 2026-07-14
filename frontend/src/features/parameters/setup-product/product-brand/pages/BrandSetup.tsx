@@ -8,13 +8,13 @@ import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import NotifySave from "@/components/notifysave/NotifySave";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/queries";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
 import type { PdProductBrandViewModel } from "@/regionAPI/pd/pd_product_brand/types";
 import { Alert } from '@/utils/alerts/sweetalert';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
-import { useProductBrandPage } from "@/regionAPI/pd/pd_product_brand/useProductBrandPage";
+import { useProductBrandPage } from "@/regionAPI/pd/pd_product_brand/controller";
 
 interface BrandSetupProps {
   hideTable?: boolean;

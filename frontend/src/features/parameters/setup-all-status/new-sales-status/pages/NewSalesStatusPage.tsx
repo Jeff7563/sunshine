@@ -8,7 +8,7 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import type { SalesStatusItem } from '@/regionAPI/sl/sl_new_sales_status/types';
-import { useNewSalesStatusPage } from '@/regionAPI/sl/sl_new_sales_status/useNewSalesStatusPage';
+import { useNewSalesStatusPage } from '@/regionAPI/sl/sl_new_sales_status/controller';
 import type { ColumnDefinition } from '@/components';
 
 const NewSalesStatusPage = () => {

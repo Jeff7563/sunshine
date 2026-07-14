@@ -5,7 +5,7 @@ import { LuSave, LuSettings } from 'react-icons/lu';
 import DocumentCodesTable from '../components/DocumentCodesTable';
 import TabsBar from '../components/TabsBar';
 import type { TabId } from '@/regionAPI/doc/doc_number_setup/types';
-import { useNumberSetup } from '@/regionAPI/doc/doc_number_setup/useNumberSetup';
+import { useNumberSetup } from '@/regionAPI/doc/doc_number_setup/controller';
 
 export const NumberSetupContent: React.FC = () => {
   const {

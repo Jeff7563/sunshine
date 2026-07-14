@@ -4,7 +4,7 @@
  * 💡 คู่มือการนำไปใช้: โปรดอ่านที่ md/USE_PRESENCE_GUIDE.md
  */
 import React, { useState } from 'react';
-import type { PresenceUser, UserStatus } from '../../regionAPI/presence/hook';
+import type { PresenceUser, UserStatus } from '../../regionAPI/presence/queries';
 
 interface ActiveUserPresenceProps {
     users: PresenceUser[];

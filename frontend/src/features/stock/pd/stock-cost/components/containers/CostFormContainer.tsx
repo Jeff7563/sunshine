@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { usePresence } from '@/regionAPI/presence/hook';
+import { usePresence } from '@/regionAPI/presence/queries';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { formatDateTimeThai as formatMetaDate } from '@/utils';
@@ -8,7 +8,7 @@ import { useAuth } from '@/regionAPI/auth/useAuth';
 import { useDocumentGenerator } from '@/regionAPI/doc/doc_number_setup/useDocumentGenerator';
 import { useStStockCost } from '@/regionAPI/st/st_stock_cost';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
-import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
+import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/queries';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { showVehicleConfirmAlert } from '@/utils/alerts/vehicleConfirmAlert';

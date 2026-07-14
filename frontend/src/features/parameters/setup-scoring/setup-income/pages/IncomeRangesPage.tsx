@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { CtmIncomeRangeRecord } from "@/regionAPI/ctm/ctm_income_range/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useIncomeRangePage } from "@/regionAPI/ctm/ctm_income_range/useIncomeRangePage";
+import { useIncomeRangePage } from "@/regionAPI/ctm/ctm_income_range/controller";
 
 const formatNumber = (value: number) =>
   value.toLocaleString("th-TH", {

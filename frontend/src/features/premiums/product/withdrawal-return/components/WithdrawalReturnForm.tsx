@@ -3,6 +3,7 @@ import { TbLayoutGrid, TbPlus, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable } from '@/features/premiums/components';
 import { FormSection, FormField, LookupField, InputField } from '@/components';
 import DatePicker from '@/components/forms/DatePicker';
+import DocDatePicker from '@/components/forms/DocDatePicker';
 import type { WithdrawalReturnForm as FormType, WithdrawalReturnItem } from '@/regionAPI/pr/pr_product_withdrawal_return/constants';
 
 interface WithdrawalReturnFormProps {
@@ -56,7 +57,7 @@ const WithdrawalReturnForm: React.FC<WithdrawalReturnFormProps> = ({
                     </FormField>
 
                     <FormField label="วันที่รับคืน" required>
-                        <DatePicker
+                        <DocDatePicker
                             value={form.returnDate}
                             onChange={val => patch({ returnDate: val ?? form.returnDate })}
                         />

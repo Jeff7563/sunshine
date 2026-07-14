@@ -8,7 +8,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useProductTypeVehiclePage } from '@/regionAPI/pd/pd_product_type_vehicle/useProductTypeVehiclePage';
+import { useProductTypeVehiclePage } from '@/regionAPI/pd/pd_product_type_vehicle/controller';
 import type { ProductGroupItem } from '@/regionAPI/pd/pd_product_type_vehicle/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";

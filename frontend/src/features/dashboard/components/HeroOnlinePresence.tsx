@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Users } from 'lucide-react';
 import { DetailModalShell } from '@/components/modals/DetailModalShell';
-import type { PresenceUser, UserStatus } from '@/regionAPI/presence/hook';
+import type { PresenceUser, UserStatus } from '@/regionAPI/presence/queries';
 import {
   getPresenceInitials,
   isSamePresencePerson,

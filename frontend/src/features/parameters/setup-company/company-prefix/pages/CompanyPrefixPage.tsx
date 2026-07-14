@@ -8,7 +8,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
-import { useCompanyPrefixPage } from '@/regionAPI/og/og_prefixes_company/useCompanyPrefixPage';
+import { useCompanyPrefixPage } from '@/regionAPI/og/og_prefixes_company/controller';
 import type { CompanyPrefixItem } from '@/regionAPI/og/og_prefixes_company/types';
 import type { ColumnDefinition } from '@/components';
 import ModalFrame from "@/components/ui/Modal/ModalFrame";

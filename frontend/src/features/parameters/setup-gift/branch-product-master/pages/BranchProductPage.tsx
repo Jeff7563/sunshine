@@ -5,7 +5,7 @@ import FormSection from '@/components/setup/FormSection';
 import { LookupInput, SectionTitle } from '@/components';
 import IsActive from '@/components/setup/IsActive';
 import { DashboardMainTable } from '@/components';
-import { useBranchProductMasterPage } from '@/regionAPI/pr/pr_branch_product_master/useBranchProductMasterPage';
+import { useBranchProductMasterPage } from '@/regionAPI/pr/pr_branch_product_master/controller';
 import SetupPageHeader from '@/components/setup/SetupPageHeader';
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';

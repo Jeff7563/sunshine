@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/hook";
+import { useOgVendorCompanyTypes } from "@/regionAPI/og/og_vendor_company_types/queries";
 import { useOgOrgTypes } from "@/regionAPI/og/og_org_types";
 import { useOgVendorPaymentTypes } from "@/regionAPI/og/og_vendor_payment_types";
 import { useOgVendorTypes } from "@/regionAPI/og/og_vendor_types";
@@ -20,7 +20,7 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useOgPrefixesCompany } from "@/regionAPI";
-import { useVendorCompanyPage } from "@/regionAPI/og/og_vendor_company/useVendorCompanyPage";
+import { useVendorCompanyPage } from "@/regionAPI/og/og_vendor_company/controller";
 import { useBkBankCompany } from "@/regionAPI/bk";
 import { useCtmCustomers } from "@/regionAPI/ctm";
 import type {
@@ -28,7 +28,7 @@ import type {
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
 
-import { vendorCompanySchema } from '@/utils/schemas';
+import { vendorCompanySchema } from '@/regionAPI/og/og_vendor_company/schemas';
 
 
 // Lookup columns

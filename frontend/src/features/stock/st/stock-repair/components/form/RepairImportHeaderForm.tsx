@@ -1,5 +1,5 @@
 import { FormField, FormSection } from '@/components';
-import { DatePicker } from '@/components/forms';
+import { DocDatePicker } from '@/components/forms';
 import { STOCK_INPUT_READONLY_CLASS } from '@/features/stock/components';
 import type { StockRepairFormData } from '@/regionAPI/st/st_stock_repair/types';
 import type { BranchItem } from '@/regionAPI/st/st_stock_shared/types';
@@ -48,7 +48,7 @@ const RepairImportHeaderForm = ({
         </FormField>
 
         <FormField label="วันที่บันทึกต้นทุนค่าซ่อม" required>
-          <DatePicker
+          <DocDatePicker
             value={formData.record_date || ''}
             onChange={(val: string) => setFormData({ ...formData, record_date: val })}
             disabled={isReadOnly}
