@@ -5,6 +5,8 @@
  */
 import React, { useState } from 'react';
 import type { PresenceUser, UserStatus } from '../../regionAPI/presence/queries';
+import { enrichPresenceUser } from '../../regionAPI/presence/utils/presenceDisplay';
+import { useEmployeeCodeLookup } from '../../regionAPI/presence/utils/useEmployeeCodeLookup';
 
 interface ActiveUserPresenceProps {
     users: PresenceUser[];
@@ -64,9 +66,14 @@ function createFallbackPresenceUser(id: string, name: string): PresenceUser {
 
 const ActiveUserPresence: React.FC<ActiveUserPresenceProps> = ({ users, myId, myCode }) => {
     const [expanded, setExpanded] = useState(false);
+    const employeeLookup = useEmployeeCodeLookup();
 
     const fallbackMe = createFallbackPresenceUser(myId, myCode || 'Me');
-    const displayUsers = users.length > 0 ? users : [fallbackMe];
+    // เติม employee_code ให้ user ที่ presence record ไม่มีค่านี้ (เช่น client เก่ายังไม่ reload หลัง
+    // deploy ทำให้ heartbeat ไม่ส่ง employee_code) โดยจับคู่ชื่อกับ rbacAPI.listUsers() แทน — กันไม่ให้
+    // tooltip fallback ไปโชว์ u.id ดิบ (session/internal id ของ backend ไม่ใช่รหัสพนักงานจริง)
+    const displayUsers = (users.length > 0 ? users : [fallbackMe])
+        .map((u) => enrichPresenceUser(u, employeeLookup));
 
     const others = displayUsers.filter(u => u.id !== myId);
     const me = displayUsers.find(u => u.id === myId) ?? fallbackMe;

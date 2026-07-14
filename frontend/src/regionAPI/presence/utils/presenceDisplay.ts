@@ -1,4 +1,4 @@
-import type { PresenceUser } from '@/regionAPI/presence/queries';
+import type { PresenceUser } from '../queries';
 
 export type PresenceIdentity = {
   code?: string;
@@ -110,6 +110,9 @@ export function buildEmployeeCodeLookup(
   return lookup;
 }
 
+// ลำดับความน่าเชื่อถือ: 1) employee_code ที่ backend ส่งมาตรงๆ (client เวอร์ชันใหม่ส่งมาแล้ว)
+// 2) รหัสที่ฝังในวงเล็บของ name เช่น "[69***] ******" (client เก่าที่ encode ไว้ในชื่อ)
+// 3) หา match จาก lookup (rbacAPI.listUsers()) ด้วยชื่อ — ทางสุดท้ายเมื่อ client ไม่ส่ง code มาเลย
 export function enrichPresenceUser(
   user: PresenceUser,
   lookup: Map<string, string>,
