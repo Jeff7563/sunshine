@@ -416,6 +416,10 @@ const SalesOrderPage = () => {
             setModal={setModal}
             hasCustomer={hasCustomer}
             customerLookupData={customerLookupData}
+            bookingLookupData={bookingLookupData}
+            quotationLookupData={quotationLookupData}
+            chassisLookupData={chassisLookupData}
+            paymentMethodLookupData={paymentMethodLookupData}
             setCustomerDetailOpen={setCustomerDetailOpen}
             setChassisDetailOpen={setChassisDetailOpen}
             navigate={navigate}
