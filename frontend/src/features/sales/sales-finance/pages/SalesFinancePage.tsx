@@ -16,6 +16,10 @@ import { useSalesFinanceForm } from '@/regionAPI/sl/sl_sales_finance/hooks/useSa
 import { useSetupBranch } from "@/regionAPI/og/og_branch/useSetupBranch";
 import { useCtmCustomers } from "@/regionAPI/ctm/ctm_customers";
 import type { CtmCustomerRecord } from "@/regionAPI/ctm/ctm_customers";
+import { useCtmActivity } from "@/regionAPI/ctm/ctm_activity";
+import { useSystemUsers } from "@/regionAPI/ac/users/hooks";
+import { useVehicleMaster } from "@/regionAPI/st/st_stock_vehicle/queries";
+import { useSalesBooking } from "@/regionAPI/sl/sl_sales_booking";
 import { SalesFinanceForm } from "../components/SalesFinance/SalesFinanceForm";
 import { FinanceLookupModals } from "../components/SalesFinance/FinanceLookupModals";
 
@@ -40,8 +44,16 @@ export const SalesFinancePage = () => {
 
   const { items: branches } = useSetupBranch();
   const { data: customers } = useCtmCustomers();
+  const { data: activities } = useCtmActivity();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+  const { vehicles } = useVehicleMaster();
+  const { items: bookings } = useSalesBooking();
   const activeBranches = branches.filter((b) => b.is_active);
   const hasCustomer = !!(formData.customerId || (formData as any).customer_id);
+
+  useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
 
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] =
     React.useState(false);
@@ -51,15 +63,32 @@ export const SalesFinancePage = () => {
   }, [setViewMode]);
 
   const branchLookupData: any[] = [];
-  const bookingLookupData: any[] = [];
-  const quotationLookupData: any[] = [];
+  const bookingLookupData = bookings
+    .filter((b) => b.booking_code)
+    .map((b) => ({ bookingNo: b.booking_code }));
+  const quotationLookupData = Array.from(
+    new Set(items.map((i: any) => i.quotationNo).filter(Boolean)),
+  ).map((v) => ({ quotationNo: v }));
   const prefixLookupData: any[] = [];
-  const chassisLookupData: any[] = [];
+  const chassisLookupData = (vehicles ?? []).map((v: any) => ({
+    chassisNo: v.chassis_no,
+    brand: v.brand_name,
+    model: v.model_name,
+    engineNo: v.engine_no,
+  }));
   const licensePlateLookupData: any[] = [];
-  const paymentMethodLookupData: any[] = [];
-  const salespersonLookupData: any[] = [];
-  const salesActivityLookupData: any[] = [];
-  const referrerLookupData: any[] = [];
+  const paymentMethodLookupData = Array.from(
+    new Set(items.map((i: any) => i.paymentMethod).filter(Boolean)),
+  ).map((v) => ({ paymentMethod: v }));
+  const salespersonLookupData = (systemUsers || []).map((u: any) => ({
+    salespersonId: u.username,
+  }));
+  const salesActivityLookupData = (activities || []).map((a) => ({
+    salesActivity: a.name,
+  }));
+  const referrerLookupData = (systemUsers || []).map((u: any) => ({
+    referrer: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
+  }));
 
   const customerLookupData = customers.map((c: CtmCustomerRecord) => ({
     customerCode: c.customerCode,
@@ -269,6 +298,13 @@ export const SalesFinancePage = () => {
               hasCustomer={hasCustomer}
               navigate={navigate}
               customerLookupData={customerLookupData}
+              bookingLookupData={bookingLookupData}
+              quotationLookupData={quotationLookupData}
+              chassisLookupData={chassisLookupData}
+              paymentMethodLookupData={paymentMethodLookupData}
+              salespersonLookupData={salespersonLookupData}
+              salesActivityLookupData={salesActivityLookupData}
+              referrerLookupData={referrerLookupData}
               onNewCustomerClick={() => setIsNewCustomerModalOpen(true)}
             />
           </div>

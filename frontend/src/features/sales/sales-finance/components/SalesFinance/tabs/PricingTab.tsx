@@ -4,9 +4,10 @@ import { LookupField } from '../../../../../stock/components';
 import Button from '@/components/forms/Button';
 import { TbInfoCircle } from 'react-icons/tb';
 import { NumField } from '../../../../components';
+import { FINANCE_COMPANY_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 
 export const PricingTab = ({
-  formData, setField, setModalOpen,
+  formData, setField, setModalOpen, salespersonLookupData,
 }: any) => {
   return (
     <div className="pb-6 mb-6 border-b border-gray-200 space-y-4">
@@ -37,13 +38,27 @@ export const PricingTab = ({
         </Field>
 
         <Field label="รหัสบริษัทไฟแนนซ์">
-          <LookupField label="" value={(formData as any).financeCompanyCode ?? ''} placeholder="เลือกบริษัทไฟแนนซ์" onClick={() => { }} />
+          <LookupField
+            label=""
+            value={(formData as any).financeCompanyCode ?? ''}
+            onChange={(val: string | number) => setField('financeCompanyCode', String(val))}
+            placeholder="พิมพ์ค้นหาบริษัทไฟแนนซ์..."
+            options={FINANCE_COMPANY_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
+            onClick={() => {}}
+          />
         </Field>
         <Field label="ค่าคอมไฟแนนซ์">
           <NumField value={formData.financeCommission ?? 0} onChange={(val) => setField('financeCommission', val || 0)} />
         </Field>
         <Field label="รหัสพนักงานขาย">
-          <LookupField label="" value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModalOpen('salespersonModalOpen', true)} />
+          <LookupField
+            label=""
+            value={formData.salespersonId ?? ''}
+            onChange={(val: string | number) => setField('salespersonId', String(val))}
+            placeholder="พิมพ์ค้นหาพนักงานขาย..."
+            options={(salespersonLookupData || []).map((s: any) => ({ value: s.salespersonId ?? '', label: s.salespersonId ?? '' }))}
+            onClick={() => setModalOpen('salespersonModalOpen', true)}
+          />
         </Field>
         <Field label="ค่าคอมพนักงานขาย">
           <NumField value={formData.salesCommission ?? 0} onChange={(val) => setField('salesCommission', val || 0)} />
