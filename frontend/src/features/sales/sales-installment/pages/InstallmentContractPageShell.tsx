@@ -7,6 +7,7 @@ import { useSalesInstallmentContract } from '@/regionAPI/sl/sl_sales_installment
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers';
 import type { CtmCustomerRecord } from '@/regionAPI/ctm/ctm_customers';
+import { useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -68,8 +69,19 @@ export function InstallmentContractPageShell({
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
   const { data: customers } = useCtmCustomers();
+  const { data: prefixes } = useCtmPrefix();
   const { data: addressTypes } = useCtmAddressType();
   const { data: freebieCatalog } = usePrFreebie();
+
+  const resolvePrefixName = (raw: string) => {
+    const value = String(raw ?? '').trim();
+    if (!value) return '';
+    const found = (prefixes ?? []).find(
+      (p: CtmPrefixRecord) =>
+        p.code === value || p.name === value || String(p.id) === value,
+    );
+    return found?.name ?? value;
+  };
 
   const [, setActiveTab] = useState('customer');
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
@@ -98,7 +110,10 @@ export function InstallmentContractPageShell({
           i.customer_id,
           {
             customerCode: i.customer_id,
-            customerName: `${i.prefix || ''}${i.first_name || ''} ${i.last_name || ''}`.trim(),
+            customerName: [resolvePrefixName(i.prefix || ''), i.first_name || '', i.last_name || '']
+              .filter(Boolean)
+              .join(' ')
+              .trim(),
             prefix: i.prefix || '',
             firstName: i.first_name || '',
             lastName: i.last_name || '',
@@ -109,7 +124,14 @@ export function InstallmentContractPageShell({
   );
   const customerLookupDataFromApi = customers.map((c: CtmCustomerRecord) => ({
     customerCode: c.customerCode,
-    customerName: `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim(),
+    customerName: [
+      resolvePrefixName(c.namePrefix || ''),
+      c.firstName || '',
+      c.lastName || '',
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .trim(),
     prefix: c.namePrefix || '',
     firstName: c.firstName || '',
     lastName: c.lastName || '',

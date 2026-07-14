@@ -8,6 +8,7 @@ import {
   useSlTypesSell,
   type SlTypesSellRecord,
 } from "@/regionAPI/sl/sl_types_sell";
+import { useCtmPrefix, type CtmPrefixRecord } from "@/regionAPI/ctm";
 
 type CustomerLookupRow = {
   customerCode: string;
@@ -47,6 +48,7 @@ export const CustomerTab = ({
   const { data: vatConfigs } = useVatConfig();
   const { data: vatTypes } = useVatTypes();
   const { data: sellTypes } = useSlTypesSell();
+  const { data: prefixes } = useCtmPrefix();
   const activeVatRates = useMemo(
     () =>
       (vatConfigs ?? [])
@@ -112,12 +114,21 @@ export const CustomerTab = ({
     setField("lastName", row.lastName ?? "");
   };
 
+  const prefixName = useMemo(() => {
+    const raw = String(formData.prefix ?? "").trim();
+    if (!raw) return "";
+    const found = (prefixes ?? []).find(
+      (p: CtmPrefixRecord) =>
+        p.code === raw || p.name === raw || String(p.id) === raw,
+    );
+    return found?.name ?? raw;
+  }, [formData.prefix, prefixes]);
+
   const customerFullName = hasCustomer
-    ? formData.customerName ||
-      [formData.prefix, formData.firstName, formData.lastName]
+    ? [prefixName, formData.firstName, formData.lastName]
+        .map((p) => String(p ?? "").trim())
         .filter(Boolean)
         .join(" ")
-        .trim()
     : "";
 
   return (
