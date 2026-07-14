@@ -4,11 +4,18 @@ import { LookupField } from '../../../../../stock/components';
 import Button from '@/components/forms/Button';
 import { TbInfoCircle } from 'react-icons/tb';
 import { NumField } from '../../../../components';
-import { FINANCE_COMPANY_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
+import { useMemo } from 'react';
+import { useFinanceCompanySetup } from '@/regionAPI/og/og_setup_finance_company/queries';
 
 export const PricingTab = ({
   formData, setField, setModalOpen, salespersonLookupData,
 }: any) => {
+  const { data: financeCompanies = [] } = useFinanceCompanySetup();
+  const financeCompanyOptions = useMemo(
+    () => financeCompanies.map((f) => ({ code: f.company_code, name: f.company_name || f.company_code })),
+    [financeCompanies],
+  );
+
   return (
     <div className="pb-6 mb-6 border-b border-gray-200 space-y-4">
       <div className="flex items-center justify-end">
@@ -43,7 +50,7 @@ export const PricingTab = ({
             value={(formData as any).financeCompanyCode ?? ''}
             onChange={(val: string | number) => setField('financeCompanyCode', String(val))}
             placeholder="พิมพ์ค้นหาบริษัทไฟแนนซ์..."
-            options={FINANCE_COMPANY_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
+            options={financeCompanyOptions.map((o) => ({ value: o.code, label: o.name }))}
             onClick={() => {}}
           />
         </Field>
