@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { TbUser, TbPhoto } from 'react-icons/tb';
 import {
   DetailModalShell,
@@ -8,6 +8,7 @@ import {
   detailLabelCell,
   detailValueCell,
 } from './DetailModalShell';
+import { useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
 
 interface CustomerDetailModalProps {
   isOpen: boolean;
@@ -24,7 +25,19 @@ const val = (data: any, ...keys: string[]) => {
 };
 
 const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({ isOpen, onClose, formData }) => {
-  const fullName = [val(formData, 'prefix'), val(formData, 'firstName', 'first_name'), val(formData, 'lastName', 'last_name')]
+  const { data: prefixes } = useCtmPrefix();
+
+  const prefixName = useMemo(() => {
+    const raw = val(formData, 'prefix', 'namePrefix', 'name_prefix');
+    if (!raw) return '';
+    const found = (prefixes ?? []).find(
+      (p: CtmPrefixRecord) =>
+        p.code === raw || p.name === raw || String(p.id) === raw,
+    );
+    return found?.name ?? raw;
+  }, [formData, prefixes]);
+
+  const fullName = [prefixName, val(formData, 'firstName', 'first_name'), val(formData, 'lastName', 'last_name')]
     .filter(Boolean)
     .join(' ');
 

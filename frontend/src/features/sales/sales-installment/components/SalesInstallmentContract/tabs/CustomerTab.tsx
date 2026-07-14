@@ -4,6 +4,7 @@ import { FormField as Field, Button } from '@/components';
 import { LookupField } from '../../../../../stock/components';
 import { InputField, LookupInput, SelectField } from '@/components/forms';
 import { useVatConfig } from '@/regionAPI/vat';
+import { useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
 import type {
   ContractFormSet,
   ContractSetModal,
@@ -31,6 +32,7 @@ export const CustomerTab = ({
 }: CustomerTabProps) => {
   const hasCustomer = Boolean(formData.customer_id);
   const { data: vatConfigs } = useVatConfig();
+  const { data: prefixes } = useCtmPrefix();
   const activeVatRates = useMemo(
     () =>
       (vatConfigs ?? [])
@@ -64,11 +66,21 @@ export const CustomerTab = ({
     });
   };
 
+  const prefixName = useMemo(() => {
+    const raw = String(formData.prefix ?? '').trim();
+    if (!raw) return '';
+    const found = (prefixes ?? []).find(
+      (p: CtmPrefixRecord) =>
+        p.code === raw || p.name === raw || String(p.id) === raw,
+    );
+    return found?.name ?? raw;
+  }, [formData.prefix, prefixes]);
+
   const customerFullName = hasCustomer
-    ? [formData.prefix, formData.first_name, formData.last_name]
+    ? [prefixName, formData.first_name, formData.last_name]
+        .map((p) => String(p ?? '').trim())
         .filter(Boolean)
         .join(' ')
-        .trim()
     : '';
 
   return (

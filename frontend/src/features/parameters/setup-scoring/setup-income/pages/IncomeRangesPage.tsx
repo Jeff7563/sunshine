@@ -45,11 +45,6 @@ const IncomeRangesPage = () => {
       header: "รหัสกลุ่มรายได้",
       key: "code",
       width: "15%",
-      render: (item) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-700">
-          {item.code}
-        </span>
-      ),
     },
     {
       header: "คำอธิบายกลุ่มรายได้",

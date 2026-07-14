@@ -34,14 +34,15 @@ const ActivitiesPage = () => {
 
   const columns: ColumnDefinition<SlActivityRecord>[] = [
     {
+      header: "ลำดับ",
+      key: "id",
+      width: "10%",
+      render: (_item, index) => index + 1,
+    },
+    {
       header: "รหัสกิจกรรม",
       key: "code",
       width: "20%",
-      render: (item) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-700">
-          {item.code}
-        </span>
-      ),
     },
     {
       header: "ชื่อกิจกรรม",

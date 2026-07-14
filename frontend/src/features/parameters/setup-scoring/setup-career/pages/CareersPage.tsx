@@ -13,7 +13,10 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import { useCtmOccupationGroup } from "@/regionAPI/ctm/ctm_occupation_group";
 import type { CtmCareerRecord } from "@/regionAPI/ctm/ctm_career/types";
-import type { CtmOccupationGroupUpsertPayload } from "@/regionAPI/ctm/ctm_occupation_group/types";
+import type {
+  CtmOccupationGroupRecord,
+  CtmOccupationGroupUpsertPayload,
+} from "@/regionAPI/ctm/ctm_occupation_group/types";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/components/setup/ActionButtons";
 import { useCareerPage } from "@/regionAPI/ctm/ctm_career/controller";
@@ -41,9 +44,10 @@ const CareersPage = () => {
   } = useCareerPage();
 
   const {
-    data: occupationGroups,
+    data,
     createItem: createOccupationGroup,
   } = useCtmOccupationGroup();
+  const occupationGroups: CtmOccupationGroupRecord[] = data;
 
   const [isOccupationGroupModalOpen, setIsOccupationGroupModalOpen] =
     useState(false);
@@ -64,7 +68,10 @@ const CareersPage = () => {
   );
 
   const occupationGroupMap = useMemo(
-    () => new Map(occupationGroups.map((g) => [g.id, g])),
+    () =>
+      new Map<number, CtmOccupationGroupRecord>(
+        occupationGroups.map((g) => [g.id, g]),
+      ),
     [occupationGroups],
   );
 
@@ -103,6 +110,12 @@ const CareersPage = () => {
 
   const columns: ColumnDefinition<CtmCareerRecord>[] = useMemo(
     () => [
+      {
+        header: "ลำดับ",
+        key: "id",
+        width: "10%",
+        render: (_item, index) => index + 1,
+      },
       {
         header: "กลุ่มอาชีพ",
         key: "occupation_group_id",

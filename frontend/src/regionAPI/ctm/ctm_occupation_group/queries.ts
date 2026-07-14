@@ -1,5 +1,5 @@
 import { ctmOccupationGroupAPI } from './api';
-import type { CtmOccupationGroupUpsertPayload } from './types';
+import type { CtmOccupationGroupRecord, CtmOccupationGroupUpsertPayload } from './types';
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useCtmOccupationGroup = () => {
@@ -27,8 +27,10 @@ export const useCtmOccupationGroup = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['ctmOccupationGroup'] }),
       });
 
+  const data: CtmOccupationGroupRecord[] = query.data ?? [];
+
   return {
-    data: query.data || [],
+    data,
     loading: query.isLoading,
     error: query.isError ? 'เกิดข้อผิดพลาด' : null,
     refetch: query.refetch,

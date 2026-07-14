@@ -8,7 +8,11 @@ import { usePdProductSubmodel } from '@/regionAPI/pd/pd_product_submodel/queries
 import { useEffect, useMemo, useState } from 'react';
 import { salesBookingAPI } from '@/regionAPI/sl/sl_sales_booking';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { PREFIX_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
+import { useCtmPrefix } from '@/regionAPI/ctm';
+import type { CtmPrefixRecord } from '@/regionAPI/ctm/ctm_prefix/types';
+import type { CtmCustomerRecord } from '@/regionAPI/ctm/ctm_customers/types';
+import type { MasterVehicle } from '@/regionAPI/st/st_stock_shared/types';
+import type { PdProductGradeRecord } from '@/regionAPI/pd/pd_product_grade/types';
 
 const MARITAL_STATUS_OPTIONS = [{ code: 'single', name: 'โสด' }, { code: 'married', name: 'สมรส' }, { code: 'divorced', name: 'หย่าร้าง' }, { code: 'widowed', name: 'หม้าย' }];
 const RELATION_OPTIONS = [{ code: 'parent', name: 'บิดา/มารดา' }, { code: 'sibling', name: 'พี่/น้อง' }, { code: 'relative', name: 'ญาติ' }, { code: 'friend', name: 'เพื่อน' }, { code: 'colleague', name: 'เพื่อนร่วมงาน' }, { code: 'other', name: 'อื่นๆ' }];
@@ -36,10 +40,33 @@ export const CreditLookupModals = ({
 }: any) => {
   const { items: branches } = useSetupBranch();
   const { data: systemUsers, fetchUsers } = useSystemUsers();
-  const { data: customers, refetch: fetchCustomers } = useCtmCustomers();
-  const { vehicles } = useVehicleMaster();
-  const { data: grades = [] } = usePdProductGrade();
+  const { data: customersData, refetch: fetchCustomers } = useCtmCustomers();
+  const customers: CtmCustomerRecord[] = customersData;
+  const { data: prefixes } = useCtmPrefix();
+  const { vehicles: vehiclesData } = useVehicleMaster();
+  const vehicles: MasterVehicle[] = vehiclesData ?? [];
+  const { data: gradesData = [] } = usePdProductGrade();
+  const grades: PdProductGradeRecord[] = gradesData;
   const { data: submodels = [] } = usePdProductSubmodel();
+
+  const resolvePrefixName = (raw: string) => {
+    const value = String(raw ?? '').trim();
+    if (!value) return '';
+    const found = (prefixes ?? []).find(
+      (p: CtmPrefixRecord) =>
+        p.code === value || p.name === value || String(p.id) === value,
+    );
+    return found?.name ?? value;
+  };
+
+  const prefixOptions = useMemo(
+    () =>
+      (prefixes ?? []).map((p: CtmPrefixRecord) => ({
+        code: p.code,
+        name: p.name,
+      })),
+    [prefixes],
+  );
 
   const [bookings, setBookings] = useState<any[]>([]);
 
@@ -52,12 +79,15 @@ export const CreditLookupModals = ({
       .filter((b) => b.status === 'pending')
       .map((b) => ({
         code: b.booking_code,
-        name: `${b.first_name || ''} ${b.last_name || ''}`.trim(),
+        name: [resolvePrefixName(b.prefix || ''), b.first_name || '', b.last_name || '']
+          .filter(Boolean)
+          .join(' ')
+          .trim(),
         amount: b.grand_total || b.total_price || 0,
         date: b.booking_date,
         raw: b,
       }));
-  }, [bookings]);
+  }, [bookings, prefixes]);
 
   const branchOptions = useMemo(
     () => branches.map((b) => ({ code: String(b.id), name: b.og_branch_name })),
@@ -75,16 +105,24 @@ export const CreditLookupModals = ({
 
   const customerOptions = useMemo(
     () =>
-      (customers || []).map((c) => ({
-        code: c.customerCode || String(c.id),
-        name: c.fullName || c.firstName || c.customerCode || '-',
-      })),
-    [customers],
+      customers.map((c) => {
+        const prefix = resolvePrefixName(c.namePrefix || '');
+        const fullName =
+          c.fullName ||
+          [prefix, c.firstName || '', c.lastName || ''].filter(Boolean).join(' ').trim() ||
+          c.customerCode ||
+          '-';
+        return {
+          code: c.customerCode || String(c.id),
+          name: fullName,
+        };
+      }),
+    [customers, prefixes],
   );
 
   const chassisOptions = useMemo(
     () =>
-      (vehicles || []).map((v) => ({
+      vehicles.map((v) => ({
         code: v.chassis_no,
         name: `${v.chassis_no} — ${v.brand_name || ''} ${v.model_name || ''}`.trim(),
         chassis_no: v.chassis_no,
@@ -144,8 +182,8 @@ export const CreditLookupModals = ({
       <LookupModal open={modals.vehicleUser} title="เลือกผู้ใช้" columns={[{ key: 'code', label: 'รหัส', width: '120px' }, { key: 'name', label: 'ชื่อคนใช้', width: '280px' }]} data={CUSTOMER_CAR_USAGE} onClose={() => setModalOpen('vehicleUser', false)} onSelect={(row) => { setField('vehicleUser', String(row.name)); setModalOpen('vehicleUser', false); }} selectOnRowClick />
       <LookupModal open={modals.helpDownPaymentApprover} title="เลือกผู้มีสิทธิ์อนุมัติเงินช่วยดาวน์" columns={[{ key: 'code', label: 'รหัสพนักงาน', width: '140px' }, { key: 'name', label: 'ชื่อพนักงาน', width: '320px' }]} data={salespersonOptions} onClose={() => setModalOpen('helpDownPaymentApprover', false)} onSelect={(row) => { setField('helpDownPaymentApproverId', row.code); setField('helpDownPaymentApproverName', row.name); setModalOpen('helpDownPaymentApprover', false); }} selectOnRowClick />
 
-      <LookupModal open={modals.prefix} title="เลือกคำนำหน้า" columns={[{ key: 'name', label: 'คำนำหน้า', width: '200px' }]} data={PREFIX_OPTIONS} onClose={() => setModalOpen('prefix', false)} onSelect={(row) => { setField('prefix', String(row.name)); setModalOpen('prefix', false); }} selectOnRowClick />
-      <LookupModal open={modals.guarantorPrefix} title="เลือกคำนำหน้า (ผู้ค้ำ)" columns={[{ key: 'name', label: 'คำนำหน้า', width: '200px' }]} data={PREFIX_OPTIONS} onClose={() => setModalOpen('guarantorPrefix', false)} onSelect={(row) => { setField('guarantorPrefix', String(row.name)); setModalOpen('guarantorPrefix', false); }} selectOnRowClick />
+      <LookupModal open={modals.prefix} title="เลือกคำนำหน้า" columns={[{ key: 'code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'คำนำหน้า', width: '200px' }]} data={prefixOptions} onClose={() => setModalOpen('prefix', false)} onSelect={(row) => { setField('prefix', String(row.code ?? row.name ?? '')); setModalOpen('prefix', false); }} selectOnRowClick />
+      <LookupModal open={modals.guarantorPrefix} title="เลือกคำนำหน้า (ผู้ค้ำ)" columns={[{ key: 'code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'คำนำหน้า', width: '200px' }]} data={prefixOptions} onClose={() => setModalOpen('guarantorPrefix', false)} onSelect={(row) => { setField('guarantorPrefix', String(row.code ?? row.name ?? '')); setModalOpen('guarantorPrefix', false); }} selectOnRowClick />
 
       <LookupModal open={modals.financeCompany} title="เลือกบริษัทไฟแนนซ์" columns={[{ key: 'code', label: 'รหัส', width: '120px' }, { key: 'name', label: 'ชื่อบริษัท', width: '320px' }]} data={[]} onClose={() => setModalOpen('financeCompany', false)} onSelect={(row) => { setField('financeCompany', String(row.name)); setModalOpen('financeCompany', false); }} selectOnRowClick />
 
@@ -181,9 +219,18 @@ export const CreditLookupModals = ({
           setField('bookingAmount', Number(row.amount || 0));
           setField('bookingDate', String(row.date || ''));
           if (row.raw) {
+            const prefixRaw = String(row.raw.prefix || '');
+            const prefix = resolvePrefixName(prefixRaw);
+            setField('prefix', prefixRaw);
             setField('firstName', row.raw.first_name || '');
             setField('lastName', row.raw.last_name || '');
-            setField('customerName', `${row.raw.first_name || ''} ${row.raw.last_name || ''}`.trim());
+            setField(
+              'customerName',
+              [prefix, row.raw.first_name || '', row.raw.last_name || '']
+                .filter(Boolean)
+                .join(' ')
+                .trim(),
+            );
             setField('brand', row.raw.brand || '');
             setField('model', row.raw.model || '');
             setField('variant', row.raw.variant || '');

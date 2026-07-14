@@ -163,9 +163,9 @@ export const detailTableClass = 'w-full text-sm border-collapse rounded-xl borde
 export const DetailTableHead = ({ columns }: { columns: string[] }) => (
   <thead>
     <tr className="bg-white border-b border-slate-200">
-      {columns.map((col) => (
+      {columns.map((col, index) => (
         <th
-          key={col}
+          key={`${col}-${index}`}
           className="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wide whitespace-nowrap bg-white"
         >
           {col}
