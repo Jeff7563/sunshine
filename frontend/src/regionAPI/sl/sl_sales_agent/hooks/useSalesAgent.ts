@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
 import { useSetupBranch } from "@/regionAPI/og/og_branch";
+import { useCtmCustomers } from "@/regionAPI/ctm/ctm_customers";
+import type { CtmCustomerRecord } from "@/regionAPI/ctm/ctm_customers";
 import { useSalesOrder } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
 
 export const useSalesAgent = () => {
@@ -14,6 +16,7 @@ export const useSalesAgent = () => {
   } = useSalesOrder();
 
   const { items: branches } = useSetupBranch();
+  const { data: customers } = useCtmCustomers();
 
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [modalState, setModalState] = useState<Record<string, boolean>>({});
@@ -89,20 +92,39 @@ export const useSalesAgent = () => {
     branch_name: b.branch_name ?? b.og_branch_name,
   }));
 
-  const customerLookupData = Array.from(
+  const customerLookupDataFromItems = Array.from(
     new Map(
       (items as any[])
         .filter((item: any) => item.customerCode || item.customerName)
         .map((item: any) => [
           item.customerCode,
-          { customerCode: item.customerCode, customerName: item.customerName },
+          {
+            customerCode: item.customerCode,
+            customerName: item.customerName,
+            prefix: item.prefix ?? "",
+            firstName: item.firstName ?? "",
+            lastName: item.lastName ?? "",
+          },
         ]),
     ).values(),
   );
+  const customerLookupDataFromApi = customers.map((c: CtmCustomerRecord) => ({
+    customerCode: c.customerCode,
+    customerName:
+      `${c.namePrefix || ""}${c.firstName || ""} ${c.lastName || ""}`.trim(),
+    prefix: c.namePrefix || "",
+    firstName: c.firstName || "",
+    lastName: c.lastName || "",
+  }));
+  const customerLookupData =
+    customerLookupDataFromItems.length > 0
+      ? customerLookupDataFromItems
+      : customerLookupDataFromApi;
 
   return {
     formData,
     setField,
+    items,
     isTransactionActive,
     setIsTransactionActive,
     openNew,
@@ -111,8 +133,9 @@ export const useSalesAgent = () => {
     setModalOpen,
     modalState,
     branchLookupData,
+    bookingLookupData: makeLookup("bookingNo"),
+    quotationLookupData: makeLookup("quotationNo"),
     customerLookupData,
-    prefixLookupData: makeLookup("prefix"),
     paymentMethodLookupData: makeLookup("paymentMethod"),
     salespersonLookupData: makeLookup("salespersonId"),
     salesActivityLookupData: makeLookup("salesActivity"),

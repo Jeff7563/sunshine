@@ -7,6 +7,16 @@ import { FaPlus, FaTrash, FaEye } from "react-icons/fa6";
 import DatePicker from "@/components/forms/DatePicker";
 import Button from "@/components/forms/Button";
 
+/** รองรับค่า vatType จาก vat_types API (code / id / ชื่อไทย) */
+const isVatIncluded = (vatType: unknown) => {
+  const v = String(vatType ?? "").trim().toLowerCase();
+  if (!v) return false;
+  if (v === "include" || v === "included" || v === "i") return true;
+  if (v === "exclude" || v === "excluded" || v === "e") return false;
+  if (v.includes("รวม") && !v.includes("แยก")) return true;
+  return false;
+};
+
 const DetailRow = ({
   label,
   value,
@@ -98,7 +108,7 @@ export const PaymentSection = ({ formData, setField }: any) => {
         productValue: 0,
         vat: 0,
         salePriceIncVat: 0,
-        vatRate: formData.vatRate ?? 7,
+        vatRate: formData.vatRate ?? 0,
         remark: "",
         creditNote: "",
       },
@@ -129,9 +139,9 @@ export const PaymentSection = ({ formData, setField }: any) => {
     (s, r) => s + (Number(r.salePrice) || 0),
     0,
   );
-  const vatRate = formData.vatRate ?? 7;
+  const vatRate = Number(formData.vatRate) || 0;
   const totalProductValue =
-    formData.vatType === "include"
+    isVatIncluded(formData.vatType)
       ? Math.round((totalSalePrice / (1 + vatRate / 100)) * 100) / 100
       : totalSalePrice;
   const totalVat =
@@ -188,8 +198,8 @@ export const PaymentSection = ({ formData, setField }: any) => {
   ];
 
   return (
-    <div className="pb-6 mb-6 border-b border-gray-200 space-y-6">
-      <div className="flex justify-between items-center mb-2">
+    <div className="pb-6 mb-6 border-b border-gray-200 space-y-4">
+      <div className="flex justify-between items-center">
         <div>
           <SectionTitle as="h3" className="text-sm font-bold text-gray-900">
             รายการสินค้า
@@ -200,7 +210,7 @@ export const PaymentSection = ({ formData, setField }: any) => {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200">
+      <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
         <table className="w-full text-sm" style={{ minWidth: "1000px" }}>
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200">
@@ -227,16 +237,16 @@ export const PaymentSection = ({ formData, setField }: any) => {
           </thead>
           <tbody className="divide-y divide-gray-100">
             {rows.map((row: any, idx: number) => {
-              const rowVatRate = row.vatRate ?? formData.vatRate ?? 7;
+              const rowVatRate = Number(row.vatRate ?? formData.vatRate) || 0;
               const salePrice = Number(row.salePrice) || 0;
               const productValue =
-                formData.vatType === "include"
+                isVatIncluded(formData.vatType)
                   ? Math.round((salePrice / (1 + rowVatRate / 100)) * 100) / 100
                   : salePrice;
               const vat =
                 Math.round(((productValue * rowVatRate) / 100) * 100) / 100;
               const salePriceIncVat =
-                formData.vatType === "include"
+                isVatIncluded(formData.vatType)
                   ? salePrice
                   : Math.round((salePrice + vat) * 100) / 100;
 

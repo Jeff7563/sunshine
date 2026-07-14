@@ -4,7 +4,6 @@ import { NumField } from "../../../components";
 import { CustomerSection } from "./CustomerSection";
 import { PaymentSection } from "./PaymentSection";
 import { AgentModals } from "./AgentModals";
-import { SectionTitle } from "@/components";
 import { FormField as Field } from "@/components/forms";
 
 export const SalesAgentForm = ({
@@ -14,6 +13,10 @@ export const SalesAgentForm = ({
   setModalOpen,
   lookups,
   activeBranches,
+  hasCustomer,
+  navigate,
+  onNewCustomerClick,
+  customerLookupData,
 }: any) => {
   return (
     <>
@@ -23,19 +26,14 @@ export const SalesAgentForm = ({
           setField={setField}
           setModalOpen={setModalOpen}
           activeBranches={activeBranches}
+          hasCustomer={hasCustomer}
+          navigate={navigate}
+          onNewCustomerClick={onNewCustomerClick}
+          customerLookupData={customerLookupData}
         />
         <PaymentSection formData={formData} setField={setField} />
 
-        <div className="space-y-6 pt-2">
-          <div>
-            <SectionTitle as="h3" className="text-sm font-bold text-gray-900">
-              บันทึกเพิ่มเติม
-            </SectionTitle>
-            <p className="text-xs text-gray-500 mt-1">
-              ข้อมูลเพิ่มเติมเกี่ยวกับการขาย หรือหมายเหตุอื่นๆ
-            </p>
-          </div>
-
+        <div className="space-y-4 pt-6 border-t border-gray-100">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
             <Field label="ยอดเงินตามใบลดหนี้">
               <NumField
@@ -45,7 +43,6 @@ export const SalesAgentForm = ({
             </Field>
             <Field label="กิจกรรมการขาย">
               <LookupField
-                label=""
                 value={formData.salesActivity ?? ""}
                 placeholder="เลือกกิจกรรมการขาย"
                 onClick={() => setModalOpen("salesActivityModalOpen", true)}
@@ -53,7 +50,6 @@ export const SalesAgentForm = ({
             </Field>
             <Field label="ผู้แนะนำการซื้อ">
               <LookupField
-                label=""
                 value={formData.referrer ?? ""}
                 placeholder="เลือกผู้แนะนำการซื้อ"
                 onClick={() => setModalOpen("referrerModalOpen", true)}

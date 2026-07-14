@@ -1,14 +1,22 @@
-import { useMemo } from "react";
+import React, { useMemo } from "react";
+import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import { useSalesAgent } from "@/regionAPI/sl/sl_sales_agent/hooks/useSalesAgent";
 import { SalesAgentForm } from "../components/SalesAgent/SalesAgentForm";
-import { useNavigate } from "react-router-dom";
-import { StepFormLayout, CustomizableToolsDropdown } from "@/components";
+import {
+  StepFormLayout,
+  Button,
+  CustomizableToolsDropdown,
+} from "@/components";
 import { SalesStickyFormHeader } from "@/features/sales/components";
 import { SALES_TOOLS_CATALOG } from "@/features/sales/components/salesToolsCatalog";
 import { TbReceipt2, TbPrinter, TbTool, TbFileInvoice } from "react-icons/tb";
 import { useLeaveConfirmation } from "@/regionAPI/hooks/useLeaveConfirmation";
 import type { ToolCatalogItem } from "@/regionAPI/hooks";
 import { Alert } from "@/utils/alerts/sweetalert";
+import { InquiryButton } from "@/components/forms";
+import { ModalFrame } from "@/components/ui/Modal";
+import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage";
 
 const SalesAgentPage = () => {
   const navigate = useNavigate();
@@ -17,9 +25,11 @@ const SalesAgentPage = () => {
     setField,
     handleSave,
     activeBranches,
+    items,
     branchLookupData,
+    bookingLookupData,
+    quotationLookupData,
     customerLookupData,
-    prefixLookupData,
     paymentMethodLookupData,
     salespersonLookupData,
     salesActivityLookupData,
@@ -31,10 +41,16 @@ const SalesAgentPage = () => {
     openNew,
   } = useSalesAgent();
 
+  const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] =
+    React.useState(false);
+
+  const hasCustomer =
+    !!(formData as any).customerId || !!(formData as any).customer_id;
+
   const lookups = {
     branchLookupData,
-    customerLookupData,
-    prefixLookupData,
+    bookingLookupData,
+    quotationLookupData,
     paymentMethodLookupData,
     salespersonLookupData,
     salesActivityLookupData,
@@ -97,6 +113,11 @@ const SalesAgentPage = () => {
         <SalesStickyFormHeader
           title="บันทึกการขายส่งเอเย่นต์"
           icon={TbReceipt2}
+          onBack={handleGoBack}
+          onInquiry={() => navigate("/sales/order/dashboard")}
+          onCancel={handleGoBack}
+          onNew={openNew}
+          newLabel="เพิ่มรายการใหม่"
           notifySave={{
             triggerId: "btn-sales-agent-save",
             editingId: formData.saleDocumentNo ? 1 : null,
@@ -104,17 +125,8 @@ const SalesAgentPage = () => {
             onSubmit: handleSave,
             formData,
           }}
-          onInquiry={() => navigate("/sales/order/dashboard")}
-          onCancel={handleGoBack}
-          onNew={openNew}
-          newLabel="เพิ่มรายการใหม่"
-          onBack={handleGoBack}
           isNew={!formData.saleDocumentNo}
           saveLabel="บันทึกข้อมูล"
-          docNo={formData.saleDocumentNo || "--"}
-          docLabel="เลขที่เอกสาร"
-          recorderName="-"
-          recordDate={formData.contractDate || "-"}
           leftActions={
             <CustomizableToolsDropdown
               catalog={toolsCatalog}
@@ -128,6 +140,37 @@ const SalesAgentPage = () => {
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
         <div className="px-4 sm:px-6 bg-white border-b border-zinc-100 rounded-t-xl flex items-center justify-end">
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 py-2 min-w-0">
+            <InquiryButton
+              title="สอบถามขายส่งเอเย่นต์"
+              columns={[
+                {
+                  key: "saleDocumentNo",
+                  label: "เลขที่เอกสาร",
+                  width: "180px",
+                },
+                {
+                  key: "contractDate",
+                  label: "วันทำสัญญา",
+                  width: "140px",
+                },
+                { key: "customerName", label: "ชื่อลูกค้า" },
+                { key: "salespersonId", label: "พนักงานขาย" },
+              ]}
+              data={items as any[]}
+              selectedRowId={null}
+              selectOnRowClick
+              onSelect={(_row) => {}}
+              customTrigger={(onClick) => (
+                <Button
+                  variant="outline"
+                  icon={TbReceipt2}
+                  onClick={onClick}
+                  className="h-8 text-xs px-3 font-semibold shadow-sm"
+                >
+                  สอบถามขายส่งเอเย่นต์
+                </Button>
+              )}
+            />
             <span className="px-3 py-1.5 bg-amber-50 border border-amber-100 rounded-lg text-xs font-medium text-amber-600 uppercase tracking-widest italic whitespace-nowrap">
               {formData.saleDocumentNo
                 ? `Edit / ${formData.saleDocumentNo}`
@@ -144,9 +187,26 @@ const SalesAgentPage = () => {
             setModalOpen={setModalOpen}
             lookups={lookups}
             activeBranches={activeBranches}
+            hasCustomer={hasCustomer}
+            navigate={navigate}
+            customerLookupData={customerLookupData}
+            onNewCustomerClick={() => setIsNewCustomerModalOpen(true)}
           />
         </div>
       </div>
+
+      {isNewCustomerModalOpen &&
+        createPortal(
+          <ModalFrame
+            title="บันทึกโปรไฟล์ลูกค้าใหม่"
+            subtitle="กรอกข้อมูลลูกค้าใหม่ เมื่อบันทึกเสร็จแล้ว กดปิดเพื่อกลับมายังหน้าขาย"
+            maxWidth="full"
+            onClose={() => setIsNewCustomerModalOpen(false)}
+          >
+            <CustomerProfilePage isModal={true} />
+          </ModalFrame>,
+          document.body,
+        )}
     </StepFormLayout>
   );
 };
