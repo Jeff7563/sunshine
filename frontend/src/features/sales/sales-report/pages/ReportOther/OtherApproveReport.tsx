@@ -15,12 +15,9 @@ const OtherApproveReport = () => {
   });
   const [processedData, setProcessedData] = useState<any[]>([]);
 
+  // ยังไม่มี API ค้นหาสัญญาฝั่ง backend (ดู useSalesTransactions) — คงเป็น placeholder ไปก่อน
   const contractLookupColumns = [{ key: 'contract_no', label: 'เลขที่สัญญา' }];
-  const contractLookupData = [
-    { contract_no: 'CN0001' },
-    { contract_no: 'CN0002' },
-    { contract_no: 'CN0003' },
-  ];
+  const contractLookupData: { contract_no: string }[] = [];
 
   const columns = [
     {
