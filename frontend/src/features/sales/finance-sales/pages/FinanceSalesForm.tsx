@@ -16,7 +16,9 @@ import { LookupModal } from '@/components/forms';
 
 import { useFinanceSalesForm } from '@/regionAPI/sl/sl_finance_sales/hooks/useFinanceSalesForm';
 import { useCtmCustomers } from '@/regionAPI/ctm';
-import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor } from '@/regionAPI/pd';
+import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor, usePdProductSize } from '@/regionAPI/pd';
+import { useSalesBooking } from '@/regionAPI/sl/sl_sales_booking';
+import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 
 export default function FinanceSalesForm() {
   const navigate = useNavigate();
@@ -34,13 +36,25 @@ export default function FinanceSalesForm() {
   const { data: models, refetch: loadModels } = usePdProductModel();
   const { data: styles, refetch: loadStyles } = usePdProductDesignStyle();
   const { data: colors, refetch: loadColors } = usePdProductColor();
+  const { data: sizes, refetch: loadSizes } = usePdProductSize();
+  const { items: bookings } = useSalesBooking();
+  const { vehicles } = useVehicleMaster();
 
   useEffect(() => {
     loadBrands();
     loadModels();
     loadStyles();
     loadColors();
-  }, [loadBrands, loadModels, loadStyles, loadColors]);
+    loadSizes();
+  }, [loadBrands, loadModels, loadStyles, loadColors, loadSizes]);
+
+  const reservationOptions = bookings
+    .filter((b) => b.booking_code)
+    .map((b) => ({ value: b.booking_code, label: b.booking_code }));
+  const tradeInOptions = (vehicles ?? []).map((v: any) => ({
+    value: v.chassis_no,
+    label: `${v.chassis_no} — ${v.brand_name || ''} ${v.model_name || ''}`.trim(),
+  }));
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive || Boolean(editingId),
@@ -73,11 +87,31 @@ export default function FinanceSalesForm() {
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'financial':
-        return <FinancialTab formState={formState} setModalOpen={handleSetModalOpen} readOnly={false} />;
+        return (
+          <FinancialTab
+            formState={formState}
+            setModalOpen={handleSetModalOpen}
+            readOnly={false}
+            reservationOptions={reservationOptions}
+            tradeInOptions={tradeInOptions}
+          />
+        );
       case 'fees':
         return <FeesAndInsuranceTab formState={formState} readOnly={false} />;
       case 'product':
-        return <ProductDetailsTab formState={formState} setModalOpen={handleSetModalOpen} readOnly={false} />;
+        return (
+          <ProductDetailsTab
+            formState={formState}
+            setModalOpen={handleSetModalOpen}
+            readOnly={false}
+            brandOptions={(brands || []).map((b: any) => ({ value: b.name ?? b.brand_name, label: b.name ?? b.brand_name }))}
+            modelOptions={(models || []).map((m: any) => ({ value: m.name ?? m.model_name, label: m.name ?? m.model_name }))}
+            variantOptions={(styles || []).map((s: any) => ({ value: s.name ?? s.style_name, label: s.name ?? s.style_name }))}
+            colorOptions={(colors || []).map((c: any) => ({ value: c.name ?? c.color_name, label: c.name ?? c.color_name }))}
+            sizeOptions={(sizes || []).map((s: any) => ({ value: s.name ?? s.size_name, label: s.name ?? s.size_name }))}
+            tradeInOptions={tradeInOptions}
+          />
+        );
       case 'accessories':
         return <AccessoriesTab formState={formState} readOnly={false} />;
       case 'attachments':
@@ -171,7 +205,7 @@ export default function FinanceSalesForm() {
 
       <LookupModal
         open={modalOpen.open}
-        title={`ค้นหา ${modalOpen.field === 'brand' ? 'ยี่ห้อ' : modalOpen.field === 'model' ? 'รุ่น' : modalOpen.field === 'variant' ? 'แบบ' : modalOpen.field === 'color' ? 'สี' : modalOpen.field}`}
+        title={`ค้นหา ${modalOpen.field === 'brand' ? 'ยี่ห้อ' : modalOpen.field === 'model' ? 'รุ่น' : modalOpen.field === 'variant' ? 'แบบ' : modalOpen.field === 'color' ? 'สี' : modalOpen.field === 'size' ? 'ขนาด' : modalOpen.field}`}
         columns={
           modalOpen.field === 'brand'
             ? [{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ชื่อยี่ห้อ' }]
@@ -181,6 +215,8 @@ export default function FinanceSalesForm() {
             ? [{ key: 'style_code', label: 'รหัส' }, { key: 'style_name', label: 'ชื่อแบบ' }]
             : modalOpen.field === 'color'
             ? [{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]
+            : modalOpen.field === 'size'
+            ? [{ key: 'size_code', label: 'รหัส' }, { key: 'size_name', label: 'ขนาด' }]
             : [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]
         }
         data={
@@ -192,6 +228,8 @@ export default function FinanceSalesForm() {
             ? styles || []
             : modalOpen.field === 'color'
             ? colors || []
+            : modalOpen.field === 'size'
+            ? sizes || []
             : []
         }
         onSelect={(row: any) => {
@@ -204,8 +242,11 @@ export default function FinanceSalesForm() {
               ? row.style_name
               : modalOpen.field === 'color'
               ? row.color_name
+              : modalOpen.field === 'size'
+              ? row.size_name
               : row.name || row.code;
-          setField(modalOpen.field, selectedVal);
+          const targetField = modalOpen.field === 'size' ? 'cc' : modalOpen.field;
+          setField(targetField, selectedVal);
           setModalOpen({ field: '', open: false });
         }}
         onClose={() => setModalOpen({ field: '', open: false })}
