@@ -76,7 +76,7 @@ export default function RetroactiveTaxInvoiceContainer() {
       receiveDoc,
       vehicles,
       batchForm,
-    });
+    }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

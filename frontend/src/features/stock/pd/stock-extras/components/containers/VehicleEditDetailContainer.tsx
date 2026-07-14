@@ -187,7 +187,7 @@ const VehicleEditDetailContainer = () => {
       return;
     }
     const draftName = `ร่าง: ${formData.chassis_no} - ${formData.brand || 'ไม่ระบุยี่ห้อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(formData.chassis_no, draftName, { formData, originalData });
+    draftStorage.saveDraft(formData.chassis_no, draftName, { formData, originalData }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

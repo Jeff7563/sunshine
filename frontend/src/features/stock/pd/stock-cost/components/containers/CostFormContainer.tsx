@@ -104,7 +104,7 @@ export default function CostFormContainer() {
       return;
     }
     const draftName = `ร่าง: ${formData.cost_code} - ${formData.creditor_name || 'ไม่ระบุเจ้าหนี้'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(formData.cost_code, draftName, { formData, vehicleList });
+    draftStorage.saveDraft(formData.cost_code, draftName, { formData, vehicleList }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

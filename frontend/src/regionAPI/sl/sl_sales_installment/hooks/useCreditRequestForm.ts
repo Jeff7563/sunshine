@@ -3,6 +3,7 @@ import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCredi
 import { Alert } from '@/utils/alerts/sweetalert';
 import { docCreditRequestAPI } from '@/regionAPI/doc/doc_credit_request';
 import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 type CreditRequestTab = 'priceCalculation' | 'accessories' | 'attachments' | 'guarantor';
 
@@ -34,6 +35,10 @@ let _gid = 1;
 let _cid = 1;
 
 export const useCreditRequestForm = () => {
+  const { account } = useAuth();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [activeTab, setActiveTab] = useState<CreditRequestTab>('priceCalculation');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
@@ -329,7 +334,7 @@ export const useCreditRequestForm = () => {
       return;
     }
     const draftName = `ร่าง: ${formData.creditRequestNo} - ${formData.customerName || `${formData.firstName || ''} ${formData.lastName || ''}`.trim() || 'ไม่ระบุชื่อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    saveDraftRecord(formData.creditRequestNo, draftName, { formData, guarantors, collaterals });
+    saveDraftRecord(formData.creditRequestNo, draftName, { formData, guarantors, collaterals }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

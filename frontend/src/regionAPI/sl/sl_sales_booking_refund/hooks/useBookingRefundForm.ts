@@ -17,6 +17,9 @@ export function useBookingRefundForm(item?: BookingRefund) {
   const navigate = useNavigate();
   const { account } = useAuth();
   const branchCode = account?.branch_code ?? '';
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [editingId, setEditingId] = useState<string | null>(item ? item.refund_no : null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState<'document_details' | 'financial_details' | 'attachments'>('document_details');
@@ -84,7 +87,7 @@ export function useBookingRefundForm(item?: BookingRefund) {
     }
     const { evidence_images: _evidenceImages, ...rest } = formData;
     const draftName = `ร่าง: ${formData.refund_no || 'ยังไม่มีเลขที่'} - ${formData.booking_code} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData: rest });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData: rest }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว (ไม่รวมไฟล์หลักฐานที่แนบ — ต้องแนบใหม่)');
   };
 

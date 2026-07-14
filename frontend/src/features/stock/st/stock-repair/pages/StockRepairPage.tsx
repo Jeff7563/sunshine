@@ -218,7 +218,7 @@ const StockRepairPage = () => {
       currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
     const draftName = `ร่าง: ${formData.job_no || 'ยังไม่มีเลขที่'} - ${formData.chassis_no || 'ไม่ระบุเลขตัวถัง'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, repairLines, activeTab });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, repairLines, activeTab }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

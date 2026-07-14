@@ -174,6 +174,9 @@ export const useSalesBookingForm = (
   const { branch_id, branch_code, branch_name } = useCurrentBranch();
   const currentUser = useCurrentUser();
   const currentUserCode = currentUser?.acc_user ?? '';
+  const userName = currentUser
+    ? `${currentUser.acc_fname || ''} ${currentUser.acc_lname || ''}`.trim() || currentUser.acc_user || 'system'
+    : 'system';
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>(emptyForm());
@@ -204,7 +207,7 @@ export const useSalesBookingForm = (
     }
     const customerName = `${formData.first_name} ${formData.last_name}`.trim();
     const draftName = `ร่าง: ${formData.booking_code || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

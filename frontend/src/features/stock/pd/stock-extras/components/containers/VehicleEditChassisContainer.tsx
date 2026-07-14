@@ -191,7 +191,7 @@ const VehicleEditChassisContainer = () => {
          return;
       }
       const draftName = `ร่าง: ${formData.chassis_no_old} -> ${formData.chassis_no_new || 'ยังไม่ระบุ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-      draftStorage.saveDraft(formData.chassis_no_old, draftName, { formData, selectedVehicle });
+      draftStorage.saveDraft(formData.chassis_no_old, draftName, { formData, selectedVehicle }, userName);
       Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
    };
 

@@ -450,7 +450,7 @@ const TransferReceivingFormContainer = () => {
       return;
     }
     const draftName = `ร่าง: ${formData.transfer_no} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(formData.transfer_no, draftName, { formData, vehicles });
+    draftStorage.saveDraft(formData.transfer_no, draftName, { formData, vehicles }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

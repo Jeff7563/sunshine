@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { 
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
 } from 'react-icons/tb';
@@ -135,6 +136,10 @@ const PAYMENT_METHOD_OPTIONS = [
 const SalesEditInstallmentPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { account } = useAuth();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
@@ -285,7 +290,7 @@ const SalesEditInstallmentPage: React.FC = () => {
     }
     const customerName = `${formData.first_name || ''} ${formData.last_name || ''}`.trim() || 'ไม่ระบุชื่อ';
     const draftName = `ร่าง: ${formData.contract_no} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(formData.contract_no, draftName, { formData });
+    draftStorage.saveDraft(formData.contract_no, draftName, { formData }, userName);
     Swal.fire({
       title: 'สำเร็จ',
       text: 'บันทึกฉบับร่างเรียบร้อยแล้ว',

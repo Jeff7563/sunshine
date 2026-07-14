@@ -187,7 +187,7 @@ const WarehouseTransferFormContainer = () => {
       currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
     const draftName = `ร่าง: ${formData.transfer_no || 'ยังไม่มีเลขที่'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, targetVehicles });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, targetVehicles }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

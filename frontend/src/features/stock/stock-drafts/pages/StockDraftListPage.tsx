@@ -1,8 +1,14 @@
+import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TbFileText, TbTrash } from 'react-icons/tb';
-import PageHeader from '@/components/layout/PageHeader';
+import { TbFileText, TbTrash, TbFiles, TbClockHour4, TbCategory } from 'react-icons/tb';
 import { Button } from '@/components';
+import { MetricCard } from '@/components/dashboard/DashboardMetrics';
+import { StockFilterPanel, StockColumnPicker, StockHistoryTable, useStockTableColumns } from '@/features/stock/components/dashboard';
+import type { StockTableColumnDef } from '@/regionAPI/hooks';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import {
   STOCK_COST_DRAFT_STORAGE_KEY,
   type StockCostDraftPayload,
@@ -51,12 +57,43 @@ import {
 interface DraftModuleSource {
   moduleLabel: string;
   resumeRoute: string;
-  drafts: { id: string; draftName: string; savedAt: string }[];
+  drafts: { id: string; draftName: string; savedAt: string; ownerName?: string }[];
   deleteDraft: (id: string) => void;
 }
 
+interface DraftRow {
+  id: string;
+  draftName: string;
+  savedAt: string;
+  ownerName?: string;
+  moduleLabel: string;
+  resumeRoute: string;
+  deleteDraft: (id: string) => void;
+}
+
+const MODULE_BADGE_COLORS = [
+  'bg-primary-50 text-primary-600 border-primary-100',
+  'bg-blue-50 text-blue-600 border-blue-100',
+  'bg-emerald-50 text-emerald-600 border-emerald-100',
+  'bg-amber-50 text-amber-600 border-amber-100',
+  'bg-violet-50 text-violet-600 border-violet-100',
+  'bg-rose-50 text-rose-600 border-rose-100',
+  'bg-cyan-50 text-cyan-600 border-cyan-100',
+  'bg-lime-50 text-lime-600 border-lime-100',
+  'bg-orange-50 text-orange-600 border-orange-100',
+  'bg-indigo-50 text-indigo-600 border-indigo-100',
+  'bg-teal-50 text-teal-600 border-teal-100',
+];
+
+const ALL_COLUMN_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'tools'];
+const DEFAULT_VISIBLE_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'tools'];
+
 const StockDraftListPage = () => {
   const navigate = useNavigate();
+  const { account } = useAuth();
+  const currentUserName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
 
   const stockCost = useDraftStorage<StockCostDraftPayload>(STOCK_COST_DRAFT_STORAGE_KEY);
   const stockRecall = useDraftStorage<StockRecallDraftPayload>(STOCK_RECALL_DRAFT_STORAGE_KEY);
@@ -139,7 +176,12 @@ const StockDraftListPage = () => {
     },
   ];
 
-  const rows = sources
+  const moduleBadgeColor = (moduleLabel: string) => {
+    const idx = sources.findIndex((s) => s.moduleLabel === moduleLabel);
+    return MODULE_BADGE_COLORS[idx % MODULE_BADGE_COLORS.length];
+  };
+
+  const allRows: DraftRow[] = sources
     .flatMap((source) =>
       source.drafts.map((draft) => ({
         moduleLabel: source.moduleLabel,
@@ -150,44 +192,237 @@ const StockDraftListPage = () => {
     )
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 
-  return (
-    <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
-      <PageHeader icon={TbFileText} title="ฉบับร่าง — งานสต็อก" />
+  const rememberPreferences = useRememberPreference('stock.drafts.remember');
 
-      {rows.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 py-16 text-center text-gray-500">
-          ยังไม่มีฉบับร่างที่บันทึกไว้
+  const [searchTerm, setSearchTerm] = useLocalStorageState('stock.drafts.searchTerm', '', {
+    enabled: rememberPreferences.enabled,
+  });
+  const [moduleFilters, setModuleFilters] = useLocalStorageState<string[]>('stock.drafts.moduleFilters', [], {
+    enabled: rememberPreferences.enabled,
+  });
+  const [ownerScope, setOwnerScope] = useLocalStorageState<'mine' | 'all'>('stock.drafts.ownerScope', 'mine', {
+    enabled: rememberPreferences.enabled,
+  });
+
+  const moduleOptions = useMemo(
+    () => sources.filter((s) => s.drafts.length > 0).map((s) => s.moduleLabel),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allRows],
+  );
+
+  const filteredRows = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return allRows.filter((row) => {
+      const matchesSearch =
+        !term ||
+        row.draftName.toLowerCase().includes(term) ||
+        row.moduleLabel.toLowerCase().includes(term) ||
+        (row.ownerName || '').toLowerCase().includes(term);
+      const matchesModule = moduleFilters.length === 0 || moduleFilters.includes(row.moduleLabel);
+      const matchesOwner = ownerScope === 'all' || row.ownerName === currentUserName;
+      return matchesSearch && matchesModule && matchesOwner;
+    });
+  }, [allRows, searchTerm, moduleFilters, ownerScope, currentUserName]);
+
+  const stats = useMemo(() => {
+    if (allRows.length === 0) {
+      return { total: 0, topModule: '-', topModuleCount: 0, oldest: null as string | null };
+    }
+    const countByModule = new Map<string, number>();
+    allRows.forEach((row) => {
+      countByModule.set(row.moduleLabel, (countByModule.get(row.moduleLabel) || 0) + 1);
+    });
+    const [topModule, topModuleCount] = Array.from(countByModule.entries()).sort((a, b) => b[1] - a[1])[0]!;
+    const oldest = allRows.reduce((min, row) => (row.savedAt < min ? row.savedAt : min), allRows[0]!.savedAt);
+    return { total: allRows.length, topModule, topModuleCount, oldest };
+  }, [allRows]);
+
+  const columnDefs: StockTableColumnDef<DraftRow>[] = [
+    {
+      key: 'savedAt',
+      header: 'วันที่บันทึกร่าง',
+      render: (row) => (
+        <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">
+          {new Date(row.savedAt).toLocaleString('th-TH')}
+        </BodyText>
+      ),
+    },
+    {
+      key: 'moduleLabel',
+      header: 'ประเภทฟอร์ม',
+      render: (row) => (
+        <span className={`inline-flex px-2.5 py-1 rounded-md text-xs font-bold border whitespace-nowrap ${moduleBadgeColor(row.moduleLabel)}`}>
+          {row.moduleLabel}
+        </span>
+      ),
+    },
+    {
+      key: 'draftName',
+      header: 'สรุปข้อมูล',
+      render: (row) => (
+        <BodyText as="span" className="text-sm font-medium text-gray-800">
+          {row.draftName}
+        </BodyText>
+      ),
+    },
+    {
+      key: 'ownerName',
+      header: 'เจ้าของ',
+      render: (row) => (
+        <BodyText as="span" className="text-sm text-gray-600 whitespace-nowrap">
+          {row.ownerName || '-'}
+        </BodyText>
+      ),
+    },
+    {
+      key: 'tools',
+      header: 'การกระทำ',
+      render: (row) => (
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            variant="dark"
+            onClick={() => navigate(`${row.resumeRoute}?draftId=${encodeURIComponent(row.id)}`)}
+          >
+            ทำต่อ
+          </Button>
+          <Button
+            variant="danger"
+            icon={TbTrash}
+            title="ลบฉบับร่าง"
+            aria-label="ลบฉบับร่าง"
+            onClick={() => row.deleteDraft(row.id)}
+          />
         </div>
-      ) : (
-        <div className="rounded-xl border border-gray-200 divide-y divide-gray-100 bg-white">
-          {rows.map((row) => (
-            <div key={`${row.resumeRoute}-${row.id}`} className="flex items-center justify-between gap-4 p-4">
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-gray-400">{row.moduleLabel}</div>
-                <div className="truncate font-medium text-gray-800">{row.draftName}</div>
-                <div className="text-xs text-gray-400">
-                  บันทึกเมื่อ {new Date(row.savedAt).toLocaleString('th-TH')}
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  variant="dark"
-                  onClick={() => navigate(`${row.resumeRoute}?draftId=${encodeURIComponent(row.id)}`)}
-                >
-                  ทำต่อ
-                </Button>
-                <Button
-                  variant="danger"
-                  icon={TbTrash}
-                  title="ลบฉบับร่าง"
-                  aria-label="ลบฉบับร่าง"
-                  onClick={() => row.deleteDraft(row.id)}
-                />
-              </div>
-            </div>
-          ))}
+      ),
+    },
+  ];
+
+  const { visibleColumns, handleColumnOrderChange, columnPickerProps } = useStockTableColumns(columnDefs, {
+    allKeys: ALL_COLUMN_KEYS,
+    defaultVisibleKeys: DEFAULT_VISIBLE_KEYS,
+    pinnedKeys: ['tools'],
+    storageKey: 'stock.drafts.columns',
+    persistenceEnabled: rememberPreferences.enabled,
+  });
+
+  return (
+    <div className="space-y-4 p-6 md:p-8 relative min-h-0 bg-white">
+      <header className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div className="shrink-0 min-w-0">
+          <SectionTitle as="h1" className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+            <TbFileText className="text-primary-500" />
+            ฉบับร่าง — งานสต็อก
+          </SectionTitle>
+          <BodyText as="p" className="mt-1 text-sm text-gray-500">
+            {filteredRows.length.toLocaleString('th-TH')} รายการ
+          </BodyText>
         </div>
-      )}
+
+        <div className="flex flex-wrap items-center gap-2 xl:justify-end min-w-0">
+          <div className="flex bg-slate-50 p-1 rounded-lg border border-slate-200 shrink-0">
+            <button
+              type="button"
+              onClick={() => setOwnerScope('mine')}
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                ownerScope === 'mine'
+                  ? 'bg-white text-primary-600 shadow-sm border border-slate-100'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              ของฉัน
+            </button>
+            <button
+              type="button"
+              onClick={() => setOwnerScope('all')}
+              className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
+                ownerScope === 'all'
+                  ? 'bg-white text-primary-600 shadow-sm border border-slate-100'
+                  : 'text-slate-500 hover:text-slate-700'
+              }`}
+            >
+              ทั้งหมด
+            </button>
+          </div>
+          <StockFilterPanel
+            variant="inline"
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            searchPlaceholder="ค้นหาชื่อร่าง, ประเภทฟอร์ม, เจ้าของ..."
+            dateFrom=""
+            dateTo=""
+            onDateFromChange={() => undefined}
+            onDateToChange={() => undefined}
+            showDateInToolbar={false}
+            showDateInDropdown={false}
+            onReset={() => {
+              setSearchTerm('');
+              setModuleFilters([]);
+              setOwnerScope('mine');
+            }}
+            checkboxSections={[
+              {
+                key: 'modules',
+                label: 'ประเภทฟอร์ม',
+                options: moduleOptions,
+                selected: moduleFilters,
+                onChange: setModuleFilters,
+                alwaysShow: true,
+              },
+            ]}
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าตัวกรอง/คอลัมน์',
+            }}
+            extraActions={
+              <StockColumnPicker
+                {...columnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
+          />
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <MetricCard
+          icon={<TbFiles size={20} />}
+          title="ฉบับร่างทั้งหมด"
+          value={`${stats.total} รายการ`}
+          trend="บันทึกในเครื่องนี้"
+          trendUp
+        />
+        <MetricCard
+          icon={<TbCategory size={20} />}
+          title="ประเภทที่พบบ่อยสุด"
+          value={stats.topModule}
+          trend={stats.total > 0 ? `${stats.topModuleCount} รายการ` : 'ยังไม่มีข้อมูล'}
+          trendUp
+        />
+        <MetricCard
+          icon={<TbClockHour4 size={20} />}
+          title="ค้างงานสุด"
+          value={stats.oldest ? new Date(stats.oldest).toLocaleDateString('th-TH') : '-'}
+          trend="ยังไม่ถูกกลับมาทำต่อ"
+          trendUp={false}
+        />
+      </div>
+
+      <StockHistoryTable
+        title="รายการฉบับร่าง"
+        subtitle={`${filteredRows.length} รายการ`}
+        icon={TbFileText}
+        data={filteredRows}
+        visibleColumns={visibleColumns}
+        onColumnOrderChange={handleColumnOrderChange}
+        emptyMessage={
+          <div className="py-16 text-center text-gray-500">ยังไม่มีฉบับร่างที่บันทึกไว้</div>
+        }
+      />
     </div>
   );
 };

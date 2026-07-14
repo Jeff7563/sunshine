@@ -61,6 +61,9 @@ export const PURCHASE_REQUEST_DRAFT_STORAGE_KEY = 'draft_sl_purchase_request';
 export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
   const { account } = useAuth();
   const { branch_code, branch_name } = useCurrentBranch();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'doc_customer' | 'product_details' | 'pricing_details'>('doc_customer');
   const [isTransactionActive, setIsTransactionActive] = useState(false);
@@ -145,7 +148,7 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
       currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
     const draftName = `ร่าง: ${formData.request_code || 'ยังไม่มีเลขที่'} - ${formData.customer_name} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

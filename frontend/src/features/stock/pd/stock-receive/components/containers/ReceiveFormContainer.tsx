@@ -224,7 +224,7 @@ export default function ReceiveFormContainer() {
       currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
     const draftName = `ร่าง: ${formData.receive_id || 'ยังไม่มีเลขที่'} - ${formData.creditor_name || 'ไม่ระบุเจ้าหนี้'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, vehicleList, importedFile });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, vehicleList, importedFile }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

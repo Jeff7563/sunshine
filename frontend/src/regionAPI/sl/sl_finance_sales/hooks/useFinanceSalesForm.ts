@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useNavigate } from 'react-router-dom';
 import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface FinanceSalesDraftPayload {
   formData: any;
@@ -49,6 +50,10 @@ const emptyForm = {
 
 export const useFinanceSalesForm = () => {
   const navigate = useNavigate();
+  const { account } = useAuth();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState('financial');
@@ -83,7 +88,7 @@ export const useFinanceSalesForm = () => {
       currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
     const draftName = `ร่าง: ${formData.reservationNo || 'ยังไม่มีเลขที่'} - ${formData.chassisNo} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

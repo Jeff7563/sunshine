@@ -65,6 +65,9 @@ export function useDepositReceiptForm() {
   const navigate = useNavigate();
   const { account } = useAuth();
   const branchCode = account?.branch_code ?? '';
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [data, setData] = useState<DepositReceipt>({ ...INITIAL_RECEIPT });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
@@ -118,7 +121,7 @@ export function useDepositReceiptForm() {
       currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
     const draftName = `ร่าง: ${data.deposit_doc_no || 'ยังไม่มีเลขที่'} - ${data.customer_name || data.customer_code} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData: data });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData: data }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

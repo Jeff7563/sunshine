@@ -15,6 +15,7 @@ import {
 import type { CtmAddressTypeRecord } from '@/regionAPI/ctm/ctm_address_type/types';
 import type { PrFreebieRecord } from '@/regionAPI/pr/pr_freebie/types';
 import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 let _gid = 1;
 let _cid = 1;
@@ -135,6 +136,10 @@ export function useInstallmentContractForm(
   addressTypes: CtmAddressTypeRecord[] = [],
   freebieCatalog: PrFreebieRecord[] = [],
 ) {
+  const { account } = useAuth();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
@@ -158,7 +163,7 @@ export function useInstallmentContractForm(
     }
     const customerName = `${formData.first_name || ''} ${formData.last_name || ''}`.trim() || 'ไม่ระบุชื่อ';
     const draftName = `ร่าง: ${formData.contract_no || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    saveDraftRecord(currentDraftIdRef.current, draftName, { formData, guarantors, collaterals });
+    saveDraftRecord(currentDraftIdRef.current, draftName, { formData, guarantors, collaterals }, userName);
     fireOnTop('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว', 'success');
   };
 

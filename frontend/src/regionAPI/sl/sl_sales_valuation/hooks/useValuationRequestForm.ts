@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface PriceEvaluationRequest {
   id: number;
@@ -59,6 +60,10 @@ const createEmptyForm = (): PriceEvaluationRequest => ({
 });
 
 export const useValuationRequestForm = () => {
+  const { account } = useAuth();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [formData, setFormData] = useState<PriceEvaluationRequest>(createEmptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
@@ -89,7 +94,7 @@ export const useValuationRequestForm = () => {
     }
     const { photos: _photos, video: _video, ...rest } = formData;
     const draftName = `ร่าง: ${formData.requestNo || 'ยังไม่มีเลขที่'} - ${formData.customer} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(formData.requestNo || `draft-${Date.now()}`, draftName, { formData: rest });
+    draftStorage.saveDraft(formData.requestNo || `draft-${Date.now()}`, draftName, { formData: rest }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว (ไม่รวมรูป/วิดีโอที่แนบ — ต้องแนบใหม่)');
   };
 

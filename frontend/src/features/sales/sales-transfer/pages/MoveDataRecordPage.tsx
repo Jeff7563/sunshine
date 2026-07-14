@@ -17,6 +17,7 @@ import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/compon
 import { useStockTableColumns } from '@/regionAPI/hooks';
 import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 type SaleType = 'installment' | 'cash_credit' | 'wholesale_finance' | 'wholesale_agent';
 
@@ -45,6 +46,10 @@ export const MOVE_DATA_RECORD_DRAFT_STORAGE_KEY = 'draft_sl_move_data_record';
 const MoveDataRecordPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { account } = useAuth();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [saleType, setSaleType] = useState<SaleType>('installment');
   const [contractNo, setContractNo] = useState('');
   const [branch, setBranch] = useState('');
@@ -121,7 +126,7 @@ const MoveDataRecordPage: React.FC = () => {
       return;
     }
     const draftName = `ร่าง: ${contractNo} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(contractNo, draftName, { contractNo, branch, saleType });
+    draftStorage.saveDraft(contractNo, draftName, { contractNo, branch, saleType }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

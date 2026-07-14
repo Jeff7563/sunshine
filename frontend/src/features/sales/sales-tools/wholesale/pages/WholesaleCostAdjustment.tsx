@@ -12,6 +12,7 @@ import LookupModal from "@/components/forms/LookupModal";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
 import { useDraftStorage } from "@/regionAPI/shared/useDraftStorage";
+import { useAuth } from "@/regionAPI/auth/useAuth";
 import VehicleInvoiceTab from "../components/VehicleInvoiceTab";
 import type {
   WholesaleCostAdjustmentItem,
@@ -113,6 +114,10 @@ export const WHOLESALE_COST_ADJUSTMENT_DRAFT_STORAGE_KEY = 'draft_sl_wholesale_c
 
 const WholesaleCostAdjustment = () => {
   const [searchParams] = useSearchParams();
+  const { account } = useAuth();
+  const userName = account
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
   const [activeTab, setActiveTab] = useState<"contract" | "vehicle">(
     "contract",
   );
@@ -247,7 +252,7 @@ const WholesaleCostAdjustment = () => {
     }
     const customerName = `${formData.customer_first_name || ''} ${formData.customer_last_name || ''}`.trim() || formData.customer_id || 'ไม่ระบุชื่อ';
     const draftName = `ร่าง: ${formData.contract_number || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData });
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 

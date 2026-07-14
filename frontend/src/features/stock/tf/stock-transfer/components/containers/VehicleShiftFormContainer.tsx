@@ -196,7 +196,7 @@ const VehicleShiftFormContainer = () => {
       return;
     }
     const draftName = `ร่าง: ${formData.transfer_no} - ${formData.to_branch || 'ไม่ระบุปลายทาง'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
-    draftStorage.saveDraft(formData.transfer_no, draftName, { formData, transferVehicles });
+    draftStorage.saveDraft(formData.transfer_no, draftName, { formData, transferVehicles }, userName);
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 
