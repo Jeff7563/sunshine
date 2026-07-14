@@ -2,8 +2,8 @@ import { SectionTitle } from '@/components';
 import React, { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
-import { TbX } from 'react-icons/tb';
-import { FaPlus, FaTrash, FaEye } from 'react-icons/fa6';
+import { TbX, TbEye } from 'react-icons/tb';
+import { FaPlus, FaTrash } from 'react-icons/fa6';
 import DatePicker from "@/components/forms/DatePicker";
 import Button from "@/components/forms/Button";
 import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
@@ -274,17 +274,48 @@ export const PaymentTab = ({ formData, setField }: any) => {
             label: 'จำค่าคอลัมน์ของหน้านี้',
           }}
           extraActions={
-            <ColumnPicker
-              {...paymentColumnPickerProps}
-              rememberOptions={{
-                enabled: rememberPreferences.enabled,
-                onChange: rememberPreferences.setEnabled,
-                label: 'จำค่าคอลัมน์ของหน้านี้',
-              }}
-            />
+            <>
+              <ColumnPicker
+                {...paymentColumnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+              <Button
+                onClick={handleAddRow}
+                variant="dark"
+                className="gap-1.5 font-bold !rounded-xl text-xs px-4 py-2"
+              >
+                <FaPlus className="w-3 h-3" /> เพิ่มรายการ
+              </Button>
+            </>
           }
         />
       </div>
+
+      {selectedRowId != null && (
+        <div className="flex items-center justify-between gap-3 bg-blue-50 border border-blue-100 rounded-xl px-4 py-2.5 text-sm">
+          <span className="font-bold text-blue-700">เลือกอยู่ 1 รายการ</span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={handleViewDetails}
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-blue-200 bg-white text-xs font-bold text-blue-600 hover:bg-blue-50 transition-colors"
+            >
+              <TbEye className="w-3.5 h-3.5" /> แสดงรายละเอียด
+            </button>
+            <button
+              type="button"
+              onClick={handleRemoveRow}
+              className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-red-200 bg-white text-xs font-bold text-red-600 hover:bg-red-50 transition-colors"
+            >
+              <FaTrash className="w-3 h-3" /> ลบรายการ
+            </button>
+          </div>
+        </div>
+      )}
 
       <HistoryTable
         data={filteredPaymentRows}
@@ -295,34 +326,6 @@ export const PaymentTab = ({ formData, setField }: any) => {
         rowClassName={(row: PaymentItemRow) => selectedRowId === row.id ? 'bg-blue-50/50' : ''}
         emptyMessage={tableFilterText ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการสินค้า'}
       />
-
-      <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
-        <div className="flex gap-2 w-full sm:w-auto">
-          <Button
-            onClick={handleAddRow}
-            variant="dark"
-            className="w-full sm:w-auto gap-1.5 font-bold !rounded-xl text-xs px-4 py-2"
-          >
-            <FaPlus className="w-3 h-3" /> เพิ่มรายการ
-          </Button>
-          <Button
-            onClick={handleRemoveRow}
-            disabled={!selectedRowId}
-            variant="outline"
-            className="w-full sm:w-auto gap-1.5 font-bold !rounded-xl text-xs px-4 py-2 text-gray-700 hover:bg-gray-50 border-gray-300"
-          >
-            <FaTrash className="w-3 h-3 text-red-500" /> ลบรายการ
-          </Button>
-        </div>
-        <Button
-          onClick={handleViewDetails}
-          disabled={!selectedRowId}
-          variant="outline"
-          className="w-full sm:w-auto gap-1.5 font-bold !rounded-xl text-xs px-4 py-2 text-gray-700 hover:bg-gray-50 border-gray-300"
-        >
-          <FaEye className="w-3 h-3 text-blue-500" /> แสดงรายละเอียด
-        </Button>
-      </div>
 
       {/* Summary Footer */}
       {(() => {
