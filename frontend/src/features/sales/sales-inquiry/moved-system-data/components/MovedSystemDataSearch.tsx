@@ -1,9 +1,18 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { SectionTitle } from '@/components/data-display/Typography';
 import { DatePicker, LookupField, LookupModal } from '@/components/forms';
+import { useCtmCustomers } from '@/regionAPI/ctm';
 
 export const MovedSystemDataSearch: React.FC = () => {
   const [isCustomerModalOpen, setIsCustomerModalOpen] = useState(false);
+  const { data: customers = [] } = useCtmCustomers();
+  const customerOptions = useMemo(
+    () => customers.map((c) => ({
+      id: c.customerCode || String(c.id),
+      name: c.fullName || [c.namePrefix, c.firstName, c.lastName].filter(Boolean).join(' ').trim() || c.customerCode || '-',
+    })),
+    [customers],
+  );
   const [formData, setFormData] = useState({
     customerCode: '',
     contractNo: '',
@@ -41,7 +50,7 @@ export const MovedSystemDataSearch: React.FC = () => {
               { key: 'id', label: 'รหัสลูกค้า', width: '30%' },
               { key: 'name', label: 'ชื่อลูกค้า', width: '70%' }
             ]}
-            data={[]}
+            data={customerOptions}
             onSelect={(row) => {
               handleChange('customerCode', row.id);
               setIsCustomerModalOpen(false);
