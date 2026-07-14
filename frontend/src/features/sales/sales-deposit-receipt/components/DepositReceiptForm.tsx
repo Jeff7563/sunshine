@@ -122,11 +122,16 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
 
             {/* Row 3 */}
             <div>
-              <LookupField 
+              <LookupField
                 label="รหัสลูกค้า"
                 value={data.customer_code}
+                onChange={(val: string | number) => onChange('customer_code', String(val))}
                 onClick={() => setIsCustomerLookupOpen(true)}
-                placeholder="ค้นหารหัสลูกค้า..."
+                placeholder="พิมพ์ค้นหารหัสลูกค้า..."
+                options={customers.map((c) => ({
+                  value: c.customerCode,
+                  label: `${c.customerCode} - ${c.fullName || `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim()}`,
+                }))}
                 required
               />
             </div>
