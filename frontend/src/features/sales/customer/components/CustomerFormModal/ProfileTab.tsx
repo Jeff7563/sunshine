@@ -4,6 +4,7 @@ import { LookupField } from '../../../../stock/components';
 import { FormField as Field } from '@/components';
 import { CollapsibleSection, inputCls } from '../../../components/SalesUI';
 import { DatePicker } from '@/components/forms';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 
 interface ProfileTabProps {
@@ -17,6 +18,7 @@ interface ProfileTabProps {
 
 
 export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, setModal }: ProfileTabProps) => {
+  const canEditDate = useCanEditDate();
   return (
               <CollapsibleSection
                 title="ประวัติลูกค้า"
@@ -178,6 +180,7 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, se
                         type="date"
                         value={formData.birth_date}
                         onChange={(e) => set({ birth_date: e.target.value })}
+                        disabled={!canEditDate}
                         className={inputCls}
                         placeholder="วันเกิด"
                       />
@@ -219,6 +222,7 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, se
                         type="date"
                         value={formData.id_card_issued_date}
                         onChange={(e) => set({ id_card_issued_date: e.target.value })}
+                        disabled={!canEditDate}
                         className={inputCls}
                         placeholder="วันที่ออกบัตร"
                       />

@@ -5,6 +5,7 @@ import { BodyText } from '@/components/data-display/Typography'
 import { formatMoney } from '../../constants'
 import type { PaymentFormState } from '../../view/controller'
 import type { PaymentTaxInvoiceLine } from '../../type'
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate'
 
 interface PaymentTaxInvoiceModalProps {
   formState: PaymentFormState
@@ -161,7 +162,9 @@ const TaxInvoiceRow = ({
 }: {
   row: PaymentTaxInvoiceLine
   onUpdate: PaymentFormState['updateTaxInvoiceLine']
-}) => (
+}) => {
+  const canEditDate = useCanEditDate()
+  return (
   <tr className="even:bg-slate-50/60 hover:bg-primary-50/30 transition-colors">
     <td className={`${TD} text-center font-semibold text-slate-600`}>{row.line_no}</td>
     <td className={`${TD} text-center font-mono text-slate-700`}>{row.pay_item_code || '—'}</td>
@@ -192,6 +195,7 @@ const TaxInvoiceRow = ({
         value={row.invoice_date}
         aria-label={`วันที่ใบกำกับ รายการที่ ${row.line_no}`}
         onChange={(e) => onUpdate(row.id, { invoice_date: e.target.value })}
+        disabled={!canEditDate}
         className={inputCls}
       />
     </td>
@@ -205,4 +209,5 @@ const TaxInvoiceRow = ({
       />
     </td>
   </tr>
-)
+  )
+}

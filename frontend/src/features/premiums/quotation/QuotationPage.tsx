@@ -11,6 +11,7 @@ import {
     TbSearch,
 } from 'react-icons/tb';
 import { StepFormLayout, ScrollToTop } from '@/components/layout';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 import { StickyFormHeader } from '@/features/premiums/components';
 import QuotationHistory from './components/QuotationHistory';
 import QuotationItemsTable from './components/QuotationItemsTable';
@@ -380,6 +381,7 @@ export default function QuotationPage() {
 
 // ─── HeaderTab ────────────────────────────────────────────────────────────────
 function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCustomer }: any) {
+    const canEditDate = useCanEditDate();
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* left: main fields */}
@@ -452,6 +454,7 @@ function HeaderTab({ form, setForm, onLookupBranch, onLookupStaff, onLookupCusto
                                 className="flex-1 px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                                 value={form.quoteDate}
                                 onChange={e => setForm((f: any) => ({ ...f, quoteDate: e.target.value }))}
+                                disabled={!canEditDate}
                             />
                         </FieldRow>
 

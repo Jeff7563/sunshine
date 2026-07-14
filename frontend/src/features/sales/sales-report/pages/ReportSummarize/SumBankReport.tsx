@@ -4,6 +4,7 @@ import { TbBookmarkPlus, TbSortAscending, TbFolder } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
 import { SidebarToggle } from '../../../components/ReportUI';
 import { useAuth } from '@/regionAPI/auth/useAuth';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 type PrinterType = 'dot_matrix' | 'laser';
 type ReportType = 'summary' | 'contract';
@@ -43,6 +44,7 @@ type Row = SummaryRow | ContractRow;
 const SumBankReport = () => {
   const navigate = useNavigate();
   const auth = useAuth();
+  const canEditDate = useCanEditDate();
   const [processedData, setProcessedData] = useState<any[]>([]);
   const [branchCode, setBranchCode] = useState<string>('02');
   const [asOfDate, setAsOfDate] = useState<string>('2026-03-04');
@@ -143,6 +145,7 @@ const SumBankReport = () => {
                 type="date"
                 value={asOfDate}
                 onChange={(e) => setAsOfDate(e.target.value)}
+                disabled={!canEditDate}
                 className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-normal text-gray-900 outline-none focus:border-primary-500"
               />
             </div>

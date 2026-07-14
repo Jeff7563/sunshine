@@ -6,6 +6,7 @@ import { ReportPageTemplate } from '../../components/ReportPageTemplate';
 import { SidebarToggle } from '../../../components/ReportUI';
 import LookupField from '@/components/forms/LookupField';
 import { LineTabs } from '@/components/navigation/LineTabs';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 type PrinterType = 'dot_matrix' | 'laser';
 type CustomerType = 'new' | 'old';
@@ -14,6 +15,7 @@ type SortType = 'customer_id' | 'customer_name' | 'card_expiry' | 'grade_group';
 
 const CustomerHistoryReport = () => {
   const navigate = useNavigate();
+  const canEditDate = useCanEditDate();
   const [processedData, setProcessedData] = useState<any[]>([]);
 
   const [activeTab, setActiveTab] = useState<CustomerType>('new');
@@ -251,7 +253,7 @@ const CustomerHistoryReport = () => {
                         value={expiryStartDate}
                         onChange={(e) => setExpiryStartDate(e.target.value)}
                         className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100 disabled:text-gray-400"
-                        disabled={!specifyExpiryDate}
+                        disabled={!specifyExpiryDate || !canEditDate}
                         required={specifyExpiryDate}
                       />
                     </div>
@@ -262,7 +264,7 @@ const CustomerHistoryReport = () => {
                         value={expiryEndDate}
                         onChange={(e) => setExpiryEndDate(e.target.value)}
                         className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100 disabled:text-gray-400"
-                        disabled={!specifyExpiryDate}
+                        disabled={!specifyExpiryDate || !canEditDate}
                         required={specifyExpiryDate}
                       />
                     </div>
@@ -284,7 +286,7 @@ const CustomerHistoryReport = () => {
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
                     className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100 disabled:text-gray-400 ml-2 max-w-[200px]"
-                    disabled={!specifyBirthDate}
+                    disabled={!specifyBirthDate || !canEditDate}
                     required={specifyBirthDate}
                   />
                 </div>
@@ -464,6 +466,7 @@ const CustomerHistoryReport = () => {
                     type="date"
                     value={saleFromDate}
                     onChange={(e) => setSaleFromDate(e.target.value)}
+                    disabled={!canEditDate}
                     className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
@@ -473,6 +476,7 @@ const CustomerHistoryReport = () => {
                     type="date"
                     value={saleToDate}
                     onChange={(e) => setSaleToDate(e.target.value)}
+                    disabled={!canEditDate}
                     className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
