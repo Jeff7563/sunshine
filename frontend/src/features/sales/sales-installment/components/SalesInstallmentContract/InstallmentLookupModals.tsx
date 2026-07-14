@@ -1,16 +1,14 @@
 import { LookupModal } from '../../../../stock/components';
 import { CustomerDetailModal, GuarantorAddressModal, VehicleDetailModal } from '@/components';
-import {
-  PREFIX_OPTIONS,
-  PRODUCT_TYPE_OPTIONS,
-  VEHICLE_STATUS_OPTIONS,
-  FINANCE_COMPANY_OPTIONS,
-  LEASE_TERM_OPTIONS,
-} from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
+import { LEASE_TERM_OPTIONS } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
 import { useCtmCustomers, useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
+import { usePdProductType } from '@/regionAPI/pd/pd_product_type/queries';
+import { usePdProductStatus } from '@/regionAPI/pd/pd_product_status/queries';
+import { useFinanceCompanySetup } from '@/regionAPI/og/og_setup_finance_company/queries';
 import { findDefaultIdCardAddressType, loadVehicleGiftSets } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
+import { useMemo } from 'react';
 import type { SalesInstallmentGuarantor } from '@/regionAPI/sl/sl_sales_installment/type';
 
 const resolvePrefixName = (
@@ -36,6 +34,24 @@ export const InstallmentLookupModals = ({
   const { data: customers } = useCtmCustomers();
   const { data: prefixes } = useCtmPrefix();
   const { data: freebies } = usePrFreebie();
+  const { data: productTypes = [] } = usePdProductType();
+  const { data: vehicleStatuses = [] } = usePdProductStatus();
+  const { data: financeCompanies = [] } = useFinanceCompanySetup();
+
+  const productTypeOptions = useMemo(
+    () => productTypes.filter((p) => p.is_active !== false).map((p) => ({ code: p.category_name, name: p.category_name })),
+    [productTypes],
+  );
+
+  const vehicleStatusOptions = useMemo(
+    () => vehicleStatuses.filter((v) => v.is_active !== false).map((v) => ({ code: v.code ?? v.name, name: v.name })),
+    [vehicleStatuses],
+  );
+
+  const financeCompanyOptions = useMemo(
+    () => financeCompanies.map((f) => ({ code: f.company_code, name: f.company_name || f.company_code })),
+    [financeCompanies],
+  );
 
   const customerDetailData = {
     customerId: formData.customer_id,
@@ -167,9 +183,7 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.prefix} title="เลือกคำนำหน้า"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'คำนำหน้า' }]}
-        data={prefixes.length > 0
-          ? prefixes.map((p: CtmPrefixRecord) => ({ code: p.code, name: p.name }))
-          : PREFIX_OPTIONS}
+        data={prefixes.map((p: CtmPrefixRecord) => ({ code: p.code, name: p.name }))}
         onClose={() => setModal('prefix', false)}
         onSelect={(row) => { set({ prefix: String(row.code ?? row.name ?? '') }); setModal('prefix', false); }}
       />
@@ -200,7 +214,7 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.financeCompany} title="เลือกบริษัทไฟแนนซ์"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อบริษัท' }]}
-        data={FINANCE_COMPANY_OPTIONS}
+        data={financeCompanyOptions}
         onClose={() => setModal('financeCompany', false)}
         onSelect={(row) => { set({ finance_company: String(row.code) }); setModal('financeCompany', false); }}
       />
@@ -214,14 +228,14 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.productType} title="เลือกประเภทสินค้า"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={PRODUCT_TYPE_OPTIONS}
+        data={productTypeOptions}
         onClose={() => setModal('productType', false)}
         onSelect={(row) => { set({ product_type: String(row.code) }); setModal('productType', false); }}
       />
       <LookupModal
         open={modals.vehicleStatus} title="เลือกสถานะรถ"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={VEHICLE_STATUS_OPTIONS}
+        data={vehicleStatusOptions}
         onClose={() => setModal('vehicleStatus', false)}
         onSelect={(row) => { set({ vehicle_status: String(row.code) }); setModal('vehicleStatus', false); }}
       />
