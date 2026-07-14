@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import { TbX, TbFileInvoice, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus, TbChevronDown, TbSearch, TbTrash, TbCopy } from 'react-icons/tb';
 import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
 import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader, SALES_TOOLS_CATALOG } from '@/features/sales/components';
+import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
+import { useStockTableColumns } from '@/regionAPI/hooks';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 import { ModalFrame } from '@/components/ui/Modal';
@@ -57,6 +60,23 @@ import {
 import { SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { calcVat } from '@/utils/core/vat';
+
+const PRODUCT_TABLE_ALL_COLUMN_KEYS = [
+  'no',
+  'product_type',
+  'brand',
+  'model_code',
+  'model',
+  'type',
+  'color',
+  'size',
+  'condition',
+  'price',
+  'count',
+  'tools',
+];
+
+const PRODUCT_TABLE_DEFAULT_VISIBLE_KEYS = [...PRODUCT_TABLE_ALL_COLUMN_KEYS];
 
 interface QuotationFormProps {
   item?: QuotationItem;
@@ -217,7 +237,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const [bulkDeleteField, setBulkDeleteField] = useState<keyof QuotationProductItem | ''>('');
   const [bulkDeleteValue, setBulkDeleteValue] = useState<string>('');
 
-  const toggleGroupCell = (groupItems: QuotationProductItem[], field: string) => {
+  const toggleGroupCell = useCallback((groupItems: QuotationProductItem[], field: string) => {
     const allSelected = groupItems.every(p => selectedCells.includes(`${p.id}.${field}`));
     if (allSelected) {
       const keysToRemove = groupItems.map(p => `${p.id}.${field}`);
@@ -226,12 +246,12 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
       const keysToAdd = groupItems.map(p => `${p.id}.${field}`);
       setSelectedCells(prev => Array.from(new Set([...prev, ...keysToAdd])));
     }
-  };
+  }, [selectedCells]);
 
-  const isGroupCellSelected = (groupItems: QuotationProductItem[], field: string) => {
+  const isGroupCellSelected = useCallback((groupItems: QuotationProductItem[], field: string) => {
     if (groupItems.length === 0) return false;
     return groupItems.every(p => selectedCells.includes(`${p.id}.${field}`));
-  };
+  }, [selectedCells]);
 
   const isFieldEnabled = (field: string) => {
     if (selectedCells.length === 0) return true;
@@ -316,6 +336,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
 
   // Group products for display
   type ProductGroup = {
+    id: string;
     key: string;
     product_type: string;
     brand: string;
@@ -332,6 +353,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     const key = `${p.product_type}-${p.brand}-${p.model_code}-${p.model}-${p.type}-${p.color}-${p.size}-${p.condition}`;
     if (!acc[key]) {
       acc[key] = {
+        id: key,
         key,
         product_type: p.product_type,
         brand: p.brand,
@@ -347,6 +369,8 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     acc[key].items.push(p);
     return acc;
   }, {} as Record<string, ProductGroup>);
+
+  const groupRows = Object.values(groupedProducts);
 
   const toggleGroup = (key: string) => {
     setExpandedGroups(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
@@ -370,6 +394,253 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
       }
     });
   };
+
+  const rememberPreferences = useRememberPreference('sales.quotation.products.remember', true);
+
+  const productColumnDefs = useMemo(
+    () => [
+      {
+        key: 'no',
+        header: 'ลำดับ',
+        render: (_row: ProductGroup, index?: number) => (
+          <span className="font-bold text-slate-600">{(index ?? 0) + 1}</span>
+        ),
+      },
+      {
+        key: 'product_type',
+        header: 'ประเภทสินค้า',
+        render: (group: ProductGroup) => (
+          <label className="flex items-center gap-2 cursor-pointer font-medium">
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'product_type')} onChange={() => toggleGroupCell(group.items, 'product_type')} />
+            <span>{group.product_type === 'part' ? 'อะไหล่' : 'รถจักรยานยนต์'}</span>
+          </label>
+        ),
+      },
+      {
+        key: 'brand',
+        header: 'ยี่ห้อ',
+        render: (group: ProductGroup) => (
+          <label className="flex items-center gap-2 cursor-pointer font-medium text-slate-800">
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'brand')} onChange={() => toggleGroupCell(group.items, 'brand')} />
+            <span>{group.brand}</span>
+          </label>
+        ),
+      },
+      {
+        key: 'model_code',
+        header: 'รหัสรุ่น',
+        render: (group: ProductGroup) => group.model_code,
+      },
+      {
+        key: 'model',
+        header: 'รุ่น',
+        render: (group: ProductGroup) => (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'model')} onChange={() => toggleGroupCell(group.items, 'model')} />
+            <span>{group.model}</span>
+          </label>
+        ),
+      },
+      {
+        key: 'type',
+        header: 'แบบ',
+        render: (group: ProductGroup) => (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'type')} onChange={() => toggleGroupCell(group.items, 'type')} />
+            <span>{group.type}</span>
+          </label>
+        ),
+      },
+      {
+        key: 'color',
+        header: 'สี',
+        render: (group: ProductGroup) => (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'color')} onChange={() => toggleGroupCell(group.items, 'color')} />
+            <span>{group.color}</span>
+          </label>
+        ),
+      },
+      {
+        key: 'size',
+        header: 'ขนาด',
+        render: (group: ProductGroup) => (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'size')} onChange={() => toggleGroupCell(group.items, 'size')} />
+            <span>{group.size}</span>
+          </label>
+        ),
+      },
+      {
+        key: 'condition',
+        header: 'สภาพ',
+        render: (group: ProductGroup) => (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'condition')} onChange={() => toggleGroupCell(group.items, 'condition')} />
+            <span>{group.condition}</span>
+          </label>
+        ),
+      },
+      {
+        key: 'price',
+        header: 'ราคา',
+        align: 'right' as const,
+        render: (group: ProductGroup) => (
+          <label className="flex items-center justify-end gap-2 cursor-pointer font-medium text-emerald-600">
+            <span>
+              {(() => {
+                const prices = Array.from(new Set(group.items.map((p) => p.price)));
+                if (prices.length === 1) return prices[0]! > 0 ? prices[0]!.toLocaleString() : '';
+                return `${Math.min(...prices).toLocaleString()} - ${Math.max(...prices).toLocaleString()}`;
+              })()}
+            </span>
+            <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'price')} onChange={() => toggleGroupCell(group.items, 'price')} />
+          </label>
+        ),
+      },
+      {
+        key: 'count',
+        header: 'จำนวน',
+        align: 'center' as const,
+        render: (group: ProductGroup) => (
+          <span className="inline-flex items-center justify-center bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full text-xs font-bold">
+            {group.items.length}
+          </span>
+        ),
+      },
+      {
+        key: 'tools',
+        header: 'จัดการ',
+        align: 'center' as const,
+        render: (group: ProductGroup) => (
+          <div className="flex items-center justify-center gap-1">
+            <button
+              type="button"
+              onClick={() => toggleGroup(group.key)}
+              className={`p-1.5 rounded-lg transition-colors ${expandedGroups.includes(group.key) ? 'bg-blue-100 text-blue-600' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-600'}`}
+              title="ดูรายการคัน"
+            >
+              <TbChevronDown className={`transition-transform duration-200 ${expandedGroups.includes(group.key) ? 'rotate-180' : ''}`} size={18} />
+            </button>
+            <button
+              type="button"
+              title="คัดลอกกลุ่มนี้"
+              onClick={() => {
+                const duplicated = group.items.map((item: QuotationProductItem) => ({ ...item, id: generateId(), chassis_no: '' }));
+                const updated = [...(formData.products || []), ...duplicated];
+                setFormData(prev => ({ ...prev, products: updated, quantity: updated.length }));
+              }}
+              className="text-blue-400 hover:text-blue-600 hover:bg-blue-50 p-1.5 rounded-lg transition-colors"
+            >
+              <TbCopy size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setFormData(prev => {
+                const updated = (prev.products || []).filter(item => !group.items.find((gItem: QuotationProductItem) => gItem.id === item.id));
+                return { ...prev, products: updated, quantity: updated.length };
+              })}
+              className="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors"
+              title="ลบกลุ่มนี้"
+            >
+              <TbTrash size={16} />
+            </button>
+          </div>
+        ),
+      },
+    ],
+    [expandedGroups, formData.products, isGroupCellSelected, toggleGroupCell],
+  );
+
+  const { visibleColumns: visibleProductColumns, handleColumnOrderChange: handleProductColumnOrderChange, columnPickerProps: productColumnPickerProps } = useStockTableColumns(
+    productColumnDefs,
+    {
+      allKeys: PRODUCT_TABLE_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: PRODUCT_TABLE_DEFAULT_VISIBLE_KEYS,
+      storageKey: 'sales.quotation.products.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
+  );
+
+  const renderExpandedProductRow = (group: ProductGroup, gIdx?: number) => (
+    <div className="bg-slate-50/50 p-4 border-t border-blue-100/50 shadow-inner">
+      <table className="w-full text-sm text-left bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <thead className="bg-slate-100 text-slate-600 text-xs">
+          <tr>
+            <th className="px-4 py-2 w-16 text-center border-b border-slate-200">ลำดับย่อย</th>
+            <th className="px-4 py-2 w-32 border-b border-slate-200 text-center">สถานะสต๊อก</th>
+            <th className="px-4 py-2 border-b border-slate-200">เลขตัวถัง</th>
+            <th className="px-4 py-2 w-36 border-b border-slate-200 text-right">ราคาต่อคัน</th>
+            <th className="px-4 py-2 w-24 text-center border-b border-slate-200">จัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {group.items.map((item: QuotationProductItem, iIdx: number) => (
+            <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
+              <td className="px-4 py-2 text-center text-slate-500 font-medium">
+                {(gIdx ?? 0) + 1}.{iIdx + 1}
+              </td>
+              <td className="px-4 py-2 text-center">
+                {item.chassis_no ? (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-green-100 text-green-700 w-full justify-center">
+                    มีในคลัง
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-700 w-full justify-center">
+                    ไม่มีรถในคลัง
+                  </span>
+                )}
+              </td>
+              <td className="px-4 py-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="ยังไม่มีเลขตัวถัง"
+                    value={item.chassis_no || ''}
+                    onChange={(e) => handleInlineChange(item.id, 'chassis_no', e.target.value)}
+                    className="h-8 px-3 flex-1 max-w-[200px] border border-slate-300 rounded-md text-sm outline-none focus:border-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedChassisTargetId(item.id);
+                      setIsChassisLookupOpen(true);
+                    }}
+                    className="h-8 px-2 bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 rounded-md flex items-center justify-center transition-colors shadow-sm"
+                    title="ค้นหาจากสต๊อก"
+                  >
+                    <TbSearch size={16} />
+                  </button>
+                </div>
+              </td>
+              <td className="px-4 py-2">
+                <input
+                  type="number"
+                  min={0}
+                  value={item.price || ''}
+                  onChange={(e) => handleInlineChange(item.id, 'price', Number(e.target.value))}
+                  className="h-8 px-3 w-full border border-slate-300 rounded-md text-sm outline-none focus:border-blue-500 text-right"
+                />
+              </td>
+              <td className="px-4 py-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => setFormData(prev => {
+                    const updated = (prev.products || []).filter(p => p.id !== item.id);
+                    return { ...prev, products: updated, quantity: updated.length };
+                  })}
+                  className="text-red-400 hover:text-red-600 bg-white border border-red-100 shadow-sm p-1.5 rounded-lg transition-colors"
+                  title="ลบคันนี้"
+                >
+                  <TbX size={16} />
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 
   useEffect(() => {
     if (item || formData.quotation_code || !isTransactionActive) return;
@@ -724,303 +995,106 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                     รายการรถในใบเสนอราคา ({formData.products?.length || 0} คัน)
                   </span>
                 </div>
-                
-                <div className="flex flex-wrap items-center gap-3">
-                  {/* Bulk Delete Panel */}
-                  {(formData.products || []).length > 0 && (
-                    <div className="flex items-center gap-2 bg-slate-50/50 p-1.5 rounded-lg border border-slate-200">
-                      <select 
-                        value={bulkDeleteField} 
-                        onChange={(e) => { setBulkDeleteField(e.target.value as any); setBulkDeleteValue(''); }}
-                        className="h-8 px-2 text-xs border border-slate-300 rounded-md outline-none focus:border-red-400 bg-white"
-                      >
-                        <option value="">-- เลือกลบตาม --</option>
-                        <option value="brand">ยี่ห้อ</option>
-                        <option value="model">รุ่น</option>
-                        <option value="type">แบบ</option>
-                        <option value="color">สี</option>
-                        <option value="condition">สภาพ</option>
-                      </select>
 
-                      <select 
-                        value={bulkDeleteValue} 
-                        onChange={(e) => setBulkDeleteValue(e.target.value)}
-                        disabled={!bulkDeleteField}
-                        className="h-8 px-2 text-xs border border-slate-300 rounded-md outline-none focus:border-red-400 disabled:bg-slate-50 disabled:text-slate-400 bg-white max-w-[150px]"
-                      >
-                        <option value="">- เลือก -</option>
-                        {availableDeleteValues.map(val => (
-                          <option key={val} value={val}>{val}</option>
-                        ))}
-                      </select>
-
-                      <button
-                        type="button"
-                        disabled={!bulkDeleteField || !bulkDeleteValue || !availableDeleteValues.includes(bulkDeleteValue)}
-                        onClick={handleBulkDeleteExecute}
-                        className="h-8 px-2.5 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white rounded-md text-xs font-bold transition-colors shadow-sm flex items-center gap-1"
-                        title="ลบตามเงื่อนไขที่เลือก"
-                      >
-                        <TbTrash size={14} /> ลบ
-                      </button>
-
-                      <div className="w-px h-5 bg-slate-200 mx-1"></div>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          Alert.confirm('ยืนยันการล้างข้อมูล', 'คุณต้องการลบรถทั้งหมดในตารางใช่หรือไม่?').then(res => {
-                            if (res.isConfirmed) {
-                              setFormData(prev => ({ ...prev, products: [], quantity: 0 }));
-                            }
-                          });
+                <FilterPanel
+                  variant="inline"
+                  searchTerm={tableFilterText}
+                  onSearchChange={setTableFilterText}
+                  searchPlaceholder="ค้นหา ยี่ห้อ, รุ่น, สี..."
+                  dateFrom=""
+                  dateTo=""
+                  onDateFromChange={() => undefined}
+                  onDateToChange={() => undefined}
+                  showDateInToolbar={false}
+                  checkboxSections={[]}
+                  onReset={() => setTableFilterText('')}
+                  dropdownId="quotation-product-filter-dropdown"
+                  rememberOptions={{
+                    enabled: rememberPreferences.enabled,
+                    onChange: rememberPreferences.setEnabled,
+                    label: 'จำค่าคอลัมน์ของหน้านี้',
+                  }}
+                  extraActions={
+                    <>
+                      <ColumnPicker
+                        {...productColumnPickerProps}
+                        rememberOptions={{
+                          enabled: rememberPreferences.enabled,
+                          onChange: rememberPreferences.setEnabled,
+                          label: 'จำค่าคอลัมน์ของหน้านี้',
                         }}
-                        className="h-8 px-2.5 bg-white border border-slate-300 text-red-600 hover:bg-slate-50 rounded-md text-xs font-bold transition-colors shadow-sm flex items-center gap-1"
-                        title="ล้างข้อมูลทั้งหมดในตาราง"
-                      >
-                        <TbTrash size={14} /> ล้างทั้งหมด
-                      </button>
-                    </div>
-                  )}
+                      />
+                      {(formData.products || []).length > 0 && (
+                        <div className="flex items-center gap-2 bg-slate-50/50 p-1.5 rounded-lg border border-slate-200">
+                          <select
+                            value={bulkDeleteField}
+                            onChange={(e) => { setBulkDeleteField(e.target.value as any); setBulkDeleteValue(''); }}
+                            className="h-8 px-2 text-xs border border-slate-300 rounded-md outline-none focus:border-red-400 bg-white"
+                          >
+                            <option value="">-- เลือกลบตาม --</option>
+                            <option value="brand">ยี่ห้อ</option>
+                            <option value="model">รุ่น</option>
+                            <option value="type">แบบ</option>
+                            <option value="color">สี</option>
+                            <option value="condition">สภาพ</option>
+                          </select>
 
-                  {/* Search Box */}
-                  <div className="relative">
-                    <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-                    <input
-                      type="text"
-                      placeholder="ค้นหา ยี่ห้อ, รุ่น, สี..."
-                      value={tableFilterText}
-                      onChange={(e) => setTableFilterText(e.target.value)}
-                      className="h-9 pl-9 pr-3 text-sm border border-slate-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 w-[180px] lg:w-[220px]"
-                    />
-                  </div>
-                </div>
+                          <select
+                            value={bulkDeleteValue}
+                            onChange={(e) => setBulkDeleteValue(e.target.value)}
+                            disabled={!bulkDeleteField}
+                            className="h-8 px-2 text-xs border border-slate-300 rounded-md outline-none focus:border-red-400 disabled:bg-slate-50 disabled:text-slate-400 bg-white max-w-[150px]"
+                          >
+                            <option value="">- เลือก -</option>
+                            {availableDeleteValues.map(val => (
+                              <option key={val} value={val}>{val}</option>
+                            ))}
+                          </select>
+
+                          <button
+                            type="button"
+                            disabled={!bulkDeleteField || !bulkDeleteValue || !availableDeleteValues.includes(bulkDeleteValue)}
+                            onClick={handleBulkDeleteExecute}
+                            className="h-8 px-2.5 bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white rounded-md text-xs font-bold transition-colors shadow-sm flex items-center gap-1"
+                            title="ลบตามเงื่อนไขที่เลือก"
+                          >
+                            <TbTrash size={14} /> ลบ
+                          </button>
+
+                          <div className="w-px h-5 bg-slate-200 mx-1"></div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              Alert.confirm('ยืนยันการล้างข้อมูล', 'คุณต้องการลบรถทั้งหมดในตารางใช่หรือไม่?').then(res => {
+                                if (res.isConfirmed) {
+                                  setFormData(prev => ({ ...prev, products: [], quantity: 0 }));
+                                }
+                              });
+                            }}
+                            className="h-8 px-2.5 bg-white border border-slate-300 text-red-600 hover:bg-slate-50 rounded-md text-xs font-bold transition-colors shadow-sm flex items-center gap-1"
+                            title="ล้างข้อมูลทั้งหมดในตาราง"
+                          >
+                            <TbTrash size={14} /> ล้างทั้งหมด
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  }
+                />
               </div>
 
               {/* Data Table */}
-              <div className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm mt-4">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm text-left">
-                    <thead className="text-xs text-slate-700 bg-slate-50 uppercase border-b border-slate-200">
-                      <tr>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200 text-center w-12">ลำดับ</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">ประเภทสินค้า</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">ยี่ห้อ</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">รหัสรุ่น</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">รุ่น</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">แบบ</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">สี</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">ขนาด</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200">สภาพ</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200 text-right">ราคา</th>
-                        <th className="px-4 py-3 whitespace-nowrap border-r border-slate-200 text-center">จำนวน</th>
-                        <th className="px-4 py-3 w-20 text-center">จัดการ</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.keys(groupedProducts).length === 0 ? (
-                        <tr>
-                          <td colSpan={12} className="px-4 py-12 text-center text-slate-500">
-                            {tableFilterText ? 'ไม่พบรถที่ค้นหา' : 'ยังไม่มีรายการสินค้า กรุณาเพิ่มข้อมูลด้านบน'}
-                          </td>
-                        </tr>
-                      ) : (
-                        Object.values(groupedProducts).map((group, gIdx: number) => (
-                          <React.Fragment key={group.key}>
-                            {/* Group Header Row */}
-                            <tr className={`border-b border-slate-100 transition-colors ${expandedGroups.includes(group.key) ? 'bg-blue-50/30' : 'hover:bg-slate-50'}`}>
-                              <td className="px-4 py-3 border-r border-slate-100 text-center font-bold text-slate-600">
-                                {gIdx + 1}
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100 font-medium">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'product_type')} onChange={() => toggleGroupCell(group.items, 'product_type')} />
-                                  <span>{group.product_type === 'part' ? 'อะไหล่' : 'รถจักรยานยนต์'}</span>
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100 font-medium text-slate-800">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'brand')} onChange={() => toggleGroupCell(group.items, 'brand')} />
-                                  <span>{group.brand}</span>
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100">
-                                {group.model_code}
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'model')} onChange={() => toggleGroupCell(group.items, 'model')} />
-                                  <span>{group.model}</span>
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'type')} onChange={() => toggleGroupCell(group.items, 'type')} />
-                                  <span>{group.type}</span>
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'color')} onChange={() => toggleGroupCell(group.items, 'color')} />
-                                  <span>{group.color}</span>
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'size')} onChange={() => toggleGroupCell(group.items, 'size')} />
-                                  <span>{group.size}</span>
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'condition')} onChange={() => toggleGroupCell(group.items, 'condition')} />
-                                  <span>{group.condition}</span>
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100 text-right font-medium text-emerald-600">
-                                <label className="flex items-center justify-end gap-2 cursor-pointer">
-                                  <span>
-                                    {(() => {
-                                      const prices = Array.from(new Set(group.items.map((p) => p.price)));
-                                      if (prices.length === 1) return prices[0]! > 0 ? prices[0]!.toLocaleString() : '';
-                                      return `${Math.min(...prices).toLocaleString()} - ${Math.max(...prices).toLocaleString()}`;
-                                    })()}
-                                  </span>
-                                  <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-red-500 cursor-pointer" checked={isGroupCellSelected(group.items, 'price')} onChange={() => toggleGroupCell(group.items, 'price')} />
-                                </label>
-                              </td>
-                              <td className="px-4 py-3 border-r border-slate-100 text-center">
-                                <span className="inline-flex items-center justify-center bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full text-xs font-bold">
-                                  {group.items.length}
-                                </span>
-                              </td>
-                              <td className="px-4 py-3 text-center">
-                                <div className="flex items-center justify-center gap-1">
-                                  <button 
-                                    type="button"
-                                    onClick={() => toggleGroup(group.key)}
-                                    className={`p-1.5 rounded-lg transition-colors ${expandedGroups.includes(group.key) ? 'bg-blue-100 text-blue-600' : 'text-slate-400 hover:bg-slate-100 hover:text-slate-600'}`}
-                                    title="ดูรายการคัน"
-                                  >
-                                    <TbChevronDown className={`transition-transform duration-200 ${expandedGroups.includes(group.key) ? 'rotate-180' : ''}`} size={18} />
-                                  </button>
-                                  <button 
-                                    type="button"
-                                    title="คัดลอกกลุ่มนี้"
-                                    onClick={() => {
-                                      const duplicated = group.items.map((item: QuotationProductItem) => ({ ...item, id: generateId(), chassis_no: '' }));
-                                      const updated = [...(formData.products || []), ...duplicated];
-                                      setFormData(prev => ({ ...prev, products: updated, quantity: updated.length }));
-                                    }}
-                                    className="text-blue-400 hover:text-blue-600 hover:bg-blue-50 p-1.5 rounded-lg transition-colors"
-                                  >
-                                    <TbCopy size={16} />
-                                  </button>
-                                  <button 
-                                    type="button"
-                                    onClick={() => setFormData(prev => {
-                                      const updated = (prev.products || []).filter(item => !group.items.find((gItem: QuotationProductItem) => gItem.id === item.id));
-                                      return { ...prev, products: updated, quantity: updated.length };
-                                    })}
-                                    className="text-red-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-lg transition-colors"
-                                    title="ลบกลุ่มนี้"
-                                  >
-                                    <TbTrash size={16} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                            
-                            {/* Expanded Items */}
-                            {expandedGroups.includes(group.key) && (
-                              <tr>
-                                <td colSpan={12} className="p-0 border-b border-slate-200">
-                                  <div className="bg-slate-50/50 p-4 border-t border-blue-100/50 shadow-inner">
-                                    <table className="w-full text-sm text-left bg-white border border-slate-200 rounded-lg overflow-hidden">
-                                      <thead className="bg-slate-100 text-slate-600 text-xs">
-                                        <tr>
-                                          <th className="px-4 py-2 w-16 text-center border-b border-slate-200">ลำดับย่อย</th>
-                                          <th className="px-4 py-2 w-32 border-b border-slate-200 text-center">สถานะสต๊อก</th>
-                                          <th className="px-4 py-2 border-b border-slate-200">เลขตัวถัง</th>
-                                          <th className="px-4 py-2 w-36 border-b border-slate-200 text-right">ราคาต่อคัน</th>
-                                          <th className="px-4 py-2 w-24 text-center border-b border-slate-200">จัดการ</th>
-                                        </tr>
-                                      </thead>
-                                      <tbody>
-                                        {group.items.map((item: QuotationProductItem, iIdx: number) => (
-                                          <tr key={item.id} className="border-b border-slate-100 hover:bg-slate-50">
-                                            <td className="px-4 py-2 text-center text-slate-500 font-medium">
-                                              {gIdx + 1}.{iIdx + 1}
-                                            </td>
-                                            <td className="px-4 py-2 text-center">
-                                              {item.chassis_no ? (
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-green-100 text-green-700 w-full justify-center">
-                                                  มีในคลัง
-                                                </span>
-                                              ) : (
-                                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-700 w-full justify-center">
-                                                  ไม่มีรถในคลัง
-                                                </span>
-                                              )}
-                                            </td>
-                                            <td className="px-4 py-2">
-                                              <div className="flex items-center gap-2">
-                                                <input 
-                                                  type="text"
-                                                  placeholder="ยังไม่มีเลขตัวถัง"
-                                                  value={item.chassis_no || ''}
-                                                  onChange={(e) => handleInlineChange(item.id, 'chassis_no', e.target.value)}
-                                                  className="h-8 px-3 flex-1 max-w-[200px] border border-slate-300 rounded-md text-sm outline-none focus:border-blue-500"
-                                                />
-                                                <button
-                                                  type="button"
-                                                  onClick={() => {
-                                                    setSelectedChassisTargetId(item.id);
-                                                    setIsChassisLookupOpen(true);
-                                                  }}
-                                                  className="h-8 px-2 bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 rounded-md flex items-center justify-center transition-colors shadow-sm"
-                                                  title="ค้นหาจากสต๊อก"
-                                                >
-                                                  <TbSearch size={16} />
-                                                </button>
-                                              </div>
-                                            </td>
-                                            <td className="px-4 py-2">
-                                              <input
-                                                type="number"
-                                                min={0}
-                                                value={item.price || ''}
-                                                onChange={(e) => handleInlineChange(item.id, 'price', Number(e.target.value))}
-                                                className="h-8 px-3 w-full border border-slate-300 rounded-md text-sm outline-none focus:border-blue-500 text-right"
-                                              />
-                                            </td>
-                                            <td className="px-4 py-2 text-center">
-                                              <button 
-                                                type="button"
-                                                onClick={() => setFormData(prev => {
-                                                  const updated = (prev.products || []).filter(p => p.id !== item.id);
-                                                  return { ...prev, products: updated, quantity: updated.length };
-                                                })}
-                                                className="text-red-400 hover:text-red-600 bg-white border border-red-100 shadow-sm p-1.5 rounded-lg transition-colors"
-                                                title="ลบคันนี้"
-                                              >
-                                                <TbX size={16} />
-                                              </button>
-                                            </td>
-                                          </tr>
-                                        ))}
-                                      </tbody>
-                                    </table>
-                                  </div>
-                                </td>
-                              </tr>
-                            )}
-                          </React.Fragment>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
+              <div className="mt-4">
+                <HistoryTable
+                  data={groupRows}
+                  visibleColumns={visibleProductColumns}
+                  onColumnOrderChange={handleProductColumnOrderChange}
+                  nonSortableKeys={PRODUCT_TABLE_ALL_COLUMN_KEYS}
+                  isRowExpanded={(group: ProductGroup) => expandedGroups.includes(group.key)}
+                  renderExpandedRow={(group: ProductGroup, index?: number) => renderExpandedProductRow(group, index)}
+                  emptyMessage={tableFilterText ? 'ไม่พบรถที่ค้นหา' : 'ยังไม่มีรายการสินค้า กรุณาเพิ่มข้อมูลด้านบน'}
+                />
               </div>
             </div>
           </div>
