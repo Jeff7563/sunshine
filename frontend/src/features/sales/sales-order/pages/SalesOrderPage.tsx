@@ -1,7 +1,7 @@
-import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useMemo } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Swal from "sweetalert2";
-import { useSalesOrder } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
+import { useSalesOrder, SALES_ORDER_DRAFT_STORAGE_KEY } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
 import { useSalesOrderForm } from '@/regionAPI/sl/sl_sales_order/hooks/useSalesOrderForm';
 import SalesOrderForm from "../components/SalesOrderForm";
 import { OrderLookupModals } from "../components/SalesOrder/OrderLookupModals";
@@ -25,7 +25,8 @@ import type { SalesOrderConfirmData } from "../components/SalesOrder/SalesOrderC
 
 const SalesOrderPage = () => {
   const navigate = useNavigate();
-  const { formData, setField, resetForm, items } = useSalesOrder();
+  const [searchParams] = useSearchParams();
+  const { formData, setField, resetForm, items, saveDraft, loadDraft } = useSalesOrder(SALES_ORDER_DRAFT_STORAGE_KEY);
 
   const {
     editingId,
@@ -44,6 +45,15 @@ const SalesOrderPage = () => {
     isTransactionActive,
     setIsTransactionActive,
   } = useSalesOrderForm();
+
+  useEffect(() => {
+    const draftId = searchParams.get("draftId");
+    if (draftId) {
+      loadDraft(draftId);
+      setIsTransactionActive(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive || Boolean(editingId),
@@ -346,6 +356,8 @@ const SalesOrderPage = () => {
             onCancel: handleGoBack,
             onSubmit: handleConfirmSave,
             onBeforeSubmit: handleBeforeSubmit,
+            onDraft: saveDraft,
+            formData,
             ConfirmModalComponent: SalesOrderConfirmModal,
           }}
           isNew={!editingId}

@@ -5,7 +5,7 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch'
 import { SalesBookingForm } from '../components/SalesBooking/SalesBookingForm';
 import { BookingLookupModals } from '../components/SalesBooking/BookingLookupModals';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 
 const SalesBookingPage = () => {
   const { items, addItem, updateItem, deleteItem, completeItem } = useSalesBooking();
@@ -29,7 +29,8 @@ const SalesBookingPage = () => {
     backUrl: '/sales/booking/history',
   });
 
-  const { openEdit } = formMethods;
+  const { openEdit, loadDraft } = formMethods;
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     if (location.state?.editItem) {
@@ -37,6 +38,14 @@ const SalesBookingPage = () => {
       if (editId) openEdit(editId);
     }
   }, [location.state, openEdit]);
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const customerLookupData = Array.from(new Map(items.filter((i) => i.customer_id).map((i) => [i.customer_id, { customer_id: i.customer_id, full_name: `${i.prefix}${i.first_name} ${i.last_name}` }])).values());
   const salespersonLookupData = Array.from(new Set(items.map((i) => i.salesperson_code).filter(Boolean))).map((v) => ({ salesperson_code: v }));

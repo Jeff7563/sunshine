@@ -14,9 +14,18 @@ import {
 } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
 import type { CtmAddressTypeRecord } from '@/regionAPI/ctm/ctm_address_type/types';
 import type { PrFreebieRecord } from '@/regionAPI/pr/pr_freebie/types';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 
 let _gid = 1;
 let _cid = 1;
+
+export interface InstallmentContractDraftPayload {
+  formData: SalesInstallmentContractFormData;
+  guarantors: SalesInstallmentGuarantor[];
+  collaterals: SalesInstallmentCollateral[];
+}
+
+export const INSTALLMENT_CONTRACT_DRAFT_STORAGE_KEY = 'draft_sl_installment_contract';
 
 export const emptyForm: SalesInstallmentContractFormData = {
   contract_no: '',
@@ -134,6 +143,36 @@ export function useInstallmentContractForm(
   const [guarantors, setGuarantors] = useState<SalesInstallmentGuarantor[]>([]);
   const [collaterals, setCollaterals] = useState<SalesInstallmentCollateral[]>([]);
   const [isTransactionActive, setIsTransactionActive] = useState<boolean>(false);
+
+  const currentDraftIdRef = useRef<string | null>(null);
+  const { drafts, saveDraft: saveDraftRecord, loadDraft: loadDraftRecord, deleteDraft } =
+    useDraftStorage<InstallmentContractDraftPayload>(INSTALLMENT_CONTRACT_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.first_name && !formData.last_name) {
+      fireOnTop('ไม่สามารถบันทึกร่าง', 'กรุณากรอกชื่อลูกค้าก่อนบันทึกร่าง', 'warning');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const customerName = `${formData.first_name || ''} ${formData.last_name || ''}`.trim() || 'ไม่ระบุชื่อ';
+    const draftName = `ร่าง: ${formData.contract_no || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    saveDraftRecord(currentDraftIdRef.current, draftName, { formData, guarantors, collaterals });
+    fireOnTop('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว', 'success');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = loadDraftRecord(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setGuarantors(draft.payload.guarantors);
+    setCollaterals(draft.payload.collaterals);
+    setEditingId(null);
+    setIsTransactionActive(true);
+    fireOnTop('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว', 'success');
+  };
 
   // Modal states
   const [modals, setModals] = useState<Record<string, boolean>>({
@@ -279,6 +318,7 @@ export function useInstallmentContractForm(
 
   const resetForm = () => {
     appliedGiftSetKeyRef.current = '';
+    currentDraftIdRef.current = null;
     setFormData({ ...emptyForm });
     setNewAcc({ ...emptyAccessory });
     setGuarantors([]);
@@ -338,6 +378,7 @@ export function useInstallmentContractForm(
   const openNew = () => {
     setEditingId(null);
     appliedGiftSetKeyRef.current = '';
+    currentDraftIdRef.current = null;
     const defaultType = findDefaultIdCardAddressType(addressTypes);
     setFormData({
       ...emptyForm,
@@ -441,5 +482,6 @@ export function useInstallmentContractForm(
     openAccessoryLookup, addAccessoryFromCatalog, applyFreebieSet, accessoryModalContext,
     openEdit, openNew, handleSubmit, handleDelete, handleComplete,
     setSelectedG, setSelectedC, isTransactionActive, setIsTransactionActive,
+    drafts, saveDraft, loadDraft, deleteDraft,
   };
 }

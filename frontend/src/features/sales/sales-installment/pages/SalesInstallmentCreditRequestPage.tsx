@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useCreditRequestForm } from '@/regionAPI/sl/sl_sales_installment/hooks/useCreditRequestForm';
 import { CreditRequestForm } from '../components/CreditRequest/CreditRequestForm';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
 import { usePdProductModel } from '@/regionAPI/pd/pd_product_model/queries';
 import { usePdProductColor } from '@/regionAPI/pd/pd_product_color/queries';
@@ -26,7 +26,16 @@ const CUSTOMER_CAR_USAGE = [
 
 export default function SalesInstallmentCreditRequestPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const formState = useCreditRequestForm();
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      formState.loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { data: brands = [] } = usePdProductBrand();
   const { data: models = [] } = usePdProductModel();
   const { data: colors = [] } = usePdProductColor();

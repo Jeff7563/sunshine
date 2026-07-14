@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { IconType } from 'react-icons';
-import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
+import { TbArrowLeft, TbDeviceFloppy, TbFileText, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from '@/components/layout/PageHeader';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Button } from '@/components';
@@ -117,10 +117,12 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   const isScrolled = sticky && scrollY > 140;
 
   const saveTriggerId = notifySave?.triggerId ?? 'notifysave-submit-btn';
+  const draftTriggerId = `${saveTriggerId}-draft`;
   const showSaveButton = Boolean(notifySave || onSave);
   const handleHeaderSave = notifySave
     ? () => document.getElementById(saveTriggerId)?.click()
     : onSave;
+  const handleHeaderDraft = () => document.getElementById(draftTriggerId)?.click();
 
   const mobileBtnClass = '!px-2.5 sm:!px-4';
   const nonScrolledWidthClass = fullWidth
@@ -270,6 +272,19 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
             </Button>
           )}
 
+          {notifySave?.onDraft && (
+            <Button
+              variant="dark"
+              onClick={handleHeaderDraft}
+              icon={TbFileText}
+              title={notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}
+              aria-label={notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}
+              className={mobileBtnClass}
+            >
+              <span className="hidden sm:inline">{notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}</span>
+            </Button>
+          )}
+
           {showSaveButton && (
             <Button
               variant="dark"
@@ -289,11 +304,16 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
         <NotifySave
           hideButtons
           triggerId={saveTriggerId}
+          draftTriggerId={draftTriggerId}
           editingId={notifySave.editingId}
           onCancel={notifySave.onCancel}
           onSubmit={notifySave.onSubmit}
+          onDraft={notifySave.onDraft}
           formData={notifySave.formData}
           onBeforeSubmit={notifySave.onBeforeSubmit}
+          draftLabel={notifySave.draftLabel}
+          draftConfirmTitle={notifySave.draftConfirmTitle}
+          draftConfirmDescription={notifySave.draftConfirmDescription}
         disabled={notifySave.disabled}
         ConfirmModalComponent={notifySave.ConfirmModalComponent}
       />

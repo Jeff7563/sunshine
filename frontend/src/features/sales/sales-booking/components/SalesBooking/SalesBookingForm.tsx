@@ -11,7 +11,7 @@ import ExternalWorkModal from './ExternalWorkModal';
 export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   modals, setModal, emptyAccessory,
-  activeTab, setActiveTab, handleGoBack, handleSubmit, editingId, handleNew,
+  activeTab, setActiveTab, handleGoBack, handleSubmit, editingId, handleNew, saveDraft,
   giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
   quotations, creditApprovals, salespersonLookupData
 }: any) => {
@@ -62,6 +62,7 @@ export const SalesBookingForm = ({
             editingId,
             onCancel: handleGoBack,
             onSubmit: handleSubmit,
+            onDraft: saveDraft,
             formData,
           }}
           isNew={!editingId}

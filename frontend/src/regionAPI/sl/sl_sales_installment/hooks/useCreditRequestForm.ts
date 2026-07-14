@@ -1,9 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCreditRequestForm, SalesInstallmentGuarantor, SalesInstallmentCollateral, RoundType } from '@/regionAPI/sl/sl_sales_installment/type';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { docCreditRequestAPI } from '@/regionAPI/doc/doc_credit_request';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 
 type CreditRequestTab = 'priceCalculation' | 'accessories' | 'attachments' | 'guarantor';
+
+export interface CreditRequestDraftPayload {
+  formData: SalesInstallmentCreditRequestFormData;
+  guarantors: SalesInstallmentGuarantor[];
+  collaterals: SalesInstallmentCollateral[];
+}
+
+const LEGACY_CREDIT_REQUEST_DRAFT_KEY = 'sunshine_credit_request_drafts';
+export const CREDIT_REQUEST_DRAFT_STORAGE_KEY = 'draft_sl_credit_request';
+
+interface LegacyCreditRequestDraft {
+  id?: string;
+  draftName?: string;
+  formData?: SalesInstallmentCreditRequestFormData;
+  guarantors?: SalesInstallmentGuarantor[];
+  collaterals?: SalesInstallmentCollateral[];
+}
 
 
 const roundValue = (value: number, roundType: RoundType | ''): number => {
@@ -277,48 +295,53 @@ export const useCreditRequestForm = () => {
     }
   };
 
-  const [drafts, setDrafts] = useState<any[]>(() => {
+  const { drafts, saveDraft: saveDraftRecord, loadDraft: loadDraftRecord, deleteDraft } =
+    useDraftStorage<CreditRequestDraftPayload>(CREDIT_REQUEST_DRAFT_STORAGE_KEY);
+
+  // migrate one-off legacy draft storage (pre-useDraftStorage) into the shared shape, once.
+  useEffect(() => {
+    let legacy: LegacyCreditRequestDraft[] = [];
     try {
-      const saved = localStorage.getItem('sunshine_credit_request_drafts');
-      return saved ? JSON.parse(saved) : [];
+      const raw = localStorage.getItem(LEGACY_CREDIT_REQUEST_DRAFT_KEY);
+      legacy = raw ? JSON.parse(raw) : [];
     } catch {
-      return [];
+      legacy = [];
     }
-  });
+
+    if (Array.isArray(legacy) && legacy.length > 0) {
+      legacy.forEach((d) => {
+        if (!d.id || !d.formData) return;
+        saveDraftRecord(d.id, d.draftName || d.id, {
+          formData: d.formData,
+          guarantors: d.guarantors ?? [],
+          collaterals: d.collaterals ?? [],
+        });
+      });
+    }
+
+    localStorage.removeItem(LEGACY_CREDIT_REQUEST_DRAFT_KEY);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const saveDraft = () => {
     if (!formData.creditRequestNo) {
       Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาระบุเลขที่ใบคำขอสินเชื่อก่อนบันทึกร่าง');
       return;
     }
-    const newDraft = {
-      id: formData.creditRequestNo,
-      draftName: `ร่าง: ${formData.creditRequestNo} - ${formData.customerName || `${formData.firstName || ''} ${formData.lastName || ''}`.trim() || 'ไม่ระบุชื่อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`,
-      savedAt: new Date().toISOString(),
-      formData,
-      guarantors,
-      collaterals,
-    };
-
-    const updated = [newDraft, ...drafts.filter(d => d.id !== formData.creditRequestNo)];
-    setDrafts(updated);
-    localStorage.setItem('sunshine_credit_request_drafts', JSON.stringify(updated));
+    const draftName = `ร่าง: ${formData.creditRequestNo} - ${formData.customerName || `${formData.firstName || ''} ${formData.lastName || ''}`.trim() || 'ไม่ระบุชื่อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    saveDraftRecord(formData.creditRequestNo, draftName, { formData, guarantors, collaterals });
     Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
   };
 
-  const loadDraft = (draft: any) => {
-    setFormData(draft.formData);
-    setGuarantors(draft.guarantors || []);
-    setCollaterals(draft.collaterals || []);
+  const loadDraft = (draftId: string) => {
+    const draft = loadDraftRecord(draftId);
+    if (!draft) return;
+    setFormData(draft.payload.formData);
+    setGuarantors(draft.payload.guarantors);
+    setCollaterals(draft.payload.collaterals);
     setIsTransactionActive(true);
     setEditingId(draft.id);
     Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
-  };
-
-  const deleteDraft = (draftId: string) => {
-    const updated = drafts.filter(d => d.id !== draftId);
-    setDrafts(updated);
-    localStorage.setItem('sunshine_credit_request_drafts', JSON.stringify(updated));
   };
 
   return {

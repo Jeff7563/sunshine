@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TbClipboardCheck, TbCar, TbGift, TbPaperclip, TbUser } from 'react-icons/tb';
 import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
@@ -25,6 +25,7 @@ import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 
 export default function CashSalesForm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const formStateFull = useCashSalesForm();
   const {
     isTransactionActive,
@@ -39,7 +40,17 @@ export default function CashSalesForm() {
     setModalOpen,
     handleSetModalOpen,
     setIsTransactionActive,
+    saveDraft,
+    loadDraft,
   } = formStateFull;
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [customerLookupOpen, setCustomerLookupOpen] = useState(false);
 
@@ -148,7 +159,14 @@ export default function CashSalesForm() {
           onCancel={handleGoBack}
           onNew={handleNew}
           newLabel="เพิ่มรายการใหม่"
-          onSave={handleSave}
+          notifySave={{
+            triggerId: 'btn-cash-sales-save',
+            editingId,
+            onCancel: handleGoBack,
+            onSubmit: handleSave,
+            onDraft: saveDraft,
+            formData,
+          }}
           isNew={!editingId}
           saveLabel="บันทึกข้อมูล"
           docNo={formData.cashRequestNo || formData.reservationNo || '--'}

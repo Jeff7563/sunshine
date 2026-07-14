@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { TbX, TbFileText, TbUser, TbBox, TbCalculator, TbPlus } from 'react-icons/tb';
 import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
-import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
+import { StepFormLayout, PageTitle } from '@/components';
+import { SalesStickyFormHeader } from '@/features/sales/components';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 import { ModalFrame } from '@/components/ui/Modal';
@@ -14,6 +16,7 @@ import { useCurrentBranch } from '@/regionAPI/auth/queries';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor, usePdProductSize } from '@/regionAPI/pd';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 
 export interface PurchaseRequestFormData {
   request_code: string;
@@ -49,9 +52,16 @@ interface Props {
   onSave: (data: PurchaseRequestFormData) => void;
 }
 
+export interface PurchaseRequestDraftPayload {
+  formData: PurchaseRequestFormData;
+}
+
+export const PURCHASE_REQUEST_DRAFT_STORAGE_KEY = 'draft_sl_purchase_request';
+
 export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
   const { account } = useAuth();
   const { branch_code, branch_name } = useCurrentBranch();
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'doc_customer' | 'product_details' | 'pricing_details'>('doc_customer');
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [includeVat, setIncludeVat] = useState(true);
@@ -123,10 +133,47 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<PurchaseRequestDraftPayload>(PURCHASE_REQUEST_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.customer_name) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณากรอกชื่อลูกค้าก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const draftName = `ร่าง: ${formData.request_code || 'ยังไม่มีเลขที่'} - ${formData.customer_name} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setIsTransactionActive(true);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleNew = () => {
     if (isTransactionActive) {
       Alert.confirm('ยกเลิกรายการ?', 'ข้อมูลที่กรอกจะถูกล้างทั้งหมด').then(r => {
-        if (r.isConfirmed) { setFormData(emptyForm()); setIsTransactionActive(false); setActiveTab('doc_customer'); }
+        if (r.isConfirmed) {
+          currentDraftIdRef.current = null;
+          setFormData(emptyForm());
+          setIsTransactionActive(false);
+          setActiveTab('doc_customer');
+        }
       });
     } else {
       setIsTransactionActive(true);
@@ -142,7 +189,7 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title="สร้างใบคำขอซื้อใหม่"
           icon={TbFileText}
           onBack={onClose}
@@ -153,6 +200,7 @@ export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
                   editingId: null,
                   onCancel: onClose,
                   onSubmit: () => onSave(formData),
+                  onDraft: saveDraft,
                   formData,
                 }
               : undefined

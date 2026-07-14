@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { TbReportMoney, TbPrinter, TbTool, TbFileInvoice } from "react-icons/tb";
 import Swal from "sweetalert2";
@@ -25,6 +25,7 @@ import { FinanceLookupModals } from "../components/SalesFinance/FinanceLookupMod
 
 export const SalesFinancePage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     formData,
     setField,
@@ -40,7 +41,17 @@ export const SalesFinancePage = () => {
     handleNew,
     isTransactionActive,
     setIsTransactionActive,
+    saveDraft,
+    loadDraft,
   } = useSalesFinanceForm();
+
+  useEffect(() => {
+    const draftId = searchParams.get("draftId");
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { items: branches } = useSetupBranch();
   const { data: customers } = useCtmCustomers();
@@ -225,6 +236,7 @@ export const SalesFinancePage = () => {
               editingId,
               onCancel: handleGoBack,
               onSubmit: handleSubmit,
+              onDraft: saveDraft,
               formData,
             }}
             isNew={!editingId}

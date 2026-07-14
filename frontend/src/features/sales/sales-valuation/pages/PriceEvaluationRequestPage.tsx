@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ScrollToTop, StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -12,6 +12,7 @@ import { saveValuationRequest } from '@/regionAPI/sl/sl_sales_valuation/utils/va
 export default function PriceEvaluationRequestPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const isPreview = Boolean((location.state as any)?.preview);
 
   const {
@@ -23,12 +24,22 @@ export default function PriceEvaluationRequestPage() {
     resetForm,
     loadEditItem,
     handleNew,
+    saveDraft,
+    loadDraft,
   } = useValuationRequestForm();
 
   useEffect(() => {
     const editItem = (location.state as any)?.editItem;
     if (editItem) loadEditItem(editItem);
   }, [location.state, loadEditItem]);
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive && !isPreview && Boolean(editingId),
@@ -69,6 +80,7 @@ export default function PriceEvaluationRequestPage() {
                   editingId,
                   onCancel: handleGoBack,
                   onSubmit: () => handleSave(formData),
+                  onDraft: saveDraft,
                   formData,
                 }
           }

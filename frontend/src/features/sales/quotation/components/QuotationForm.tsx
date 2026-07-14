@@ -1,4 +1,6 @@
-import React, { useCallback, useMemo, useState, useEffect } from 'react';
+import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 import { TbX, TbFileInvoice, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus, TbChevronDown, TbSearch, TbTrash, TbCopy } from 'react-icons/tb';
 import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
 import { StepFormLayout } from '@/components';
@@ -84,6 +86,12 @@ interface QuotationFormProps {
   onSave: (data: any) => void;
 }
 
+export interface QuotationDraftPayload {
+  formData: Partial<QuotationItem>;
+}
+
+export const QUOTATION_DRAFT_STORAGE_KEY = 'draft_sl_quotation';
+
 export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onSave }) => {
   const { account } = useAuth();
   const { branch_code, branch_name } = useCurrentBranch();
@@ -91,11 +99,15 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const salespersonFromToken = account?.acc_user ?? '';
 
   const [isTransactionActive, setIsTransactionActive] = useState(!!item);
+  const [searchParams] = useSearchParams();
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<QuotationDraftPayload>(QUOTATION_DRAFT_STORAGE_KEY);
 
   const handleNew = () => {
     if (isTransactionActive || item) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
         if (result.isConfirmed) {
+          currentDraftIdRef.current = null;
           setFormData({
             quotation_code: '',
             quotation_date: new Date().toISOString().split('T')[0],
@@ -649,6 +661,37 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     });
   }, [branch_code, item, isTransactionActive, formData.quotation_code]);
 
+  const saveDraft = () => {
+    if (!formData.customer_name) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณากรอกชื่อลูกค้าก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const draftName = `ร่าง: ${formData.quotation_code || 'ยังไม่มีเลขที่'} - ${formData.customer_name} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = useCallback((draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setIsTransactionActive(true);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const { goodsValue, vatAmount, grandTotal } = calcVat(formData.unit_price || 0, formData.quantity || 0, includeVat);
     setFormData(prev => ({
@@ -679,6 +722,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             editingId: item?.id ?? null,
             onCancel: onClose,
             onSubmit: () => onSave(formData),
+            onDraft: saveDraft,
           }}
           docNo={item ? item.quotation_code : formData.quotation_code}
           docLabel="เลขที่ใบเสนอราคา"

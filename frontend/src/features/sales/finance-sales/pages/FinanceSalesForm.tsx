@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TbClipboardCheck, TbCar, TbGift, TbPaperclip, TbFileInvoice, TbShieldCheck } from 'react-icons/tb';
 import { StepFormLayout } from '@/components';
 import SalesStickyFormHeader from '@/features/sales/components/SalesStickyFormHeader';
@@ -22,12 +22,21 @@ import { useVehicleMaster } from '@/regionAPI/st/st_stock_vehicle/queries';
 
 export default function FinanceSalesForm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const formStateFull = useFinanceSalesForm();
   const {
     isTransactionActive, editingId, formData, handleNew, handleSave,
     activeTab, setActiveTab, setField, modalOpen, setModalOpen, handleSetModalOpen,
-    setIsTransactionActive,
+    setIsTransactionActive, saveDraft, loadDraft,
   } = formStateFull;
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [customerLookupOpen, setCustomerLookupOpen] = useState(false);
 
@@ -137,6 +146,7 @@ export default function FinanceSalesForm() {
             editingId,
             onCancel: handleGoBack,
             onSubmit: handleSave,
+            onDraft: saveDraft,
             formData,
           }}
           isNew={!editingId}

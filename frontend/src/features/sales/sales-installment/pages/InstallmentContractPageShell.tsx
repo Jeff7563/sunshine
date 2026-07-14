@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import Swal from 'sweetalert2';
 import { TbFileText, TbPrinter, TbTool, TbFileInvoice } from 'react-icons/tb';
@@ -65,6 +65,7 @@ export function InstallmentContractPageShell({
 }: InstallmentContractPageShellProps) {
   const config = MODE_CONFIG[mode];
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { items, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
@@ -101,6 +102,14 @@ export function InstallmentContractPageShell({
     addressTypes,
     freebieCatalog,
   );
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      formMethods.loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const customerLookupDataFromItems: CustomerLookupRow[] = Array.from(
     new Map(
@@ -245,6 +254,7 @@ export function InstallmentContractPageShell({
               editingId: formMethods.editingId,
               onCancel: handleGoBack,
               onSubmit: formMethods.handleSubmit,
+              onDraft: formMethods.saveDraft,
               formData: formMethods.formData,
             }}
             isNew={!formMethods.editingId}

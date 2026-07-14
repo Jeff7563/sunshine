@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 export interface DepositReceipt {
   id: string;
   branch_code: string;
@@ -54,6 +55,12 @@ const INITIAL_RECEIPT: DepositReceipt = {
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useNavigate } from 'react-router-dom';
 
+export interface DepositReceiptDraftPayload {
+  formData: DepositReceipt;
+}
+
+export const DEPOSIT_RECEIPT_DRAFT_STORAGE_KEY = 'draft_sl_deposit_receipt';
+
 export function useDepositReceiptForm() {
   const navigate = useNavigate();
   const { account } = useAuth();
@@ -92,10 +99,35 @@ export function useDepositReceiptForm() {
     }
   };
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<DepositReceiptDraftPayload>(DEPOSIT_RECEIPT_DRAFT_STORAGE_KEY);
+
   const resetForm = () => {
+    currentDraftIdRef.current = null;
     setData({ ...INITIAL_RECEIPT });
     setEditingId(null);
     setIsTransactionActive(false);
+  };
+
+  const saveDraft = () => {
+    if (!data.customer_code) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาระบุลูกค้ารับเงินมัดจำก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const draftName = `ร่าง: ${data.deposit_doc_no || 'ยังไม่มีเลขที่'} - ${data.customer_name || data.customer_code} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData: data });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setData(draft.payload.formData);
+    setIsTransactionActive(true);
   };
 
   const handleNew = () => {
@@ -179,5 +211,9 @@ export function useDepositReceiptForm() {
     resetForm,
     handleNew,
     handleSave,
+    drafts: draftStorage.drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft: draftStorage.deleteDraft,
   };
 }

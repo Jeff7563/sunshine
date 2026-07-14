@@ -1,7 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSalesAgent } from '@/regionAPI/sl/sl_sales_agent/hooks/useSalesAgent';
 import { SalesAgentForm } from '../components/SalesAgent/SalesAgentForm';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { StepFormLayout, CustomizableToolsDropdown } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { SALES_TOOLS_CATALOG } from '@/features/sales/components/salesToolsCatalog';
@@ -13,6 +13,7 @@ import { Alert } from '@/utils/alerts/sweetalert';
 
 const SalesAgentPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     formData,
     setField,
@@ -40,7 +41,18 @@ const SalesAgentPage = () => {
     isTransactionActive,
     setIsTransactionActive,
     openNew,
+    saveDraft,
+    loadDraft,
   } = useSalesAgent();
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+      setIsTransactionActive(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const lookups = {
     branchLookupData, bookingLookupData, quotationLookupData, customerLookupData,
@@ -120,6 +132,7 @@ const SalesAgentPage = () => {
             editingId: formData.saleDocumentNo ? 1 : null,
             onCancel: handleGoBack,
             onSubmit: handleSave,
+            onDraft: saveDraft,
             formData,
           }}
           onInquiry={() => navigate('/sales/order/dashboard')}

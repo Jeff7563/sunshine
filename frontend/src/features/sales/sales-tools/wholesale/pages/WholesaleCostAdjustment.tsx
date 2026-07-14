@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { FaHandshake } from "react-icons/fa6";
 import { FaSearch } from "react-icons/fa";
 import { Alert } from "@/utils/alerts/sweetalert";
 import FormInput from "@/components/setup/FormInput";
 // FormSection removed (unused)
 import { Button, LookupInput, SegmentedControl, SectionTitle } from '@/components';
-import { StepFormLayout, StickyFormHeader } from '@/components/layout';
+import { StepFormLayout } from '@/components/layout';
+import { SalesStickyFormHeader } from '@/features/sales/components';
 import LookupModal from "@/components/forms/LookupModal";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
+import { useDraftStorage } from "@/regionAPI/shared/useDraftStorage";
 import VehicleInvoiceTab from "../components/VehicleInvoiceTab";
 import type {
   WholesaleCostAdjustmentItem,
@@ -102,7 +105,14 @@ const INQUIRY_COLUMNS: LookupColumn[] = [
 
 const INQUIRY_DATA: ContractInquiryRecord[] = [];
 
+export interface WholesaleCostAdjustmentDraftPayload {
+  formData: WholesaleCostAdjustmentFormData;
+}
+
+export const WHOLESALE_COST_ADJUSTMENT_DRAFT_STORAGE_KEY = 'draft_sl_wholesale_cost_adjustment';
+
 const WholesaleCostAdjustment = () => {
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<"contract" | "vehicle">(
     "contract",
   );
@@ -114,6 +124,7 @@ const WholesaleCostAdjustment = () => {
   const {
     editingId,
     formData,
+    setFormData,
     updateField,
     handleSubmit,
     handleEdit,
@@ -223,7 +234,40 @@ const WholesaleCostAdjustment = () => {
     setInquiryOpen(false);
   };
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<WholesaleCostAdjustmentDraftPayload>(WHOLESALE_COST_ADJUSTMENT_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.customer_id && !formData.customer_first_name) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณากรอกข้อมูลลูกค้าก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const customerName = `${formData.customer_first_name || ''} ${formData.customer_last_name || ''}`.trim() || formData.customer_id || 'ไม่ระบุชื่อ';
+    const draftName = `ร่าง: ${formData.contract_number || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleNew = () => {
+    currentDraftIdRef.current = null;
     const isDirty = Boolean(
       editingId || formData.contract_number || formData.customer_id || formData.branch_id,
     );
@@ -279,7 +323,7 @@ const WholesaleCostAdjustment = () => {
   return (
     <StepFormLayout
       header={
-        <StickyFormHeader
+        <SalesStickyFormHeader
           title="แก้ไขต้นทุนขายส่ง"
           icon={FaHandshake}
           onBack={() => window.history.back()}
@@ -288,6 +332,7 @@ const WholesaleCostAdjustment = () => {
             editingId,
             onCancel: () => window.history.back(),
             onSubmit: handleSubmit,
+            onDraft: saveDraft,
             formData,
           }}
           onNew={handleNew}

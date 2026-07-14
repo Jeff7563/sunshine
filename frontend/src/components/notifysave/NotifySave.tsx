@@ -27,6 +27,7 @@ export interface NotifySaveHeaderConfig {
   draftConfirmTitle?: string;
   draftConfirmDescription?: string;
   triggerId?: string;
+  draftTriggerId?: string;
 }
 
 interface NotifySaveProps extends NotifySaveHeaderConfig {
@@ -52,17 +53,19 @@ const NotifySave = ({
   draftConfirmDescription = "ข้อมูลจะถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้ภายหลัง",
   hideButtons = false,
   triggerId,
+  draftTriggerId,
 }: NotifySaveProps) => {
   const [showModal, setShowModal] = useState(false);
   const [modalData, setModalData] = useState<any>(null);
   const [pendingAction, setPendingAction] = useState<SaveAction>("submit");
   const Modal = ConfirmModalComponent ?? ConfirmSubmitModal;
   const submitButtonId = triggerId || "notifysave-submit-btn";
+  const draftButtonId = draftTriggerId || "notifysave-draft-btn";
 
   const openPreviewModal = async (action: SaveAction) => {
     let currentData = formData;
 
-    if (onBeforeSubmit) {
+    if (action === "submit" && onBeforeSubmit) {
       const result = await onBeforeSubmit();
       if (!result) return;
 
@@ -108,13 +111,24 @@ const NotifySave = ({
   return (
     <>
       {hideButtons ? (
-        <button
-          id={submitButtonId}
-          onClick={handleInitialSubmit}
-          type="button"
-          disabled={disabled}
-          className="hidden"
-        />
+        <>
+          <button
+            id={submitButtonId}
+            onClick={handleInitialSubmit}
+            type="button"
+            disabled={disabled}
+            className="hidden"
+          />
+          {onDraft && (
+            <button
+              id={draftButtonId}
+              onClick={handleInitialDraft}
+              type="button"
+              disabled={disabled}
+              className="hidden"
+            />
+          )}
+        </>
       ) : (
         <div className="mt-6 flex flex-wrap items-center justify-end gap-3 pt-5">
           <button

@@ -5,6 +5,9 @@ import { formatDateBuddhist as formatDate } from "@/utils/core/format";
 import { useSetupBranch } from "@/regionAPI/og/og_branch";
 import { useSalesOrder } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
 
+export const SALES_AGENT_DRAFT_STORAGE_KEY = "draft_sl_sales_agent";
+export type { SalesOrderDraftPayload as SalesAgentDraftPayload } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
+
 type SalesAgentTab =
   | "customer"
   | "accessories"
@@ -24,7 +27,11 @@ export const useSalesAgent = () => {
     updateItem,
     deleteItem,
     completeItem,
-  } = useSalesOrder();
+    drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft,
+  } = useSalesOrder(SALES_AGENT_DRAFT_STORAGE_KEY);
 
   const { items: branches } = useSetupBranch();
 
@@ -447,5 +454,9 @@ export const useSalesAgent = () => {
     salespersonLookupData,
     salesActivityLookupData,
     referrerLookupData,
+    drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft,
   };
 };

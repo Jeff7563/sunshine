@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 
 export interface PriceEvaluationRecord {
   id: number;
@@ -26,6 +27,13 @@ export interface PriceEvaluationRecord {
   photos?: string[];
   video?: string | null;
 }
+
+export interface PriceEvaluationRecordDraftPayload {
+  // photos/video เป็น blob URL ชั่วคราว ใช้ข้ามหน้าไม่ได้ — ไม่เก็บเข้าร่าง ต้องแนบใหม่ตอน resume
+  formData: Omit<PriceEvaluationRecord, 'photos' | 'video'>;
+}
+
+export const PRICE_EVALUATION_RECORD_DRAFT_STORAGE_KEY = 'draft_sl_price_evaluation_record';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -101,6 +109,27 @@ export const useValuationRecordForm = () => {
     setIsTransactionActive(true);
   };
 
+  const draftStorage = useDraftStorage<PriceEvaluationRecordDraftPayload>(PRICE_EVALUATION_RECORD_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.customer) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณากรอกชื่อลูกค้าก่อนบันทึกร่าง');
+      return;
+    }
+    const { photos: _photos, video: _video, ...rest } = formData;
+    const draftName = `ร่าง: ${formData.evaluationNo || 'ยังไม่มีเลขที่'} - ${formData.customer} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(formData.evaluationNo || `draft-${Date.now()}`, draftName, { formData: rest });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว (ไม่รวมรูป/วิดีโอที่แนบ — ต้องแนบใหม่)');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setFormData({ ...draft.payload.formData, photos: [], video: null });
+    setEditingId(draft.payload.formData.id || null);
+    setIsTransactionActive(true);
+  };
+
   const handleNew = (onConfirm?: () => void) => {
     if (isTransactionActive || editingId) {
       Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
@@ -130,5 +159,9 @@ export const useValuationRecordForm = () => {
     loadEditItem,
     loadFromRequest,
     handleNew,
+    drafts: draftStorage.drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft: draftStorage.deleteDraft,
   };
 };
