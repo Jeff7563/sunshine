@@ -108,10 +108,10 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
           <Field label="ค่านำพา">
-            <InputField hideLabel type="text" value={formData.deliveryFee || ''} onChange={(e) => setField('deliveryFee', e.target.value)} />
+            <InputField hideLabel type="text" value={formData.deliveryFee || ''} onChange={(e) => setField('deliveryFee', e.target.value)} suffix="บาท" />
           </Field>
           <Field label="ค่าคอมไฟแนนซ์">
-            <InputField hideLabel type="text" value={formData.financeCommission || ''} onChange={(e) => setField('financeCommission', e.target.value)} />
+            <InputField hideLabel type="text" value={formData.financeCommission || ''} onChange={(e) => setField('financeCommission', e.target.value)} suffix="บาท" />
           </Field>
         </div>
       </div>

@@ -123,23 +123,26 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
 
       {(!activeTab || activeTab === 'financial_details') && (
         <FormSection title="ข้อมูลการเงินและเอกสารอ้างอิง" cols={4}>
-          <Input 
-            label="ยอดเงินมัดจำเดิม (บาท)" 
-            value={formData.original_deposit_amount} 
-            disabled 
-            className="bg-gray-50 font-normal text-right"
-          />
-          <Input 
-            label="ยอดเงินคืนลูกค้า (บาท) *" 
-            value={formData.refund_amount} 
-            onChange={(e) => handleChange('refund_amount', Number(e.target.value))} 
-            className="font-bold text-primary-600 border-primary-200 focus:border-primary-500 text-right"
-          />
-          <Input 
-            label="มูลค่าส่วนต่าง (บาท)" 
-            value={formData.difference_amount} 
+          <Input
+            label="ยอดเงินมัดจำเดิม"
+            value={formData.original_deposit_amount}
             disabled
             className="bg-gray-50 font-normal text-right"
+            suffix="บาท"
+          />
+          <Input
+            label="ยอดเงินคืนลูกค้า"
+            value={formData.refund_amount}
+            onChange={(e) => handleChange('refund_amount', Number(e.target.value))}
+            className="font-bold text-primary-600 border-primary-200 focus:border-primary-500 text-right"
+            suffix="บาท"
+          />
+          <Input
+            label="มูลค่าส่วนต่าง"
+            value={formData.difference_amount}
+            disabled
+            className="bg-gray-50 font-normal text-right"
+            suffix="บาท"
           />
 
           <Input 

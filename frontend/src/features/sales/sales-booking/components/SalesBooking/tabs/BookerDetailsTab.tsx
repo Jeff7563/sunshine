@@ -61,7 +61,7 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
             <div className="md:col-span-1">
               <LookupField
-                label="เลขบัตรประจำตัวประชาชน"
+                label="รหัสลูกค้า"
                 value={formData.customer_id || ''}
                 onClick={() => setModal('customer', true)}
                 placeholder="ค้นหา / เลือกลูกค้า"

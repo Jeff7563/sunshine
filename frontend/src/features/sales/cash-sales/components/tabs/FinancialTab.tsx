@@ -106,10 +106,10 @@ export const FinancialTab = ({
         </SectionTitle>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-          <Field label="รหัสผู้เช่าซื้อ" className="lg:col-span-3" required>
+          <Field label="รหัสลูกค้า" className="lg:col-span-3" required>
             <LookupField
               hideLabel
-              placeholder="เลือกรหัสผู้เช่าซื้อ"
+              placeholder="เลือกรหัสลูกค้า"
               value={customerCode}
               onClick={onCustomerLookup}
             />
@@ -160,6 +160,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.storeCashPrice ?? '')}
               onChange={(e) => setField('storeCashPrice', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="ราคาก่อนภาษี" required>
@@ -169,6 +170,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.cashPriceBeforeTax ?? '')}
               onChange={(e) => setField('cashPriceBeforeTax', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="ภาษี (VAT)">
@@ -178,6 +180,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.cashPriceTax ?? '')}
               onChange={(e) => setField('cashPriceTax', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="ราคารวมภาษี">
@@ -188,6 +191,7 @@ export const FinancialTab = ({
               value={String(formData.cashPriceTotal ?? '')}
               readOnly
               className="bg-gray-50 font-normal"
+              suffix="บาท"
             />
           </Field>
         </div>
@@ -208,6 +212,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.bookingAmount ?? '')}
               onChange={(e) => setField('bookingAmount', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="จำนวนเงินที่เหลือ">
@@ -218,6 +223,7 @@ export const FinancialTab = ({
               value={String(formData.remainingAmount ?? '')}
               readOnly
               className="bg-amber-50 text-amber-800 font-normal"
+              suffix="บาท"
             />
           </Field>
         </div>
@@ -371,6 +377,7 @@ export const FinancialTab = ({
               value={String(formData.netPayable ?? '')}
               onChange={(e) => setField('netPayable', e.target.value)}
               className="bg-blue-50 text-blue-700 font-normal"
+              suffix="บาท"
             />
           </Field>
         </div>

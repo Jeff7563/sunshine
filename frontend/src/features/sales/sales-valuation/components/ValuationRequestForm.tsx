@@ -212,7 +212,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
               </FormField>
             </ValuationCol>
             <ValuationCol span={8}>
-              <FormField label="ชื่อลูกค้า" required>
+              <FormField label="รหัสลูกค้า" required>
                 <LookupField
                   hideLabel
                   value={formData.customer}
