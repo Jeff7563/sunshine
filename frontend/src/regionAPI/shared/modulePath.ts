@@ -1,5 +1,4 @@
 import type { UserModule } from '@/regionAPI/auth/types';
-import { isSessionStatusBypassed } from '@/regionAPI/shared/statusRedirect';
 import { isPathMarkedForbidden } from '@/regionAPI/shared/forbiddenPaths';
 
 type PermissionAction = keyof UserModule['permissions'];
@@ -79,7 +78,6 @@ export function evaluateRouteAccess(
   pathname: string,
 ): RouteAccessDecision {
   if (isAllowlistedRoute(pathname)) return 'allow';
-  if (isSessionStatusBypassed()) return 'allow';
   if (isPathMarkedForbidden(pathname)) return 'forbidden';
   if (hasModulePermission(modules, pathname, 'view')) return 'allow';
 

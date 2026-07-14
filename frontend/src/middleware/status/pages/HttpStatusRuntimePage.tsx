@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Home, RefreshCcw, LogIn, ShieldOff } from 'lucide-react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { ArrowLeft, Home, RefreshCcw, LogIn } from 'lucide-react';
 import { getStatusByCode, getStatusDescription } from '../data/httpStatusCodes';
 import { MiddlewarePageShell } from '../components/MiddlewarePageShell';
 import { StatusBadge } from '../components/StatusBadge';
@@ -13,7 +13,6 @@ import { useStatusBackNavigation } from '../hooks/useStatusBackNavigation';
 import { getStatusTheme, TEAPOT_ACCENT } from '../utils/statusTheme';
 import { mwUI } from '../ui';
 import { getApiErrorById } from '@/regionAPI/shared/apiErrorCapture';
-import { enableSessionStatusBypass } from '@/regionAPI/shared/statusRedirect';
 
 function useQuery() {
   const { search } = useLocation();
@@ -23,7 +22,6 @@ function useQuery() {
 function RuntimeStatusContent() {
   const { code } = useParams<{ code: string }>();
   const location = useLocation();
-  const navigate = useNavigate();
   const q = useQuery();
   const { locale } = useStatusLocale();
   const canViewDiagnostics = useStatusDiagnosticsAccess();
@@ -36,11 +34,6 @@ function RuntimeStatusContent() {
   const reqUrl = q.get('url') || '';
   // ผูกด้วย errId เฉพาะของ redirect ครั้งนี้ กัน error ของ request อื่นที่พังพร้อมกันมาแทน
   const lastApiError = getApiErrorById(q.get('errId'));
-
-  const handleTempBypass = () => {
-    enableSessionStatusBypass();
-    navigate(from || '/dashboard', { replace: true });
-  };
 
   const userActions = (statusCode: number): string[] => {
     // Thai-first: actionable next steps for end users
@@ -223,7 +216,9 @@ function RuntimeStatusContent() {
           />
         </div>
 
-        {canViewDiagnostics ? <HttpResponseTechnicalBlock status={status} /> : null}
+        {canViewDiagnostics ? (
+          <HttpResponseTechnicalBlock status={status} apiError={lastApiError} />
+        ) : null}
 
         {canViewDiagnostics && (from || reqUrl) && (
           <div className={`${mwUI.card.base} ${mwUI.card.pad4}`}>
@@ -245,35 +240,6 @@ function RuntimeStatusContent() {
                 <span className="text-sub">path:</span>{' '}
                 <span className="font-mono">{location.pathname}</span>
               </p>
-              {lastApiError && (
-                <>
-                  <p className="pt-2">
-                    <span className="text-sub">method:</span>{' '}
-                    <span className="font-mono">{lastApiError.method}</span>
-                  </p>
-                  <p>
-                    <span className="text-sub">message:</span>{' '}
-                    <span className="font-mono text-red-700">{lastApiError.message}</span>
-                  </p>
-                  {lastApiError.body && lastApiError.body !== lastApiError.message && (
-                    <pre className="mt-2 max-h-40 overflow-auto rounded-lg bg-neutralTrue-100 p-2 font-mono text-[11px] whitespace-pre-wrap break-all">
-                      {lastApiError.body}
-                    </pre>
-                  )}
-                  {lastApiError.requestBody && (
-                    <>
-                      <p className="pt-2">
-                        <span className="text-sub">
-                          {locale === 'th' ? 'ข้อมูลที่ส่งไป (request payload):' : 'request payload:'}
-                        </span>
-                      </p>
-                      <pre className="mt-1 max-h-40 overflow-auto rounded-lg bg-neutralTrue-100 p-2 font-mono text-[11px] whitespace-pre-wrap break-all">
-                        {lastApiError.requestBody}
-                      </pre>
-                    </>
-                  )}
-                </>
-              )}
             </div>
           </div>
         )}
@@ -303,16 +269,6 @@ function RuntimeStatusContent() {
             {locale === 'th' ? 'ลองใหม่' : 'Retry'}
           </button>
         )}
-
-        {/* [ชั่วคราว] ปุ่ม bypass สำหรับ dev ที่ติดหน้า status ระหว่างแก้งาน — ปิดเองเมื่อรีเฟรชหน้า */}
-        <button
-          type="button"
-          onClick={handleTempBypass}
-          className="ml-auto inline-flex items-center gap-2 rounded-xl border border-amber-500 bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-200"
-        >
-          <ShieldOff className="h-4 w-4" />
-          {locale === 'th' ? 'Bypass ชั่วคราว (จนกว่าจะรีเฟรชหน้า)' : 'Temporary bypass (until page refresh)'}
-        </button>
       </div>
     </div>
   );
