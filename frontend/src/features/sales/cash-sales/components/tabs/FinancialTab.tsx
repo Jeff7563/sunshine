@@ -16,6 +16,10 @@ interface FinancialTabProps {
   onCustomerLookup: () => void;
   onCustomerDetail: () => void;
   onNewCustomer: () => void;
+  customerOptions?: { value: string; label: string }[];
+  reservationOptions?: { value: string; label: string }[];
+  approverOptions?: { value: string; label: string }[];
+  tradeInOptions?: { value: string; label: string }[];
 }
 
 export const FinancialTab = ({
@@ -25,6 +29,10 @@ export const FinancialTab = ({
   onCustomerLookup,
   onCustomerDetail,
   onNewCustomer,
+  customerOptions,
+  reservationOptions,
+  approverOptions,
+  tradeInOptions,
 }: FinancialTabProps) => {
   const { formData, setField } = formState;
 
@@ -109,8 +117,10 @@ export const FinancialTab = ({
           <Field label="รหัสลูกค้า" className="lg:col-span-3" required>
             <LookupField
               hideLabel
-              placeholder="เลือกรหัสลูกค้า"
+              placeholder="พิมพ์ค้นหารหัสลูกค้า..."
               value={customerCode}
+              onChange={(val: string | number) => setField('customerCode', String(val))}
+              options={customerOptions || []}
               onClick={onCustomerLookup}
             />
           </Field>
@@ -200,8 +210,10 @@ export const FinancialTab = ({
           <Field label="เลขที่จอง">
             <LookupField
               hideLabel
-              placeholder="ดึงตามใบจองที่ยังไม่ได้ใช้"
+              placeholder="พิมพ์ค้นหาเลขที่จอง..."
               value={String(formData.reservationNo ?? '')}
+              onChange={(val: string | number) => setField('reservationNo', String(val))}
+              options={reservationOptions || []}
               onClick={() => setModalOpen?.('reservationNo', true)}
             />
           </Field>
@@ -265,8 +277,10 @@ export const FinancialTab = ({
           <Field label="ผู้อนุมัติสาขากรอก">
             <LookupField
               hideLabel
-              placeholder="เลือกผู้อนุมัติ"
+              placeholder="พิมพ์ค้นหาผู้อนุมัติ..."
               value={String(formData.approverName ?? '')}
+              onChange={(val: string | number) => setField('approverName', String(val))}
+              options={approverOptions || []}
               onClick={() => setModalOpen?.('approverName', true)}
             />
           </Field>
@@ -283,8 +297,10 @@ export const FinancialTab = ({
           <Field label="รถเทิร์น เลขทะเบียน (ที่ยังไม่ได้ใช้)">
             <LookupField
               hideLabel
-              placeholder="เลือกเลขทะเบียนรถเทิร์น"
+              placeholder="พิมพ์ค้นหาเลขทะเบียนรถเทิร์น..."
               value={String(formData.tradeInCarNo ?? '')}
+              onChange={(val: string | number) => setField('tradeInCarNo', String(val))}
+              options={tradeInOptions || []}
               onClick={() => setModalOpen?.('tradeInCarNo', true)}
             />
           </Field>

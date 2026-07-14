@@ -6,7 +6,16 @@ const selectCls =
 
 const GRADE_OPTIONS = ['A+', 'A', 'B+', 'B', 'C', 'D'];
 
-export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) => {
+export const ProductDetailsTab = ({
+  formState,
+  setModalOpen,
+  readOnly,
+  brandOptions,
+  modelOptions,
+  variantOptions,
+  colorOptions,
+  sizeOptions,
+}: any) => {
   const { formData, setField } = formState;
   const isUsed = formData.condition === 'used';
 
@@ -54,7 +63,9 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <LookupField
               hideLabel
               value={formData.brand}
-              placeholder="เลือกยี่ห้อ"
+              onChange={(val: string | number) => setField('brand', String(val))}
+              placeholder="พิมพ์ค้นหายี่ห้อ..."
+              options={brandOptions || []}
               onClick={() => setModalOpen?.('brand', true)}
             />
           </Field>
@@ -62,7 +73,9 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <LookupField
               hideLabel
               value={formData.model}
-              placeholder="เลือกรุ่น"
+              onChange={(val: string | number) => setField('model', String(val))}
+              placeholder="พิมพ์ค้นหารุ่น..."
+              options={modelOptions || []}
               onClick={() => setModalOpen?.('model', true)}
             />
           </Field>
@@ -70,7 +83,9 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <LookupField
               hideLabel
               value={formData.variant}
-              placeholder="เลือกแบบ"
+              onChange={(val: string | number) => setField('variant', String(val))}
+              placeholder="พิมพ์ค้นหาแบบ..."
+              options={variantOptions || []}
               onClick={() => setModalOpen?.('variant', true)}
             />
           </Field>
@@ -78,7 +93,9 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <LookupField
               hideLabel
               value={formData.color}
-              placeholder="เลือกสี"
+              onChange={(val: string | number) => setField('color', String(val))}
+              placeholder="พิมพ์ค้นหาสี..."
+              options={colorOptions || []}
               onClick={() => setModalOpen?.('color', true)}
             />
           </Field>
@@ -86,11 +103,13 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Field label="ขนาด CC.">
-            <InputField
+            <LookupField
               hideLabel
               value={formData.cc || ''}
-              onChange={(e) => setField('cc', e.target.value)}
-              placeholder="เช่น 125, 155"
+              onChange={(val: string | number) => setField('cc', String(val))}
+              placeholder="พิมพ์ค้นหาขนาด..."
+              options={sizeOptions || []}
+              onClick={() => setModalOpen?.('size', true)}
             />
           </Field>
           <Field label="สภาพรถ" required>
