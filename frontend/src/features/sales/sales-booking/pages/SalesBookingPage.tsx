@@ -51,6 +51,9 @@ const SalesBookingPage = () => {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         handleGoBack={handleGoBack}
+        quotations={quotations}
+        creditApprovals={creditApprovals}
+        salespersonLookupData={salespersonLookupData}
       />
 
       <BookingLookupModals

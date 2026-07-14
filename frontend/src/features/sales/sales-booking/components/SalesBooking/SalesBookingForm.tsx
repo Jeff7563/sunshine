@@ -12,7 +12,8 @@ export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   modals, setModal, emptyAccessory,
   activeTab, setActiveTab, handleGoBack, handleSubmit, editingId, handleNew,
-  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
+  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
+  quotations, creditApprovals, salespersonLookupData
 }: any) => {
   
   const stepItems = [
@@ -41,7 +42,8 @@ export const SalesBookingForm = ({
 
   const tabProps = {
     formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-    modals, setModal, emptyAccessory, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
+    modals, setModal, emptyAccessory, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
+    quotations, creditApprovals, salespersonLookupData
   };
 
   return (

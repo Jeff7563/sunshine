@@ -1,14 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TbUser, TbReceipt } from 'react-icons/tb';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
 import { FormSection } from '@/components/forms';
 import { CustomerDetailModal } from '@/components';
+import { useCtmCustomers } from '@/regionAPI/ctm';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 
 
-export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
+export const BookerDetailsTab = ({ formData, set, setModal, quotations, creditApprovals, salespersonLookupData }: any) => {
   const [isCustomerDetailOpen, setIsCustomerDetailOpen] = useState(false);
+
+  const { data: customerRecords, refetch: fetchCustomers } = useCtmCustomers();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  useEffect(() => {
+    fetchCustomers();
+    fetchUsers();
+  }, [fetchCustomers, fetchUsers]);
+
+  const customerOptions = (customerRecords || []).map((c: any) => ({
+    value: String(c.customerCode ?? ''),
+    label: `${c.customerCode ?? ''} - ${c.fullName || `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim()}`,
+  }));
+
+  const userOptions = (systemUsers || []).map((u: any) => ({
+    value: u.username,
+    label: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
+  }));
 
   return (
     <div className="space-y-6">
@@ -35,14 +55,18 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
           <LookupField
             label="เลขที่ใบเสนอราคา"
             value={formData.quotation_no || ''}
+            onChange={(val: string | number) => set({ quotation_no: String(val) })}
             onClick={() => setModal('quotation', true)}
-            placeholder="อ้างอิงใบเสนอราคา"
+            placeholder="พิมพ์ค้นหาเลขที่ใบเสนอราคา..."
+            options={(quotations || []).map((q: any) => ({ value: q.quotation_no, label: q.quotation_no }))}
           />
           <LookupField
             label="เลขที่ใบอนุมัติสินเชื่อ"
             value={formData.credit_approval_no || ''}
+            onChange={(val: string | number) => set({ credit_approval_no: String(val) })}
             onClick={() => setModal('creditApproval', true)}
-            placeholder="อ้างอิงสินเชื่อ"
+            placeholder="พิมพ์ค้นหาเลขที่ใบอนุมัติสินเชื่อ..."
+            options={(creditApprovals || []).map((c: any) => ({ value: c.credit_approval_no, label: c.credit_approval_no }))}
           />
         </div>
 
@@ -63,8 +87,10 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
               <LookupField
                 label="รหัสลูกค้า"
                 value={formData.customer_id || ''}
+                onChange={(val: string | number) => set({ customer_id: String(val) })}
                 onClick={() => setModal('customer', true)}
-                placeholder="ค้นหา / เลือกลูกค้า"
+                placeholder="พิมพ์ค้นหาลูกค้า..."
+                options={customerOptions}
               />
             </div>
             <div className="md:col-span-2 flex flex-col gap-2">
@@ -95,14 +121,18 @@ export const BookerDetailsTab = ({ formData, set, setModal }: any) => {
           <LookupField
             label="รหัสผู้รับจอง"
             value={formData.booker_code || ''}
+            onChange={(val: string | number) => set({ booker_code: String(val) })}
             onClick={() => setModal('receiver', true)}
-            placeholder="ผู้รับจอง"
+            placeholder="พิมพ์ค้นหาผู้รับจอง..."
+            options={userOptions}
           />
           <LookupField
             label="รหัสพนักงานขาย"
             value={formData.salesperson_code || ''}
+            onChange={(val: string | number) => set({ salesperson_code: String(val) })}
             onClick={() => setModal('salesperson', true)}
-            placeholder="พนักงานขาย"
+            placeholder="พิมพ์ค้นหาพนักงานขาย..."
+            options={salespersonLookupData?.length ? salespersonLookupData.map((s: any) => ({ value: s.salesperson_code, label: s.salesperson_code })) : userOptions}
           />
           <InputField
             label="อัตราภาษี (%)"
