@@ -10,6 +10,7 @@ import { PriceEvaluationRequest } from '@/regionAPI/sl/sl_sales_valuation/hooks/
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
 import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers/queries';
+import { usePdProductBrand, usePdProductModel } from '@/regionAPI/pd';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { ValuationCol, ValuationFormShell, ValuationGrid, ValuationSection } from './ValuationFormLayout';
 
@@ -41,6 +42,8 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
     const { items: branchItems } = useSetupBranch();
     const { data: systemUsers, fetchUsers } = useSystemUsers();
     const { data: customerRecords, refetch: fetchCustomers } = useCtmCustomers();
+    const { data: brandRecords, refetch: fetchBrands } = usePdProductBrand();
+    const { data: modelRecords, refetch: fetchModels } = usePdProductModel();
 
     const branches = useMemo(
       () => branchItems.map((b) => ({ id: String(b.id), name: b.og_branch_name })),
@@ -66,15 +69,27 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
       [customerRecords],
     );
 
+    const brands = useMemo(
+      () => (brandRecords || []).map((b: any) => ({ id: String(b.id), name: b.name ?? b.brand_name })),
+      [brandRecords],
+    );
+
+    const models = useMemo(
+      () => (modelRecords || []).map((m: any) => ({ id: String(m.id), name: m.name ?? m.model_name })),
+      [modelRecords],
+    );
+
     useEffect(() => {
       fetchUsers();
       fetchCustomers();
-    }, [fetchUsers, fetchCustomers]);
+      fetchBrands();
+      fetchModels();
+    }, [fetchUsers, fetchCustomers, fetchBrands, fetchModels]);
 
     const [lookupOpen, setLookupOpen] = useState(false);
     const [lookupColumns, setLookupColumns] = useState<LookupColumn[]>([]);
     const [lookupData, setLookupData] = useState<any[]>([]);
-    const [lookupTarget, setLookupTarget] = useState<'branch' | 'requester' | 'customer' | null>(null);
+    const [lookupTarget, setLookupTarget] = useState<'branch' | 'requester' | 'customer' | 'brand' | 'model' | null>(null);
 
     const photoInputRef = useRef<HTMLInputElement>(null);
     const videoInputRef = useRef<HTMLInputElement>(null);
@@ -116,7 +131,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
       if (videoInputRef.current) videoInputRef.current.value = '';
     };
 
-    const openLookup = (target: 'branch' | 'requester' | 'customer') => {
+    const openLookup = (target: 'branch' | 'requester' | 'customer' | 'brand' | 'model') => {
       if (readOnly) return;
       setLookupTarget(target);
       if (target === 'branch') {
@@ -125,6 +140,12 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
       } else if (target === 'requester') {
         setLookupColumns([{ key: 'name', label: 'พนักงาน', width: '280px' }]);
         setLookupData(users);
+      } else if (target === 'brand') {
+        setLookupColumns([{ key: 'name', label: 'ยี่ห้อ', width: '280px' }]);
+        setLookupData(brands);
+      } else if (target === 'model') {
+        setLookupColumns([{ key: 'name', label: 'รุ่น', width: '280px' }]);
+        setLookupData(models);
       } else {
         setLookupColumns([
           { key: 'code', label: 'รหัสลูกค้า', width: '140px' },
@@ -140,6 +161,8 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
       if (lookupTarget === 'branch') setFormData((prev) => ({ ...prev, branch: row.name || '' }));
       if (lookupTarget === 'requester') setFormData((prev) => ({ ...prev, requester: row.name || '' }));
       if (lookupTarget === 'customer') setFormData((prev) => ({ ...prev, customer: row.name || '' }));
+      if (lookupTarget === 'brand') setFormData((prev) => ({ ...prev, brand: row.name || '' }));
+      if (lookupTarget === 'model') setFormData((prev) => ({ ...prev, model: row.name || '' }));
       setLookupOpen(false);
     };
 
@@ -160,7 +183,11 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
             ? 'เลือกลูกค้า'
             : lookupTarget === 'branch'
               ? 'เลือกสาขา'
-              : 'เลือกพนักงาน'
+              : lookupTarget === 'brand'
+                ? 'เลือกยี่ห้อ'
+                : lookupTarget === 'model'
+                  ? 'เลือกรุ่น'
+                  : 'เลือกพนักงาน'
         }
         columns={lookupColumns}
         data={lookupData}
@@ -194,8 +221,10 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
                 <LookupField
                   hideLabel
                   value={formData.branch}
+                  onChange={(val: string | number) => setFormData((prev) => ({ ...prev, branch: String(val) }))}
                   onClick={() => openLookup('branch')}
-                  placeholder="เลือกสาขา"
+                  placeholder="พิมพ์ค้นหาสาขา..."
+                  options={branches.map((b) => ({ value: b.name ?? '', label: b.name ?? '' }))}
                   disabled={readOnly}
                 />
               </FormField>
@@ -205,8 +234,10 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
                 <LookupField
                   hideLabel
                   value={formData.requester}
+                  onChange={(val: string | number) => setFormData((prev) => ({ ...prev, requester: String(val) }))}
                   onClick={() => openLookup('requester')}
-                  placeholder="เลือกผู้ขอ"
+                  placeholder="พิมพ์ค้นหาพนักงาน..."
+                  options={users.map((u) => ({ value: u.name, label: u.name }))}
                   disabled={readOnly}
                 />
               </FormField>
@@ -216,8 +247,10 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
                 <LookupField
                   hideLabel
                   value={formData.customer}
+                  onChange={(val: string | number) => setFormData((prev) => ({ ...prev, customer: String(val) }))}
                   onClick={() => openLookup('customer')}
-                  placeholder="เลือกลูกค้า"
+                  placeholder="พิมพ์ค้นหาลูกค้า..."
+                  options={customers.map((c) => ({ value: c.name, label: `${c.code} - ${c.name}` }))}
                   disabled={readOnly}
                 />
               </FormField>
@@ -229,22 +262,26 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
           <ValuationGrid>
             <ValuationCol span={3}>
               <FormField label="ยี่ห้อ" required>
-                <InputField
+                <LookupField
                   hideLabel
                   value={formData.brand}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, brand: e.target.value }))}
-                  placeholder="เช่น Honda"
+                  onChange={(val: string | number) => setFormData((prev) => ({ ...prev, brand: String(val) }))}
+                  onClick={() => openLookup('brand')}
+                  placeholder="พิมพ์ค้นหายี่ห้อ..."
+                  options={brands.map((b) => ({ value: b.name, label: b.name }))}
                   disabled={readOnly}
                 />
               </FormField>
             </ValuationCol>
             <ValuationCol span={3}>
               <FormField label="รุ่น" required>
-                <InputField
+                <LookupField
                   hideLabel
                   value={formData.model}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, model: e.target.value }))}
-                  placeholder="เช่น Civic 2026"
+                  onChange={(val: string | number) => setFormData((prev) => ({ ...prev, model: String(val) }))}
+                  onClick={() => openLookup('model')}
+                  placeholder="พิมพ์ค้นหารุ่น..."
+                  options={models.map((m) => ({ value: m.name, label: m.name }))}
                   disabled={readOnly}
                 />
               </FormField>
