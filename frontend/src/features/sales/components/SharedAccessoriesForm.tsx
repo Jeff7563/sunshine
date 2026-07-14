@@ -245,7 +245,7 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
             </Button>
           )}
           <Button variant="primary" size="sm" icon={FaPlus} onClick={addItem}>
-            เพิ่มรายการ (ภายใน/ภายนอก)
+            เพิ่มรายการ
           </Button>
         </div>
       </div>

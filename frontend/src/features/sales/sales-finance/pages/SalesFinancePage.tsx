@@ -184,7 +184,7 @@ export const SalesFinancePage = () => {
       <StepFormLayout
         header={
           <SalesStickyFormHeader
-            title="บันทึกจัดไฟแนนซ์"
+            title="บันทึกการขายส่งไฟแนนซ์"
             icon={TbReportMoney}
             onBack={handleGoBack}
             onInquiry={() => navigate("/sales/order/dashboard")}
@@ -199,7 +199,7 @@ export const SalesFinancePage = () => {
               formData,
             }}
             isNew={!editingId}
-            saveLabel="บันทึกจัดไฟแนนซ์"
+            saveLabel="บันทึกการขายส่งไฟแนนซ์"
             docNo={formData.saleDocumentNo || "--"}
             docLabel="เลขที่เอกสาร"
             recorderName={"-"}

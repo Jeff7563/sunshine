@@ -193,7 +193,7 @@ export const FinancialTab = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="จองเลขที่">
+          <Field label="เลขที่จอง">
             <LookupField
               hideLabel
               placeholder="ดึงตามใบจองที่ยังไม่ได้ใช้"
@@ -235,7 +235,7 @@ export const FinancialTab = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="ส่วนลด (มีให้เลือก/กรอกเอง)">
+          <Field label="ส่วนลด">
             <LookupField
               hideLabel
               placeholder="0.00"

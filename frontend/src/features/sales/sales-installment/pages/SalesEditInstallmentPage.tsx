@@ -220,7 +220,7 @@ const SalesEditInstallmentPage: React.FC = () => {
 
   const header = (
     <SalesStickyFormHeader 
-      title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
+      title="บันทึกแก้ไขสัญญาเช่าซื้อ"
       icon={TbEdit}
       onInquiry={handleInquiry}
       onCancel={handleGoBack}

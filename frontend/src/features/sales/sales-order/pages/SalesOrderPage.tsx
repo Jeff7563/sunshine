@@ -178,7 +178,7 @@ const SalesOrderPage = () => {
     ];
 
     return {
-      title: "ยืนยันบันทึกใบสั่งขาย",
+      title: "ยืนยันบันทึกการขายสด",
       headerTitle: "ข้อมูลใบสั่งขาย",
       headerFields,
       tables,
@@ -333,7 +333,7 @@ const SalesOrderPage = () => {
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title="บันทึกขายสด"
+          title="บันทึกการขายสด"
           icon={TbReceipt2}
           onBack={handleGoBack}
           onInquiry={() => navigate("/sales/order/dashboard")}

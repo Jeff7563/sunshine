@@ -19,12 +19,12 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
       {(!activeTab || activeTab === 'document_details') && (
         <FormSection title="ข้อมูลเอกสารและรายละเอียด" cols={4}>
           <LookupField 
-            label="อ้างถึงเลขที่ใบจอง" 
+            label="เลขที่ใบจอง"
             value={formData.booking_code} 
             onClick={() => setIsBookingLookupOpen(true)}
           />
           <InputDate 
-            label="วันที่คืนมัดจำ *" 
+            label="วันที่คืนมัดจำ"
             value={formData.refund_date} 
             onChange={(val) => handleChange('refund_date', val)} 
           />
@@ -56,7 +56,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
             onClick={() => {}}
           />
           <Input 
-            label="ชื่อ-นามสกุล (ลูกค้า)" 
+            label="ชื่อ-นามสกุล"
             value={formData.customer_name} 
             disabled 
             className="bg-gray-50"
@@ -108,7 +108,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
             className="bg-gray-50"
           />
           <LookupField 
-            label="รับรู้รายได้ (ผลต่าง > 0)" 
+            label="รับรู้รายได้(ผลต่างมากว่า0)"
             value={formData.revenue_recognition_code} 
             onClick={() => {}}
           />

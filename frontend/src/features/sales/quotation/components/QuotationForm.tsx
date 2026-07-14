@@ -396,7 +396,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title={item ? 'แก้ไขใบเสนอราคา' : 'สร้างใบเสนอราคาใหม่'}
+          title={item ? 'แก้ไขใบเสนอราคา' : 'ใบเสนอราคา'}
           icon={TbFileInvoice}
           onBack={onClose}
           onInquiry={onClose}
@@ -466,7 +466,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                 onChange={(val) => handleChange('quotation_date', val)}
               />
               <Input
-                label="สาขาที่ออก"
+                label="สาขาที่ออกใบเสนอราคา"
                 value={formData.branch_name}
                 disabled
                 className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"

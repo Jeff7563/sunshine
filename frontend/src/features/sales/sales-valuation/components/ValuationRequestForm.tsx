@@ -175,7 +175,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
         <ValuationSection title="ข้อมูลทั่วไป" showDivider={false}>
           <ValuationGrid>
             <ValuationCol span={4}>
-              <FormField label="เลขที่ใบคำขอ">
+              <FormField label="เลขที่ใบขอประเมินรถ">
                 <InputField
                   hideLabel
                   value={formData.requestNo || '-'}
@@ -185,7 +185,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
               </FormField>
             </ValuationCol>
             <ValuationCol span={4}>
-              <FormField label="วันที่ขอประเมิน" required>
+              <FormField label="วันที่ขอประเมินรถ" required>
                 <InputField hideLabel type="date" value={formData.requestDate} onChange={() => {}} disabled />
               </FormField>
             </ValuationCol>
@@ -201,7 +201,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
               </FormField>
             </ValuationCol>
             <ValuationCol span={4}>
-              <FormField label="พนักงานผู้ขอ" required>
+              <FormField label="พนักงานผู้ขอประเมินราคารถ" required>
                 <LookupField
                   hideLabel
                   value={formData.requester}
@@ -250,7 +250,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
               </FormField>
             </ValuationCol>
             <ValuationCol span={3}>
-              <FormField label="เลขตัวถัง (Chassis)" required>
+              <FormField label="เลขตัวถัง" required>
                 <InputField
                   hideLabel
                   value={formData.chassisNo}
@@ -261,7 +261,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(
               </FormField>
             </ValuationCol>
             <ValuationCol span={3}>
-              <FormField label="เลขเครื่องยนต์">
+              <FormField label="เลขเครื่อง">
                 <InputField
                   hideLabel
                   value={formData.engineNo}

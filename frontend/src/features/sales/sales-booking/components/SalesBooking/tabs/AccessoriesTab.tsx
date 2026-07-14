@@ -175,7 +175,7 @@ export const AccessoriesTab = ({
             เลือก Set ของแถม
           </Button>
           <Button variant="primary" icon={TbPlus} onClick={addAccessory}>
-            เพิ่มรายการ (ภายใน/ภายนอก)
+            เพิ่มรายการ
           </Button>
         </div>
       </div>
@@ -229,7 +229,7 @@ export const AccessoriesTab = ({
         <FormSection title="สรุปยอดอุปกรณ์ และ ยอดจ่ายแทน" cols={1}>
           <div className="space-y-4">
             <InputField
-              label="ราคาอุปกรณ์ (ขายระดับ 1)"
+              label="ราคาอุปกรณ์"
               type="number"
               value={nonGiftTotal || 0}
               readOnly

@@ -93,7 +93,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
               placeholder="เช่น 125, 155"
             />
           </Field>
-          <Field label="สภาพรถ (ใหม่/เก่า)" required>
+          <Field label="สภาพรถ" required>
             <select
               className={selectCls}
               value={formData.condition || ''}

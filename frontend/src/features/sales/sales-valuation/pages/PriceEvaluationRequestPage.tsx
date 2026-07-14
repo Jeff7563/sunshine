@@ -54,7 +54,7 @@ export default function PriceEvaluationRequestPage() {
       header={
         <SalesStickyFormHeader
           fullWidth
-          title={isPreview ? 'ดูรายละเอียดคำขอประเมิน' : 'สร้างคำขอประเมินราคารถ'}
+          title={isPreview ? 'ดูรายละเอียดคำขอประเมิน' : 'บันทึกขอประเมินราคารถ'}
           icon={TbReceipt}
           onBack={handleGoBack}
           onInquiry={() => navigate('/sales/valuation-request/history')}

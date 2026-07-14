@@ -32,7 +32,7 @@ export const CustomerTab = ({
             onChange={(val) => setField("saleDocumentNo", val)}
           />
         </Field>
-        <Field label="วันทำสัญญา *">
+        <Field label="วันทำสัญญา">
           <DatePicker
             value={formData.contractDate ?? ""}
             onChange={(val) => setField("contractDate", val)}
@@ -65,7 +65,7 @@ export const CustomerTab = ({
             onClick={() => setModalOpen("prefixModalOpen", true)}
           />
         </Field>
-        <Field label="ชื่อจริง *">
+        <Field label="ชื่อจริง">
           <InputField
             placeholder="ชื่อจริง"
             value={formData.firstName ?? ""}
@@ -73,7 +73,7 @@ export const CustomerTab = ({
           />
         </Field>
         <Field
-          label="นามสกุล *"
+          label="นามสกุล"
           labelRight={
             <Button
               variant="outline"

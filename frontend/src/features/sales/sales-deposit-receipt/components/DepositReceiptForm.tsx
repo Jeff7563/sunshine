@@ -79,14 +79,14 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">วันที่มัดจำ</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">วันที่รับเงินมัดจำจากลูกหนี้</label>
               <DatePicker 
                 value={data.deposit_date}
                 onChange={(val) => onChange('deposit_date', val)}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">เลขที่ใบมัดจำ (ดึงมา)</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">เลขที่ใบมัดจำ</label>
               <input 
                 type="text" 
                 value={data.deposit_doc_no}
@@ -195,7 +195,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
             {/* Left: VAT Settings & Amount */}
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-2">ระบบภาษี</label>
+                <label className="block text-xs font-medium text-gray-500 mb-2">ภาษี</label>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input 

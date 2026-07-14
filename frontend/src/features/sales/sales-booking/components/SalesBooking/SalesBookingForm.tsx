@@ -48,7 +48,7 @@ export const SalesBookingForm = ({
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title="บันทึกใบจอง"
+          title="บันทึกการจอง"
           icon={TbReceipt}
           onBack={handleGoBack}
           onInquiry={handleGoBack}
