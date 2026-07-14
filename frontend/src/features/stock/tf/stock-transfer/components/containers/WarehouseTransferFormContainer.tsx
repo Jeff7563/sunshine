@@ -1,9 +1,10 @@
 import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState, useRef } from 'react';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -35,7 +36,15 @@ const emptyForm: TransferWarehouseFormData = {
   created_by: '', created_date: '',
 };
 
+export interface WarehouseTransferDraftPayload {
+  formData: TransferWarehouseFormData;
+  targetVehicles: TransferWarehouseVehicle[];
+}
+
+export const WAREHOUSE_TRANSFER_DRAFT_STORAGE_KEY = 'draft_st_warehouse_transfer';
+
 const WarehouseTransferFormContainer = () => {
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
@@ -53,7 +62,7 @@ const WarehouseTransferFormContainer = () => {
   const { data: colors } = usePdProductColor();
 
   const {
-    formData, modals, setModal, handleInputChange, resetForm, confirmReset,
+    formData, modals, setModal, handleInputChange, resetForm, confirmReset, setFormData,
   } = useTransferForm<TransferWarehouseFormData, Record<string, boolean>>(emptyForm, {
     branch: false, fromWarehouse: false, toWarehouse: false,
   });
@@ -166,6 +175,38 @@ const WarehouseTransferFormContainer = () => {
     };
   };
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<WarehouseTransferDraftPayload>(WAREHOUSE_TRANSFER_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.from_warehouse_id) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกคลังต้นทางก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const draftName = `ร่าง: ${formData.transfer_no || 'ยังไม่มีเลขที่'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, targetVehicles });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setTargetVehicles(draft.payload.targetVehicles);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleNew = () => {
     const isDirty = Boolean(formData.from_warehouse_id || formData.to_warehouse_id || targetVehicles.length > 0);
     if (!isDirty) {
@@ -210,6 +251,7 @@ const WarehouseTransferFormContainer = () => {
                     editingId: null,
                     onCancel: handleGoBack,
                     onSubmit: handleSubmit,
+                    onDraft: saveDraft,
                     onBeforeSubmit: handleBeforeSubmit,
                     ConfirmModalComponent: TransferWarehouseConfirmModal,
                   }

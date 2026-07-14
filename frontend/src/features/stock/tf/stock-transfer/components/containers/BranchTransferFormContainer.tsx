@@ -2,6 +2,8 @@ import { StepFormLayout, LookupModal, ScrollToTop, InquiryButton } from '@/compo
 import { StockStickyFormHeader, VoidInformationBanner, RecordCreatorInfo, VoidModal, STOCK_TOOLS_CATALOG } from '@/features/stock/components';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { formatDateTimeThai as formatMetaDate } from '@/utils';
@@ -68,7 +70,17 @@ type BranchTransferFormData = TransferBranchFormData & {
   cancelled_date?: string;
 };
 
+export interface BranchTransferDraftPayload {
+  formData: BranchTransferFormData;
+  recallVehicles: BranchTransferVehicleRow[];
+  addedVehicles: BranchTransferVehicleRow[];
+  selectedVehicleIds: number[];
+}
+
+export const BRANCH_TRANSFER_DRAFT_STORAGE_KEY = 'draft_st_branch_transfer';
+
 const BranchTransferFormContainer = () => {
+  const [searchParams] = useSearchParams();
   const auth = useAuth();
   const account = auth?.account;
   const userName = getStockLoginUserDisplay(account ?? null);
@@ -450,6 +462,47 @@ const BranchTransferFormContainer = () => {
     }
   };
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<BranchTransferDraftPayload>(BRANCH_TRANSFER_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.from_branch_id) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกสาขาที่โอนก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const draftName = `ร่าง: ${formData.transfer_no || 'ยังไม่มีเลขที่'} - ${fromBranchName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, {
+      formData,
+      recallVehicles,
+      addedVehicles,
+      selectedVehicleIds: Array.from(selectedVehicleIds),
+    });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = useCallback((draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setRecallVehicles(draft.payload.recallVehicles);
+    setAddedVehicles(draft.payload.addedVehicles);
+    setSelectedVehicleIds(new Set(draft.payload.selectedVehicleIds));
+    setViewMode('form');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <StepFormLayout
       header={
@@ -465,6 +518,7 @@ const BranchTransferFormContainer = () => {
                   editingId: editingId ? Number(editingId) : null,
                   onCancel: handleGoBack,
                   onSubmit: handleActualSubmit,
+                  onDraft: saveDraft,
                   onBeforeSubmit: () => {
                     if (!formData.from_branch_id || !formData.to_branch_id || !formData.to_warehouse_id || allVehicles.length === 0) {
                       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุสาขาที่โอน/รับ คลังที่รับ และเลือกรถอย่างน้อย 1 คัน');
@@ -483,6 +537,7 @@ const BranchTransferFormContainer = () => {
                       'จำนวนรถ': `${allVehicles.length} คัน`,
                     };
                   },
+                  formData,
                 }
           }
           onVoid={(!editingId || isLocked) ? undefined : () => setModal('void', true)}

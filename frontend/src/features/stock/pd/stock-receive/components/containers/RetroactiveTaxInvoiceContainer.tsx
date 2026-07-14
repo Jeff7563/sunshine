@@ -1,7 +1,8 @@
 import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
-import { LookupModal, StickyFormHeader, Button } from '@/components';
+import { LookupModal, Button } from '@/components';
+import { StockStickyFormHeader } from '@/features/stock/components';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbFileInvoice, TbFilePlus, TbEdit, TbSearch, TbFilter } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -13,6 +14,7 @@ import RetroactiveVehicleTable, { type InvoiceVehicle } from '../retroactive/Ret
 import RetroactiveConfirmModal from '../retroactive/RetroactiveConfirmModal';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { isInvoiceNoDuplicate, applyBatchInvoiceNo } from '@/regionAPI/st/st_stock_receive/utils/retroactiveInvoiceBatch';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 
 interface ReceiveDocument {
   id: number;
@@ -21,8 +23,20 @@ interface ReceiveDocument {
   invoice_issuer_name: string;
 }
 
+export interface RetroactiveTaxInvoiceDraftPayload {
+  mode: 'add' | 'edit';
+  searchType: 'receive_id' | 'chassis_no';
+  searchValue: string;
+  receiveDoc: ReceiveDocument | null;
+  vehicles: InvoiceVehicle[];
+  batchForm: { invoice_no: string; invoice_date: string; invoice_issuer_name: string };
+}
+
+export const RETROACTIVE_TAX_INVOICE_DRAFT_STORAGE_KEY = 'draft_st_retroactive_tax_invoice';
+
 export default function RetroactiveTaxInvoiceContainer() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { account } = useAuth();
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
   const { allItems: items, fetchItems, updateInvoices } = useStStockReceive();
@@ -46,6 +60,44 @@ export default function RetroactiveTaxInvoiceContainer() {
   useEffect(() => {
     fetchItems();
   }, [fetchItems]);
+
+  const draftStorage = useDraftStorage<RetroactiveTaxInvoiceDraftPayload>(RETROACTIVE_TAX_INVOICE_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!receiveDoc) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาค้นหาและเลือกเอกสารรับเข้าก่อนบันทึกร่าง');
+      return;
+    }
+    const draftName = `ร่าง: ${receiveDoc.receive_id} - ${mode === 'add' ? 'เพิ่มใบกำกับใหม่' : 'แก้ไขใบกำกับ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(receiveDoc.receive_id, draftName, {
+      mode,
+      searchType,
+      searchValue,
+      receiveDoc,
+      vehicles,
+      batchForm,
+    });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setMode(draft.payload.mode);
+    setSearchType(draft.payload.searchType);
+    setSearchValue(draft.payload.searchValue);
+    setReceiveDoc(draft.payload.receiveDoc);
+    setVehicles(draft.payload.vehicles);
+    setBatchForm(draft.payload.batchForm);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const processFoundItem = (found: StockReceiveItem, currentMode: 'add' | 'edit') => {
     const doc: ReceiveDocument = {
@@ -247,7 +299,7 @@ export default function RetroactiveTaxInvoiceContainer() {
   return (
     <>
       <div className="flex flex-col min-h-screen bg-slate-50/50 pb-10">
-        <StickyFormHeader
+        <StockStickyFormHeader
           topOffset="top-0"
           activeUsers={activeUsers}
           title="ใบกำกับภาษีย้อนหลัง"
@@ -259,6 +311,8 @@ export default function RetroactiveTaxInvoiceContainer() {
                   editingId: receiveDoc?.id ?? null,
                   onCancel: () => navigate('/stock/receive/history'),
                   onSubmit: handleSave,
+                  onDraft: saveDraft,
+                  formData: { receiveDoc, vehicles, batchForm },
                 }
               : undefined
           }

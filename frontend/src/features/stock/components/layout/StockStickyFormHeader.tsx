@@ -11,7 +11,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { IconType } from 'react-icons';
-import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
+import { TbArrowLeft, TbDeviceFloppy, TbFileText, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from '@/components/layout/PageHeader';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Button } from '@/components';
@@ -105,10 +105,12 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   const isScrolled = sticky && scrollY > 140;
 
   const saveTriggerId = notifySave?.triggerId ?? 'notifysave-submit-btn';
+  const draftTriggerId = `${saveTriggerId}-draft`;
   const showSaveButton = Boolean(notifySave || onSave);
   const handleHeaderSave = notifySave
     ? () => document.getElementById(saveTriggerId)?.click()
     : onSave;
+  const handleHeaderDraft = () => document.getElementById(draftTriggerId)?.click();
 
   return (
     <>
@@ -237,6 +239,17 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           </Button>
         )}
 
+        {/* Draft button — solid black, hover orange */}
+        {notifySave?.onDraft && (
+          <Button
+            variant="dark"
+            onClick={handleHeaderDraft}
+            icon={TbFileText}
+          >
+            {notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}
+          </Button>
+        )}
+
         {/* Save button — solid black, hover orange */}
         {showSaveButton && (
           <Button
@@ -254,11 +267,16 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
       <NotifySave
         hideButtons
         triggerId={saveTriggerId}
+        draftTriggerId={draftTriggerId}
         editingId={notifySave.editingId}
         onCancel={notifySave.onCancel}
         onSubmit={notifySave.onSubmit}
+        onDraft={notifySave.onDraft}
         formData={notifySave.formData}
         onBeforeSubmit={notifySave.onBeforeSubmit}
+        draftLabel={notifySave.draftLabel}
+        draftConfirmTitle={notifySave.draftConfirmTitle}
+        draftConfirmDescription={notifySave.draftConfirmDescription}
         disabled={notifySave.disabled}
         ConfirmModalComponent={notifySave.ConfirmModalComponent}
       />

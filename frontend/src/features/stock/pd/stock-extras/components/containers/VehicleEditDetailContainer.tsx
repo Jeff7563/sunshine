@@ -1,6 +1,8 @@
 import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { formatDateTimeThai as formatMetaDate } from '@/utils';
@@ -32,7 +34,15 @@ import { useMotorcycleCategories as useSetupProduct } from '@/regionAPI/pd/pd_mo
 import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/queries';
 import { defaultDetailForm, emptyForm, gradeOptions, saleTypeOptions } from '@/regionAPI/st/st_stock_vehicle/utils/vehicleEditDefaults';
 
+export interface VehicleEditDetailDraftPayload {
+  formData: VehicleEditDetailFormData;
+  originalData: any;
+}
+
+export const VEHICLE_EDIT_DETAIL_DRAFT_STORAGE_KEY = 'draft_st_vehicle_edit_detail';
+
 const VehicleEditDetailContainer = () => {
+  const [searchParams] = useSearchParams();
   const { vehicles, upsertVehicle } = useVehicleMaster();
   const { brands, models, colors } = useSetupProduct();
   const { data: _sizes } = usePdProductSize();
@@ -169,6 +179,33 @@ const VehicleEditDetailContainer = () => {
     }
   }, [vehicles]);
 
+  const draftStorage = useDraftStorage<VehicleEditDetailDraftPayload>(VEHICLE_EDIT_DETAIL_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.chassis_no) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกข้อมูลรถที่ต้องการแก้ไขก่อนบันทึกร่าง');
+      return;
+    }
+    const draftName = `ร่าง: ${formData.chassis_no} - ${formData.brand || 'ไม่ระบุยี่ห้อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(formData.chassis_no, draftName, { formData, originalData });
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setFormData(draft.payload.formData);
+    setOriginalData(draft.payload.originalData);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleChange = (field: keyof VehicleEditDetailFormData) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => setFormData(p => ({ ...p, [field]: e.target.value }));
@@ -211,6 +248,7 @@ const VehicleEditDetailContainer = () => {
             editingId: null,
             onCancel: () => setFormData(emptyForm),
             onSubmit: handleSubmit,
+            onDraft: saveDraft,
             onBeforeSubmit: () => ({
               'เลขตัวถัง': formData.chassis_no || '-',
               'เลขเครื่องยนต์': formData.engine_no || '-',

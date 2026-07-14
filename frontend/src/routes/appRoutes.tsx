@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthenticatedLayout } from '@/routes/guards';
+import StockDraftListPage from '@/features/stock/stock-drafts/pages/StockDraftListPage';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
@@ -450,6 +451,7 @@ const AppRoutes = () => {
           >
             <Route index element={<Navigate to="/stock/dashboard" replace />} />
             <Route path="dashboard" element={<StockDashboardPage />} />
+            <Route path="drafts" element={<StockDraftListPage />} />
             <Route path="receive" element={<StockReceivePage />} />
             <Route path="receive/history" element={<ReceiveHistoryPage />} />
             <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
