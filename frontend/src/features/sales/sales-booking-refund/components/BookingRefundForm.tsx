@@ -308,18 +308,18 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
             booking_branch_code: row.booking_branch,
             original_deposit_amount: row.deposit_amount,
             booking_receipt_no: row.receipt_no,
-            payment_for_code: '008',
-            payment_for_details: 'รับชำระค่าเงินจอง',
-            refund_method_code: '01',
-            refund_method_details: 'เงินสด',
-            payer_code: 'AC003',
-            payer_name: 'รุ่งตะวัน วงค์เจริญ',
-            credit_note_reason_code: 'A0002',
-            credit_note_details: 'คืนเงินจองลูกค้าสินเชื่อไม่อนุมัติ',
+            payment_for_code: PAYMENT_FOR_OPTIONS[0]?.code ?? '',
+            payment_for_details: PAYMENT_FOR_OPTIONS[0]?.name ?? '',
+            refund_method_code: REFUND_METHOD_OPTIONS[0]?.code ?? '',
+            refund_method_details: REFUND_METHOD_OPTIONS[0]?.name ?? '',
+            payer_code: row.customer_code,
+            payer_name: row.customer_name,
+            credit_note_reason_code: '',
+            credit_note_details: '',
             revenue_recognition_code: '',
             revenue_recognition_details: '',
-            remarks: 'เก็บเงินกับลูกค้ายอดไม่หักจอง เลยต้องคืนเงินจองให้ลูกค้า',
-            refund_amount: 500
+            remarks: '',
+            refund_amount: 0
           }));
         }}
         onClose={() => setIsBookingLookupOpen(false)}
