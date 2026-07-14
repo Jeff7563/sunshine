@@ -1,6 +1,5 @@
-import React from "react";
-import { FiSave, FiList } from "react-icons/fi";
 import { TbSettings, TbX } from "react-icons/tb";
+import { FaListUl } from "react-icons/fa6";
 import FormInput from "@/components/setup/FormInput";
 import IsActive from "@/components/setup/IsActive";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
@@ -12,7 +11,7 @@ import SearchFilter from "@/components/setup/SearchFilter";
 import FormSection from "@/components/setup/FormSection";
 import { useMaritalStatusPage } from "@/regionAPI/ctm/ctm_marital_status/useMaritalStatusPage";
 
-const MaritalStatusPage: React.FC = () => {
+const MaritalStatusPage = () => {
   const {
     editingId,
     formData,
@@ -28,35 +27,87 @@ const MaritalStatusPage: React.FC = () => {
 
   const isEditing = editingId !== null;
 
-  const onSaveClick = async () => {
-    await handleSubmit();
-  };
-
-  const headerActions = (
-    <>
-      <SearchFilter
-        value={searchTerm}
-        onChange={setSearchTerm}
-        placeholder="ค้นหาคำอธิบายสถานภาพ..."
-      />
-    </>
-  );
+  const columns: ColumnDefinition<CtmMaritalStatusRecord>[] = [
+    {
+      header: "ลำดับ",
+      key: "id",
+      width: "10%",
+      render: (_item, index) => index + 1,
+    },
+    {
+      header: "รหัสสถานภาพ",
+      key: "code",
+      width: "15%",
+    },
+    {
+      header: "คำอธิบายสถานะ (เกณฑ์การแบ่ง)",
+      key: "name",
+      width: "25%",
+    },
+    {
+      header: "คะแนน",
+      key: "score",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
+          {item.score}
+        </span>
+      ),
+    },
+    {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
+      ),
+    },
+    {
+      header: "อัพเดตล่าสุด",
+      align: "center",
+      width: "15%",
+      render: (item) =>
+        item.updated_at
+          ? new Date(item.updated_at).toLocaleString("th-TH")
+          : "-",
+    },
+    {
+      header: "ผู้แก้ไข",
+      align: "center",
+      width: "15%",
+      render: (item) => item.updated_by || "-",
+    },
+    {
+      header: "จัดการ",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <ActionButtons onEdit={() => handleEdit(item)} />
+      ),
+    },
+  ];
 
   return (
-    <div className="p-6 space-y-6 bg-gray-50 min-h-screen font-sans">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <SetupPageHeader
-          title="Setup สถานภาพสมรส และคะแนน"
-          subtitle="จัดการเกณฑ์การให้คะแนนตามสถานภาพและทรัพย์สิน"
-          icon={TbSettings}
-        />
-      </div>
+    <div className="space-y-6">
+      <SetupPageHeader
+        title="Setup สถานภาพสมรส และคะแนน"
+        subtitle="จัดการเกณฑ์การให้คะแนนตามสถานภาพและทรัพย์สิน"
+        icon={TbSettings}
+      />
 
       <FormSection
         id="form-section"
         title={isEditing ? "แก้ไขข้อมูลสถานภาพ" : "เพิ่มข้อมูลสถานภาพใหม่"}
+        icon={TbSettings}
       >
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           <FormInput
             label="รหัสสถานภาพ"
             placeholder="เช่น A, B, C"
@@ -81,117 +132,46 @@ const MaritalStatusPage: React.FC = () => {
               updateFieldWithNameSync("score", val === "" ? 0 : Number(val))
             }
           />
-          <IsActive
-            value={Boolean(formData.is_active ?? true)}
-            onChange={(val) => updateFieldWithNameSync("is_active", val)}
-          />
+          <div className="flex items-center h-full mt-6 md:mt-0">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(val) => updateFieldWithNameSync("is_active", val)}
+            />
+          </div>
         </div>
 
-        <div className="mt-6 flex flex-col md:flex-row md:items-center justify-end gap-4 border-t pt-6">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onSaveClick}
-              className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-primary-text px-8 py-2.5 rounded-xl font-bold transition-all shadow-lg"
-            >
-              <FiSave />
-              {isEditing ? "อัปเดตข้อมูล" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2  hover:bg-gray-200 text-gray-600 px-6 py-2.5 rounded-xl font-bold transition-all"
-            >
-              <TbX />
-              ยกเลิก
-            </button>
-          </div>
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={() => void handleSubmit()}
+            className="flex items-center gap-2 bg-primary-500 text-primary-text px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {isEditing ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
         </div>
       </FormSection>
 
-      <DashboardMainTable<CtmMaritalStatusRecord>
+      <DashboardMainTable
         title="รายการข้อมูลสถานภาพ"
-        icon={FiList}
+        subtitle={`${filteredItems.length} รายการ`}
+        icon={FaListUl}
         data={filteredItems}
         loading={loading}
-        columns={
-          [
-            {
-              header: "รหัสสถานภาพ",
-              key: "code",
-              className: "text-gray-900",
-              headerClassName: "text-gray-700",
-            },
-            {
-              header: "คำอธิบายสถานะ (เกณฑ์การแบ่ง)",
-              key: "name",
-              className: "text-gray-600",
-              headerClassName: "text-gray-700",
-              render: (item) => (
-                <div className="flex items-center gap-2">
-                  <span>{item.name}</span>
-                  {!item.is_active && (
-                    <span className="text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full font-bold">
-                      ปิดใช้งาน
-                    </span>
-                  )}
-                </div>
-              ),
-            },
-            {
-              header: "คะแนน",
-              key: "score",
-              className: "",
-              headerClassName: "text-gray-700",
-              render: (item) => (
-                <span className="font-bold text-primary-600 bg-primary-50 px-3 py-1 rounded-lg">
-                  {item.score} คะแนน
-                </span>
-              ),
-            },
-            {
-              header: "สถานะ",
-              align: "center",
-              width: "10%",
-              render: (item) => (
-                <span
-                  className={
-                    item.is_active !== false ? "text-green-600" : "text-red-600"
-                  }
-                >
-                  {item.is_active !== false ? "เปิด" : "ปิด"}
-                </span>
-              ),
-            },
-            {
-              header: "อัพเดตล่าสุด",
-              align: "center",
-              width: "15%",
-              render: (item) =>
-                item.updated_at
-                  ? new Date(item.updated_at).toLocaleString("th-TH")
-                  : "-",
-            },
-            {
-              header: "ผู้แก้ไข",
-              align: "center",
-              width: "15%",
-              render: (item) => item.updated_by || "-",
-            },
-            {
-              header: "จัดการ",
-              className: "text-center",
-              headerClassName: "text-gray-700",
-              align: "center",
-              width: "120px",
-              render: (item) => (
-                <div className="flex items-center justify-center gap-1">
-                  <ActionButtons onEdit={() => handleEdit(item)} />
-                </div>
-              ),
-            },
-          ] satisfies ColumnDefinition<CtmMaritalStatusRecord>[]
-        }
+        columns={columns}
         emptyMessage="ไม่พบข้อมูลสถานภาพในระบบ"
-        headerActions={headerActions}
+        headerActions={
+          <SearchFilter
+            value={searchTerm}
+            onChange={setSearchTerm}
+            placeholder="ค้นหาคำอธิบายสถานภาพ..."
+          />
+        }
       />
     </div>
   );

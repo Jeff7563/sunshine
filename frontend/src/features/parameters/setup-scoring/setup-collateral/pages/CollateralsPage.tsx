@@ -34,6 +34,12 @@ const CollateralsPage = () => {
 
   const columns: ColumnDefinition<CtmCollateralRecord>[] = [
     {
+      header: "ลำดับ",
+      key: "id",
+      width: "10%",
+      render: (_item, index) => index + 1,
+    },
+    {
       header: "รหัสหลักทรัพย์",
       key: "code",
       width: "20%",
@@ -48,7 +54,11 @@ const CollateralsPage = () => {
       key: "score",
       align: "center",
       width: "15%",
-      render: (item) => String(item.score ?? "-"),
+      render: (item) => (
+        <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
+          {item.score ?? "-"}
+        </span>
+      ),
     },
         {
       header: "สถานะ",
