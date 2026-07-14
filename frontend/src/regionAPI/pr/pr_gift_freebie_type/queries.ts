@@ -1,61 +1,41 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { FreebieTypeFormData, FreebieTypeItem } from './types';
-
-let nextId = 1;
-
-const toItem = (form: FreebieTypeFormData, id: number): FreebieTypeItem => ({
-  id,
-  type_id: id,
-  type_code: form.type_code,
-  type_name: form.type_name,
-  type_remark: form.type_remark,
-  is_active: form.is_active,
-  isActive: form.is_active,
-});
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { prGiftFreebieTypeAPI } from './api';
+import type { FreebieTypeFormData } from './types';
 
 export const usePrGiftFreebieType = () => {
-  const [data, setData] = useState<FreebieTypeItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ['prGiftFreebieType'];
 
-  const fetchItems = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setData([]);
-    } catch (err) {
-      console.error('Failed to load freebie types:', err);
-      setError('ไม่สามารถดึงข้อมูลประเภทของแถมได้');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const query = useQuery({
+    queryKey,
+    queryFn: () => prGiftFreebieTypeAPI.listPrGiftFreebieType(),
+  });
 
-  const createItem = async (payload: FreebieTypeFormData) => {
-    const id = nextId++;
-    setData((prev) => [...prev, toItem(payload, id)]);
-  };
+  const createMutation = useMutation({
+    mutationFn: (payload: FreebieTypeFormData) => prGiftFreebieTypeAPI.createPrGiftFreebieType(payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
-  const updateItem = async (id: number, payload: FreebieTypeFormData) => {
-    setData((prev) => prev.map((item) => (item.type_id === id ? toItem(payload, id) : item)));
-  };
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: FreebieTypeFormData }) =>
+      prGiftFreebieTypeAPI.updatePrGiftFreebieType(id, payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
-  const deleteItem = async (id: number) => {
-    setData((prev) => prev.filter((item) => item.type_id !== id));
-  };
-
-  useEffect(() => {
-    void fetchItems();
-  }, [fetchItems]);
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => prGiftFreebieTypeAPI.deletePrGiftFreebieType(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data ?? [],
+    loading: query.isLoading,
+    error: query.isError ? 'ไม่สามารถดึงข้อมูลประเภทของแถมได้' : null,
+    refetch: query.refetch,
+    createItem: (payload: FreebieTypeFormData) => createMutation.mutateAsync(payload),
+    updateItem: (id: number, payload: FreebieTypeFormData) =>
+      updateMutation.mutateAsync({ id, payload }),
+    deleteItem: (id: number) => deleteMutation.mutateAsync(id),
   };
 };
 
