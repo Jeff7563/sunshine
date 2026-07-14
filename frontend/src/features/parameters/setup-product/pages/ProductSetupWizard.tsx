@@ -546,8 +546,8 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
                       options={[
                         { label: "-- เลือกประเภทสินค้า --", value: "" },
                         ...productTypes.map((t) => ({
-                          label: t.category_name,
-                          value: t.category_id,
+                          label: t.pd_product_type_name,
+                          value: t.pd_product_type_id,
                         })),
                       ]}
                     />

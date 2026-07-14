@@ -47,6 +47,7 @@ const SubModelSetup = () => {
 
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
   const [productTypeForm, setProductTypeForm] = useState<PdProductTypeUpsertPayload>({
+    code: "",
     name: "",
     remark: "",
     is_active: true,
@@ -77,7 +78,7 @@ const SubModelSetup = () => {
     try {
       const res = await createProductType(productTypeForm);
       Alert.success("สำเร็จ", `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`);
-      updateField("product_type_id", res.category_id);
+      updateField("product_type_id", res.pd_product_type_id);
       updateField("brand_id", null);
       updateField("model_id", 0);
       setIsProductTypeModalOpen(false);
@@ -188,6 +189,7 @@ const SubModelSetup = () => {
             }}
             onTriggerCreate={(searchTerm) => {
               setProductTypeForm({
+                code: "",
                 name: searchTerm,
                 remark: "",
                 is_active: true,
