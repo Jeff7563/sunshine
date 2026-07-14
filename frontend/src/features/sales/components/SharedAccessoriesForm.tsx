@@ -8,6 +8,8 @@ import { findFreebieByCode } from '@/regionAPI/sl/sl_sales_shared/utils/accessor
 import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
 import { useStockTableColumns } from '@/regionAPI/hooks';
 import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
+import { FormSection } from '@/components/forms';
+import InputField from '@/components/forms/InputField';
 
 interface SharedAccessoriesFormProps {
   accessories: any[];
@@ -360,39 +362,43 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
-        <div className="space-y-3 text-sm">
-          <h4 className="font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปของแถม</h4>
-          <div className="flex justify-between">
-            <span className="text-gray-600">มูลค่าของแถม</span>
-            <span className="font-semibold tabular-nums">{giftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-          </div>
-        </div>
-        <div className="space-y-3 text-sm">
-          <h4 className="font-bold text-gray-800 pb-2 border-b border-gray-100">สรุปราคา</h4>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <FormSection title="สรุปของแถม" cols={1}>
+          <InputField
+            label="มูลค่าของแถม"
+            type="text"
+            value={giftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            readOnly
+            className="bg-gray-50 font-medium text-right text-blue-600"
+          />
+        </FormSection>
+
+        <FormSection title="สรุปราคา" cols={1}>
           {isFinance && (
-            <div className="flex justify-between items-center">
-              <span className="text-gray-600">ยอดจ่ายแทนลูกค้า</span>
-              <input
-                type="text"
-                value={paidOnBehalf || ''}
-                onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                className="w-32 bg-gray-50 border border-gray-200 rounded px-2 py-1 text-right outline-none focus:border-primary-500 font-semibold"
-                placeholder="0.00"
-              />
-            </div>
+            <InputField
+              label="ยอดจ่ายแทนลูกค้า"
+              type="text"
+              value={paidOnBehalf || ''}
+              onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
+              placeholder="0.00"
+              className="bg-cyan-50 font-normal text-right text-cyan-700 border-cyan-200"
+            />
           )}
-          <div className="flex justify-between">
-            <span className="text-gray-600">ราคาอุปกรณ์</span>
-            <span className="font-semibold tabular-nums">{nonGiftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-          </div>
-          <div className="flex justify-between pt-2 border-t border-gray-100">
-            <span className="font-bold text-gray-800">ราคาขายรถรวมอุปกรณ์</span>
-            <span className="font-black text-amber-700 tabular-nums">
-              {(vehiclePriceWithAccessories ?? (vehiclePrice || 0) + accessoryTotal).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-            </span>
-          </div>
-        </div>
+          <InputField
+            label="ราคาอุปกรณ์"
+            type="text"
+            value={nonGiftTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            readOnly
+            className="bg-gray-50 font-medium text-right text-primary-600"
+          />
+          <InputField
+            label="ราคาขายรถรวมอุปกรณ์"
+            type="text"
+            value={(vehiclePriceWithAccessories ?? (vehiclePrice || 0) + accessoryTotal).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            readOnly
+            className="bg-amber-50 font-normal text-right text-amber-700 border-amber-200"
+          />
+        </FormSection>
       </div>
     </div>
   );
