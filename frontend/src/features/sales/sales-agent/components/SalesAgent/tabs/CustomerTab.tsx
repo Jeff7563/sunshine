@@ -10,6 +10,10 @@ export const CustomerTab = ({
   setField,
   setModalOpen,
   activeBranches,
+  customerLookupData,
+  prefixLookupData,
+  paymentMethodLookupData,
+  salespersonLookupData,
 }: any) => {
   return (
     <div className="space-y-8 bg-white p-6 rounded-3xl border border-gray-200">
@@ -43,7 +47,14 @@ export const CustomerTab = ({
           <LookupField
             label=""
             value={formData.customerCode || formData.customerId || ""}
-            placeholder="เลือกลูกค้า"
+            onChange={(val: string | number) => {
+              const found = (customerLookupData || []).find((c: any) => c.customerCode === val);
+              setField("customerCode", String(val));
+              setField("customerId", String(val));
+              if (found) setField("customerName", found.customerName ?? "");
+            }}
+            placeholder="พิมพ์ค้นหาลูกค้า..."
+            options={(customerLookupData || []).map((c: any) => ({ value: c.customerCode, label: `${c.customerCode} - ${c.customerName}` }))}
             onClick={() => setModalOpen("customerModalOpen", true)}
           />
         </Field>
@@ -61,7 +72,9 @@ export const CustomerTab = ({
           <LookupField
             label=""
             value={formData.prefix ?? ""}
-            placeholder="คำนำหน้า"
+            onChange={(val: string | number) => setField("prefix", String(val))}
+            placeholder="พิมพ์ค้นหาคำนำหน้า..."
+            options={(prefixLookupData || []).map((p: any) => ({ value: p.prefix ?? '', label: p.prefix ?? '' }))}
             onClick={() => setModalOpen("prefixModalOpen", true)}
           />
         </Field>
@@ -125,7 +138,9 @@ export const CustomerTab = ({
           <LookupField
             label=""
             value={formData.paymentMethod ?? ""}
-            placeholder="เลือกวิธีการชำระเงิน"
+            onChange={(val: string | number) => setField("paymentMethod", String(val))}
+            placeholder="พิมพ์ค้นหาวิธีการชำระเงิน..."
+            options={(paymentMethodLookupData || []).map((p: any) => ({ value: p.paymentMethod ?? '', label: p.paymentMethod ?? '' }))}
             onClick={() => setModalOpen("paymentMethodModalOpen", true)}
           />
         </Field>
@@ -149,7 +164,9 @@ export const CustomerTab = ({
           <LookupField
             label=""
             value={formData.salespersonId ?? ""}
-            placeholder="เลือกพนักงานขาย"
+            onChange={(val: string | number) => setField("salespersonId", String(val))}
+            placeholder="พิมพ์ค้นหาพนักงานขาย..."
+            options={(salespersonLookupData || []).map((s: any) => ({ value: s.salespersonId ?? '', label: s.salespersonId ?? '' }))}
             onClick={() => setModalOpen("salespersonModalOpen", true)}
           />
         </Field>

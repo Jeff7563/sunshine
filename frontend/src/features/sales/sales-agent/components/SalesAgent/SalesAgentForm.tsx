@@ -18,7 +18,7 @@ export const SalesAgentForm = ({
     <>
       {activeTab === 'customer' && (
         <div className="animate-in fade-in duration-300">
-          <CustomerTab formData={formData} setField={setField} setModalOpen={setModalOpen} activeBranches={activeBranches} />
+          <CustomerTab formData={formData} setField={setField} setModalOpen={setModalOpen} activeBranches={activeBranches} {...lookups} />
         </div>
       )}
       {activeTab === 'payment' && (
@@ -34,7 +34,7 @@ export const SalesAgentForm = ({
       )}
       {activeTab === 'notes' && (
         <div className="animate-in fade-in duration-300">
-          <NotesTab formData={formData} setField={setField} setModalOpen={setModalOpen} />
+          <NotesTab formData={formData} setField={setField} setModalOpen={setModalOpen} {...lookups} />
         </div>
       )}
 

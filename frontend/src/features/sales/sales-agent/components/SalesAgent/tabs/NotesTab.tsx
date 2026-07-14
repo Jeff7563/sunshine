@@ -5,7 +5,7 @@ import { inputCls } from '../../../../components/SalesUI';
 import { NumField } from '../../../../components';
 import { LookupField } from '../../../../../stock/components';
 
-export const NotesTab = ({ formData, setField, setModalOpen }: any) => {
+export const NotesTab = ({ formData, setField, setModalOpen, salesActivityLookupData, referrerLookupData }: any) => {
   return (
     <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
       <div>
@@ -18,10 +18,24 @@ export const NotesTab = ({ formData, setField, setModalOpen }: any) => {
           <NumField value={formData.creditNoteAmount ?? 0} onChange={(val) => setField('creditNoteAmount', val)} />
         </Field>
         <Field label="กิจกรรมการขาย">
-          <LookupField label="" value={formData.salesActivity ?? ''} placeholder="เลือกกิจกรรมการขาย" onClick={() => setModalOpen('salesActivityModalOpen', true)} />
+          <LookupField
+            label=""
+            value={formData.salesActivity ?? ''}
+            onChange={(val: string | number) => setField('salesActivity', String(val))}
+            placeholder="พิมพ์ค้นหากิจกรรมการขาย..."
+            options={(salesActivityLookupData || []).map((a: any) => ({ value: a.salesActivity ?? '', label: a.salesActivity ?? '' }))}
+            onClick={() => setModalOpen('salesActivityModalOpen', true)}
+          />
         </Field>
         <Field label="ผู้แนะนำการซื้อ">
-          <LookupField label="" value={formData.referrer ?? ''} placeholder="เลือกผู้แนะนำการซื้อ" onClick={() => setModalOpen('referrerModalOpen', true)} />
+          <LookupField
+            label=""
+            value={formData.referrer ?? ''}
+            onChange={(val: string | number) => setField('referrer', String(val))}
+            placeholder="พิมพ์ค้นหาผู้แนะนำการซื้อ..."
+            options={(referrerLookupData || []).map((r: any) => ({ value: r.referrer ?? '', label: r.referrer ?? '' }))}
+            onClick={() => setModalOpen('referrerModalOpen', true)}
+          />
         </Field>
         <div className="sm:col-span-2 lg:col-span-3">
           <Field label="หมายเหตุอื่นๆ">
