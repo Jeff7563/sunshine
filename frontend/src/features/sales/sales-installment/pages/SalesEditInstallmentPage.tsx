@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
@@ -11,6 +11,7 @@ import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
+import { useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
 
 export interface ContractFormData {
   contract_no: string;
@@ -95,6 +96,17 @@ const SalesEditInstallmentPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [activeLookup, setActiveLookup] = useState<FieldLookupType | null>(null);
+  const { data: prefixes } = useCtmPrefix();
+
+  const prefixName = useMemo(() => {
+    const raw = String(formData.prefix ?? '').trim();
+    if (!raw) return '';
+    const found = (prefixes ?? []).find(
+      (p: CtmPrefixRecord) =>
+        p.code === raw || p.name === raw || String(p.id) === raw,
+    );
+    return found?.name ?? raw;
+  }, [formData.prefix, prefixes]);
 
   const set = <K extends keyof ContractFormData>(field: K, value: ContractFormData[K]) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -294,7 +306,7 @@ const SalesEditInstallmentPage: React.FC = () => {
                       <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-mono text-gray-700 outline-none" value={formData.customer_code || '-'} />
                     </Field>
                     <Field label="คำนำหน้า">
-                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.prefix || '-'} />
+                      <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={prefixName || '-'} />
                     </Field>
                     <Field label="ชื่อจริง - นามสกุล">
                       <input type="text" readOnly className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-[15px] font-medium text-gray-700 outline-none" value={formData.first_name ? `${formData.first_name} ${formData.last_name || ''}`.trim() : '-'} />

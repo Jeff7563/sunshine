@@ -103,6 +103,16 @@ th .flex, th .items-center, th .justify-start {
   align-items: center !important;
 }
 
+/* LookupModal: left-align data column headers to match left-aligned td cells
+   (global th centering above would otherwise float labels away from values) */
+.lookup-modal-table th.lookup-modal-col,
+.lookup-modal-table th.lookup-modal-col * {
+  text-align: left !important;
+}
+.lookup-modal-table th.lookup-modal-col .flex {
+  justify-content: flex-start !important;
+}
+
 
 /* ─── Theme CSS Variable Defaults ───────────────────────────────────────────
  * JS (applyTheme) overrides these on startup with the saved brand settings.

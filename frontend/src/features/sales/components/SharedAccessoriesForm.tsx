@@ -71,6 +71,7 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
         is_gift: activeTab === 'freebie' ? 'Y' : 'N',
         quantity: 1,
         unit_price: 0,
+        discount: 0,
         type: 'internal',
         stock_remain: 0,
         status: 'normal',

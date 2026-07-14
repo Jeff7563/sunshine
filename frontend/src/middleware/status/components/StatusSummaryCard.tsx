@@ -34,8 +34,8 @@ export function StatusSummaryCard({
       ) : (
         <p className="mt-2 text-xs text-sub">
           {locale === 'th'
-            ? 'ด้านล่างเป็นตัวอย่างรูปแบบ HTTP response สำหรับตรวจสอบทางเทคนิค'
-            : 'Below is an example HTTP response format for technical diagnostics.'}
+            ? 'ด้านล่างเป็น log ของ request จริงที่เกิด error สำหรับตรวจสอบทางเทคนิค'
+            : 'Below is the real request log for this error, for technical diagnostics.'}
         </p>
       )}
     </div>

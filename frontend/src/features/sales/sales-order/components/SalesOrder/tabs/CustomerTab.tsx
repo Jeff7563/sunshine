@@ -4,7 +4,11 @@ import { FormField as Field, Button } from "@/components";
 import { LookupField } from "../../../../../stock/components";
 import { InputField, LookupInput, SelectField } from "@/components/forms";
 import { useVatConfig, useVatTypes } from "@/regionAPI/vat";
-import { useSlTypesSell, type SlTypesSellRecord } from "@/regionAPI/sl/sl_types_sell";
+import {
+  useSlTypesSell,
+  type SlTypesSellRecord,
+} from "@/regionAPI/sl/sl_types_sell";
+import { useCtmPrefix, type CtmPrefixRecord } from "@/regionAPI/ctm";
 
 type CustomerLookupRow = {
   customerCode: string;
@@ -44,6 +48,7 @@ export const CustomerTab = ({
   const { data: vatConfigs } = useVatConfig();
   const { data: vatTypes } = useVatTypes();
   const { data: sellTypes } = useSlTypesSell();
+  const { data: prefixes } = useCtmPrefix();
   const activeVatRates = useMemo(
     () =>
       (vatConfigs ?? [])
@@ -109,16 +114,25 @@ export const CustomerTab = ({
     setField("lastName", row.lastName ?? "");
   };
 
+  const prefixName = useMemo(() => {
+    const raw = String(formData.prefix ?? "").trim();
+    if (!raw) return "";
+    const found = (prefixes ?? []).find(
+      (p: CtmPrefixRecord) =>
+        p.code === raw || p.name === raw || String(p.id) === raw,
+    );
+    return found?.name ?? raw;
+  }, [formData.prefix, prefixes]);
+
   const customerFullName = hasCustomer
-    ? formData.customerName ||
-      [formData.prefix, formData.firstName, formData.lastName]
+    ? [prefixName, formData.firstName, formData.lastName]
+        .map((p) => String(p ?? "").trim())
         .filter(Boolean)
         .join(" ")
-        .trim()
     : "";
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[1fr_1fr_260px] gap-6 pb-6 border-b border-gray-200">
+    <div className="grid grid-cols-1 xl:grid-cols-[1fr_1fr_260px] gap-6 pb-6">
       {/* ส่วนที่ 1 — ข้อมูลเอกสาร */}
       <div className="space-y-4 min-w-0 xl:border-r xl:pr-6 xl:border-gray-100">
         <Field label="ทำสัญญาขายที่สาขา">
@@ -175,8 +189,8 @@ export const CustomerTab = ({
           />
         </Field>
         <div className="w-full">
-          <div className="flex gap-2 items-stretch w-full">
-            <div className="flex-1">
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch w-full">
+            <div className="flex-1 min-w-0">
               <LookupInput<CustomerLookupRow>
                 label="รหัสลูกค้า"
                 placeholder="เลือกลูกค้า"
@@ -200,7 +214,7 @@ export const CustomerTab = ({
             <Button
               variant="primary"
               size="sm"
-              className="self-end h-[42px] px-6 whitespace-nowrap shrink-0"
+              className="sm:self-end h-[42px] px-4 sm:px-6 whitespace-nowrap shrink-0 w-full sm:w-auto"
               onClick={
                 onNewCustomerClick ||
                 (() => navigate("/parameters/setup-sell/customer-profile"))
@@ -213,8 +227,8 @@ export const CustomerTab = ({
 
         <div className="w-full">
           <Field label="ชื่อ-นามสกุล">
-            <div className="flex gap-2 items-stretch w-full mt-1">
-              <div className="flex-1">
+            <div className="flex flex-col sm:flex-row gap-2 items-stretch w-full mt-1">
+              <div className="flex-1 min-w-0">
                 <InputField
                   hideLabel
                   type="text"
@@ -228,7 +242,7 @@ export const CustomerTab = ({
               <Button
                 variant="primary"
                 size="sm"
-                className="h-[42px] px-6 whitespace-nowrap shrink-0"
+                className="h-[42px] px-4 sm:px-6 whitespace-nowrap shrink-0 w-full sm:w-auto"
                 onClick={() => setCustomerDetailOpen(true)}
               >
                 รายละเอียดลูกค้า
@@ -245,8 +259,8 @@ export const CustomerTab = ({
           />
         </Field>
 
-        <div className="flex items-end gap-3">
-          <div className="flex-1">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-2 sm:gap-3">
+          <div className="flex-1 min-w-0">
             <Field label="ทะเบียน">
               <InputField
                 hideLabel
@@ -263,7 +277,7 @@ export const CustomerTab = ({
           <Button
             variant="primary"
             size="sm"
-            className="h-[42px] px-6 whitespace-nowrap shrink-0"
+            className="h-[42px] px-4 sm:px-6 whitespace-nowrap shrink-0 w-full sm:w-auto"
             onClick={() => setChassisDetailOpen(true)}
           >
             รายละเอียดตัวถัง
@@ -323,12 +337,7 @@ export const CustomerTab = ({
               })}
             </div>
           ) : (
-            <InputField
-              hideLabel
-              disabled
-              value=""
-              placeholder="ไม่มีข้อมูล"
-            />
+            <InputField hideLabel disabled value="" placeholder="ไม่มีข้อมูล" />
           )}
         </Field>
         <Field label="รูปแบบการป้อนจำนวนเงิน">
@@ -355,12 +364,7 @@ export const CustomerTab = ({
               })}
             </div>
           ) : (
-            <InputField
-              hideLabel
-              disabled
-              value=""
-              placeholder="ไม่มีข้อมูล"
-            />
+            <InputField hideLabel disabled value="" placeholder="ไม่มีข้อมูล" />
           )}
         </Field>
         <Field label="วิธีการชำระเงิน">
@@ -369,21 +373,8 @@ export const CustomerTab = ({
             placeholder="เลือกวิธีการชำระเงิน"
             onClick={() => setModal("paymentMethod", true)}
           />
-          <LookupField
-            value={formData.paymentMethod ?? ""}
-            placeholder="เลือกวิธีการชำระเงิน"
-            onClick={() => setModal("paymentMethod", true)}
-          />
         </Field>
         <Field label="ที่อยู่พิมพ์">
-          <InputField
-            hideLabel
-            className="text-center"
-            type="text"
-            value={formData.printAddress ?? "1"}
-            maxLength={1}
-            onChange={(e) => setField("printAddress", e.target.value)}
-          />
           <InputField
             hideLabel
             className="text-center"

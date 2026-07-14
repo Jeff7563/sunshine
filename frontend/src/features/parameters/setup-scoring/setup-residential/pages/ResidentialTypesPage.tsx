@@ -30,6 +30,12 @@ const ResidentialTypesPage = () => {
 
   const columns: ColumnDefinition<CtmResidentialTypeRecord>[] = [
     {
+      header: "ลำดับ",
+      key: "id",
+      width: "10%",
+      render: (_item, index) => index + 1,
+    },
+    {
       header: "รหัสลักษณะที่อยู่",
       key: "code",
       width: "25%",
@@ -44,6 +50,11 @@ const ResidentialTypesPage = () => {
       key: "score",
       align: "center",
       width: "15%",
+      render: (item) => (
+        <span className="inline-flex items-center justify-center w-12 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-sm">
+          {item.score}
+        </span>
+      ),
     },
         {
       header: "สถานะ",
