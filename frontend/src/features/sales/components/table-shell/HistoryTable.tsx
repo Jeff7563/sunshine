@@ -34,6 +34,10 @@ interface HistoryTableProps<T extends { id?: string | number }> {
   nonSortableKeys?: string[];
   /** Allow drag-reorder on column headers (default: true) */
   enableColumnReorder?: boolean;
+  /** Whether a row currently shows its expanded detail row (default: none expanded) */
+  isRowExpanded?: (item: T) => boolean;
+  /** Extra full-width row rendered right below a row when isRowExpanded(item) is true */
+  renderExpandedRow?: (item: T, index: number) => ReactNode;
 }
 
 /**
@@ -56,6 +60,8 @@ export function HistoryTable<T extends { id?: string | number }>({
   controlledSort,
   nonSortableKeys = ['tools'],
   enableColumnReorder = true,
+  isRowExpanded,
+  renderExpandedRow,
 }: HistoryTableProps<T>) {
   return (
     <DashboardMainTable
@@ -82,6 +88,8 @@ export function HistoryTable<T extends { id?: string | number }>({
         render: (item: T, index: number) => col.render(item, index),
       }))}
       pagination={pagination ? { ...pagination, onPageSizeChange: pagination.onPageSizeChange ?? (() => undefined) } : undefined}
+      isRowExpanded={isRowExpanded}
+      renderExpandedRow={renderExpandedRow}
     />
   );
 }
