@@ -540,25 +540,48 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   ]}
                   className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
-                <LookupField 
-                  label="ยี่ห้อ" 
-                  value={masterProduct.brand} 
+                <LookupField
+                  label="ยี่ห้อ"
+                  value={masterProduct.brand}
+                  onChange={(val: string | number) => handleMasterChange('brand', String(val))}
                   onClick={() => setIsBrandLookupOpen(true)}
                   disabled={!isFieldEnabled('brand')}
+                  placeholder="พิมพ์ค้นหายี่ห้อ..."
+                  options={(brands || []).map((b: any) => {
+                    const name = b.name ?? b.brand_name;
+                    return { value: name, label: name };
+                  })}
                   compact
                 />
-                <LookupField 
-                  label="รุ่น" 
-                  value={masterProduct.model} 
+                <LookupField
+                  label="รุ่น"
+                  value={masterProduct.model}
+                  onChange={(val: string | number) => {
+                    handleMasterChange('model', String(val));
+                    const modelsList = models as Array<{ name?: string; model_name?: string; code?: string; model_code?: string }>;
+                    const found = modelsList.find((m) => (m.name ?? m.model_name) === val);
+                    if (found) handleMasterChange('model_code', found.code ?? found.model_code);
+                  }}
                   onClick={() => setIsModelLookupOpen(true)}
                   disabled={!isFieldEnabled('model')}
+                  placeholder="พิมพ์ค้นหารุ่น..."
+                  options={(models || []).map((m: any) => {
+                    const name = m.name ?? m.model_name;
+                    return { value: name, label: name };
+                  })}
                   compact
                 />
-                <LookupField 
-                  label="แบบ" 
-                  value={masterProduct.type} 
+                <LookupField
+                  label="แบบ"
+                  value={masterProduct.type}
+                  onChange={(val: string | number) => handleMasterChange('type', String(val))}
                   onClick={() => setIsTypeLookupOpen(true)}
                   disabled={!isFieldEnabled('type')}
+                  placeholder="พิมพ์ค้นหาแบบ..."
+                  options={(styles || []).map((s: any) => {
+                    const name = s.name ?? s.style_name;
+                    return { value: name, label: name };
+                  })}
                   compact
                 />
                 <div className="relative">
@@ -599,11 +622,17 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                     </div>
                   )}
                 </div>
-                <LookupField 
-                  label="ขนาด" 
-                  value={masterProduct.size} 
+                <LookupField
+                  label="ขนาด"
+                  value={masterProduct.size}
+                  onChange={(val: string | number) => handleMasterChange('size', String(val))}
                   onClick={() => setIsSizeLookupOpen(true)}
                   disabled={!isFieldEnabled('size')}
+                  placeholder="พิมพ์ค้นหาขนาด..."
+                  options={(sizes || []).map((s: any) => {
+                    const name = s.name ?? s.size_name;
+                    return { value: name, label: name };
+                  })}
                   compact
                 />
                 <Select 
