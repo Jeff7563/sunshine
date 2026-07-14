@@ -1,11 +1,45 @@
 import { SectionTitle } from '@/components';
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { TbX } from 'react-icons/tb';
 import { FaPlus, FaTrash, FaEye } from 'react-icons/fa6';
 import DatePicker from "@/components/forms/DatePicker";
 import Button from "@/components/forms/Button";
+import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
+import { useStockTableColumns } from '@/regionAPI/hooks';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
+
+interface PaymentItemRow {
+  id: number;
+  chassisNo: string;
+  productCode: string;
+  salePrice: number;
+  productValue: number;
+  vat: number;
+  salePriceIncVat: number;
+  vatRate: number;
+  remark: string;
+  creditNote: string;
+}
+
+const PAYMENT_TABLE_ALL_COLUMN_KEYS = [
+  'select',
+  'chassisNo',
+  'productCode',
+  'salePrice',
+  'productValue',
+  'vat',
+  'salePriceIncVat',
+  'vatRate',
+  'remark',
+  'creditNote',
+];
+
+const PAYMENT_TABLE_DEFAULT_VISIBLE_KEYS = [...PAYMENT_TABLE_ALL_COLUMN_KEYS];
+
+const gridInputCls = "w-full bg-transparent border-0 outline-none focus:ring-2 focus:ring-gray-300 rounded px-2 py-1.5 transition-shadow text-sm";
+const gridReadOnlyCls = "w-full bg-transparent px-2 py-1.5 text-sm";
 
 const DetailRow = ({ label, value }: { label: string, value: React.ReactNode }) => (
   <div className="flex flex-col">
@@ -65,8 +99,7 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
 export const PaymentTab = ({ formData, setField }: any) => {
   const [selectedAsset, setSelectedAsset] = useState<any>(null);
   const [selectedRowId, setSelectedRowId] = useState<number | null>(null);
-  const gridInputCls = "w-full bg-transparent border-0 outline-none focus:ring-2 focus:ring-gray-300 rounded px-2 py-1.5 transition-shadow text-sm";
-  const gridReadOnlyCls = "w-full bg-transparent px-2 py-1.5 text-sm";
+  const [tableFilterText, setTableFilterText] = useState('');
 
   const handleAddRow = () => {
     setField('paymentItems', [
@@ -87,60 +120,181 @@ export const PaymentTab = ({ formData, setField }: any) => {
     if (item) setSelectedAsset(item);
   };
 
+  const updateRow = useCallback((id: number, patch: Partial<PaymentItemRow>) => {
+    setField('paymentItems', (formData.paymentItems ?? []).map((item: PaymentItemRow) => item.id === id ? { ...item, ...patch } : item));
+  }, [formData.paymentItems, setField]);
+
+  const filteredPaymentRows = useMemo(() => {
+    const rows: PaymentItemRow[] = formData.paymentItems ?? [];
+    if (!tableFilterText) return rows;
+    const searchStr = tableFilterText.toLowerCase();
+    return rows.filter((r) =>
+      (r.chassisNo || '').toLowerCase().includes(searchStr) ||
+      (r.productCode || '').toLowerCase().includes(searchStr) ||
+      (r.remark || '').toLowerCase().includes(searchStr),
+    );
+  }, [formData.paymentItems, tableFilterText]);
+
+  const rememberPreferences = useRememberPreference('sales.agents.payment-items.remember', true);
+
+  const paymentColumnDefs = useMemo(
+    () => [
+      {
+        key: 'select',
+        header: '',
+        width: '40px',
+        render: (row: PaymentItemRow) => (
+          <div className="text-center">
+            <input type="radio" name="selectedRow" className="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" checked={selectedRowId === row.id} onChange={() => setSelectedRowId(row.id)} />
+          </div>
+        ),
+      },
+      {
+        key: 'chassisNo',
+        header: 'เลขตัวถัง',
+        render: (row: PaymentItemRow) => (
+          <input type="text" className={`${gridInputCls} font-normal`} style={{ minWidth: '130px' }} placeholder="-" value={row.chassisNo ?? ''} onChange={(e) => updateRow(row.id, { chassisNo: e.target.value })} />
+        ),
+      },
+      {
+        key: 'productCode',
+        header: 'รหัสคลังสินค้า',
+        render: (row: PaymentItemRow) => (
+          <input type="text" className={gridInputCls} style={{ minWidth: '110px' }} placeholder="-" value={row.productCode ?? ''} onChange={(e) => updateRow(row.id, { productCode: e.target.value })} />
+        ),
+      },
+      {
+        key: 'salePrice',
+        header: 'ราคาขาย',
+        render: (row: PaymentItemRow) => (
+          <input type="text" className={`${gridInputCls} text-right font-normal text-primary-600`} style={{ minWidth: '110px' }} value={row.salePrice || ''} placeholder="0.00" onChange={(e) => updateRow(row.id, { salePrice: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} />
+        ),
+      },
+      {
+        key: 'productValue',
+        header: 'มูลค่าสินค้า',
+        render: (row: PaymentItemRow) => {
+          const vatRate = row.vatRate ?? formData.vatRate ?? 7;
+          const salePrice = Number(row.salePrice) || 0;
+          const productValue = formData.vatType === 'include'
+            ? Math.round((salePrice / (1 + vatRate / 100)) * 100) / 100
+            : salePrice;
+          return <div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '110px' }}>{productValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>;
+        },
+      },
+      {
+        key: 'vat',
+        header: 'ภาษีมูลค่าเพิ่ม',
+        render: (row: PaymentItemRow) => {
+          const vatRate = row.vatRate ?? formData.vatRate ?? 7;
+          const salePrice = Number(row.salePrice) || 0;
+          const productValue = formData.vatType === 'include'
+            ? Math.round((salePrice / (1 + vatRate / 100)) * 100) / 100
+            : salePrice;
+          const vat = Math.round((productValue * vatRate) / 100 * 100) / 100;
+          return <div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '100px' }}>{vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>;
+        },
+      },
+      {
+        key: 'salePriceIncVat',
+        header: 'ราคาขายรวมภาษี',
+        render: (row: PaymentItemRow) => {
+          const vatRate = row.vatRate ?? formData.vatRate ?? 7;
+          const salePrice = Number(row.salePrice) || 0;
+          const productValue = formData.vatType === 'include'
+            ? Math.round((salePrice / (1 + vatRate / 100)) * 100) / 100
+            : salePrice;
+          const vat = Math.round((productValue * vatRate) / 100 * 100) / 100;
+          const salePriceIncVat = formData.vatType === 'include'
+            ? salePrice
+            : Math.round((salePrice + vat) * 100) / 100;
+          return <div className={`${gridReadOnlyCls} text-right tabular-nums font-bold text-gray-900 bg-gray-50/50 rounded`} style={{ minWidth: '120px' }}>{salePriceIncVat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>;
+        },
+      },
+      {
+        key: 'vatRate',
+        header: 'อัตราภาษี',
+        render: (row: PaymentItemRow) => (
+          <input type="text" className={`${gridInputCls} text-right`} style={{ minWidth: '70px' }} value={row.vatRate ?? formData.vatRate ?? 7} onChange={(e) => updateRow(row.id, { vatRate: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} />
+        ),
+      },
+      {
+        key: 'remark',
+        header: 'หมายเหตุ',
+        render: (row: PaymentItemRow) => (
+          <input type="text" className={gridInputCls} style={{ minWidth: '120px' }} placeholder="-" value={row.remark ?? ''} onChange={(e) => updateRow(row.id, { remark: e.target.value })} />
+        ),
+      },
+      {
+        key: 'creditNote',
+        header: 'ใบลดหนี้',
+        render: (row: PaymentItemRow) => (
+          <input type="text" className={gridInputCls} style={{ minWidth: '110px' }} placeholder="-" value={row.creditNote ?? ''} onChange={(e) => updateRow(row.id, { creditNote: e.target.value })} />
+        ),
+      },
+    ],
+    [selectedRowId, formData.vatRate, formData.vatType, updateRow],
+  );
+
+  const { visibleColumns: visiblePaymentColumns, handleColumnOrderChange: handlePaymentColumnOrderChange, columnPickerProps: paymentColumnPickerProps } = useStockTableColumns(
+    paymentColumnDefs,
+    {
+      allKeys: PAYMENT_TABLE_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: PAYMENT_TABLE_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['select'],
+      storageKey: 'sales.agents.payment-items.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
+  );
+
   return (
     <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
-      <div className="flex justify-between items-center mb-2">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-2">
         <div>
           <SectionTitle as="h3" className="text-sm font-bold text-gray-900">รายการสินค้า</SectionTitle>
           <p className="text-xs text-gray-500 mt-1">บันทึกตัวเลขตัวถังและราคาขาย</p>
         </div>
+
+        <FilterPanel
+          variant="inline"
+          searchTerm={tableFilterText}
+          onSearchChange={setTableFilterText}
+          searchPlaceholder="ค้นหา เลขตัวถัง, รหัสคลังสินค้า, หมายเหตุ..."
+          dateFrom=""
+          dateTo=""
+          onDateFromChange={() => undefined}
+          onDateToChange={() => undefined}
+          showDateInToolbar={false}
+          checkboxSections={[]}
+          onReset={() => setTableFilterText('')}
+          dropdownId="sales-agent-payment-filter-dropdown"
+          rememberOptions={{
+            enabled: rememberPreferences.enabled,
+            onChange: rememberPreferences.setEnabled,
+            label: 'จำค่าคอลัมน์ของหน้านี้',
+          }}
+          extraActions={
+            <ColumnPicker
+              {...paymentColumnPickerProps}
+              rememberOptions={{
+                enabled: rememberPreferences.enabled,
+                onChange: rememberPreferences.setEnabled,
+                label: 'จำค่าคอลัมน์ของหน้านี้',
+              }}
+            />
+          }
+        />
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200">
-        <table className="w-full text-sm" style={{ minWidth: '1000px' }}>
-          <thead>
-            <tr className="bg-gray-50 border-b border-gray-200">
-              <th className="px-3 py-3 w-10 text-center text-xs font-bold text-gray-500"></th>
-              {['เลขตัวถัง', 'รหัสคลังสินค้า', 'ราคาขาย', 'มูลค่าสินค้า', 'ภาษีมูลค่าเพิ่ม', 'ราคาขายรวมภาษี', 'อัตราภาษี', 'หมายเหตุ', 'ใบลดหนี้'].map((h) => (
-                <th key={h} className="px-3 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {(formData.paymentItems ?? []).map((row: any, idx: number) => {
-              const vatRate = row.vatRate ?? formData.vatRate ?? 7;
-              const salePrice = Number(row.salePrice) || 0;
-              const productValue = formData.vatType === 'include'
-                ? Math.round((salePrice / (1 + vatRate / 100)) * 100) / 100
-                : salePrice;
-              const vat = Math.round((productValue * vatRate) / 100 * 100) / 100;
-              const salePriceIncVat = formData.vatType === 'include'
-                ? salePrice
-                : Math.round((salePrice + vat) * 100) / 100;
-
-              const updateRow = (patch: Record<string, unknown>) =>
-                setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, ...patch } : item));
-
-              return (
-                <tr key={row.id} onClick={() => setSelectedRowId(row.id)} className={`hover:bg-gray-50/50 group transition-colors cursor-pointer ${selectedRowId === row.id ? 'bg-blue-50/50' : ''}`}>
-                  <td className="px-2 py-1 text-center">
-                    <input type="radio" name="selectedRow" className="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" checked={selectedRowId === row.id} onChange={() => setSelectedRowId(row.id)} />
-                  </td>
-                  <td className="px-2 py-1"><input type="text" className={`${gridInputCls} font-normal`} style={{ minWidth: '130px' }} placeholder="-" value={row.chassisNo ?? ''} onChange={(e) => updateRow({ chassisNo: e.target.value })} /></td>
-                  <td className="px-2 py-1"><input type="text" className={gridInputCls} style={{ minWidth: '110px' }} placeholder="-" value={row.productCode ?? ''} onChange={(e) => updateRow({ productCode: e.target.value })} /></td>
-                  <td className="px-2 py-1"><input type="text" min={0} className={`${gridInputCls} text-right font-normal text-primary-600`} style={{ minWidth: '110px' }} value={row.salePrice || ''} placeholder="0.00" onChange={(e) => updateRow({ salePrice: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
-                  <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '110px' }}>{productValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                  <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '100px' }}>{vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                  <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums font-bold text-gray-900 bg-gray-50/50 rounded`} style={{ minWidth: '120px' }}>{salePriceIncVat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                  <td className="px-2 py-1"><input type="text" min={0} max={100} className={`${gridInputCls} text-right`} style={{ minWidth: '70px' }} value={row.vatRate ?? formData.vatRate ?? 7} onChange={(e) => updateRow({ vatRate: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
-                  <td className="px-2 py-1"><input type="text" className={gridInputCls} style={{ minWidth: '120px' }} placeholder="-" value={row.remark ?? ''} onChange={(e) => updateRow({ remark: e.target.value })} /></td>
-                  <td className="px-2 py-1"><input type="text" className={gridInputCls} style={{ minWidth: '110px' }} placeholder="-" value={row.creditNote ?? ''} onChange={(e) => updateRow({ creditNote: e.target.value })} /></td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <HistoryTable
+        data={filteredPaymentRows}
+        visibleColumns={visiblePaymentColumns}
+        onColumnOrderChange={handlePaymentColumnOrderChange}
+        nonSortableKeys={PAYMENT_TABLE_ALL_COLUMN_KEYS}
+        onRowClick={(row: PaymentItemRow) => setSelectedRowId(row.id)}
+        rowClassName={(row: PaymentItemRow) => selectedRowId === row.id ? 'bg-blue-50/50' : ''}
+        emptyMessage={tableFilterText ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการสินค้า'}
+      />
 
       <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
         <div className="flex gap-2 w-full sm:w-auto">
