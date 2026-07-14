@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 import { 
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
 } from 'react-icons/tb';
@@ -13,6 +14,26 @@ import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useCtmPrefix, useCtmCustomers, useCtmActivity, type CtmPrefixRecord } from '@/regionAPI/ctm';
 import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
+import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
+import { useStockTableColumns } from '@/regionAPI/hooks';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
+
+interface DebtorRow {
+  id: string | number;
+  debtNo: string;
+  debtDate: string;
+  contractNo: string;
+  customerCode: string;
+  paidBy: string;
+  amount: number;
+  outstanding: number;
+}
+
+const DEBTOR_ALL_COLUMN_KEYS = ['debtNo', 'debtDate', 'contractNo', 'customerCode', 'paidBy', 'amount', 'outstanding'];
+const DEBTOR_DEFAULT_VISIBLE_KEYS = [...DEBTOR_ALL_COLUMN_KEYS];
+
+// TODO: ยังไม่มี endpoint จริงสำหรับลูกหนี้อื่นค้างชำระ — ต่อ hook จริงเมื่อ backend พร้อม
+const EMPTY_DEBTOR_ROWS: DebtorRow[] = [];
 
 export interface ContractFormData {
   contract_no: string;
@@ -79,6 +100,12 @@ const emptyForm: ContractFormData = {
   remark: '',
 };
 
+export interface SalesEditInstallmentDraftPayload {
+  formData: ContractFormData;
+}
+
+export const SALES_EDIT_INSTALLMENT_DRAFT_STORAGE_KEY = 'draft_sl_edit_installment';
+
 type FieldLookupType = 'contract_status' | 'checker_code' | 'sales_activity_code' | 'collector_code' | 'payment_method_code' | 'salesperson_code' | 'customer_code_tab';
 
 const LOOKUP_CONFIG = {
@@ -107,10 +134,56 @@ const PAYMENT_METHOD_OPTIONS = [
 
 const SalesEditInstallmentPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [activeLookup, setActiveLookup] = useState<FieldLookupType | null>(null);
+  const draftStorage = useDraftStorage<SalesEditInstallmentDraftPayload>(SALES_EDIT_INSTALLMENT_DRAFT_STORAGE_KEY);
+
+  const [debtorFilterText, setDebtorFilterText] = useState('');
+  const rememberDebtorPreferences = useRememberPreference('sales.edit-installment.debtors.remember', true);
+
+  const filteredDebtorRows = useMemo(() => {
+    if (!debtorFilterText) return EMPTY_DEBTOR_ROWS;
+    const searchStr = debtorFilterText.toLowerCase();
+    return EMPTY_DEBTOR_ROWS.filter((d) =>
+      (d.debtNo || '').toLowerCase().includes(searchStr) ||
+      (d.contractNo || '').toLowerCase().includes(searchStr) ||
+      (d.customerCode || '').toLowerCase().includes(searchStr),
+    );
+  }, [debtorFilterText]);
+
+  const debtorColumnDefs = useMemo(() => [
+    { key: 'debtNo', header: 'เลขที่ค้างหนี้', render: (d: DebtorRow) => d.debtNo },
+    { key: 'debtDate', header: 'วันที่ค้างหนี้', render: (d: DebtorRow) => d.debtDate },
+    { key: 'contractNo', header: 'เลขที่สัญญา', render: (d: DebtorRow) => d.contractNo },
+    { key: 'customerCode', header: 'รหัสลูกค้า', render: (d: DebtorRow) => d.customerCode },
+    { key: 'paidBy', header: 'ชำระค่า', render: (d: DebtorRow) => d.paidBy },
+    {
+      key: 'amount',
+      header: 'จำนวนเงิน',
+      align: 'right' as const,
+      render: (d: DebtorRow) => d.amount.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+    },
+    {
+      key: 'outstanding',
+      header: 'ค้างชำระ',
+      align: 'right' as const,
+      render: (d: DebtorRow) => d.outstanding.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+    },
+  ], []);
+
+  const {
+    visibleColumns: visibleDebtorColumns,
+    handleColumnOrderChange: handleDebtorColumnOrderChange,
+    columnPickerProps: debtorColumnPickerProps,
+  } = useStockTableColumns(debtorColumnDefs, {
+    allKeys: DEBTOR_ALL_COLUMN_KEYS,
+    defaultVisibleKeys: DEBTOR_DEFAULT_VISIBLE_KEYS,
+    storageKey: 'sales.edit-installment.debtors.columns',
+    persistenceEnabled: rememberDebtorPreferences.enabled,
+  });
   const { data: prefixes } = useCtmPrefix();
   const { data: customers } = useCtmCustomers();
   const { data: activities } = useCtmActivity();
@@ -200,6 +273,42 @@ const SalesEditInstallmentPage: React.FC = () => {
     });
   };
 
+  const saveDraft = () => {
+    if (!formData.contract_no) {
+      Swal.fire({
+        title: 'ไม่สามารถบันทึกร่าง',
+        text: 'กรุณาค้นหาและเลือกสัญญาก่อนบันทึกร่าง',
+        icon: 'warning',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+      });
+      return;
+    }
+    const customerName = `${formData.first_name || ''} ${formData.last_name || ''}`.trim() || 'ไม่ระบุชื่อ';
+    const draftName = `ร่าง: ${formData.contract_no} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(formData.contract_no, draftName, { formData });
+    Swal.fire({
+      title: 'สำเร็จ',
+      text: 'บันทึกฉบับร่างเรียบร้อยแล้ว',
+      icon: 'success',
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+    });
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setFormData(draft.payload.formData);
+    setIsTransactionActive(true);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleContractSelect = (item: any) => {
     setFormData({ 
       ...emptyForm, 
@@ -273,6 +382,8 @@ const SalesEditInstallmentPage: React.FC = () => {
         editingId: formData.contract_no ? 1 : null,
         onCancel: handleGoBack,
         onSubmit: handleSave,
+        onDraft: saveDraft,
+        formData,
       }}
       saveLabel="บันทึก"
       isNew={!formData.contract_no}
@@ -530,25 +641,49 @@ const SalesEditInstallmentPage: React.FC = () => {
 
           {activeTab === 'debtors' && (
             <div className="space-y-4">
-              <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
-                <TbCar className="text-slate-500" size={20} />
-                ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
-              </SectionTitle>
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-100 pb-2 mb-4">
+                <SectionTitle as="h3" className="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <TbCar className="text-slate-500" size={20} />
+                  ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
+                </SectionTitle>
+                <FilterPanel
+                  variant="inline"
+                  searchTerm={debtorFilterText}
+                  onSearchChange={setDebtorFilterText}
+                  searchPlaceholder="ค้นหา เลขที่ค้างหนี้, เลขที่สัญญา, รหัสลูกค้า..."
+                  dateFrom=""
+                  dateTo=""
+                  onDateFromChange={() => undefined}
+                  onDateToChange={() => undefined}
+                  showDateInToolbar={false}
+                  checkboxSections={[]}
+                  onReset={() => setDebtorFilterText('')}
+                  dropdownId="edit-installment-debtors-filter-dropdown"
+                  rememberOptions={{
+                    enabled: rememberDebtorPreferences.enabled,
+                    onChange: rememberDebtorPreferences.setEnabled,
+                    label: 'จำค่าคอลัมน์ของหน้านี้',
+                  }}
+                  extraActions={
+                    <ColumnPicker
+                      {...debtorColumnPickerProps}
+                      rememberOptions={{
+                        enabled: rememberDebtorPreferences.enabled,
+                        onChange: rememberDebtorPreferences.setEnabled,
+                        label: 'จำค่าคอลัมน์ของหน้านี้',
+                      }}
+                    />
+                  }
+                />
+              </div>
               <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 border-b border-gray-200">
-                    <tr>
-                      {['เลขที่ค้างหนี้', 'วันที่ค้างหนี้', 'เลขที่สัญญา', 'รหัสลูกค้า', 'ชำระค่า', 'จำนวนเงิน', 'ค้างชำระ'].map((h) => (
-                        <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400 text-sm">ไม่มีข้อมูลลูกหนี้ค้างชำระ</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <HistoryTable
+                  data={filteredDebtorRows}
+                  visibleColumns={visibleDebtorColumns}
+                  onColumnOrderChange={handleDebtorColumnOrderChange}
+                  nonSortableKeys={DEBTOR_ALL_COLUMN_KEYS}
+                  emptyMessage={debtorFilterText ? 'ไม่พบรายการที่ค้นหา' : 'ไม่มีข้อมูลลูกหนี้ค้างชำระ'}
+                />
               </div>
             </div>
           )}
