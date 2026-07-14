@@ -52,13 +52,20 @@ import { useCurrentBranch } from '@/regionAPI/auth/queries';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 
-import { 
+import {
   usePdProductBrand,
   usePdProductModel,
   usePdProductDesignStyle,
   usePdProductColor,
   usePdProductSize
 } from '@/regionAPI/pd';
+import { inquirySellableStockApi } from '@/regionAPI/st/st_inquiry_sellable_stock/api';
+
+interface ChassisLookupRow {
+  chassis_no: string;
+  engine_no: string;
+  status: string;
+}
 import { SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { calcVat } from '@/utils/core/vat';
@@ -145,59 +152,22 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const [isSizeLookupOpen, setIsSizeLookupOpen] = useState(false);
   const [isChassisLookupOpen, setIsChassisLookupOpen] = useState(false);
   const [selectedChassisTargetId, setSelectedChassisTargetId] = useState<string | null>(null);
-  
+  const [chassisList, setChassisList] = useState<ChassisLookupRow[]>([]);
+
+  useEffect(() => {
+    if (!isChassisLookupOpen) return;
+    inquirySellableStockApi.search({}).then((rows) => {
+      setChassisList(rows.map((r) => ({ chassis_no: r.chassisNo, engine_no: r.engineNo, status: r.status })));
+    }).catch(() => setChassisList([]));
+  }, [isChassisLookupOpen]);
+
   const { data: customers } = useCtmCustomers();
 
-  const { data: apiBrands } = usePdProductBrand();
-  const brands = apiBrands && apiBrands.length > 0 ? apiBrands : [
-    { brand_code: 'HON', brand_name: 'HONDA' },
-    { brand_code: 'YAM', brand_name: 'YAMAHA' },
-    { brand_code: 'VES', brand_name: 'VESPA' },
-    { brand_code: 'SUZ', brand_name: 'SUZUKI' },
-  ];
-
-  const { data: apiModels } = usePdProductModel();
-  const models = apiModels && apiModels.length > 0 ? apiModels : [
-    { model_code: 'W110', model_name: 'WAVE 110i' },
-    { model_code: 'W125', model_name: 'WAVE 125i' },
-    { model_code: 'SCO', model_name: 'SCOOPY' },
-    { model_code: 'PCX', model_name: 'PCX 160' },
-    { model_code: 'GRF', model_name: 'GRAND FILANO' },
-  ];
-
-  const { data: apiStyles } = usePdProductDesignStyle();
-  const styles = apiStyles && apiStyles.length > 0 ? apiStyles : [
-    { style_code: 'AT', style_name: 'Auto' },
-    { style_code: 'MT', style_name: 'Manual' },
-    { style_code: 'SPORT', style_name: 'Sport' },
-  ];
-
-  const { data: apiColors } = usePdProductColor();
-  const colors = apiColors && apiColors.length > 0 ? apiColors : [
-    { color_code: 'M01', color_name: 'ดำ (Black)' },
-    { color_code: 'M02', color_name: 'ขาว (White)' },
-    { color_code: 'M03', color_name: 'แดง (Red)' },
-    { color_code: 'M04', color_name: 'เทา (Grey)' },
-    { color_code: 'M05', color_name: 'น้ำเงิน (Blue)' },
-    { color_code: 'M06', color_name: 'บรอนซ์เงิน (Silver)' },
-  ];
-
-  const { data: apiSizes } = usePdProductSize();
-  const sizes = apiSizes && apiSizes.length > 0 ? apiSizes : [
-    { size_code: '110', size_name: '110 cc' },
-    { size_code: '125', size_name: '125 cc' },
-    { size_code: '150', size_name: '150 cc' },
-    { size_code: '160', size_name: '160 cc' },
-    { size_code: '300', size_name: '300 cc' },
-  ];
-
-  const chassisList = [
-    { chassis_no: 'MLHJA00000001', engine_no: 'JA00E-0000001', status: 'Available' },
-    { chassis_no: 'MLHJA00000002', engine_no: 'JA00E-0000002', status: 'Available' },
-    { chassis_no: 'MLHJA00000003', engine_no: 'JA00E-0000003', status: 'Available' },
-    { chassis_no: 'MLHJA00000004', engine_no: 'JA00E-0000004', status: 'Available' },
-    { chassis_no: 'MLHJA00000005', engine_no: 'JA00E-0000005', status: 'Available' },
-  ];
+  const { data: brands = [] } = usePdProductBrand();
+  const { data: models = [] } = usePdProductModel();
+  const { data: styles = [] } = usePdProductDesignStyle();
+  const { data: colors = [] } = usePdProductColor();
+  const { data: sizes = [] } = usePdProductSize();
 
   const [formData, setFormData] = useState<Partial<QuotationItem>>({
     quotation_code: '',
