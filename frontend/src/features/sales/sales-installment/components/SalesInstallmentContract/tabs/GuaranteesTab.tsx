@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { SectionLabel, tableActionBtn } from "../../../../components/SalesUI";
+import { SectionLabel } from "../../../../components/SalesUI";
 import { INST_INLINE_INPUT } from "../installmentFormStyles";
-import { FaPlus } from "react-icons/fa6";
+import { FaPlus, FaTrash } from "react-icons/fa6";
+import { TbMapPin } from "react-icons/tb";
 import { HistoryTable, ColumnPicker, FilterPanel } from "@/features/sales/components/table-shell";
 import { useStockTableColumns } from "@/regionAPI/hooks";
 import { useRememberPreference } from "@/regionAPI/shared/useLocalStorageState";
@@ -342,63 +343,64 @@ export const GuaranteesTab = ({
                 label: "จำค่าคอลัมน์ของหน้านี้",
               }}
               extraActions={
-                <ColumnPicker
-                  {...guarantorColumnPickerProps}
-                  rememberOptions={{
-                    enabled: rememberGuarantorPreferences.enabled,
-                    onChange: rememberGuarantorPreferences.setEnabled,
-                    label: "จำค่าคอลัมน์ของหน้านี้",
-                  }}
-                />
+                <>
+                  <ColumnPicker
+                    {...guarantorColumnPickerProps}
+                    rememberOptions={{
+                      enabled: rememberGuarantorPreferences.enabled,
+                      onChange: rememberGuarantorPreferences.setEnabled,
+                      label: "จำค่าคอลัมน์ของหน้านี้",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={!canOpenAddress}
+                    onClick={() => setModal?.("guarantorAddress", true)}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <TbMapPin className="h-3.5 w-3.5" /> ที่อยู่ผู้ค้ำ
+                  </button>
+                  <button
+                    type="button"
+                    onClick={addGuarantor}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary-600 text-xs font-bold text-white hover:bg-primary-700 transition-colors"
+                  >
+                    <FaPlus className="h-3 w-3" /> เพิ่มผู้ค้ำ
+                  </button>
+                </>
               }
             />
           </div>
-          <div className="flex gap-4">
-            <div className="flex-1 overflow-hidden rounded-lg border border-slate-200">
-              <HistoryTable
-                data={filteredGuarantors}
-                visibleColumns={visibleGuarantorColumns}
-                onColumnOrderChange={handleGuarantorColumnOrderChange}
-                nonSortableKeys={GUARANTOR_ALL_COLUMN_KEYS}
-                onRowClick={(g: SalesInstallmentGuarantor) => setSelectedG(g.id)}
-                rowClassName={(g: SalesInstallmentGuarantor) =>
-                  selectedG === g.id || checkedGIds.includes(g.id) ? "bg-primary-50/50" : ""
-                }
-                emptyMessage={
-                  <span className="text-sm text-gray-300">
-                    ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่ม</span> เพื่อเพิ่มผู้ค้ำประกัน
-                  </span>
-                }
-              />
-            </div>
-            <div className="flex flex-col gap-2 pt-1">
-              <button
-                type="button"
-                onClick={addGuarantor}
-                className={tableActionBtn}
-              >
-                <FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม
-              </button>
+
+          {checkedGIds.length > 0 && (
+            <div className="flex items-center justify-between gap-3 bg-primary-50 border border-primary-100 rounded-lg px-3 py-2 text-sm">
+              <span className="font-bold text-primary-700">เลือกอยู่ {checkedGIds.length} รายการ</span>
               <button
                 type="button"
                 onClick={handleRemoveGuarantors}
-                disabled={checkedGIds.length === 0}
-                className={tableActionBtn}
+                className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-red-200 bg-white text-xs font-bold text-red-600 hover:bg-red-50 transition-colors"
               >
-                − ลบ
-              </button>
-              <button
-                type="button"
-                disabled={!canOpenAddress}
-                onClick={() => setModal?.("guarantorAddress", true)}
-                className={tableActionBtn}
-              >
-                ที่อยู่ผู้ค้า
-              </button>
-              <button type="button" className={tableActionBtn}>
-                บันทึก
+                <FaTrash className="h-3 w-3" /> ลบที่เลือก
               </button>
             </div>
+          )}
+
+          <div className="overflow-hidden rounded-lg border border-slate-200">
+            <HistoryTable
+              data={filteredGuarantors}
+              visibleColumns={visibleGuarantorColumns}
+              onColumnOrderChange={handleGuarantorColumnOrderChange}
+              nonSortableKeys={GUARANTOR_ALL_COLUMN_KEYS}
+              onRowClick={(g: SalesInstallmentGuarantor) => setSelectedG(g.id)}
+              rowClassName={(g: SalesInstallmentGuarantor) =>
+                selectedG === g.id || checkedGIds.includes(g.id) ? "bg-primary-50/50" : ""
+              }
+              emptyMessage={
+                <span className="text-sm text-gray-300">
+                  ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่มผู้ค้ำ</span> เพื่อเพิ่มผู้ค้ำประกัน
+                </span>
+              }
+            />
           </div>
         </div>
 
@@ -424,58 +426,56 @@ export const GuaranteesTab = ({
                 label: "จำค่าคอลัมน์ของหน้านี้",
               }}
               extraActions={
-                <ColumnPicker
-                  {...collateralColumnPickerProps}
-                  rememberOptions={{
-                    enabled: rememberCollateralPreferences.enabled,
-                    onChange: rememberCollateralPreferences.setEnabled,
-                    label: "จำค่าคอลัมน์ของหน้านี้",
-                  }}
-                />
+                <>
+                  <ColumnPicker
+                    {...collateralColumnPickerProps}
+                    rememberOptions={{
+                      enabled: rememberCollateralPreferences.enabled,
+                      onChange: rememberCollateralPreferences.setEnabled,
+                      label: "จำค่าคอลัมน์ของหน้านี้",
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={addCollateral}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary-600 text-xs font-bold text-white hover:bg-primary-700 transition-colors"
+                  >
+                    <FaPlus className="h-3 w-3" /> เพิ่มหลักทรัพย์
+                  </button>
+                </>
               }
             />
           </div>
-          <div className="flex gap-4">
-            <div className="flex-1 overflow-hidden rounded-lg border border-slate-200">
-              <HistoryTable
-                data={filteredCollaterals}
-                visibleColumns={visibleCollateralColumns}
-                onColumnOrderChange={handleCollateralColumnOrderChange}
-                nonSortableKeys={COLLATERAL_ALL_COLUMN_KEYS}
-                onRowClick={(c: SalesInstallmentCollateral) => setSelectedC(c.id)}
-                rowClassName={(c: SalesInstallmentCollateral) =>
-                  selectedC === c.id || checkedCIds.includes(c.id) ? "bg-primary-50/50" : ""
-                }
-                emptyMessage={
-                  <span className="text-sm text-gray-300">
-                    ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่ม</span> เพื่อเพิ่มหลักทรัพย์
-                  </span>
-                }
-              />
-            </div>
-            <div className="flex flex-col gap-2 pt-1">
-              <button
-                type="button"
-                onClick={addCollateral}
-                className={tableActionBtn}
-              >
-                <FaPlus className="inline mr-1 h-3 w-3" /> เพิ่ม
-              </button>
+
+          {checkedCIds.length > 0 && (
+            <div className="flex items-center justify-between gap-3 bg-primary-50 border border-primary-100 rounded-lg px-3 py-2 text-sm">
+              <span className="font-bold text-primary-700">เลือกอยู่ {checkedCIds.length} รายการ</span>
               <button
                 type="button"
                 onClick={handleRemoveCollaterals}
-                disabled={checkedCIds.length === 0}
-                className={tableActionBtn}
+                className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-red-200 bg-white text-xs font-bold text-red-600 hover:bg-red-50 transition-colors"
               >
-                − ลบ
-              </button>
-              <button type="button" className={tableActionBtn}>
-                รายละเอียด
-              </button>
-              <button type="button" className={tableActionBtn}>
-                บันทึก
+                <FaTrash className="h-3 w-3" /> ลบที่เลือก
               </button>
             </div>
+          )}
+
+          <div className="overflow-hidden rounded-lg border border-slate-200">
+            <HistoryTable
+              data={filteredCollaterals}
+              visibleColumns={visibleCollateralColumns}
+              onColumnOrderChange={handleCollateralColumnOrderChange}
+              nonSortableKeys={COLLATERAL_ALL_COLUMN_KEYS}
+              onRowClick={(c: SalesInstallmentCollateral) => setSelectedC(c.id)}
+              rowClassName={(c: SalesInstallmentCollateral) =>
+                selectedC === c.id || checkedCIds.includes(c.id) ? "bg-primary-50/50" : ""
+              }
+              emptyMessage={
+                <span className="text-sm text-gray-300">
+                  ยังไม่มีข้อมูล — กด <span className="font-bold text-accent-400">เพิ่มหลักทรัพย์</span> เพื่อเพิ่มหลักทรัพย์
+                </span>
+              }
+            />
           </div>
         </div>
       </div>
