@@ -161,14 +161,23 @@ export const PaymentTab = ({
             label: 'จำค่าคอลัมน์ของหน้านี้',
           }}
           extraActions={
-            <ColumnPicker
-              {...paymentColumnPickerProps}
-              rememberOptions={{
-                enabled: rememberPreferences.enabled,
-                onChange: rememberPreferences.setEnabled,
-                label: 'จำค่าคอลัมน์ของหน้านี้',
-              }}
-            />
+            <>
+              <ColumnPicker
+                {...paymentColumnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setField('paymentItems', [...(formData.paymentItems ?? []), { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }])}
+                className="inline-flex items-center gap-1.5 h-8 px-3 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-lg transition-colors shadow-sm"
+              >
+                <FaPlus className="w-3.5 h-3.5" /> เพิ่มรายการ
+              </button>
+            </>
           }
         />
       </div>
@@ -191,16 +200,6 @@ export const PaymentTab = ({
             )
           }
         />
-      </div>
-
-      <div className="flex items-center gap-2 mt-2">
-        <button
-          type="button"
-          onClick={() => setField('paymentItems', [...(formData.paymentItems ?? []), { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }])}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-bold rounded hover:bg-gray-50 transition-colors shadow-sm"
-        >
-          <FaPlus className="w-3.5 h-3.5" /> เพิ่มรายการ
-        </button>
       </div>
 
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3 mt-8">
