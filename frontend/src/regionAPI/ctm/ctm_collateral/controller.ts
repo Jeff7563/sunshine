@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { getFirstValidationError, requiredText } from '@/utils/schemas';
+import { getFirstValidationError, requiredText, scoreField } from '@/utils/schemas';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { useCtmCollateral } from './queries';
@@ -11,10 +11,7 @@ import type { CtmCollateralRecord, CtmCollateralUpsertPayload } from './types';
 const collateralFormSchema = z.object({
   code: requiredText('กรุณากรอกรหัสหลักทรัพย์'),
   name: requiredText('กรุณากรอกคำอธิบายหลักทรัพย์'),
-  score: z.union([z.string(), z.number(), z.null()]).refine(
-    (v) => v !== null && v !== undefined,
-    'กรุณากรอกคะแนนหลักทรัพย์',
-  ),
+  score: scoreField('กรุณากรอกคะแนนหลักทรัพย์'),
 });
 
 const INITIAL_FORM: CtmCollateralUpsertPayload = {

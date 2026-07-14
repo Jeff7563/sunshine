@@ -8,10 +8,9 @@ import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import type { DocumentStatusItem, DocumentItemType } from '@/regionAPI/doc/doc_document_status_setup/types';
+import type { DocumentStatusItem } from '@/regionAPI/doc/doc_document_status_setup/types';
 import { useDocumentStatusPage } from '@/regionAPI/doc/doc_document_status_setup/controller';
 import type { ColumnDefinition } from '@/components';
-import { ITEM_TYPE_OPTIONS, ITEM_TYPE_LABELS, ITEM_TYPE_STYLES } from '@/regionAPI/doc/doc_document_status_setup/types';
 
 const DocumentStatusPage = () => {
   const {
@@ -25,6 +24,7 @@ const DocumentStatusPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
+    productTypeOptions,
   } = useDocumentStatusPage();
 
   const columns: ColumnDefinition<DocumentStatusItem>[] = [
@@ -35,19 +35,17 @@ const DocumentStatusPage = () => {
     },
     {
       header: "ประเภทสินค้า",
-      key: "item_type",
+      key: "product_type_name",
       align: "center",
       width: "150px",
-      render: (item) => {
-        const style = ITEM_TYPE_STYLES[item.item_type];
-        return (
-          <span
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold ${style.bg} ${style.text} ${style.border}`}
-          >
-            {ITEM_TYPE_LABELS[item.item_type]}
+      render: (item) =>
+        item.product_type_name ? (
+          <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-600 border-blue-200">
+            {item.product_type_name}
           </span>
-        );
-      },
+        ) : (
+          "-"
+        ),
     },
     {
       header: "ชื่อสถานะ",
@@ -102,9 +100,9 @@ const DocumentStatusPage = () => {
         <div className="mb-6 w-[500px]">
           <SegmentedControl
             label="ประเภทสินค้า"
-            options={ITEM_TYPE_OPTIONS}
-            value={formData.item_type}
-            onChange={(v) => updateField("item_type", v as DocumentItemType)}
+            options={productTypeOptions}
+            value={formData.pd_product_type_id ?? 0}
+            onChange={(v) => updateField("pd_product_type_id", Number(v) || null)}
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">

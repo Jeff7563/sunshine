@@ -8,10 +8,22 @@ import {
   LEASE_TERM_OPTIONS,
 } from '@/regionAPI/sl/sl_sales_installment/constants/contractOptions';
 import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
-import { useCtmCustomers, useCtmPrefix } from '@/regionAPI/ctm';
+import { useCtmCustomers, useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
 import { usePrFreebie } from '@/regionAPI/pr/pr_freebie';
 import { findDefaultIdCardAddressType, loadVehicleGiftSets } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
 import type { SalesInstallmentGuarantor } from '@/regionAPI/sl/sl_sales_installment/type';
+
+const resolvePrefixName = (
+  raw: string,
+  prefixes: CtmPrefixRecord[],
+): string => {
+  const value = raw.trim();
+  if (!value) return '';
+  const found = prefixes.find(
+    (p) => p.code === value || p.name === value || String(p.id) === value,
+  );
+  return found?.name ?? value;
+};
 
 export const InstallmentLookupModals = ({
   modals, setModal, set, formData,
@@ -100,15 +112,21 @@ export const InstallmentLookupModals = ({
       <LookupModal
         open={modals.customer} title="เลือกลูกค้า"
         columns={[{ key: 'customer_id', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'phone', label: 'โทรศัพท์' }]}
-        data={customerLookupData.length > 0 ? customerLookupData : customers.map((c: any) => ({
-          customer_id: c.customer_code ?? c.customerCode ?? '',
-          full_name: c.fullName || `${c.name_prefix || c.prefix_name || ''}${c.first_name || c.firstName || ''} ${c.last_name || c.lastName || ''}`.trim(),
-          phone: c.mobile_phone || c.mobilePhone || c.phone || '',
-          prefix: c.name_prefix || c.prefix_name || '',
-          first_name: c.first_name || c.firstName || '',
-          last_name: c.last_name || c.lastName || '',
-          id_card_no: c.id_card_no || c.idCardNo || '',
-        }))}
+        data={customerLookupData.length > 0 ? customerLookupData : customers.map((c: any) => {
+          const prefixRaw = String(c.namePrefix || c.name_prefix || c.prefix_name || '');
+          const prefix = resolvePrefixName(prefixRaw, prefixes);
+          const firstName = c.first_name || c.firstName || '';
+          const lastName = c.last_name || c.lastName || '';
+          return {
+            customer_id: c.customer_code ?? c.customerCode ?? '',
+            full_name: c.fullName || [prefix, firstName, lastName].filter(Boolean).join(' ').trim(),
+            phone: c.mobile_phone || c.mobilePhone || c.phone || '',
+            prefix: prefixRaw,
+            first_name: firstName,
+            last_name: lastName,
+            id_card_no: c.id_card_no || c.idCardNo || '',
+          };
+        })}
         onClose={() => setModal('customer', false)}
         onSelect={(row) => {
           const defaultType = findDefaultIdCardAddressType(addressTypes);
@@ -148,12 +166,12 @@ export const InstallmentLookupModals = ({
       />
       <LookupModal
         open={modals.prefix} title="เลือกคำนำหน้า"
-        columns={[{ key: 'code', label: 'คำนำหน้า' }, { key: 'name', label: 'รายละเอียด' }]}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'คำนำหน้า' }]}
         data={prefixes.length > 0
-          ? prefixes.map((p: any) => ({ code: p.prefix_name, name: p.prefix_name }))
+          ? prefixes.map((p: CtmPrefixRecord) => ({ code: p.code, name: p.name }))
           : PREFIX_OPTIONS}
         onClose={() => setModal('prefix', false)}
-        onSelect={(row) => { set({ prefix: String(row.code ?? row.prefix_name ?? '') }); setModal('prefix', false); }}
+        onSelect={(row) => { set({ prefix: String(row.code ?? row.name ?? '') }); setModal('prefix', false); }}
       />
       <LookupModal
         open={modals.printAddress} title="เลือกประเภทที่อยู่พิมพ์"

@@ -1,3 +1,8 @@
+//// LookupInput — ช่องบนฟอร์มที่รวม LookupModal ไว้ในตัว (all-in-one)
+//// หน้าที่: แสดงค่า + เปิด/ปิด modal เอง + ส่ง lookupColumns/lookupData แล้วได้ onSelect(item)
+//// ใช้เมื่อต้องการ field + modal ที่ครบในจุดเดียว (ไม่ต้องแยก state ที่ parent)
+//// ต่างจาก LookupField: LookupField ไม่มี modal ต้องเปิดเอง / ต่างจาก LookupModal: นี่คือช่องฟอร์มที่ห่อ modal
+
 import { useState, useMemo } from "react";
 import { TbFolder } from "react-icons/tb";
 import LookupModal, { type LookupColumn } from "./LookupModal";

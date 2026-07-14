@@ -3,6 +3,7 @@ import { logger } from '@/utils/audit/logger';
 import { clearAuthSession } from '@/regionAPI/shared/authSession';
 import { getHeaders, getResolvedRoleCodes } from '@/regionAPI/shared/config';
 import { redirectToOffline, redirectToStatusPage } from '@/regionAPI/shared/statusRedirect';
+import { captureApiError } from '@/regionAPI/shared/apiErrorCapture';
 import { hasDevRole } from '@/regionAPI/auth/roleCodes';
 
 const isAuthEndpoint = (url?: string): boolean => {
@@ -28,22 +29,44 @@ export function attachHttpInterceptors(http: AxiosInstance): void {
   http.interceptors.response.use(
     (response) => response,
     (error) => {
-      if (!error.response) {
-        redirectToOffline(error.config?.url);
-      }
-
-      if (error.response?.status === 401 && isAuthEndpoint(error.config?.url)) {
-        clearAuthSession();
-      }
-
-      redirectToStatusPage(error.response?.status, error.config?.url);
-
+      const url = error.config?.url;
       const responseData = error.response?.data;
       const message =
         responseData?.error
         || responseData?.message
         || error.message
         || 'Something went wrong';
+
+      // ไม่เก็บ request body ของ auth endpoint เพราะอาจมี password ปนอยู่
+      const rawRequestData = error.config?.data;
+      const requestBody =
+        !isAuthEndpoint(url) && rawRequestData
+          ? (typeof rawRequestData === 'string' ? rawRequestData : JSON.stringify(rawRequestData)).slice(0, 2000)
+          : undefined;
+
+      const bodyText =
+        typeof responseData === 'string' ? responseData : JSON.stringify(responseData ?? '');
+
+      // ผูก errId กับ error ครั้งนี้เพื่อให้หน้า /status/:code แสดง log จริงของ request ที่พาไปหน้านั้น
+      const errorId = captureApiError({
+        endpoint: url || '',
+        method: (error.config?.method || 'GET').toUpperCase(),
+        status: error.response?.status || 0,
+        message,
+        body: bodyText.slice(0, 2000),
+        requestBody,
+        timestamp: Date.now(),
+      });
+
+      if (!error.response) {
+        redirectToOffline(url, errorId);
+      }
+
+      if (error.response?.status === 401 && isAuthEndpoint(url)) {
+        clearAuthSession();
+      }
+
+      redirectToStatusPage(error.response?.status, url, errorId);
 
       const normalizedError = new Error(message) as Error & {
         status?: number;
@@ -55,7 +78,7 @@ export function attachHttpInterceptors(http: AxiosInstance): void {
       // ช่วย dev/devops หาสาเหตุ error ได้ทันทีจาก console โดยไม่ต้องเปิดหน้า /system-status/audit-logs
       if (shouldLogToConsole()) {
         console.error('[HTTP]', {
-          url: error.config?.url,
+          url,
           method: error.config?.method,
           status: error.response?.status,
           message,

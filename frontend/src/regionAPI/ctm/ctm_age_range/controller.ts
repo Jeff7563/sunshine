@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { z } from 'zod';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { getFirstValidationError, requiredText } from '@/utils/schemas';
+import { getFirstValidationError, requiredText, scoreField } from '@/utils/schemas';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { useCtmAgeRange } from './queries';
@@ -39,7 +39,7 @@ const createAgeRangeFormSchema = (
       name: requiredText('กรุณากรอกรหัสและคำอธิบายกลุ่มอายุ'),
       min_age: z.number(),
       max_age: z.number(),
-      score: z.number(),
+      score: scoreField('กรุณากรอกคะแนน'),
       is_active: z.boolean().optional(),
     })
     .superRefine((data, ctx) => {

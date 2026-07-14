@@ -9,6 +9,8 @@ import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/queries';
 import { usePdProductDesignStyle } from '@/regionAPI/pd/pd_product_design_style/queries';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/queries';
 import { usePdProductSegment } from '@/regionAPI/pd/pd_product_setup_segment/queries';
+import { usePdMasterVehicle } from '@/regionAPI/pd/pd_master_vehicle/queries';
+import type { CreateVehicleRequest, PdMasterVehicle } from '@/regionAPI/pd/pd_master_vehicle/types';
 
 export type ProductApprovalStatus = 'draft' | 'pending' | 'approved';
 
@@ -110,6 +112,19 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
   const { data: productTypes } = usePdProductType();
   const { data: segments, createSegment } = usePdProductSegment();
 
+  // ตาราง pd_master_vehicles = ที่เก็บจริงของสินค้าที่ประกอบเสร็จ (1 แถวต่อ 1 สี)
+  const {
+    data: vehicles,
+    loading: vehiclesLoading,
+    createItem: createVehicle,
+    updateItem: updateVehicle,
+    deleteItem: deleteVehicle,
+  } = usePdMasterVehicle();
+
+  // ชุดเต็ม (ไม่กรองตาม brand/model ที่เลือกในฟอร์ม) ไว้ resolve ชื่อในตารางรายการ
+  const { data: allModels } = usePdProductModel();
+  const { data: allSubmodels } = usePdProductSubmodel();
+
   const activeProductTypes = useMemo(
     () => productTypes.filter((t) => t.is_active !== false),
     [productTypes],
@@ -160,6 +175,10 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบรายการสินค้านี้?',
     entityLabel: 'สินค้า',
     extraFilter: (items) => items.filter((item) => item.type_id === listFilterType),
+    onDelete: async (id) => {
+      const ok = await deleteVehicle(id);
+      if (!ok) throw new Error('delete vehicle failed');
+    },
   });
 
   const { data: models, createModel } = usePdProductModel(crud.formData.brand_id || undefined);
@@ -188,44 +207,104 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     );
   }, [filteredColors, colorSearchTerm]);
 
-  const buildItem = (form: ProductFormData, id: number, status: ProductApprovalStatus): ProductSetupItem => ({
-    id,
-    ...form,
+  // แปลงแถวจาก pd_master_vehicles → item ของตารางในหน้า wizard (resolve id → ชื่อจาก lookup)
+  const vehicleToItem = (v: PdMasterVehicle): ProductSetupItem => {
+    const colorName = colors.find((c) => c.id === v.pd_product_color_id)?.name ?? '';
+    return {
+      id: v.vehicle_id,
+      type_id: v.pd_product_type_id ?? 0,
+      type_name: getTypeNameById(v.pd_product_type_id ?? 0),
+      brand_id: v.pd_product_brand_id,
+      brand_name: brands.find((b) => b.id === v.pd_product_brand_id)?.name ?? '',
+      model_id: v.pd_product_model_id,
+      model_name: allModels.find((m) => m.id === v.pd_product_model_id)?.name ?? '',
+      submodel_id: v.pd_product_submodel_id ?? 0,
+      submodel_name: allSubmodels.find((s) => s.id === v.pd_product_submodel_id)?.name ?? '',
+      style_id: v.pd_product_design_style_id ?? 0,
+      style_name: styles.find((s) => s.id === v.pd_product_design_style_id)?.name ?? '',
+      segment_id: v.pd_product_segment_id ?? 0,
+      segment_name: segments.find((s) => s.id === v.pd_product_segment_id)?.name ?? '',
+      color_ids: [v.pd_product_color_id],
+      color_names: colorName,
+      size_id: v.pd_product_size_id ?? 0,
+      size_name: sizes.find((s) => s.id === v.pd_product_size_id)?.name ?? '',
+      cost_price: v.cost_price != null ? String(v.cost_price) : '',
+      selling_price: v.selling_price != null ? String(v.selling_price) : '',
+      selling_price_vat: v.selling_price_vat != null ? String(v.selling_price_vat) : '',
+      approval_status: v.approval_status,
+    };
+  };
+
+  // sync รายการจาก API เข้า state ของ useSetupCrud (แทน mock ว่างเดิม)
+  const apiItems = useMemo(
+    () => vehicles.map(vehicleToItem),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [vehicles, brands, allModels, allSubmodels, colors, styles, segments, sizes, productTypes],
+  );
+  const { setItems: setCrudItems } = crud;
+  useEffect(() => {
+    setCrudItems(apiItems);
+  }, [apiItems, setCrudItems]);
+
+  // product_code ต้อง unique ต่อบริษัท — สร้างจาก id ของส่วนประกอบ (1 รหัสต่อ 1 สี)
+  const buildProductCode = (form: ProductFormData, colorId: number) =>
+    `V${form.brand_id}-M${form.model_id}-S${form.submodel_id || 0}-C${colorId}`;
+
+  const buildVehiclePayload = (
+    form: ProductFormData,
+    colorId: number,
+    status: ProductApprovalStatus,
+  ): CreateVehicleRequest => ({
+    product_code: buildProductCode(form, colorId),
+    pd_product_brand_id: form.brand_id,
+    pd_product_model_id: form.model_id,
+    pd_product_submodel_id: form.submodel_id || undefined,
+    pd_product_color_id: colorId,
+    pd_product_type_id: form.type_id || undefined,
+    pd_product_design_style_id: form.style_id || undefined,
+    pd_product_segment_id: form.segment_id || undefined,
+    pd_product_size_id: form.size_id || undefined,
+    cost_price: form.cost_price !== '' ? Number(form.cost_price) : undefined,
+    selling_price: form.selling_price !== '' ? Number(form.selling_price) : undefined,
+    selling_price_vat: form.selling_price_vat !== '' ? Number(form.selling_price_vat) : undefined,
     approval_status: status,
-    color_names: form.color_ids
-      .map((colorId) => colors.find((c) => c.id === colorId)?.name || '')
-      .filter(Boolean)
-      .join(', '),
   });
 
-  const validateForApproval = (form: ProductFormData) => {
+  const validateForSave = (form: ProductFormData) => {
     if (!form.brand_id) return 'กรุณาเลือกแบรนด์';
     if (!form.model_id) return 'กรุณาเลือกรุ่นหลัก';
+    if (form.color_ids.length === 0) return 'กรุณาเลือกสีอย่างน้อย 1 สี';
     return null;
   };
 
   const handleSave = async (mode: 'draft' | 'pending') => {
     const isDraft = mode === 'draft';
 
-    if (!isDraft) {
-      const error = validateForApproval(crud.formData);
-      if (error) {
-        Alert.warning('ข้อมูลไม่ครบถ้วน', error);
-        return;
-      }
+    // สี/แบรนด์/รุ่น จำเป็นแม้เป็นฉบับร่าง เพราะเป็นคอลัมน์ NOT NULL ใน pd_master_vehicles
+    const error = validateForSave(crud.formData);
+    if (error) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', error);
+      return;
     }
 
     setIsSubmitting(true);
     try {
       if (crud.editingId !== null) {
-        crud.setItems((prev) =>
-          prev.map((item) =>
-            item.id === crud.editingId ? buildItem(crud.formData, crud.editingId, mode) : item,
+        // แก้ไข = แก้แถวเดียว (item จาก API มีสีเดียวเสมอ)
+        const colorId = crud.formData.color_ids[0];
+        if (colorId === undefined) throw new Error('missing color');
+        const ok = await updateVehicle(crud.editingId, buildVehiclePayload(crud.formData, colorId, mode));
+        if (!ok) throw new Error('update vehicle failed');
+      } else {
+        // สร้าง 1 record ต่อ 1 สีที่เลือก
+        const results = await Promise.all(
+          crud.formData.color_ids.map((colorId) =>
+            createVehicle(buildVehiclePayload(crud.formData, colorId, mode)),
           ),
         );
-      } else {
-        const newId = crud.items.reduce((max, i) => Math.max(max, i.id), 0) + 1;
-        crud.setItems((prev) => [...prev, buildItem(crud.formData, newId, mode)]);
+        if (results.some((ok) => !ok)) {
+          throw new Error('create vehicle failed (บางสีอาจมีรหัสสินค้าซ้ำกับที่บันทึกไว้แล้ว)');
+        }
       }
 
       if (isDraft) {
@@ -480,6 +559,7 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
 
   return {
     ...crud,
+    vehiclesLoading,
     activeModal,
     setActiveModal,
     quickAddForm,
