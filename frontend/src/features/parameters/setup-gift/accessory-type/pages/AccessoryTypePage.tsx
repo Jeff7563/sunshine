@@ -46,6 +46,12 @@ const AccessoryTypePage = ({ hideTable = false, hideForm = false }: AccessoryTyp
       width: "25%",
     },
     {
+      header: "กลุ่ม",
+      key: "type_group",
+      width: "15%",
+      render: (item) => item.type_group || "-",
+    },
+    {
       header: "หมายเหตุ",
       key: "type_remark",
       render: (item) => item.type_remark || "-",
@@ -123,6 +129,15 @@ const AccessoryTypePage = ({ hideTable = false, hideForm = false }: AccessoryTyp
 
             <div>
               <FormInput
+                label="กลุ่ม"
+                placeholder="เช่น ของแถม, อุปกรณ์ตกแต่ง"
+                value={formData.type_group}
+                onChange={(v) => updateField("type_group", v as string)}
+              />
+            </div>
+
+            <div>
+              <FormInput
                 label="หมายเหตุ"
                 placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับประเภทอุปกรณ์..."
                 value={formData.type_remark}
@@ -159,7 +174,7 @@ const AccessoryTypePage = ({ hideTable = false, hideForm = false }: AccessoryTyp
               <SearchFilter
                 value={searchTerm}
                 onChange={setSearchTerm}
-                placeholder="ค้นหารหัสประเภท, ชื่อประเภท, หมายเหตุ..."
+                placeholder="ค้นหารหัสประเภท, ชื่อประเภท, กลุ่ม, หมายเหตุ..."
               />
               </>
           }
@@ -184,6 +199,10 @@ const AccessoryTypePage = ({ hideTable = false, hideForm = false }: AccessoryTyp
                 <div>
                     <label className="text-sm text-slate-500">ชื่อประเภท</label>
                     <p className="font-medium text-slate-900">{detailItem.type_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">กลุ่ม</label>
+                    <p className="text-slate-900">{detailItem.type_group || '-'}</p>
                 </div>
                 <div>
                     <label className="text-sm text-slate-500">หมายเหตุ</label>

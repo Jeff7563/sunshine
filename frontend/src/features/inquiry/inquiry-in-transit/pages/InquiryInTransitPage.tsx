@@ -13,9 +13,11 @@ import { inquiryInputClass, inquiryLabelClass } from '../../components/inquiryFo
 import { Pagination } from '@/components/navigation/Pagination';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '@/utils/core/format';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 const InquiryInTransitPage = () => {
   const { results, loading, handleSearch, resetForm, hasSearched } = useInquiryInTransit();
+  const canEditDate = useCanEditDate();
 
   const [branches, setBranches] = useState<Record<string, unknown>[]>([]);
   const [selectedItem, setSelectedItem] = useState<InquiryInTransitResult | null>(null);
@@ -116,6 +118,7 @@ const InquiryInTransitPage = () => {
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
+              disabled={!canEditDate}
               className={inquiryInputClass}
             />
           </div>
@@ -126,6 +129,7 @@ const InquiryInTransitPage = () => {
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
+              disabled={!canEditDate}
               className={inquiryInputClass}
             />
           </div>

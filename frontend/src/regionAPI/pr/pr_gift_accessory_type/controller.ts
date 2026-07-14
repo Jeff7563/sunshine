@@ -11,6 +11,7 @@ const accessoryTypeFormSchema = z.object({
 const INITIAL_FORM: AccessoryTypeFormData = {
   type_code: '',
   type_name: '',
+  type_group: '',
   type_remark: '',
   is_active: true,
 };
@@ -22,10 +23,11 @@ export const useAccessoryTypePage = createSetupEntityPageHook<
   useEntityHook: usePrGiftAccessoryType,
   initialForm: INITIAL_FORM,
   idField: 'type_id',
-  searchFields: ['type_code', 'type_name', 'type_remark'],
+  searchFields: ['type_code', 'type_name', 'type_group', 'type_remark'],
   toFormData: (item) => ({
     type_code: item.type_code,
     type_name: item.type_name,
+    type_group: item.type_group ?? '',
     type_remark: item.type_remark ?? '',
     is_active: item.is_active ?? item.isActive !== false,
   }),
@@ -34,6 +36,7 @@ export const useAccessoryTypePage = createSetupEntityPageHook<
     type_id: id,
     type_code: form.type_code,
     type_name: form.type_name,
+    type_group: form.type_group,
     type_remark: form.type_remark,
     isActive: form.is_active,
     is_active: form.is_active,
