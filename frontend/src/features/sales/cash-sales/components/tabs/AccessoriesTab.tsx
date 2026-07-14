@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { TbGift, TbSearch } from 'react-icons/tb';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { Button, SectionTitle } from '@/components';
 import { FormField as Field, InputField, LookupModal } from '@/components/forms';
-import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 import { usePdMasterAccessory } from '@/regionAPI/pd';
+import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
+import { useStockTableColumns } from '@/regionAPI/hooks';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
 
 const selectCls =
   'w-full h-10 rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 bg-white';
@@ -32,6 +34,9 @@ const createEmptyRow = (): CashAccessoryRow => ({
   priceLevel1: 0,
   total: 0,
 });
+
+const CASH_ACCESSORY_ALL_COLUMN_KEYS = ['seq', 'code', 'name', 'qty', 'priceLevel1', 'total', 'actions'];
+const CASH_ACCESSORY_DEFAULT_VISIBLE_KEYS = [...CASH_ACCESSORY_ALL_COLUMN_KEYS];
 
 export const AccessoriesTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
@@ -61,13 +66,14 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
     updateAccessories([...accessories, createEmptyRow()]);
   };
 
-  const removeAccessory = (id: number) => {
-    updateAccessories(accessories.filter((a) => a.id !== id));
-  };
+  const removeAccessory = useCallback((id: number) => {
+    setField('accessories', (formData.accessories || []).filter((a: CashAccessoryRow) => a.id !== id));
+  }, [formData.accessories, setField]);
 
-  const updateAccessory = (id: number, field: keyof CashAccessoryRow, value: unknown) => {
-    updateAccessories(
-      accessories.map((a) => {
+  const updateAccessory = useCallback((id: number, field: keyof CashAccessoryRow, value: unknown) => {
+    setField(
+      'accessories',
+      (formData.accessories || []).map((a: CashAccessoryRow) => {
         if (a.id !== id) return a;
         const next = { ...a, [field]: value } as CashAccessoryRow;
         if (field === 'qty' || field === 'priceLevel1') {
@@ -76,7 +82,20 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
         return next;
       }),
     );
-  };
+  }, [formData.accessories, setField]);
+
+  const [tableFilterText, setTableFilterText] = useState('');
+  const rememberPreferences = useRememberPreference('sales.cash-request.accessories.remember', true);
+
+  const filteredAccessories = useMemo(() => {
+    const rows: CashAccessoryRow[] = formData.accessories || [];
+    if (!tableFilterText) return rows;
+    const searchStr = tableFilterText.toLowerCase();
+    return rows.filter((a) =>
+      (a.code || '').toLowerCase().includes(searchStr) ||
+      (a.name || '').toLowerCase().includes(searchStr),
+    );
+  }, [formData.accessories, tableFilterText]);
 
   const applyProduct = (row: any) => {
     if (lookupTargetId != null) {
@@ -112,33 +131,29 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
     setLookupTargetId(null);
   };
 
-  const openProductLookup = (rowId?: number) => {
+  const openProductLookup = useCallback((rowId?: number) => {
     setLookupTargetId(rowId ?? null);
     setProductLookupOpen(true);
-  };
+  }, []);
 
   const totalGiftValue = useMemo(
     () => accessories.reduce((sum, a) => sum + (Number(a.total) || 0), 0),
     [accessories],
   );
 
-  const thCls = 'bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200';
-
-  const columns: DataGridColumn<CashAccessoryRow>[] = [
+  const columnDefs: any[] = useMemo(() => [
     {
       key: 'seq',
       header: 'ลำดับ',
       width: '60px',
-      align: 'center',
-      headerClassName: thCls,
-      render: (_, index) => <span className="font-medium text-gray-500">{index + 1}</span>,
+      align: 'center' as const,
+      render: (_: CashAccessoryRow, index?: number) => <span className="font-medium text-gray-500">{(index ?? 0) + 1}</span>,
     },
     {
       key: 'code',
       header: 'รหัสสินค้า',
       width: '160px',
-      headerClassName: thCls,
-      render: (acc) => (
+      render: (acc: CashAccessoryRow) => (
         <div className="flex gap-1">
           <InputField
             hideLabel
@@ -162,8 +177,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
     {
       key: 'name',
       header: 'ชื่อ',
-      headerClassName: thCls,
-      render: (acc) => (
+      render: (acc: CashAccessoryRow) => (
         <InputField
           hideLabel
           value={acc.name}
@@ -177,8 +191,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       key: 'qty',
       header: 'จำนวน',
       width: '110px',
-      headerClassName: thCls,
-      render: (acc) => (
+      render: (acc: CashAccessoryRow) => (
         <InputField
           hideLabel
           type="text"
@@ -192,8 +205,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       key: 'priceLevel1',
       header: 'ราคาขายระดับ1',
       width: '150px',
-      headerClassName: thCls,
-      render: (acc) => (
+      render: (acc: CashAccessoryRow) => (
         <InputField
           hideLabel
           type="text"
@@ -207,8 +219,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       key: 'total',
       header: 'ราคารวม',
       width: '130px',
-      headerClassName: thCls,
-      render: (acc) => (
+      render: (acc: CashAccessoryRow) => (
         <InputField
           hideLabel
           type="text"
@@ -225,8 +236,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
             key: 'actions',
             header: '',
             width: '60px',
-            align: 'center',
-            headerClassName: thCls,
+            align: 'center' as const,
             render: (acc: CashAccessoryRow) => (
               <button
                 type="button"
@@ -237,8 +247,19 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
               </button>
             ),
           },
-        ] as DataGridColumn<CashAccessoryRow>[])),
-  ];
+        ] as any[])),
+  ], [readOnly, updateAccessory, removeAccessory, openProductLookup]);
+
+  const { visibleColumns: visibleAccessoryColumns, handleColumnOrderChange: handleAccessoryColumnOrderChange, columnPickerProps: accessoryColumnPickerProps } = useStockTableColumns(
+    columnDefs,
+    {
+      allKeys: CASH_ACCESSORY_ALL_COLUMN_KEYS,
+      defaultVisibleKeys: CASH_ACCESSORY_DEFAULT_VISIBLE_KEYS,
+      pinnedKeys: ['actions'],
+      storageKey: 'sales.cash-request.accessories.columns',
+      persistenceEnabled: rememberPreferences.enabled,
+    },
+  );
 
   return (
     <fieldset
@@ -354,28 +375,59 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
             รวม {totalGiftValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท
           </span>
         </div>
-        {!readOnly && (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              icon={FaPlus}
-              onClick={addEmptyRow}
-              disabled={!categoryReady || !canAddMore}
-            >
-              เพิ่มรายการว่าง
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              icon={TbSearch}
-              onClick={() => openProductLookup()}
-              disabled={!categoryReady || !canAddMore}
-            >
-              เพิ่มด้วยรหัสสินค้า
-            </Button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <FilterPanel
+            variant="inline"
+            searchTerm={tableFilterText}
+            onSearchChange={setTableFilterText}
+            searchPlaceholder="ค้นหา รหัสสินค้า, ชื่อ..."
+            dateFrom=""
+            dateTo=""
+            onDateFromChange={() => undefined}
+            onDateToChange={() => undefined}
+            showDateInToolbar={false}
+            checkboxSections={[]}
+            onReset={() => setTableFilterText('')}
+            dropdownId="cash-request-accessories-filter-dropdown"
+            rememberOptions={{
+              enabled: rememberPreferences.enabled,
+              onChange: rememberPreferences.setEnabled,
+              label: 'จำค่าคอลัมน์ของหน้านี้',
+            }}
+            extraActions={
+              <ColumnPicker
+                {...accessoryColumnPickerProps}
+                rememberOptions={{
+                  enabled: rememberPreferences.enabled,
+                  onChange: rememberPreferences.setEnabled,
+                  label: 'จำค่าคอลัมน์ของหน้านี้',
+                }}
+              />
+            }
+          />
+          {!readOnly && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                icon={FaPlus}
+                onClick={addEmptyRow}
+                disabled={!categoryReady || !canAddMore}
+              >
+                เพิ่มรายการว่าง
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={TbSearch}
+                onClick={() => openProductLookup()}
+                disabled={!categoryReady || !canAddMore}
+              >
+                เพิ่มด้วยรหัสสินค้า
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
 
       {!categoryReady && (
@@ -389,12 +441,14 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       )}
 
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <DataGrid
-          columns={columns}
-          data={accessories}
+        <HistoryTable
+          data={filteredAccessories}
+          visibleColumns={visibleAccessoryColumns}
+          onColumnOrderChange={handleAccessoryColumnOrderChange}
+          nonSortableKeys={CASH_ACCESSORY_ALL_COLUMN_KEYS}
           emptyMessage={
             <span className="italic text-gray-400">
-              ยังไม่มีรายการ — เลือกประเภทรถแล้วเพิ่มของแถมเองในตาราง
+              {tableFilterText ? 'ไม่พบรายการที่ค้นหา' : 'ยังไม่มีรายการ — เลือกประเภทรถแล้วเพิ่มของแถมเองในตาราง'}
             </span>
           }
         />
