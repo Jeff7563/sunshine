@@ -8,6 +8,22 @@ export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const requiredText = (message: string) => z.string().trim().min(1, message);
 
+/**
+ * คะแนน scoring — คอลัมน์ score ใน DB ทุกตาราง (ctm_set_*_customer, sl_activity)
+ * เป็น NUMERIC(15,2) (ขยายจาก 5,2 ด้วย migrations/ctm/widen_score_columns.sql)
+ * เก็บได้สูงสุด 9,999,999,999,999.99 — เกินนี้ backend ตอบ 500 (numeric overflow)
+ */
+export const SCORE_DB_MAX = 9999999999999.99;
+
+export const scoreField = (requiredMessage: string) =>
+  z
+    .union([z.string(), z.number(), z.null()])
+    .refine((v) => v !== null && v !== '' && !Number.isNaN(Number(v)), requiredMessage)
+    .refine(
+      (v) => v === null || v === '' || Number.isNaN(Number(v)) || (Number(v) >= 0 && Number(v) <= SCORE_DB_MAX),
+      `คะแนนต้องเป็นตัวเลขระหว่าง 0 ถึง ${SCORE_DB_MAX.toLocaleString('en-US')}`,
+    );
+
 export const requiredDigitText = (
   requiredMessage: string,
   invalidMessage: string,

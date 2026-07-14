@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { getFirstValidationError, requiredText } from '@/utils/schemas';
+import { getFirstValidationError, requiredText, scoreField } from '@/utils/schemas';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { auditLogger, trackChanges } from '@/utils/audit/auditLogger';
 import { useCtmMaritalStatus } from './queries';
@@ -9,6 +9,7 @@ import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from './ty
 
 const maritalStatusFormSchema = z.object({
   name: requiredText('กรุณากรอกคำอธิบายสถานะ'),
+  score: scoreField('กรุณากรอกคะแนน'),
 });
 
 const INITIAL_FORM: CtmMaritalStatusUpsertPayload = {
