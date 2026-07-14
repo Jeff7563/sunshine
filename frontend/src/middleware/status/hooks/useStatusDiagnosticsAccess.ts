@@ -18,7 +18,7 @@ function isItDepartment(account: Account | null): boolean {
 
 /**
  * ผู้ใช้ทั่วไปเห็นเฉพาะข้อความที่เข้าใจง่าย
- * ทีม DT/IT / admin เท่านั้นที่เห็น diagnostics และตัวอย่าง HTTP response
+ * ทีม DT/IT / admin เท่านั้นที่เห็น diagnostics และ HTTP error log
  */
 export function useStatusDiagnosticsAccess(): boolean {
   const { account, roleCodes, isAdmin, loading } = useAuth();

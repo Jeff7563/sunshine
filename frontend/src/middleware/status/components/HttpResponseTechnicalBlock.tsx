@@ -1,42 +1,45 @@
 import { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import type { HttpStatusCode } from '../types/httpStatus';
+import type { CapturedApiError } from '@/regionAPI/shared/apiErrorCapture';
 import { useStatusLocale } from '../hooks/useStatusLocale';
 import { getStatusTheme, TEAPOT_ACCENT } from '../utils/statusTheme';
 
 interface HttpResponseTechnicalBlockProps {
   status: HttpStatusCode;
+  apiError: CapturedApiError | null;
 }
 
-export function HttpResponseTechnicalBlock({ status }: HttpResponseTechnicalBlockProps) {
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+// วว/ดด/ปปปป (ค.ศ.) ชม:นาที:วินาที — อ่านง่ายกว่า ISO string
+const formatReadableTime = (timestamp: number): string => {
+  const d = new Date(timestamp);
+  return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+};
+
+export function HttpResponseTechnicalBlock({ status, apiError }: HttpResponseTechnicalBlockProps) {
   const { locale } = useStatusLocale();
   const theme = getStatusTheme(status.class);
   const isTeapot = status.code === 418;
   const [copied, setCopied] = useState(false);
 
-  const statusLine = `HTTP/1.1 ${status.code} ${status.name}`;
-  const now = new Date().toUTCString();
+  const statusLine = `HTTP/1.1 ${apiError?.status ?? status.code} ${status.name}`;
 
-  const headers = [
-    `Date: ${now}`,
-    'Content-Type: text/html; charset=utf-8',
-    'Connection: close',
-    ...(status.code === 301 || status.code === 302 || status.code === 307 || status.code === 308
-      ? ['Location: https://example.com/new-resource']
-      : []),
-    ...(status.code === 401 || status.code === 407 || status.code === 511
-      ? ['WWW-Authenticate: Bearer realm="example"']
-      : []),
-    ...(status.code === 429 ? ['Retry-After: 60'] : []),
-    ...(status.code === 503 ? ['Retry-After: 120'] : []),
-  ];
-
-  const body =
-    status.code === 418
-      ? locale === 'th'
-        ? '<html><body><h1>418 I\'m a teapot</h1><p>กาน้ำชาปฏิเสธการชงกาแฟ</p></body></html>'
-        : '<html><body><h1>418 I\'m a teapot</h1><p>Short and stout.</p></body></html>'
-      : `<!-- ${status.name} -->`;
+  const logLines: string[] = [statusLine];
+  if (apiError) {
+    logLines.push(`Time: ${formatReadableTime(apiError.timestamp)}`);
+    logLines.push(`Method: ${apiError.method}`);
+    logLines.push(`Endpoint: ${apiError.endpoint}`);
+    logLines.push(`Message: ${apiError.message}`);
+    if (apiError.body && apiError.body !== apiError.message) {
+      logLines.push('', 'Response body:', apiError.body);
+    }
+    if (apiError.requestBody) {
+      logLines.push('', 'Request payload:', apiError.requestBody);
+    }
+  }
+  const fullLog = logLines.join('\n');
 
   const handleCopy = async () => {
     const markCopied = () => {
@@ -48,7 +51,7 @@ export function HttpResponseTechnicalBlock({ status }: HttpResponseTechnicalBloc
     // จึง fallback ไป execCommand('copy') ผ่าน textarea ชั่วคราว
     if (navigator.clipboard?.writeText) {
       try {
-        await navigator.clipboard.writeText(statusLine);
+        await navigator.clipboard.writeText(fullLog);
         markCopied();
         return;
       } catch {
@@ -57,7 +60,7 @@ export function HttpResponseTechnicalBlock({ status }: HttpResponseTechnicalBloc
     }
     try {
       const ta = document.createElement('textarea');
-      ta.value = statusLine;
+      ta.value = fullLog;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
@@ -76,21 +79,16 @@ export function HttpResponseTechnicalBlock({ status }: HttpResponseTechnicalBloc
       className={`overflow-hidden rounded-2xl border font-mono text-sm bg-white shadow-sm ${isTeapot ? TEAPOT_ACCENT.cardBorder : 'border-sub-border'}`}
     >
       <div className="flex items-center justify-between border-b border-sub-border px-4 py-3 bg-neutralTrue-50">
-        <div className="flex items-center gap-2">
-          <div className="h-3 w-3 rounded-full bg-red-500/80" />
-          <div className="h-3 w-3 rounded-full bg-amber-500/80" />
-          <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
-          <span className="ml-2 text-[10px] font-bold uppercase tracking-widest text-sub">
-            {locale === 'th' ? 'ตัวอย่าง HTTP Response' : 'HTTP Response (Example)'}
-          </span>
-        </div>
+        <span className="text-[10px] font-bold uppercase tracking-widest text-sub">
+          {locale === 'th' ? 'HTTP Error Log' : 'HTTP Error Log'}
+        </span>
         <button
           type="button"
           onClick={handleCopy}
           className="flex items-center gap-1.5 rounded-xl border border-sub-border bg-white px-3 py-1.5 text-[11px] text-ink transition-colors hover:border-primary-300 hover:bg-neutralTrue-50"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? (locale === 'th' ? 'คัดลอกแล้ว' : 'Copied') : locale === 'th' ? 'คัดลอกบรรทัดสถานะ' : 'Copy status line'}
+          {copied ? (locale === 'th' ? 'คัดลอกแล้ว' : 'Copied') : locale === 'th' ? 'คัดลอก log' : 'Copy log'}
         </button>
       </div>
 
@@ -98,13 +96,37 @@ export function HttpResponseTechnicalBlock({ status }: HttpResponseTechnicalBloc
         <p className={`text-base font-bold ${isTeapot ? 'text-amber-600' : theme.statusLine}`}>
           {statusLine}
         </p>
-        {headers.map((header) => (
-          <p key={header} className="text-neutralTrue-700">
-            {header}
+
+        {apiError ? (
+          <>
+            <p className="text-neutralTrue-700">Time: {formatReadableTime(apiError.timestamp)}</p>
+            <p className="text-neutralTrue-700">Method: {apiError.method}</p>
+            <p className="text-neutralTrue-700 break-all">Endpoint: {apiError.endpoint}</p>
+            <p className="text-red-700 break-all">Message: {apiError.message}</p>
+            {apiError.body && apiError.body !== apiError.message && (
+              <>
+                <p className="pt-2 text-sub">Response body:</p>
+                <pre className="max-h-40 overflow-auto rounded-lg bg-neutralTrue-100 p-2 font-mono text-[11px] whitespace-pre-wrap break-all">
+                  {apiError.body}
+                </pre>
+              </>
+            )}
+            {apiError.requestBody && (
+              <>
+                <p className="pt-2 text-sub">Request payload:</p>
+                <pre className="max-h-40 overflow-auto rounded-lg bg-neutralTrue-100 p-2 font-mono text-[11px] whitespace-pre-wrap break-all">
+                  {apiError.requestBody}
+                </pre>
+              </>
+            )}
+          </>
+        ) : (
+          <p className="pt-2 text-neutralTrue-500">
+            {locale === 'th'
+              ? 'ไม่มี log ของ request ที่พาไปหน้านี้ (ผู้ใช้อาจเข้าหน้านี้โดยตรง ไม่ได้มาจาก error redirect)'
+              : 'No captured request log for this redirect (page may have been opened directly).'}
           </p>
-        ))}
-        <p className="pt-2 text-neutralTrue-300" />
-        <p className="text-neutralTrue-600">{body}</p>
+        )}
       </div>
     </div>
   );
