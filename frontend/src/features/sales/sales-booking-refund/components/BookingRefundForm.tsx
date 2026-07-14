@@ -3,6 +3,9 @@ import { InputField as Input, DatePicker as InputDate, FormSection } from '@/com
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 import { ImageAttachmentUpload } from './ImageAttachmentUpload';
+import { useSalesBooking } from '@/regionAPI/sl/sl_sales_booking';
+import { useCtmCustomers } from '@/regionAPI/ctm';
+import { useOgBranch } from '@/regionAPI/og';
 
 interface BookingRefundFormProps {
   formData: any;
@@ -14,14 +17,28 @@ interface BookingRefundFormProps {
 export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, setFormData, handleChange, activeTab }) => {
   const [isBookingLookupOpen, setIsBookingLookupOpen] = useState(false);
 
+  const { items: bookings } = useSalesBooking();
+  const { data: customers } = useCtmCustomers();
+  const { data: branches } = useOgBranch();
+
+  const bookingLookupData = bookings.map((b) => ({
+    booking_code: b.booking_code,
+    customer_code: b.customer_id,
+    customer_name: `${b.prefix || ''}${b.first_name || ''} ${b.last_name || ''}`.trim(),
+    booking_branch: b.branch_code,
+  }));
+
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       {(!activeTab || activeTab === 'document_details') && (
         <FormSection title="ข้อมูลเอกสารและรายละเอียด" cols={4}>
-          <LookupField 
+          <LookupField
             label="เลขที่ใบจอง"
-            value={formData.booking_code} 
+            value={formData.booking_code}
+            onChange={(val: string | number) => handleChange('booking_code', String(val))}
             onClick={() => setIsBookingLookupOpen(true)}
+            placeholder="พิมพ์ค้นหาเลขที่ใบจอง..."
+            options={bookingLookupData.map((b) => ({ value: b.booking_code, label: b.booking_code }))}
           />
           <InputDate 
             label="วันที่คืนมัดจำ"
@@ -34,10 +51,13 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
             disabled 
             className="bg-gray-100 text-red-600 font-normal"
           />
-          <LookupField 
-            label="สาขาที่จอง" 
-            value={formData.booking_branch_code} 
+          <LookupField
+            label="สาขาที่จอง"
+            value={formData.booking_branch_code}
+            onChange={(val: string | number) => handleChange('booking_branch_code', String(val))}
             onClick={() => {}}
+            placeholder="พิมพ์ค้นหาสาขา..."
+            options={(branches || []).map((b: any) => ({ value: b.branch_code ?? `BR-${b.branch_id}`, label: b.branch_name }))}
           />
           <Input
             label="ใบกำกับรับเงินจอง"
@@ -50,10 +70,16 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
             onClick={() => {}}
           />
 
-          <LookupField 
-            label="รหัสลูกค้า" 
-            value={formData.customer_code} 
+          <LookupField
+            label="รหัสลูกค้า"
+            value={formData.customer_code}
+            onChange={(val: string | number) => handleChange('customer_code', String(val))}
             onClick={() => {}}
+            placeholder="พิมพ์ค้นหาลูกค้า..."
+            options={(customers || []).map((c) => ({
+              value: c.customerCode,
+              label: `${c.customerCode} - ${c.fullName || `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim()}`,
+            }))}
           />
           <Input 
             label="ชื่อ-นามสกุล"
@@ -216,7 +242,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ formData, 
           { key: 'booking_branch', label: 'สาขา', width: '20%' },
           { key: 'deposit_amount', label: 'ยอดมัดจำ', width: '20%' },
         ]}
-        data={[]}
+        data={bookingLookupData}
         onSelect={(row) => {
           setFormData((prev: any) => ({
             ...prev,
