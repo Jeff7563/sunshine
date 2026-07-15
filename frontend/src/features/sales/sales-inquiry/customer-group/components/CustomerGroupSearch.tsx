@@ -1,30 +1,60 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SectionTitle } from '@/components/data-display/Typography';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
+import { useCtmGroup, useCtmGrade } from '@/regionAPI/ctm';
+import { useThailandGeography } from '@/regionAPI/th';
 
-const groupsData: any[] = [];
-const gradesData: any[] = [];
-const districtsData: any[] = [];
-const provincesData: any[] = [];
+export interface CustomerGroupSearchForm {
+  groupCode: string;
+  groupName: string;
+  grade: string;
+  gradeName: string;
+  subDistrict: string;
+  districtCode: string;
+  districtName: string;
+  provinceCode: string;
+  provinceName: string;
+}
 
-export const CustomerGroupSearch: React.FC = () => {
-  const [formData, setFormData] = useState({
-    groupCode: '',
-    groupName: '',
-    grade: '',
-    gradeName: '',
-    subDistrict: '',
-    districtCode: '',
-    districtName: '',
-    provinceCode: '',
-    provinceName: ''
-  });
+export const emptyCustomerGroupSearchForm: CustomerGroupSearchForm = {
+  groupCode: '',
+  groupName: '',
+  grade: '',
+  gradeName: '',
+  subDistrict: '',
+  districtCode: '',
+  districtName: '',
+  provinceCode: '',
+  provinceName: ''
+};
+
+interface CustomerGroupSearchProps {
+  value: CustomerGroupSearchForm;
+  onChange: (value: CustomerGroupSearchForm) => void;
+}
+
+export const CustomerGroupSearch: React.FC<CustomerGroupSearchProps> = ({ value: formData, onChange }) => {
+  const { data: groups } = useCtmGroup();
+  const { data: grades } = useCtmGrade();
+  const { provinces, amphures, loadProvinces, loadAmphures } = useThailandGeography();
 
   const [activeLookup, setActiveLookup] = useState<'group' | 'grade' | 'district' | 'province' | null>(null);
+  const [selectedProvinceId, setSelectedProvinceId] = useState<number>(0);
 
-  const handleChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+  useEffect(() => {
+    loadProvinces();
+  }, [loadProvinces]);
+
+  // โหลดอำเภอเมื่อเปิด modal ค้นหาอำเภอ (0 = ไม่กรองจังหวัด → ได้ทั้งหมด)
+  useEffect(() => {
+    if (activeLookup === 'district') {
+      loadAmphures(selectedProvinceId);
+    }
+  }, [activeLookup, selectedProvinceId, loadAmphures]);
+
+  const handleChange = (field: keyof CustomerGroupSearchForm, val: string) => {
+    onChange({ ...formData, [field]: val });
   };
 
   return (
@@ -35,7 +65,7 @@ export const CustomerGroupSearch: React.FC = () => {
         </SectionTitle>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-8">
-          
+
           {/* รหัสกลุ่มลูกค้า */}
           <div className="col-span-1">
             <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
@@ -52,11 +82,11 @@ export const CustomerGroupSearch: React.FC = () => {
                 />
               </div>
               <div className="w-2/3">
-                <input 
-                  type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
-                  readOnly 
-                  value={formData.groupName} 
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]"
+                  readOnly
+                  value={formData.groupName}
                   placeholder="ชื่อกลุ่มลูกค้า..."
                 />
               </div>
@@ -79,11 +109,11 @@ export const CustomerGroupSearch: React.FC = () => {
                 />
               </div>
               <div className="w-2/3">
-                <input 
-                  type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
-                  readOnly 
-                  value={formData.gradeName} 
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]"
+                  readOnly
+                  value={formData.gradeName}
                   placeholder="รายละเอียดเกรด..."
                 />
               </div>
@@ -95,10 +125,10 @@ export const CustomerGroupSearch: React.FC = () => {
             <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
               ตำบล
             </label>
-            <input 
-              type="text" 
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all h-[42px]" 
-              value={formData.subDistrict} 
+            <input
+              type="text"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all h-[42px]"
+              value={formData.subDistrict}
               onChange={(e) => handleChange('subDistrict', e.target.value)}
               placeholder="ระบุตำบล..."
             />
@@ -120,11 +150,11 @@ export const CustomerGroupSearch: React.FC = () => {
                 />
               </div>
               <div className="w-2/3">
-                <input 
-                  type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
-                  readOnly 
-                  value={formData.districtName} 
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]"
+                  readOnly
+                  value={formData.districtName}
                   placeholder="ชื่ออำเภอ..."
                 />
               </div>
@@ -147,11 +177,11 @@ export const CustomerGroupSearch: React.FC = () => {
                 />
               </div>
               <div className="w-2/3">
-                <input 
-                  type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
-                  readOnly 
-                  value={formData.provinceName} 
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]"
+                  readOnly
+                  value={formData.provinceName}
                   placeholder="ชื่อจังหวัด..."
                 />
               </div>
@@ -167,13 +197,12 @@ export const CustomerGroupSearch: React.FC = () => {
         onClose={() => setActiveLookup(null)}
         title="ค้นหากลุ่มลูกค้า"
         columns={[
-          { key: 'groupCode', label: 'รหัสกลุ่มลูกค้า', width: '30%' },
-          { key: 'groupName', label: 'ชื่อกลุ่มลูกค้า' }
+          { key: 'code', label: 'รหัสกลุ่มลูกค้า', width: '30%' },
+          { key: 'name', label: 'ชื่อกลุ่มลูกค้า' }
         ]}
-        data={groupsData}
+        data={groups}
         onSelect={(row) => {
-          handleChange('groupCode', row.groupCode);
-          handleChange('groupName', row.groupName);
+          onChange({ ...formData, groupCode: row.code, groupName: row.name });
         }}
       />
 
@@ -182,13 +211,12 @@ export const CustomerGroupSearch: React.FC = () => {
         onClose={() => setActiveLookup(null)}
         title="ค้นหาเกรด"
         columns={[
-          { key: 'grade', label: 'เกรด', width: '30%' },
-          { key: 'gradeName', label: 'รายละเอียด' }
+          { key: 'code', label: 'เกรด', width: '30%' },
+          { key: 'name', label: 'รายละเอียด' }
         ]}
-        data={gradesData}
+        data={grades}
         onSelect={(row) => {
-          handleChange('grade', row.grade);
-          handleChange('gradeName', row.gradeName);
+          onChange({ ...formData, grade: row.code, gradeName: row.name });
         }}
       />
 
@@ -197,13 +225,12 @@ export const CustomerGroupSearch: React.FC = () => {
         onClose={() => setActiveLookup(null)}
         title="ค้นหาอำเภอ"
         columns={[
-          { key: 'districtCode', label: 'รหัสอำเภอ', width: '30%' },
-          { key: 'districtName', label: 'ชื่ออำเภอ' }
+          { key: 'amphures_id', label: 'รหัสอำเภอ', width: '30%' },
+          { key: 'name_th', label: 'ชื่ออำเภอ' }
         ]}
-        data={districtsData}
+        data={amphures}
         onSelect={(row) => {
-          handleChange('districtCode', row.districtCode);
-          handleChange('districtName', row.districtName);
+          onChange({ ...formData, districtCode: String(row.amphures_id), districtName: row.name_th });
         }}
       />
 
@@ -212,13 +239,20 @@ export const CustomerGroupSearch: React.FC = () => {
         onClose={() => setActiveLookup(null)}
         title="ค้นหาจังหวัด"
         columns={[
-          { key: 'provinceCode', label: 'รหัสจังหวัด', width: '30%' },
-          { key: 'provinceName', label: 'ชื่อจังหวัด' }
+          { key: 'provinces_id', label: 'รหัสจังหวัด', width: '30%' },
+          { key: 'name_th', label: 'ชื่อจังหวัด' }
         ]}
-        data={provincesData}
+        data={provinces}
         onSelect={(row) => {
-          handleChange('provinceCode', row.provinceCode);
-          handleChange('provinceName', row.provinceName);
+          setSelectedProvinceId(row.provinces_id);
+          onChange({
+            ...formData,
+            provinceCode: String(row.provinces_id),
+            provinceName: row.name_th,
+            // เปลี่ยนจังหวัด → ล้างอำเภอที่เคยเลือกไว้
+            districtCode: '',
+            districtName: ''
+          });
         }}
       />
     </>

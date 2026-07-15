@@ -3,7 +3,7 @@ export interface SlTypesSellRecord {
   name: string;
   code?: string;
   remark?: string;
-  is_active: boolean;
+  is_active?: boolean;
 }
 
 export type SlTypesSell = SlTypesSellRecord;
@@ -23,6 +23,6 @@ export interface SlTypesSellResponse {
   name: string;
   code?: string;
   remark?: string;
-  is_active: boolean;
+  is_active?: boolean;
 }
 

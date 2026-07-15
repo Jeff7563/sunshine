@@ -8,6 +8,7 @@ const toItem = (form: AccessoryTypeFormData, id: number): AccessoryTypeItem => (
   type_id: id,
   type_code: form.type_code,
   type_name: form.type_name,
+  type_group: form.type_group,
   type_remark: form.type_remark,
   is_active: form.is_active,
   isActive: form.is_active,

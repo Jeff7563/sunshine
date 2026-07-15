@@ -4,7 +4,8 @@ import { MdGroup } from 'react-icons/md';
 import { TbSearch, TbFilter, TbChevronUp, TbChevronDown } from 'react-icons/tb';
 import { PageHeader, SectionTitle, Button } from '@/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { CustomerGroupSearch } from '../components/CustomerGroupSearch';
+import { CustomerGroupSearch, emptyCustomerGroupSearchForm } from '../components/CustomerGroupSearch';
+import type { CustomerGroupSearchForm } from '../components/CustomerGroupSearch';
 import { CustomerGroupTab } from '../components/CustomerGroupTab';
 import { FaArrowLeft } from 'react-icons/fa6';
 
@@ -17,6 +18,9 @@ export const CustomerGroupPage: React.FC = () => {
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
   const [shouldScroll, setShouldScroll] = useState(false);
+  const [formData, setFormData] = useState<CustomerGroupSearchForm>(emptyCustomerGroupSearchForm);
+  const [appliedFilters, setAppliedFilters] = useState<CustomerGroupSearchForm>(emptyCustomerGroupSearchForm);
+  const [hasSearched, setHasSearched] = useState(false);
 
   const tabs = [
     { id: 'group', label: 'กลุ่มลูกค้า' }
@@ -34,11 +38,13 @@ export const CustomerGroupPage: React.FC = () => {
 
   const handleSearch = () => {
     setIsSearching(true);
+    setAppliedFilters(formData);
+    setHasSearched(true);
     setTimeout(() => {
       setIsSearching(false);
       setShouldScroll(true);
       setIsFilterExpanded(false); // Collapse filters after search
-    }, 800);
+    }, 300);
   };
 
   return (
@@ -107,14 +113,14 @@ export const CustomerGroupPage: React.FC = () => {
                   onChange={(id) => setActiveTab(id as 'group')} 
                 />
               </div>
-              <CustomerGroupSearch />
+              <CustomerGroupSearch value={formData} onChange={setFormData} />
             </div>
           )}
         </div>
 
         {/* Results Section */}
         <div ref={resultRef} className="flex flex-col gap-4">
-          {activeTab === 'group' && <CustomerGroupTab isLoading={isSearching} />}
+          {activeTab === 'group' && <CustomerGroupTab isLoading={isSearching} filters={appliedFilters} hasSearched={hasSearched} />}
         </div>
 
       </div>

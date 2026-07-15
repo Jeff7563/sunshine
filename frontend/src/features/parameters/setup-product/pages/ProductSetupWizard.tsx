@@ -1,6 +1,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { FaBoxOpen, FaXmark, FaChevronDown } from "react-icons/fa6";
+import { TbFilter, TbX } from "react-icons/tb";
 import FormInput from "@/components/setup/FormInput";
 import FormSection from "@/components/setup/FormSection";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
@@ -11,10 +12,12 @@ import SegmentedControl from "@/components/forms/SegmentedControl";
 import ActionButtons from "@/components/setup/ActionButtons";
 import NotifySave from "@/components/notifysave/NotifySave";
 import StatusBadge from "@/components/data-display/StatusBadge";
+import ProductListFilterDrawer from "@/features/parameters/setup-product/components/ProductListFilterDrawer";
 import {
   useProductSetupWizardPage,
   type ProductSetupItem,
 } from '@/regionAPI/pd/controller';
+import { useVatConfig } from '@/regionAPI/vat';
 
 export interface ProductSetupWizardProps {
   // ใช้ตอนฝังเป็น popup จากหน้าอื่น (เช่น /stock/receive ตอนนำเข้า Excel เจอ ยี่ห้อ/รุ่น/สี ที่ยังไม่มีในระบบ)
@@ -40,7 +43,6 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     isOpenColorDropdown,
     colorSearchTerm,
     setColorSearchTerm,
-    listFilterType,
     colorDropdownRef,
     brands,
     productTypes,
@@ -50,11 +52,23 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     models,
     submodels,
     searchedColorOptions,
+    colors,
     productTypeOptions,
     filteredBrands,
     filteredModels,
     filteredSubmodels,
-    handleSaveDraft,
+    listFilters,
+    setListFilters,
+    resetListFilters,
+    listFilterActiveCount,
+    isFilterDrawerOpen,
+    setIsFilterDrawerOpen,
+    listFilterTypeOptions,
+    listFilterBrandOptions,
+    listFilterModelOptions,
+    listFilterSubmodelOptions,
+    listFilterColorOptions,
+    listFilterStatusOptions,
     handleSubmitForApproval,
     updateQuickAdd,
     handleTypeSelect,
@@ -68,6 +82,42 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
     handleEditItem,
     getApprovalStatusLabel,
   } = useProductSetupWizardPage({ initialBrandName });
+
+  // อัตรา VAT จากหน้า setup-vat (vat_config) — แสดงทุกอัตราที่ active ให้เลือกว่าจะใช้ตัวไหนคำนวณ
+  const { data: vatConfigs } = useVatConfig();
+  const vatRateOptions = React.useMemo(() => {
+    const rates = vatConfigs.filter((v) => v.is_active).map((v) => Number(v.rate));
+    return rates.length > 0 ? Array.from(new Set(rates)).sort((a, b) => a - b) : [7];
+  }, [vatConfigs]);
+  const [selectedVatRate, setSelectedVatRate] = React.useState<number | null>(null);
+  const vatRate = selectedVatRate ?? vatRateOptions[0] ?? 7;
+
+  // ค่าที่คำนวณให้แสดงทศนิยม 2 ตำแหน่งเสมอ เช่น 107.00
+  const round2 = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+  const priceWithVat = (price: string, rate: number) => {
+    const n = Number(price);
+    return price !== "" && Number.isFinite(n) ? round2(n * (1 + rate / 100)) : "";
+  };
+  // กรอกราคาก่อน VAT → คำนวณราคารวม VAT ให้อัตโนมัติ (และกลับกัน) — ช่องที่ถูกคำนวณยังแก้ทับเองได้
+  const handleSellingPriceChange = (val: string) => {
+    updateField("selling_price", val);
+    updateField("selling_price_vat", priceWithVat(val, vatRate));
+  };
+  const handleSellingPriceVatChange = (val: string) => {
+    updateField("selling_price_vat", val);
+    const priceVat = Number(val);
+    updateField(
+      "selling_price",
+      val !== "" && Number.isFinite(priceVat) ? round2(priceVat / (1 + vatRate / 100)) : "",
+    );
+  };
+  // เปลี่ยนอัตรา → คำนวณราคารวม VAT ใหม่จากราคาก่อน VAT ที่กรอกไว้
+  const handleSelectVatRate = (rate: number) => {
+    setSelectedVatRate(rate);
+    if (formData.selling_price !== "") {
+      updateField("selling_price_vat", priceWithVat(formData.selling_price, rate));
+    }
+  };
 
   const columns: ColumnDefinition<ProductSetupItem>[] = [
     {
@@ -145,7 +195,7 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
           <SegmentedControl
             label="ประเภทสินค้า"
             options={productTypeOptions}
-            value={formData.type_id || listFilterType}
+            value={formData.type_id}
             onChange={handleTypeSelect}
           />
         </div>
@@ -387,33 +437,68 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
             label="ราคาขายสด (บาท) ก่อน VAT"
             placeholder="0.00"
             value={formData.selling_price}
-            onChange={(val) => updateField("selling_price", String(val))}
+            onChange={(val) => handleSellingPriceChange(String(val))}
             type="number"
           />
-          <FormInput
-            label="ราคาขายสด (บาท) รวม VAT 7%"
-            placeholder="0.00"
-            value={formData.selling_price_vat}
-            onChange={(val) => updateField("selling_price_vat", String(val))}
-            type="number"
-          />
+          <div className="space-y-2">
+            <FormInput
+              label={`ราคาขายสด (บาท) รวม VAT ${vatRate}%`}
+              placeholder="0.00"
+              value={formData.selling_price_vat}
+              onChange={(val) => handleSellingPriceVatChange(String(val))}
+              type="number"
+            />
+            {/* อัตรา VAT จาก vat_config — เลือกตัวที่ใช้คำนวณ */}
+            <div className="flex flex-wrap gap-2">
+              {vatRateOptions.map((rate) => (
+                <button
+                  key={rate}
+                  type="button"
+                  onClick={() => handleSelectVatRate(rate)}
+                  className={`flex-1 min-w-[50px] py-1.5 rounded-xl text-[11px] font-bold transition-all ${
+                    vatRate === rate
+                      ? 'bg-primary-600 text-white shadow-lg shadow-primary-100'
+                      : 'bg-slate-50 text-slate-400 hover:bg-slate-100'
+                  }`}
+                >
+                  {rate}%
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <NotifySave
           editingId={editingId}
           onCancel={handleClearForm}
-          onDraft={handleSaveDraft}
           onSubmit={handleSubmitForApproval}
           formData={formData}
+          onBeforeSubmit={() => {
+            // จัดข้อมูลให้อ่านง่ายใน modal ยืนยัน: ตัด id ภายใน/สถานะออก และแปลง color_ids เป็นชื่อสี
+            const {
+              approval_status: _approvalStatus,
+              color_ids,
+              type_id: _typeId,
+              brand_id: _brandId,
+              model_id: _modelId,
+              submodel_id: _submodelId,
+              size_id: _sizeId,
+              style_id: _styleId,
+              segment_id: _segmentId,
+              ...rest
+            } = formData;
+            const colorNames = (color_ids as number[])
+              .map((id) => colors.find((c) => c.id === id)?.name)
+              .filter(Boolean)
+              .join(', ');
+            return { ...rest, color_names: colorNames };
+          }}
           disabled={isSubmitting}
           submitLabel={
             editingId !== null ? "ส่งขออนุมัติ" : "บันทึกเพื่อรออนุมัติ"
           }
-          draftLabel="บันทึกฉบับร่าง"
           confirmTitle="ยืนยันส่งขออนุมัติ"
           confirmDescription="ข้อมูลจะถูกส่งไปรออนุมัติจาก CEO หลังจากยืนยันแล้วจะไม่สามารถแก้ไขได้จนกว่าจะได้รับผลอนุมัติ"
-          draftConfirmTitle="ตรวจสอบข้อมูลฉบับร่าง"
-          draftConfirmDescription="ข้อมูลจะถูกบันทึกเป็นฉบับร่าง สามารถกลับมาแก้ไขหรือกรอกต่อได้ภายหลัง"
         />
       </FormSection>
 
@@ -423,15 +508,43 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
         icon={FaBoxOpen}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+        emptyMessage={
+          searchTerm || listFilterActiveCount > 0
+            ? "ไม่พบข้อมูลที่ตรงกับเงื่อนไข"
+            : "ไม่พบข้อมูล"
+        }
         headerActions={
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto items-stretch sm:items-center">
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto items-stretch sm:items-center">
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
               placeholder="ค้นหา แบรนด์, รุ่น, สี, ราคา..."
             />
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsFilterDrawerOpen(true)}
+              className="shrink-0 flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-[13px] font-medium hover:bg-slate-50 hover:text-primary-600 transition-colors shadow-sm"
+            >
+              <TbFilter size={17} />
+              <span>ตัวกรอง</span>
+              {listFilterActiveCount > 0 && (
+                <span className="bg-primary-500 text-white text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full px-1 font-semibold">
+                  {listFilterActiveCount}
+                </span>
+              )}
+            </button>
+            {listFilterActiveCount > 0 && (
+              <button
+                type="button"
+                onClick={resetListFilters}
+                className="shrink-0 flex items-center justify-center gap-1 px-2 py-2 text-slate-500 hover:text-rose-600 text-[13px] font-medium transition-colors"
+                title="ล้างตัวกรอง"
+              >
+                <TbX size={16} />
+                <span>ล้าง</span>
+              </button>
+            )}
+          </div>
         }
         pagination={{
           currentPage: pagination.currentPage,
@@ -441,6 +554,20 @@ const ProductSetupWizard: React.FC<ProductSetupWizardProps> = ({
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}
+      />
+
+      <ProductListFilterDrawer
+        open={isFilterDrawerOpen}
+        onClose={() => setIsFilterDrawerOpen(false)}
+        filters={listFilters}
+        onChange={setListFilters}
+        onReset={resetListFilters}
+        typeOptions={listFilterTypeOptions}
+        brandOptions={listFilterBrandOptions}
+        modelOptions={listFilterModelOptions}
+        submodelOptions={listFilterSubmodelOptions}
+        colorOptions={listFilterColorOptions}
+        statusOptions={listFilterStatusOptions}
       />
 
       {/* Lightweight Quick Add Modal using Portal */}

@@ -1,6 +1,8 @@
-//// Lookup Field Component
+//// LookupField — ช่องบนฟอร์มสำหรับเปิดหน้าต่าง lookup (ไม่รวม modal)
+//// หน้าที่: แสดงค่าที่เลือกไว้ + ปุ่มโฟลเดอร์ → parent รับ onClick แล้วเปิด LookupModal เอง
 //// โหมดปกติ: input readonly + ปุ่ม lookup
 //// โหมด combobox: พิมพ์ค้นหาใน field + dropdown + ปุ่ม lookup (ส่ง prop options)
+//// ต่างจาก LookupInput: LookupInput รวม LookupModal ในตัว / ต่างจาก LookupModal: นี่ไม่ใช่ popup
 
 import { TbFolder } from 'react-icons/tb';
 import { BodyText } from '../data-display/Typography';

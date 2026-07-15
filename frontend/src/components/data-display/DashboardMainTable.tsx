@@ -32,6 +32,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { IconType } from 'react-icons';
+import { useCanEditDate } from '@/regionAPI/auth/useCanEditDate';
 
 import Button from '../forms/Button';
 import SearchBar from '../forms/SearchBar';
@@ -148,6 +149,8 @@ const FormattedDateInput: React.FC<{
   onChange: (val: string) => void;
   placeholder?: string;
 }> = ({ value, onChange, placeholder = 'วว/ดด/ปปปป' }) => {
+  // ต้องมีสิทธิ์ RBAC action EDIT_DATE ของเมนูปัจจุบันถึงแก้วันที่ได้
+  const canEditDate = useCanEditDate();
   const formatDisplay = (val: string) => {
     if (!val) return '';
     const parts = val.split('-');
@@ -174,7 +177,8 @@ const FormattedDateInput: React.FC<{
         type="date"
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+        disabled={!canEditDate}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
       />
       {/* Calendar Icon on the right */}
       <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">

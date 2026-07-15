@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { z } from 'zod';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
-import { getFirstValidationError, requiredText } from '@/utils/schemas';
+import { getFirstValidationError, requiredText, scoreField } from '@/utils/schemas';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { trackChanges, createAuditEntry } from '@/utils/audit/auditLogger';
 import { useCtmResidentialType } from './queries';
@@ -11,10 +11,7 @@ import type { CtmResidentialTypeRecord, CtmResidentialTypeUpsertPayload } from '
 const residentialTypeFormSchema = z.object({
   code: requiredText('กรุณากรอกรหัสลักษณะที่อยู่และคำอธิบายลักษณะที่อยู่อาศัย'),
   name: requiredText('กรุณากรอกรหัสลักษณะที่อยู่และคำอธิบายลักษณะที่อยู่อาศัย'),
-  score: z.union([z.string(), z.number()]).refine(
-    (v) => v !== undefined && !Number.isNaN(Number(v)),
-    'กรุณากรอกคะแนนลักษณะที่อยู่อาศัย',
-  ),
+  score: scoreField('กรุณากรอกคะแนนลักษณะที่อยู่อาศัย'),
 });
 
 const INITIAL_FORM: CtmResidentialTypeUpsertPayload = {

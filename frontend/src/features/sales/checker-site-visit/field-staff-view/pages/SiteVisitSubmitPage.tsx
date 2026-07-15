@@ -23,6 +23,7 @@ import { useGeolocation, usePhotoUpload } from '@/regionAPI/sl/sl_checker_site_v
 import { CaseSummaryCard, GPSCheckin, PhotoEvidence, OutcomeSelection } from "../components";
 import { RiskBadge } from "../../components";
 import { useAuth } from "@/regionAPI/auth/useAuth";
+import { useCanEditDate } from "@/regionAPI/auth/useCanEditDate";
 import { usePresence } from "@/regionAPI/presence/queries";
 import ActiveUserPresence from "@/components/data-display/ActiveUserPresence";
 import NotifySave from "@/components/notifysave/NotifySave";
@@ -31,6 +32,7 @@ import type { UploadedPhoto } from '@/regionAPI/sl/sl_checker_site_visit/types';
 export default function SiteVisitSubmitPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const canEditDate = useCanEditDate();
   const task: SiteVisitTask = location.state?.task;
 
   const { account } = useAuth();
@@ -462,6 +464,7 @@ export default function SiteVisitSubmitPage() {
                     type="date"
                     value={visitDate}
                     onChange={(e) => setVisitDate(e.target.value)}
+                    disabled={!canEditDate}
                     className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none text-sm font-normal transition-all"
                     required
                   />
@@ -771,6 +774,7 @@ export default function SiteVisitSubmitPage() {
                         type="date"
                         value={gvDate}
                         onChange={(e) => setGvDate(e.target.value)}
+                        disabled={!canEditDate}
                         className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none text-sm font-normal transition-all"
                         required
                       />

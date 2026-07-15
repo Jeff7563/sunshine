@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+// RegionAPI: Page controller
+// File: pd\controller.ts
+// Purpose: Page hook ของหน้า "ประกอบสินค้า" (ProductSetupWizard)
+//   - โหลด master (ประเภท/แบรนด์/รุ่น/สี/ฯลฯ) และรายการ pd_master_vehicles
+//   - จัดการฟอร์ม: กรอก, แก้ไข, บันทึกฉบับร่าง / ส่งอนุมัติ, quick-add
+//   - จัดการตารางรายการ: ค้นหา, pagination, ตัวกรอง (ผ่าน productListFilters)
+// UI เรียก useProductSetupWizardPage() แล้ว render — ไม่ยิง fetch ตรงจาก features
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { usePdProductBrand } from '@/regionAPI/pd/pd_product_brand/queries';
@@ -9,98 +17,105 @@ import { usePdProductSize } from '@/regionAPI/pd/pd_product_size/queries';
 import { usePdProductDesignStyle } from '@/regionAPI/pd/pd_product_design_style/queries';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/queries';
 import { usePdProductSegment } from '@/regionAPI/pd/pd_product_setup_segment/queries';
+import { usePdMasterVehicle } from '@/regionAPI/pd/pd_master_vehicle/queries';
+import type { CreateVehicleRequest, PdMasterVehicle } from '@/regionAPI/pd/pd_master_vehicle/types';
+import {
+  applyProductListFilters,
+  buildListFilterOptions,
+  countActiveListFilters,
+  LIST_FILTER_STATUS_OPTIONS,
+  PRODUCT_LIST_FILTERS_INITIAL,
+  pruneListFilters,
+  type ProductListFilters,
+} from '@/regionAPI/pd/productListFilters';
+import {
+  getApprovalStatusLabel,
+  PRODUCT_SETUP_INITIAL_FORM,
+  PRODUCT_SETUP_INITIAL_QUICK_ADD,
+  PRODUCT_SETUP_MODAL_TITLES,
+  type ProductApprovalStatus,
+  type ProductFormData,
+  type ProductQuickAddForm,
+  type ProductSetupItem,
+  type ProductSetupModalType,
+} from '@/regionAPI/pd/productSetupWizardTypes';
 
-export type ProductApprovalStatus = 'draft' | 'pending' | 'approved';
-
-export interface ProductFormData {
-  type_id: number;
-  type_name: string;
-  brand_id: number;
-  brand_name: string;
-  model_id: number;
-  model_name: string;
-  submodel_id: number;
-  submodel_name: string;
-  style_id: number;
-  style_name: string;
-  segment_id: number;
-  segment_name: string;
-  color_ids: number[];
-  size_id: number;
-  size_name: string;
-  cost_price: string;
-  selling_price: string;
-  selling_price_vat: string;
-  approval_status: ProductApprovalStatus;
-}
-
-export interface ProductSetupItem extends ProductFormData {
-  id: number;
-  color_names: string;
-}
-
-export type ProductSetupModalType =
-  | 'brand'
-  | 'model'
-  | 'submodel'
-  | 'style'
-  | 'color'
-  | 'size'
-  | 'segment'
-  | null;
-
-export interface ProductQuickAddForm {
-  name: string;
-  code: string;
-  remark: string;
-  is_active: boolean;
-  product_type_id: number | '';
-}
-
-export const PRODUCT_SETUP_INITIAL_FORM: ProductFormData = {
-  type_id: 0,
-  type_name: '',
-  brand_id: 0,
-  brand_name: '',
-  model_id: 0,
-  model_name: '',
-  submodel_id: 0,
-  submodel_name: '',
-  style_id: 0,
-  style_name: '',
-  segment_id: 0,
-  segment_name: '',
-  color_ids: [],
-  size_id: 0,
-  size_name: '',
-  cost_price: '',
-  selling_price: '',
-  selling_price_vat: '',
-  approval_status: 'draft',
-};
-
-export const PRODUCT_SETUP_INITIAL_QUICK_ADD: ProductQuickAddForm = {
-  name: '',
-  code: '',
-  remark: '',
-  is_active: true,
-  product_type_id: '',
-};
+// Re-export สำหรับ callers ที่ import จาก controller เดิม
+export type {
+  ProductApprovalStatus,
+  ProductFormData,
+  ProductQuickAddForm,
+  ProductSetupItem,
+  ProductSetupModalType,
+} from '@/regionAPI/pd/productSetupWizardTypes';
+export {
+  getApprovalStatusLabel,
+  PRODUCT_SETUP_INITIAL_FORM,
+  PRODUCT_SETUP_INITIAL_QUICK_ADD,
+} from '@/regionAPI/pd/productSetupWizardTypes';
+export type { ProductListFilterOption, ProductListFilters } from '@/regionAPI/pd/productListFilters';
+export {
+  countActiveListFilters,
+  PRODUCT_LIST_FILTERS_INITIAL,
+} from '@/regionAPI/pd/productListFilters';
 
 export interface UseProductSetupWizardPageOptions {
   // ใช้ตอนฝังเป็น popup จากหน้าอื่นที่รู้ชื่อแบรนด์อยู่แล้ว (เช่น /stock/receive)
-  // auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว จะได้ไม่ต้องเลือกเองก่อนกด +เพิ่ม รุ่น/สี
   initialBrandName?: string;
 }
 
+const SEARCH_FIELDS: (keyof ProductSetupItem)[] = [
+  'type_name',
+  'brand_name',
+  'model_name',
+  'submodel_name',
+  'color_names',
+  'cost_price',
+  'selling_price',
+  'selling_price_vat',
+];
+
+const buildProductCode = (form: ProductFormData, colorId: number) =>
+  `V${form.brand_id}-M${form.model_id}-S${form.submodel_id || 0}-C${colorId}`;
+
+const buildVehiclePayload = (
+  form: ProductFormData,
+  colorId: number,
+  status: ProductApprovalStatus,
+): CreateVehicleRequest => ({
+  product_code: buildProductCode(form, colorId),
+  pd_product_brand_id: form.brand_id,
+  pd_product_model_id: form.model_id,
+  pd_product_submodel_id: form.submodel_id || undefined,
+  pd_product_color_id: colorId,
+  pd_product_type_id: form.type_id || undefined,
+  pd_product_design_style_id: form.style_id || undefined,
+  pd_product_segment_id: form.segment_id || undefined,
+  pd_product_size_id: form.size_id || undefined,
+  cost_price: form.cost_price !== '' ? Number(form.cost_price) : undefined,
+  selling_price: form.selling_price !== '' ? Number(form.selling_price) : undefined,
+  selling_price_vat: form.selling_price_vat !== '' ? Number(form.selling_price_vat) : undefined,
+  approval_status: status,
+});
+
+const validateForSave = (form: ProductFormData) => {
+  if (!form.brand_id) return 'กรุณาเลือกแบรนด์';
+  if (!form.model_id) return 'กรุณาเลือกรุ่นหลัก';
+  if (form.color_ids.length === 0) return 'กรุณาเลือกสีอย่างน้อย 1 สี';
+  return null;
+};
+
 export function useProductSetupWizardPage(options: UseProductSetupWizardPageOptions = {}) {
   const { initialBrandName } = options;
+
   const [activeModal, setActiveModal] = useState<ProductSetupModalType>(null);
   const [quickAddForm, setQuickAddForm] = useState<ProductQuickAddForm>(PRODUCT_SETUP_INITIAL_QUICK_ADD);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOpenColorDropdown, setIsOpenColorDropdown] = useState(false);
   const [colorSearchTerm, setColorSearchTerm] = useState('');
-  const [listFilterType, setListFilterType] = useState<number>(0);
+  const [formTypeId, setFormTypeId] = useState(0);
+  const [listFilters, setListFiltersState] = useState<ProductListFilters>(PRODUCT_LIST_FILTERS_INITIAL);
+  const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const colorDropdownRef = useRef<HTMLDivElement>(null);
 
   const { data: brands, createBrand } = usePdProductBrand();
@@ -109,6 +124,26 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
   const { data: styles, createDesignStyle } = usePdProductDesignStyle();
   const { data: productTypes } = usePdProductType();
   const { data: segments, createSegment } = usePdProductSegment();
+  const {
+    data: vehicles,
+    loading: vehiclesLoading,
+    createItem: createVehicle,
+    updateItem: updateVehicle,
+    deleteItem: deleteVehicle,
+  } = usePdMasterVehicle();
+  const { data: allModels } = usePdProductModel();
+  const { data: allSubmodels } = usePdProductSubmodel();
+
+  const filterMasters = useMemo(
+    () => ({
+      productTypes,
+      brands,
+      models: allModels,
+      submodels: allSubmodels,
+      colors,
+    }),
+    [productTypes, brands, allModels, allSubmodels, colors],
+  );
 
   const activeProductTypes = useMemo(
     () => productTypes.filter((t) => t.is_active !== false),
@@ -124,22 +159,30 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     [activeProductTypes],
   );
 
-  const getTypeNameById = (typeId: number) =>
-    productTypes.find((t) => t.category_id === typeId)?.category_name ?? '';
+  const getTypeNameById = useCallback(
+    (typeId: number) =>
+      productTypes.find((t) => t.category_id === typeId)?.category_name ?? '',
+    [productTypes],
+  );
+
+  const formWithType = useCallback(
+    (typeId: number): ProductFormData => ({
+      ...PRODUCT_SETUP_INITIAL_FORM,
+      type_id: typeId,
+      type_name: getTypeNameById(typeId),
+    }),
+    [getTypeNameById],
+  );
+
+  const applyListFilters = useCallback(
+    (items: ProductSetupItem[]) => applyProductListFilters(items, listFilters),
+    [listFilters],
+  );
 
   const crud = useSetupCrud<ProductSetupItem, ProductFormData>({
     initialData: [],
     initialForm: PRODUCT_SETUP_INITIAL_FORM,
-    searchFields: [
-      'type_name',
-      'brand_name',
-      'model_name',
-      'submodel_name',
-      'color_names',
-      'cost_price',
-      'selling_price',
-      'selling_price_vat',
-    ],
+    searchFields: SEARCH_FIELDS,
     toFormData: (item) => {
       const { id: _id, color_names: _colorNames, ...form } = item;
       return form;
@@ -159,14 +202,16 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     },
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบรายการสินค้านี้?',
     entityLabel: 'สินค้า',
-    extraFilter: (items) => items.filter((item) => item.type_id === listFilterType),
+    extraFilter: applyListFilters,
+    onDelete: async (id) => {
+      const ok = await deleteVehicle(id);
+      if (!ok) throw new Error('delete vehicle failed');
+    },
   });
 
   const { data: models, createModel } = usePdProductModel(crud.formData.brand_id || undefined);
   const { data: submodels, createSubmodel } = usePdProductSubmodel(crud.formData.model_id || undefined);
 
-  // สีผูกกับยี่ห้อ (Yamaha/Honda รหัสสีคนละชุด) — เลือกยี่ห้อแล้วเห็นเฉพาะสีของยี่ห้อนั้น
-  // สีเก่าที่ไม่ระบุยี่ห้อ (brand_id ว่าง) ยังโชว์ทุกยี่ห้อ เพื่อไม่ให้ข้อมูลเดิมหาย
   const selectedBrandId = crud.formData.brand_id;
   const filteredColors = useMemo(
     () =>
@@ -188,44 +233,67 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     );
   }, [filteredColors, colorSearchTerm]);
 
-  const buildItem = (form: ProductFormData, id: number, status: ProductApprovalStatus): ProductSetupItem => ({
-    id,
-    ...form,
-    approval_status: status,
-    color_names: form.color_ids
-      .map((colorId) => colors.find((c) => c.id === colorId)?.name || '')
-      .filter(Boolean)
-      .join(', '),
-  });
+  const vehicleToItem = useCallback(
+    (v: PdMasterVehicle): ProductSetupItem => {
+      const colorName = colors.find((c) => c.id === v.pd_product_color_id)?.name ?? '';
+      return {
+        id: v.vehicle_id,
+        type_id: v.pd_product_type_id ?? 0,
+        type_name: getTypeNameById(v.pd_product_type_id ?? 0),
+        brand_id: v.pd_product_brand_id,
+        brand_name: brands.find((b) => b.id === v.pd_product_brand_id)?.name ?? '',
+        model_id: v.pd_product_model_id,
+        model_name: allModels.find((m) => m.id === v.pd_product_model_id)?.name ?? '',
+        submodel_id: v.pd_product_submodel_id ?? 0,
+        submodel_name: allSubmodels.find((s) => s.id === v.pd_product_submodel_id)?.name ?? '',
+        style_id: v.pd_product_design_style_id ?? 0,
+        style_name: styles.find((s) => s.id === v.pd_product_design_style_id)?.name ?? '',
+        segment_id: v.pd_product_segment_id ?? 0,
+        segment_name: segments.find((s) => s.id === v.pd_product_segment_id)?.name ?? '',
+        color_ids: [v.pd_product_color_id],
+        color_names: colorName,
+        size_id: v.pd_product_size_id ?? 0,
+        size_name: sizes.find((s) => s.id === v.pd_product_size_id)?.name ?? '',
+        cost_price: v.cost_price != null ? String(v.cost_price) : '',
+        selling_price: v.selling_price != null ? String(v.selling_price) : '',
+        selling_price_vat: v.selling_price_vat != null ? String(v.selling_price_vat) : '',
+        approval_status: v.approval_status,
+      };
+    },
+    [colors, brands, allModels, allSubmodels, styles, segments, sizes, getTypeNameById],
+  );
 
-  const validateForApproval = (form: ProductFormData) => {
-    if (!form.brand_id) return 'กรุณาเลือกแบรนด์';
-    if (!form.model_id) return 'กรุณาเลือกรุ่นหลัก';
-    return null;
-  };
+  const apiItems = useMemo(() => vehicles.map(vehicleToItem), [vehicles, vehicleToItem]);
+  const { setItems: setCrudItems, pagination } = crud;
+
+  useEffect(() => {
+    setCrudItems(apiItems);
+  }, [apiItems, setCrudItems]);
 
   const handleSave = async (mode: 'draft' | 'pending') => {
     const isDraft = mode === 'draft';
-
-    if (!isDraft) {
-      const error = validateForApproval(crud.formData);
-      if (error) {
-        Alert.warning('ข้อมูลไม่ครบถ้วน', error);
-        return;
-      }
+    const error = validateForSave(crud.formData);
+    if (error) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', error);
+      return;
     }
 
     setIsSubmitting(true);
     try {
       if (crud.editingId !== null) {
-        crud.setItems((prev) =>
-          prev.map((item) =>
-            item.id === crud.editingId ? buildItem(crud.formData, crud.editingId, mode) : item,
+        const colorId = crud.formData.color_ids[0];
+        if (colorId === undefined) throw new Error('missing color');
+        const ok = await updateVehicle(crud.editingId, buildVehiclePayload(crud.formData, colorId, mode));
+        if (!ok) throw new Error('update vehicle failed');
+      } else {
+        const results = await Promise.all(
+          crud.formData.color_ids.map((colorId) =>
+            createVehicle(buildVehiclePayload(crud.formData, colorId, mode)),
           ),
         );
-      } else {
-        const newId = crud.items.reduce((max, i) => Math.max(max, i.id), 0) + 1;
-        crud.setItems((prev) => [...prev, buildItem(crud.formData, newId, mode)]);
+        if (results.some((ok) => !ok)) {
+          throw new Error('create vehicle failed (บางสีอาจมีรหัสสินค้าซ้ำกับที่บันทึกไว้แล้ว)');
+        }
       }
 
       if (isDraft) {
@@ -241,11 +309,7 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
       }
 
       crud.resetForm();
-      crud.setFormData({
-        ...PRODUCT_SETUP_INITIAL_FORM,
-        type_id: listFilterType,
-        type_name: getTypeNameById(listFilterType),
-      });
+      crud.setFormData(formWithType(formTypeId));
     } catch (err) {
       console.error(err);
       Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้');
@@ -257,7 +321,7 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
   useEffect(() => {
     const firstType = activeProductTypes[0];
     if (!firstType) return;
-    setListFilterType((prev) => (prev !== 0 ? prev : firstType.category_id));
+    setFormTypeId((prev) => (prev !== 0 ? prev : firstType.category_id));
     if (crud.editingId === null) {
       crud.setFormData((prev) =>
         prev.type_id !== 0
@@ -271,12 +335,15 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     }
   }, [activeProductTypes, crud.editingId, crud.setFormData]);
 
-  // auto-select แบรนด์ให้ถ้าชื่อตรงกับที่มีอยู่แล้ว (สะดวกตอนต้องกด +เพิ่ม รุ่น/สี ที่ต้องมี brand_id ก่อน)
   useEffect(() => {
     if (!initialBrandName) return;
-    const match = brands.find((b) => b.name.trim().toLowerCase() === initialBrandName.trim().toLowerCase());
+    const match = brands.find(
+      (b) => b.name.trim().toLowerCase() === initialBrandName.trim().toLowerCase(),
+    );
     if (match) {
-      crud.setFormData((prev) => (prev.brand_id ? prev : { ...prev, brand_id: match.id, brand_name: match.name }));
+      crud.setFormData((prev) =>
+        prev.brand_id ? prev : { ...prev, brand_id: match.id, brand_name: match.name },
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [brands, initialBrandName]);
@@ -292,19 +359,22 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const updateQuickAdd = (key: keyof ProductQuickAddForm, value: ProductQuickAddForm[keyof ProductQuickAddForm]) => {
+  const updateQuickAdd = (
+    key: keyof ProductQuickAddForm,
+    value: ProductQuickAddForm[keyof ProductQuickAddForm],
+  ) => {
     setQuickAddForm((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleTypeSelect = (typeId: number) => {
     const typeName = getTypeNameById(typeId);
-    setListFilterType(typeId);
+    setFormTypeId(typeId);
     if (crud.editingId !== null) {
       crud.updateField('type_id', typeId);
       crud.updateField('type_name', typeName);
       return;
     }
-    crud.setFormData({ ...PRODUCT_SETUP_INITIAL_FORM, type_id: typeId, type_name: typeName });
+    crud.setFormData(formWithType(typeId));
   };
 
   const openQuickAdd = (type: ProductSetupModalType) => {
@@ -327,7 +397,9 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
             name: quickAddForm.name,
             code: quickAddForm.code || undefined,
             remark: quickAddForm.remark || undefined,
-            product_type_id: quickAddForm.product_type_id ? Number(quickAddForm.product_type_id) : undefined,
+            product_type_id: quickAddForm.product_type_id
+              ? Number(quickAddForm.product_type_id)
+              : undefined,
             is_active: quickAddForm.is_active,
           });
           break;
@@ -395,9 +467,12 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     }
   };
 
-  const filteredBrands = brands.filter((b) => b.is_active !== false);
-  const filteredModels = models.filter((m) => m.is_active !== false);
-  const filteredSubmodels = submodels.filter((s) => s.is_active !== false);
+  const filteredBrands = useMemo(() => brands.filter((b) => b.is_active !== false), [brands]);
+  const filteredModels = useMemo(() => models.filter((m) => m.is_active !== false), [models]);
+  const filteredSubmodels = useMemo(
+    () => submodels.filter((s) => s.is_active !== false),
+    [submodels],
+  );
 
   const toggleColorDropdown = () => {
     setIsOpenColorDropdown((prev) => {
@@ -408,48 +483,28 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
 
   const toggleColorSelection = (colorId: number) => {
     const isSelected = crud.formData.color_ids.includes(colorId);
-    const newIds = isSelected
-      ? crud.formData.color_ids.filter((id) => id !== colorId)
-      : [...crud.formData.color_ids, colorId];
-    crud.updateField('color_ids', newIds);
+    crud.updateField(
+      'color_ids',
+      isSelected
+        ? crud.formData.color_ids.filter((id) => id !== colorId)
+        : [...crud.formData.color_ids, colorId],
+    );
   };
 
   const getSelectedColorsLabel = () => {
-    if (crud.formData.color_ids.length === 0) return '-- เลือกสี (ติ้กได้หลายสี) --';
-    if (crud.formData.color_ids.length === 1) {
-      return filteredColors.find((c) => c.id === crud.formData.color_ids[0])?.name || 'เลือกแล้ว 1 สี';
+    const { color_ids } = crud.formData;
+    if (color_ids.length === 0) return '-- เลือกสี (ติ้กได้หลายสี) --';
+    if (color_ids.length === 1) {
+      return filteredColors.find((c) => c.id === color_ids[0])?.name || 'เลือกแล้ว 1 สี';
     }
-    return `เลือกแล้ว ${crud.formData.color_ids.length} สี`;
+    return `เลือกแล้ว ${color_ids.length} สี`;
   };
 
-  const getModalTitle = () => {
-    switch (activeModal) {
-      case 'brand':
-        return 'เพิ่มแบรนด์ใหม่ (Brand)';
-      case 'model':
-        return 'เพิ่มรุ่นหลักใหม่ (Model)';
-      case 'submodel':
-        return 'เพิ่มรุ่นย่อยใหม่ (Submodel)';
-      case 'color':
-        return 'เพิ่มสีใหม่ (Color)';
-      case 'size':
-        return 'เพิ่มขนาดซีซีใหม่ (Size CC)';
-      case 'style':
-        return 'เพิ่มดีไซน์ใหม่ (Style)';
-      case 'segment':
-        return 'เพิ่มผลิตภัณฑ์โครงสร้างใหม่';
-      default:
-        return '';
-    }
-  };
+  const getModalTitle = () => (activeModal ? PRODUCT_SETUP_MODAL_TITLES[activeModal] : '');
 
   const handleClearForm = () => {
     crud.resetForm();
-    crud.setFormData({
-      ...PRODUCT_SETUP_INITIAL_FORM,
-      type_id: listFilterType,
-      type_name: getTypeNameById(listFilterType),
-    });
+    crud.setFormData(formWithType(formTypeId));
   };
 
   const handleEditItem = (item: ProductSetupItem) => {
@@ -461,25 +516,36 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
       Alert.info('ไม่สามารถแก้ไขได้', 'รายการนี้ได้รับการอนุมัติแล้ว');
       return;
     }
-    setListFilterType(item.type_id);
+    setFormTypeId(item.type_id);
     crud.handleEdit(item);
   };
 
-  const getApprovalStatusLabel = (status: ProductApprovalStatus) => {
-    switch (status) {
-      case 'draft':
-        return 'ฉบับร่าง';
-      case 'pending':
-        return 'รออนุมัติ';
-      case 'approved':
-        return 'อนุมัติแล้ว';
-      default:
-        return status;
-    }
-  };
+  const listFilterOptions = useMemo(
+    () => buildListFilterOptions(listFilters, filterMasters),
+    [listFilters, filterMasters],
+  );
+
+  const setListFilters = useCallback(
+    (next: ProductListFilters) => {
+      setListFiltersState(pruneListFilters(next, filterMasters));
+    },
+    [filterMasters],
+  );
+
+  const resetListFilters = useCallback(() => {
+    setListFiltersState(PRODUCT_LIST_FILTERS_INITIAL);
+  }, []);
+
+  const listFilterActiveCount = useMemo(() => countActiveListFilters(listFilters), [listFilters]);
+
+  useEffect(() => {
+    pagination.setCurrentPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listFilters]);
 
   return {
     ...crud,
+    vehiclesLoading,
     activeModal,
     setActiveModal,
     quickAddForm,
@@ -487,7 +553,19 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
     isOpenColorDropdown,
     colorSearchTerm,
     setColorSearchTerm,
-    listFilterType,
+    listFilterType: formTypeId,
+    listFilters,
+    setListFilters,
+    resetListFilters,
+    listFilterActiveCount,
+    isFilterDrawerOpen,
+    setIsFilterDrawerOpen,
+    listFilterTypeOptions: listFilterOptions.typeOptions,
+    listFilterBrandOptions: listFilterOptions.brandOptions,
+    listFilterModelOptions: listFilterOptions.modelOptions,
+    listFilterSubmodelOptions: listFilterOptions.submodelOptions,
+    listFilterColorOptions: listFilterOptions.colorOptions,
+    listFilterStatusOptions: LIST_FILTER_STATUS_OPTIONS,
     colorDropdownRef,
     brands,
     productTypes,
