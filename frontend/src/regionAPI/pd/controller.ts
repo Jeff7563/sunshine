@@ -161,7 +161,7 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
 
   const getTypeNameById = useCallback(
     (typeId: number) =>
-      productTypes.find((t) => t.category_id === typeId)?.category_name ?? '',
+      productTypes.find((t) => t.pd_product_type_id === typeId)?.pd_product_type_name ?? '',
     [productTypes],
   );
 
@@ -321,7 +321,7 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
   useEffect(() => {
     const firstType = activeProductTypes[0];
     if (!firstType) return;
-    setFormTypeId((prev) => (prev !== 0 ? prev : firstType.category_id));
+    setFormTypeId((prev) => (prev !== 0 ? prev : firstType.pd_product_type_id));
     if (crud.editingId === null) {
       crud.setFormData((prev) =>
         prev.type_id !== 0
