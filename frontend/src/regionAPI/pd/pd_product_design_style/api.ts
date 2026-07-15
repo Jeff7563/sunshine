@@ -5,9 +5,10 @@ import type { PdProductDesignStyleRecord, PdProductDesignStyleUpsertPayload } fr
 const ENDPOINT = '/api/pd/pd_product_setup_design_style/design-styles';
 
 export const pdProductDesignStyleAPI = {
-  listDesignStyles: async (): Promise<PdProductDesignStyleRecord[]> => {
+  listDesignStyles: async (brandId?: number): Promise<PdProductDesignStyleRecord[]> => {
+    const url = brandId ? `${ENDPOINT}?brand_id=${brandId}` : ENDPOINT;
     const res = await requestJson<PdApiResponse<PdProductDesignStyleRecord[]> | PdProductDesignStyleRecord[]>(
-      ENDPOINT,
+      url,
       { method: 'GET' },
       'Failed to fetch design style',
     );
