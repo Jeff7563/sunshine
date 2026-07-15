@@ -8,9 +8,9 @@ export interface PdProductTypeRecord {
   // alias: product_type_id จาก backend
   pd_product_type_id: number;
   // product_type_code จาก backend
-  category_code?: string;
+  category_code: string;
   // alias: product_type_code จาก backend
-  pd_product_type_code?: string;
+  pd_product_type_code: string;
   // product_type_name จาก backend
   category_name: string;
   // alias: product_type_name จาก backend
