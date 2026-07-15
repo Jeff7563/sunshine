@@ -28,9 +28,11 @@ interface CashPriceSectionProps extends Omit<
   | "brandId"
   | "modelId"
   | "designStyleId"
+  | "productTypeId"
   | "onBrandChange"
   | "onModelChange"
   | "onDesignChange"
+  | "onProductTypeChange"
 > {
   cash: PdProductPriceCashSection;
   onCashFieldChange: <K extends keyof PdProductPriceCashSection>(
@@ -50,9 +52,11 @@ const CashPriceSection = ({
       <div className={SECTION_GRID}>
         <ProductIdentityFields
           {...identityProps}
+          productTypeId={cash.product_type_id}
           brandId={cash.brand_id}
           modelId={cash.model_id}
           designStyleId={cash.design_style_id}
+          onProductTypeChange={(val) => onCashFieldChange("product_type_id", val)}
           onBrandChange={(val) => onCashFieldChange("brand_id", val)}
           onModelChange={(val) => onCashFieldChange("model_id", val)}
           onDesignChange={(val) => onCashFieldChange("design_style_id", val)}

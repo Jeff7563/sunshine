@@ -4,8 +4,9 @@
 
 export interface PdProductTypeRecord {
   // product_type_id จาก backend
-  pd_product_type_id: number;
-  pd_product_type_code: string;
+  category_id: number;
+  // product_type_code จาก backend
+  category_code?: string;
   // product_type_name จาก backend
   pd_product_type_name: string;
   // หมายเหตุของประเภทสินค้า
@@ -18,6 +19,7 @@ export interface PdProductTypeRecord {
 }
 
 export interface PdProductTypeUpsertPayload {
+  // map ไป backend field `code`
   code: string;
   // map ไป backend field `name`
   name: string;

@@ -40,6 +40,7 @@ import {
 } from "./sections/sectionLayout";
 
 export interface InstallmentCalculatorPrefill {
+  product_type_id: number | null;
   brand_id: number | null;
   model_id: number | null;
   design_style_id: number | null;
@@ -51,6 +52,8 @@ interface InstallmentCalculatorModalProps
     | "brandId"
     | "modelId"
     | "designStyleId"
+    | "productTypeId"
+    | "onProductTypeChange"
     | "onBrandChange"
     | "onModelChange"
     | "onDesignChange"
@@ -70,6 +73,7 @@ const InstallmentCalculatorModal = ({
   isOpen,
   onClose,
   priceRecords,
+  productTypeOptions,
   brandOptions,
   submodelOptions,
   designOptions,
@@ -84,6 +88,7 @@ const InstallmentCalculatorModal = ({
   prefill,
   onApplyToForm,
 }: InstallmentCalculatorModalProps) => {
+  const [productTypeId, setProductTypeId] = useState<number | null>(null);
   const [brandId, setBrandId] = useState<number | null>(null);
   const [modelId, setModelId] = useState<number | null>(null);
   const [designStyleId, setDesignStyleId] = useState<number | null>(null);
@@ -96,6 +101,7 @@ const InstallmentCalculatorModal = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    setProductTypeId(prefill?.product_type_id ?? null);
     setBrandId(prefill?.brand_id ?? null);
     setModelId(prefill?.model_id ?? null);
     setDesignStyleId(prefill?.design_style_id ?? null);
@@ -107,15 +113,23 @@ const InstallmentCalculatorModal = ({
     setRoundedDownInput("");
   }, [
     isOpen,
+    prefill?.product_type_id,
     prefill?.brand_id,
     prefill?.model_id,
     prefill?.design_style_id,
   ]);
 
   const vehiclePrice = useMemo(() => {
-    if (brandId == null || modelId == null || designStyleId == null) return null;
+    if (
+      productTypeId == null ||
+      brandId == null ||
+      modelId == null ||
+      designStyleId == null
+    )
+      return null;
     const match = priceRecords.find(
       (r) =>
+        r.product_type_id === productTypeId &&
         r.brand_id === brandId &&
         r.model_id === modelId &&
         r.design_style_id === designStyleId &&
@@ -123,20 +137,27 @@ const InstallmentCalculatorModal = ({
         r.is_active !== false,
     );
     return match?.finance?.finance_amount ?? null;
-  }, [priceRecords, brandId, modelId, designStyleId]);
+  }, [priceRecords, productTypeId, brandId, modelId, designStyleId]);
 
   const matchedPriceRecord = useMemo(() => {
-    if (brandId == null || modelId == null || designStyleId == null) return null;
+    if (
+      productTypeId == null ||
+      brandId == null ||
+      modelId == null ||
+      designStyleId == null
+    )
+      return null;
     return (
       priceRecords.find(
         (r) =>
+          r.product_type_id === productTypeId &&
           r.brand_id === brandId &&
           r.model_id === modelId &&
           r.design_style_id === designStyleId &&
           r.is_active !== false,
       ) ?? null
     );
-  }, [priceRecords, brandId, modelId, designStyleId]);
+  }, [priceRecords, productTypeId, brandId, modelId, designStyleId]);
 
   const clearResult = () => {
     setResult(null);
@@ -276,11 +297,15 @@ const InstallmentCalculatorModal = ({
         ? Math.round((result.downPaymentExact / vehiclePrice!) * 10000) / 100
         : null);
 
+    const productTypeOption = productTypeOptions.find(
+      (o) => o.value === productTypeId,
+    );
     const brandOption = brandOptions.find((o) => o.value === brandId);
     const modelOption = submodelOptions.find((o) => o.value === modelId);
     const designOption = designOptions.find((o) => o.value === designStyleId);
 
-    if (!brandOption || !modelOption || !designOption) return;
+    if (!productTypeOption || !brandOption || !modelOption || !designOption)
+      return;
 
     const cashPrice =
       matchedPriceRecord?.cash?.cash_price ??
@@ -290,6 +315,7 @@ const InstallmentCalculatorModal = ({
       matchedPriceRecord?.cash?.remark ?? matchedPriceRecord?.remark ?? "";
 
     onApplyToForm!({
+      product_type_id: productTypeId!,
       brand_id: brandId!,
       model_id: modelId!,
       design_style_id: designStyleId!,
@@ -331,7 +357,10 @@ const InstallmentCalculatorModal = ({
   );
 
   const identityReady =
-    brandId != null && modelId != null && designStyleId != null;
+    productTypeId != null &&
+    brandId != null &&
+    modelId != null &&
+    designStyleId != null;
 
   if (!isOpen) return null;
 
@@ -376,6 +405,18 @@ const InstallmentCalculatorModal = ({
         <div className={FIELD_GROUP}>
           <p className={FIELD_GROUP_TITLE}>ข้อมูลรถ</p>
           <div className={SECTION_GRID}>
+            <InlineCreateSelect
+              label="ประเภทรถ"
+              placeholder="ค้นหาหรือเลือกประเภทรถ..."
+              options={productTypeOptions}
+              value={productTypeId}
+              onChange={(val) => {
+                setProductTypeId(val as number);
+                clearResult();
+              }}
+              required
+              noCreate
+            />
             <InlineCreateSelect
               label="ยี่ห้อ"
               placeholder="ค้นหาหรือเลือกยี่ห้อ..."

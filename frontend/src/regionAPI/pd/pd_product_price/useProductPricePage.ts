@@ -18,6 +18,7 @@ import type {
 } from './types';
 
 export const INITIAL_CASH_SECTION: PdProductPriceCashSection = {
+  product_type_id: null,
   brand_id: null,
   model_id: null,
   design_style_id: null,
@@ -26,6 +27,7 @@ export const INITIAL_CASH_SECTION: PdProductPriceCashSection = {
 };
 
 export const INITIAL_FINANCE_SECTION: PdProductPriceFinanceSection = {
+  product_type_id: null,
   brand_id: null,
   model_id: null,
   design_style_id: null,
@@ -60,19 +62,33 @@ export const mapRecordToForm = (record: PdProductPriceRecord): PdProductPriceFor
   price_id: record.price_id,
   is_active: record.is_active,
   approval_status: record.approval_status ?? 'draft',
-  cash: record.cash ?? {
-    brand_id: record.brand_id,
-    model_id: record.model_id,
-    design_style_id: record.design_style_id,
-    cash_price: record.retail_price_inc_vat,
-    remark: record.remark,
-  },
-  finance: record.finance ?? {
-    ...INITIAL_FINANCE_SECTION,
-    brand_id: record.brand_id,
-    model_id: record.model_id,
-    design_style_id: record.design_style_id,
-  },
+  cash: record.cash
+    ? {
+        ...record.cash,
+        product_type_id:
+          record.cash.product_type_id ?? record.product_type_id ?? null,
+      }
+    : {
+        product_type_id: record.product_type_id,
+        brand_id: record.brand_id,
+        model_id: record.model_id,
+        design_style_id: record.design_style_id,
+        cash_price: record.retail_price_inc_vat,
+        remark: record.remark,
+      },
+  finance: record.finance
+    ? {
+        ...record.finance,
+        product_type_id:
+          record.finance.product_type_id ?? record.product_type_id ?? null,
+      }
+    : {
+        ...INITIAL_FINANCE_SECTION,
+        product_type_id: record.product_type_id,
+        brand_id: record.brand_id,
+        model_id: record.model_id,
+        design_style_id: record.design_style_id,
+      },
   insurance: record.insurance ?? { ...INITIAL_INSURANCE_SECTION },
 });
 
@@ -80,6 +96,7 @@ export const mapFormToUpsertPayload = (
   form: PdProductPriceFormData,
   approvalStatus: PdProductPriceApprovalStatus,
 ): PdProductPriceUpsertPayload => ({
+  product_type_id: form.cash.product_type_id ?? form.finance.product_type_id,
   brand_id: form.cash.brand_id ?? form.finance.brand_id,
   model_id: form.cash.model_id ?? form.finance.model_id,
   design_style_id: form.cash.design_style_id ?? form.finance.design_style_id,
@@ -166,15 +183,17 @@ export function useProductPricePage() {
     const { cash, finance, insurance } = formData;
 
     if (
+      isInvalidId(cash.product_type_id) ||
       isInvalidId(cash.brand_id) ||
       isInvalidId(cash.model_id) ||
       cash.cash_price == null ||
       cash.cash_price <= 0
     ) {
-      return 'กรุณากรอกข้อมูลเงินสดให้ครบถ้วน (ยี่ห้อ, รุ่น, ราคาสด)';
+      return 'กรุณากรอกข้อมูลเงินสดให้ครบถ้วน (ประเภทรถ, ยี่ห้อ, รุ่น, ราคาสด)';
     }
 
     if (
+      isInvalidId(finance.product_type_id) ||
       isInvalidId(finance.brand_id) ||
       isInvalidId(finance.model_id) ||
       finance.finance_amount == null ||
@@ -182,7 +201,7 @@ export function useProductPricePage() {
       finance.installment_count == null ||
       finance.installment_count <= 0
     ) {
-      return 'กรุณากรอกข้อมูลเงินผ่อนให้ครบถ้วน (ยี่ห้อ, รุ่น, ยอดจัด, จำนวนงวด)';
+      return 'กรุณากรอกข้อมูลเงินผ่อนให้ครบถ้วน (ประเภทรถ, ยี่ห้อ, รุ่น, ยอดจัด, จำนวนงวด)';
     }
 
     if (!insurance.registration_payer) {
@@ -242,6 +261,7 @@ export function useProductPricePage() {
       ...prev,
       cash: {
         ...prev.cash,
+        product_type_id: data.product_type_id,
         brand_id: data.brand_id,
         model_id: data.model_id,
         design_style_id: data.design_style_id,
@@ -250,6 +270,7 @@ export function useProductPricePage() {
       },
       finance: {
         ...prev.finance,
+        product_type_id: data.product_type_id,
         brand_id: data.brand_id,
         model_id: data.model_id,
         design_style_id: data.design_style_id,

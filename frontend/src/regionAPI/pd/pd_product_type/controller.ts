@@ -44,7 +44,7 @@ export function useProductTypePage() {
     }),
     toItem: (form, id) => ({
       pd_product_type_id: id,
-      pd_product_type_code: form.code,
+      pd_product_type_code: form.code ?? '',
       pd_product_type_name: form.name,
       remark: form.remark,
       is_active: form.is_active ?? true,

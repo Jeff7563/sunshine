@@ -13,14 +13,17 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import {
   useProductColorPage,
   type ColorItem,
-} from '@/regionAPI/pd/pd_product_color/controller';
+} from "@/regionAPI/pd/pd_product_color/controller";
 
 interface ColorSetupProps {
   hideTable?: boolean;
   hideForm?: boolean;
 }
 
-const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) => {
+const ColorSetup = ({
+  hideTable = false,
+  hideForm = false,
+}: ColorSetupProps) => {
   const {
     editingId,
     formData,
@@ -39,16 +42,31 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
   const [detailItem, setDetailItem] = useState<ColorItem | null>(null);
 
   const columns: ColumnDefinition<ColorItem>[] = [
-    { header: "Color ID", key: "color_id", width: "15%" },
+    {
+      header: "ลำดับ",
+      align: "center",
+      width: "80px",
+      render: (_item, index) =>
+        (pagination.currentPage - 1) * (pagination.pageSize ?? 10) + index + 1,
+    },
+
     { header: "ชื่อสี", key: "color_name" },
-    { header: "ยี่ห้อ", key: "brand_name", render: (item) => item.brand_name || "-" },
+    {
+      header: "ยี่ห้อ",
+      key: "brand_name",
+      render: (item) => item.brand_name || "-",
+    },
     { header: "หมายเหตุ", key: "remark", render: (item) => item.remark || "-" },
     {
       header: "สถานะ",
       align: "center",
       width: "150px",
       render: (item) => (
-        <span className={item.is_active !== false ? "text-green-600" : "text-red-600"}>
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
           {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
@@ -66,7 +84,10 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
           >
             <FaEye />
           </button>
-          <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+          <ActionButtons
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.id)}
+          />
         </div>
       ),
     },
@@ -164,11 +185,15 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
           <div className="space-y-4">
             <div>
               <label className="text-sm text-slate-500">ยี่ห้อ</label>
-              <p className="font-medium text-slate-900">{detailItem.brand_name || "-"}</p>
+              <p className="font-medium text-slate-900">
+                {detailItem.brand_name || "-"}
+              </p>
             </div>
             <div>
               <label className="text-sm text-slate-500">ชื่อสี</label>
-              <p className="font-medium text-slate-900">{detailItem.color_name}</p>
+              <p className="font-medium text-slate-900">
+                {detailItem.color_name}
+              </p>
             </div>
             <div>
               <label className="text-sm text-slate-500">หมายเหตุ</label>
@@ -176,7 +201,13 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
             </div>
             <div>
               <label className="text-sm text-slate-500">สถานะ</label>
-              <p className={detailItem.is_active !== false ? "text-green-600" : "text-red-600"}>
+              <p
+                className={
+                  detailItem.is_active !== false
+                    ? "text-green-600"
+                    : "text-red-600"
+                }
+              >
                 {detailItem.is_active !== false ? "เปิด" : "ปิด"}
               </p>
             </div>

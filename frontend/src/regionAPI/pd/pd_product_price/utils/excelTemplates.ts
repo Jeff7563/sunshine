@@ -7,9 +7,16 @@ export const FINANCE_TEMPLATE_SHEET_NAME = "ขายผ่อน";
 export const CASH_TEMPLATE_TITLE = "ตารางราคาเงินสด เริ่มใช้ 32 พฤษภาคม 2670";
 export const FINANCE_TEMPLATE_TITLE = "ตารางยอดจัด เริ่มใช้ 32 พฤษภาคม 2670";
 
-export const CASH_TEMPLATE_HEADERS = ["ยี่ห้อ", "รุ่น", "แบบ", "สดทันที"] as const;
+export const CASH_TEMPLATE_HEADERS = [
+  "ประเภทรถ",
+  "ยี่ห้อ",
+  "รุ่น",
+  "แบบ",
+  "สดทันที",
+] as const;
 
 export const FINANCE_HEADERS = [
+  "ประเภทรถ",
   "ยี่ห้อ",
   "รุ่น",
   "แบบ",
@@ -34,12 +41,18 @@ export const FINANCE_HEADERS = [
 // Download file: headers only (no sample data)
 export const buildCashPriceTemplateSheet = () => {
   const aoa: any[][] = [
-    [CASH_TEMPLATE_TITLE, "", "", ""],
+    [CASH_TEMPLATE_TITLE, "", "", "", ""],
     [...CASH_TEMPLATE_HEADERS],
   ];
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
-  ws["!cols"] = [{ wch: 12 }, { wch: 18 }, { wch: 26 }, { wch: 12 }];
+  ws["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } }];
+  ws["!cols"] = [
+    { wch: 16 },
+    { wch: 12 },
+    { wch: 18 },
+    { wch: 26 },
+    { wch: 12 },
+  ];
   return ws;
 };
 
