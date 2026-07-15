@@ -31,6 +31,7 @@ const StyleSetup = ({ hideTable = false, hideForm = false }: StyleSetupProps) =>
     handleDelete,
     resetForm,
     loading,
+    brandOptions,
   } = useProductStylePage();
 
   const columns: ColumnDefinition<StyleItem>[] = [
@@ -42,6 +43,11 @@ const StyleSetup = ({ hideTable = false, hideForm = false }: StyleSetupProps) =>
     {
       header: "ชื่อแบบสินค้า",
       key: "name",
+    },
+    {
+      header: "ยี่ห้อ",
+      key: "brand_name",
+      render: (item) => item.brand_name || "-",
     },
     {
       header: "หมายเหตุ",
@@ -89,6 +95,19 @@ const StyleSetup = ({ hideTable = false, hideForm = false }: StyleSetupProps) =>
           title={editingId !== null ? "แก้ไขแบบสินค้า" : "เพิ่มแบบสินค้าใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <FormInput
+              label="ยี่ห้อ"
+              type="select"
+              required
+              value={formData.brand_id ?? ""}
+              onChange={(v) =>
+                updateField("brand_id", v === "" ? null : Number(v))
+              }
+              options={[
+                { value: "", label: "-- เลือกยี่ห้อ --" },
+                ...brandOptions.map((b) => ({ value: b.id, label: b.name })),
+              ]}
+            />
             <FormInput
               label="ชื่อแบบสินค้า"
               placeholder="เช่น สปอร์ต"

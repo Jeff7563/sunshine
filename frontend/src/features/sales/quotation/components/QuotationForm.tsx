@@ -14,7 +14,7 @@ import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 export interface QuotationProductItem {
   id: string;
-  product_type: 'vehicle' | 'part';
+  product_type: string;
   brand: string;
   model_code: string;
   model: string;
@@ -57,15 +57,13 @@ import {
   usePdProductModel,
   usePdProductDesignStyle,
   usePdProductColor,
-  usePdProductSize
+  usePdProductSize,
+  usePdProductType,
+  usePdProductCondition,
+  usePdProductPrice,
+  usePdMasterVehicle
 } from '@/regionAPI/pd';
-import { inquirySellableStockApi } from '@/regionAPI/st/st_inquiry_sellable_stock/api';
-
-interface ChassisLookupRow {
-  chassis_no: string;
-  engine_no: string;
-  status: string;
-}
+import { useStVehicleStockBalance } from '@/regionAPI/st/st_vehicle_stock_balance/queries';
 import { SectionTitle } from '@/components/data-display/Typography';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { calcVat } from '@/utils/core/vat';
@@ -153,22 +151,95 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const [isSizeLookupOpen, setIsSizeLookupOpen] = useState(false);
   const [isChassisLookupOpen, setIsChassisLookupOpen] = useState(false);
   const [selectedChassisTargetId, setSelectedChassisTargetId] = useState<string | null>(null);
-  const [chassisList, setChassisList] = useState<ChassisLookupRow[]>([]);
-
-  useEffect(() => {
-    if (!isChassisLookupOpen) return;
-    inquirySellableStockApi.search({}).then((rows) => {
-      setChassisList(rows.map((r) => ({ chassis_no: r.chassisNo, engine_no: r.engineNo, status: r.status })));
-    }).catch(() => setChassisList([]));
-  }, [isChassisLookupOpen]);
 
   const { data: customers } = useCtmCustomers();
 
-  const { data: brands = [] } = usePdProductBrand();
-  const { data: models = [] } = usePdProductModel();
-  const { data: styles = [] } = usePdProductDesignStyle();
-  const { data: colors = [] } = usePdProductColor();
-  const { data: sizes = [] } = usePdProductSize();
+  // ตัวเลือกทั้งหมดขับเคลื่อนจาก catalog สินค้าจริง (pd_master_vehicles):
+  // เลือกยี่ห้อ → เห็นเฉพาะรุ่น/แบบ/สี/ขนาดที่มีรถ spec นั้นจริง และราคาดึงจาก catalog
+  const [selectedBrandId, setSelectedBrandId] = useState<number | null>(null);
+  const [selectedModelId, setSelectedModelId] = useState<number | null>(null);
+
+  const { data: allBrands } = usePdProductBrand();
+  const { data: allModels } = usePdProductModel(selectedBrandId ?? undefined);
+  const { data: allStyles } = usePdProductDesignStyle(selectedBrandId ?? undefined);
+  const { data: allColors } = usePdProductColor(selectedBrandId ?? undefined);
+  const { data: allSizes } = usePdProductSize();
+  const { data: productPrices } = usePdProductPrice();
+  const { data: masterVehicles } = usePdMasterVehicle();
+
+  const vehiclesForBrand = selectedBrandId
+    ? masterVehicles.filter((v) => v.pd_product_brand_id === selectedBrandId)
+    : masterVehicles;
+  const vehiclesForModel = selectedModelId
+    ? vehiclesForBrand.filter((v) => v.pd_product_model_id === selectedModelId)
+    : vehiclesForBrand;
+
+  // จำกัดรายการตามที่ผูกไว้ใน catalog: ถ้ายี่ห้อ/รุ่นที่เลือกมีรถใน catalog แล้ว
+  // รายการต้องมาจาก catalog เท่านั้น — ยี่ห้อที่ไม่ได้ผูกแบบ/ขนาดไว้จะได้ list ว่าง ไม่ใช่โชว์ทั้งหมด
+  const restrictTo = <T extends { id: number }>(
+    rows: T[],
+    ids: Array<number | undefined>,
+    strict: boolean,
+  ): T[] => {
+    const idSet = new Set(ids.filter((x): x is number => typeof x === 'number'));
+    if (idSet.size > 0) return rows.filter((r) => idSet.has(r.id));
+    return strict ? [] : rows;
+  };
+
+  const brands = restrictTo(allBrands, masterVehicles.map((v) => v.pd_product_brand_id), false);
+  const models = restrictTo(allModels, vehiclesForBrand.map((v) => v.pd_product_model_id), vehiclesForBrand.length > 0);
+  const colors = restrictTo(allColors, vehiclesForModel.map((v) => v.pd_product_color_id), vehiclesForModel.length > 0);
+  const styles = restrictTo(allStyles, vehiclesForModel.map((v) => v.pd_product_design_style_id), vehiclesForModel.length > 0);
+  const sizes = restrictTo(allSizes, vehiclesForModel.map((v) => v.pd_product_size_id), vehiclesForModel.length > 0);
+
+  const findPrice = (brandId: number | null, modelId: number | null, styleId?: number | null) => {
+    if (!brandId || !modelId) return null;
+
+    // 1) ราคาขายจาก catalog (pd_master_vehicles.selling_price / selling_price_vat)
+    const catalogMatches = masterVehicles.filter(
+      (v) => v.pd_product_brand_id === brandId && v.pd_product_model_id === modelId
+    );
+    const catalogMatch =
+      (styleId ? catalogMatches.find((v) => v.pd_product_design_style_id === styleId) : undefined) ??
+      catalogMatches.find((v) => (v.selling_price_vat ?? v.selling_price) != null);
+    const catalogPrice = catalogMatch?.selling_price_vat ?? catalogMatch?.selling_price;
+    if (catalogPrice != null && catalogPrice > 0) return catalogPrice;
+
+    // 2) fallback: ตารางราคาขาย (pd_product_price) — บางแถวเก็บ id ไว้ที่ top-level บางแถวอยู่ในส่วน cash
+    const rowBrandId = (p: (typeof productPrices)[number]) => p.brand_id ?? p.cash?.brand_id ?? null;
+    const rowModelId = (p: (typeof productPrices)[number]) => p.model_id ?? p.cash?.model_id ?? null;
+    const rowStyleId = (p: (typeof productPrices)[number]) => p.design_style_id ?? p.cash?.design_style_id ?? null;
+    const candidates = productPrices.filter(
+      (p) => rowBrandId(p) === brandId && rowModelId(p) === modelId && p.is_active !== false
+    );
+    const match =
+      (styleId ? candidates.find((p) => rowStyleId(p) === styleId) : undefined) ??
+      candidates[0];
+    if (!match) return null;
+    return match.cash?.cash_price ?? match.retail_price_inc_vat ?? null;
+  };
+
+  // เผื่อราคาโหลดมาช้ากว่าตอนกดเลือกรุ่น — เติมราคาให้ทีหลังเฉพาะตอนที่ผู้ใช้ยังไม่ได้กรอกเอง
+  useEffect(() => {
+    if (!selectedBrandId || !selectedModelId) return;
+    setMasterProduct((prev) => {
+      if (prev.price !== 0) return prev;
+      const price = findPrice(selectedBrandId, selectedModelId);
+      return price !== null ? { ...prev, price } : prev;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productPrices, selectedBrandId, selectedModelId]);
+  const { data: productTypes } = usePdProductType();
+  const { data: productConditions } = usePdProductCondition();
+
+  const { data: stockBalances } = useStVehicleStockBalance();
+  const chassisList = stockBalances
+    .filter((s) => !!s.chassis_number)
+    .map((s) => ({
+      chassis_no: s.chassis_number ?? '',
+      engine_no: s.engine_number ?? '',
+      status: s.status,
+    }));
 
   const [formData, setFormData] = useState<Partial<QuotationItem>>({
     quotation_code: '',
@@ -198,14 +269,14 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   // --- State สำหรับส่วนจัดการรถ (Tab 2) ---
   const [masterProduct, setMasterProduct] = useState<QuotationProductItem>({
     id: '',
-    product_type: 'vehicle',
+    product_type: '',
     brand: '',
     model_code: '',
     model: '',
     type: '',
     color: '',
     size: '',
-    condition: 'ใหม่',
+    condition: '',
     price: 0,
     chassis_no: '',
     is_in_stock: false
@@ -248,6 +319,24 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const handleBulkAdd = () => {
     if (bulkAddQuantity < 1) return;
     
+    // ราคาใน catalog แยกตามสี (brand+model+color) — เลือกหลายสีแล้วแต่ละสีใช้ราคาของตัวเอง
+    const priceForColor = (colorName: string): number => {
+      if (!selectedBrandId || !selectedModelId) return masterProduct.price;
+      const colorId = allColors.find((c) => c.name === colorName)?.id;
+      if (colorId != null) {
+        const v = masterVehicles.find(
+          (mv) =>
+            mv.pd_product_brand_id === selectedBrandId &&
+            mv.pd_product_model_id === selectedModelId &&
+            mv.pd_product_color_id === colorId &&
+            (mv.selling_price_vat ?? mv.selling_price) != null
+        );
+        const p = v?.selling_price_vat ?? v?.selling_price;
+        if (p != null && p > 0) return p;
+      }
+      return masterProduct.price;
+    };
+
     const newProducts: QuotationProductItem[] = [];
     if (selectedColors.length > 0) {
       selectedColors.forEach(color => {
@@ -255,6 +344,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
           newProducts.push({
             ...masterProduct,
             color,
+            price: priceForColor(color),
             id: generateId(),
             chassis_no: masterProduct.chassis_no && i === 0 ? masterProduct.chassis_no : '', // Only apply chassis to the first one if multiple are added
           });
@@ -821,10 +911,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.product_type} 
                   onChange={(e) => handleMasterChange('product_type', e.target.value)}
                   disabled={!isFieldEnabled('product_type')}
-                  options={[
-                    { value: 'vehicle', label: 'รถจักรยานยนต์' },
-                    { value: 'part', label: 'อะไหล่ / อุปกรณ์ตกแต่ง' }
-                  ]}
+                  options={productTypes.map((t) => ({
+                    value: t.pd_product_type_code,
+                    label: t.pd_product_type_name,
+                  }))}
                   className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <LookupField
@@ -887,22 +977,22 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   {isColorDropdownOpen && (
                     <div className="absolute z-50 mt-1 w-full max-h-60 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-xl p-2">
                       <div className="flex flex-col gap-1">
-                        {colors?.map((c: any) => (
-                          <label key={c.color_code} className="flex items-center gap-2 p-2 hover:bg-slate-50 rounded cursor-pointer">
-                            <input 
-                              type="checkbox" 
+                        {colors?.map((c) => (
+                          <label key={c.id} className="flex items-center gap-2 p-2 hover:bg-slate-50 rounded cursor-pointer">
+                            <input
+                              type="checkbox"
                               className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                              checked={selectedColors.includes(c.color_name)}
+                              checked={selectedColors.includes(c.name)}
                               onChange={(e) => {
                                 if (e.target.checked) {
-                                  setSelectedColors(prev => [...prev, c.color_name]);
+                                  setSelectedColors(prev => [...prev, c.name]);
                                   handleMasterChange('color', '');
                                 } else {
-                                  setSelectedColors(prev => prev.filter(color => color !== c.color_name));
+                                  setSelectedColors(prev => prev.filter(color => color !== c.name));
                                 }
                               }}
                             />
-                            <span className="text-sm text-slate-700">{c.color_name}</span>
+                            <span className="text-sm text-slate-700">{c.name}</span>
                           </label>
                         ))}
                       </div>
@@ -927,10 +1017,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   value={masterProduct.condition} 
                   onChange={(e) => handleMasterChange('condition', e.target.value)}
                   disabled={!isFieldEnabled('condition')}
-                  options={[
-                    { value: 'ใหม่', label: 'ใหม่' },
-                    { value: 'มือสอง', label: 'มือสอง' }
-                  ]}
+                  options={productConditions.map((c) => ({
+                    value: c.name,
+                    label: c.name,
+                  }))}
                   className="!h-[38px] !px-3 !py-2 !text-sm !rounded-lg"
                 />
                 <div className="relative">
@@ -953,19 +1043,21 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
                   onClick={() => {
                     setMasterProduct({
                       id: '',
-                      product_type: 'vehicle',
+                      product_type: '',
                       brand: '',
                       model_code: '',
                       model: '',
                       type: '',
                       color: '',
                       size: '',
-                      condition: 'ใหม่',
+                      condition: '',
                       price: 0,
                       chassis_no: '',
                       is_in_stock: false
                     });
                     setSelectedColors([]);
+                    setSelectedBrandId(null);
+                    setSelectedModelId(null);
                     setBulkAddQuantity(1);
                   }}
                   className="h-9 px-4 bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 rounded-lg text-sm font-medium transition-colors mr-auto flex items-center gap-1.5"
@@ -1209,10 +1301,19 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
       <LookupModal
         open={isBrandLookupOpen}
         title="เลือกยี่ห้อ"
-        columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ชื่อยี่ห้อ' }]}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อยี่ห้อ' }]}
         data={brands || []}
         onSelect={(row) => {
-          handleMasterChange('brand', row.brand_name);
+          handleMasterChange('brand', row.name);
+          setSelectedBrandId(row.id);
+          setSelectedModelId(null);
+          // เปลี่ยนยี่ห้อแล้ว รุ่น/แบบ/สี/ราคาเดิมใช้ไม่ได้ ต้องเลือกใหม่
+          handleMasterChange('model', '');
+          handleMasterChange('model_code', '');
+          handleMasterChange('type', '');
+          handleMasterChange('color', '');
+          handleMasterChange('price', 0);
+          setSelectedColors([]);
           setIsBrandLookupOpen(false);
         }}
         onClose={() => setIsBrandLookupOpen(false)}
@@ -1221,11 +1322,14 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
       <LookupModal
         open={isModelLookupOpen}
         title="เลือกรุ่น"
-        columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อรุ่น' }]}
         data={models || []}
         onSelect={(row) => {
-          handleMasterChange('model', row.model_name);
-          handleMasterChange('model_code', row.model_code);
+          handleMasterChange('model', row.name);
+          handleMasterChange('model_code', row.code ?? '');
+          setSelectedModelId(row.id);
+          const price = findPrice(selectedBrandId, row.id);
+          if (price !== null) handleMasterChange('price', price);
           setIsModelLookupOpen(false);
         }}
         onClose={() => setIsModelLookupOpen(false)}
@@ -1234,10 +1338,12 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
       <LookupModal
         open={isTypeLookupOpen}
         title="เลือกแบบ"
-        columns={[{ key: 'style_code', label: 'รหัส' }, { key: 'style_name', label: 'ชื่อแบบ' }]}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]}
         data={styles || []}
         onSelect={(row) => {
-          handleMasterChange('type', row.style_name);
+          handleMasterChange('type', row.name);
+          const price = findPrice(selectedBrandId, selectedModelId, row.id);
+          if (price !== null) handleMasterChange('price', price);
           setIsTypeLookupOpen(false);
         }}
         onClose={() => setIsTypeLookupOpen(false)}
@@ -1246,10 +1352,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
       <LookupModal
         open={isColorLookupOpen}
         title="เลือกสี"
-        columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อสี' }]}
         data={colors || []}
         onSelect={(row) => {
-          handleMasterChange('color', row.color_name);
+          handleMasterChange('color', row.name);
           setIsColorLookupOpen(false);
         }}
         onClose={() => setIsColorLookupOpen(false)}
@@ -1258,10 +1364,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
       <LookupModal
         open={isSizeLookupOpen}
         title="เลือกขนาด"
-        columns={[{ key: 'size_code', label: 'รหัส' }, { key: 'size_name', label: 'ขนาด' }]}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ขนาด' }]}
         data={sizes || []}
         onSelect={(row) => {
-          handleMasterChange('size', row.size_name);
+          handleMasterChange('size', row.name);
           setIsSizeLookupOpen(false);
         }}
         onClose={() => setIsSizeLookupOpen(false)}

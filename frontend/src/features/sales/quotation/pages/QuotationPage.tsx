@@ -75,7 +75,7 @@ export default function QuotationPage() {
         grand_total: Number(formData.grand_total ?? 0),
         items: [{
           line_no: 1,
-          product_type: formData.product_type ?? 'vehicle',
+          product_type: formData.product_type ?? formData.products?.[0]?.product_type ?? '',
           vehicle_id: undefined,
           stock_balance_id: undefined,
           condition_id: undefined,

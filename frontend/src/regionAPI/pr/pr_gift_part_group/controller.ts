@@ -5,6 +5,7 @@ import { usePrGiftPartGroup } from './queries';
 import type { PartGroupFormData, PartGroupItem } from './types';
 
 const partGroupFormSchema = z.object({
+  group_code: requiredText('กรุณาระบุรหัสกลุ่มอะไหล่'),
   group_name: requiredText('กรุณาระบุชื่อกลุ่มอะไหล่'),
 });
 

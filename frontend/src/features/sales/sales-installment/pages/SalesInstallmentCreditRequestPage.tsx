@@ -66,7 +66,7 @@ export default function SalesInstallmentCreditRequestPage() {
   );
 
   const PRODUCT_TYPE_OPTIONS = useMemo(
-    () => productTypes.filter((p) => p.is_active !== false).map((p) => ({ code: p.category_name, name: p.category_name })),
+    () => productTypes.filter((p) => p.is_active !== false).map((p) => ({ code: p.pd_product_type_code, name: p.pd_product_type_name })),
     [productTypes],
   );
 
