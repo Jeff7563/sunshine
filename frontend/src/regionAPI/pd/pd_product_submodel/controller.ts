@@ -87,7 +87,7 @@ export function useProductSubmodelPage() {
   }, [submodelData, crud.setItems]);
 
   const productTypeOptions = useMemo(
-    () => typeRows.filter((t) => t.is_active !== false).map((t) => ({ value: t.category_id, label: t.category_name })),
+    () => typeRows.filter((t) => t.is_active !== false).map((t) => ({ value: t.pd_product_type_id, label: t.pd_product_type_name })),
     [typeRows],
   );
 

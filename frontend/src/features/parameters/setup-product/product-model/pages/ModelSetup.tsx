@@ -48,12 +48,12 @@ const ModelSetup = ({
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
 
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
-  const [productTypeForm, setProductTypeForm] =
-    useState<PdProductTypeUpsertPayload>({
-      name: "",
-      remark: "",
-      is_active: true,
-    });
+  const [productTypeForm, setProductTypeForm] = useState<PdProductTypeUpsertPayload>({
+    code: "",
+    name: "",
+    remark: "",
+    is_active: true,
+  });
 
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [brandForm, setBrandForm] = useState<PdProductBrandUpsertPayload>({
@@ -75,7 +75,7 @@ const ModelSetup = ({
         "สำเร็จ",
         `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`,
       );
-      updateField("product_type_id", res.category_id);
+      updateField("product_type_id", res.pd_product_type_id);
       updateField("brand_id", 0);
       setIsProductTypeModalOpen(false);
     } catch {
@@ -108,7 +108,7 @@ const ModelSetup = ({
 
   const productTypeOptions = useMemo(
     () =>
-      typeRows.filter((t) => t.is_active !== false).map((t) => ({ value: t.category_id, label: t.category_name })),
+      typeRows.filter((t) => t.is_active !== false).map((t) => ({ value: t.pd_product_type_id, label: t.pd_product_type_name })),
     [typeRows],
   );
 
@@ -218,6 +218,7 @@ const ModelSetup = ({
               }}
               onTriggerCreate={(searchTerm) => {
                 setProductTypeForm({
+                  code: "",
                   name: searchTerm,
                   remark: "",
                   is_active: true,

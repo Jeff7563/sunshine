@@ -36,8 +36,13 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
 
   const columns: ColumnDefinition<ProductTypeItem>[] = [
     {
+      header: 'รหัสประเภทสินค้า',
+      key: 'pd_product_type_code',
+      render: (item) => item.pd_product_type_code || '-',
+    },
+    {
       header: 'ชื่อประเภทสินค้า',
-      key: 'category_name',
+      key: 'pd_product_type_name',
     },
     {
       header: 'หมายเหตุ',
@@ -63,7 +68,7 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
       align: 'center',
       width: '120px',
       render: (item) => (
-        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.category_id)} />
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.pd_product_type_id)} />
       ),
     },
   ];
@@ -93,6 +98,13 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
       {!hideForm && (
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <FormInput
+              type="text"
+              label="รหัสประเภทสินค้า"
+              placeholder="กรอกรหัสประเภทสินค้า"
+              value={formData.code || ''}
+              onChange={(v) => updateField('code', v as string)}
+            />
             <FormInput
               type="text"
               label="ชื่อประเภทสินค้า"

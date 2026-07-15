@@ -153,8 +153,8 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
   const productTypeOptions = useMemo(
     () =>
       activeProductTypes.map((t) => ({
-        label: t.category_name,
-        value: t.category_id,
+        label: t.pd_product_type_name,
+        value: t.pd_product_type_id,
       })),
     [activeProductTypes],
   );
@@ -328,8 +328,8 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
           ? prev
           : {
               ...prev,
-              type_id: firstType.category_id,
-              type_name: firstType.category_name,
+              type_id: firstType.pd_product_type_id,
+              type_name: firstType.pd_product_type_name,
             },
       );
     }
