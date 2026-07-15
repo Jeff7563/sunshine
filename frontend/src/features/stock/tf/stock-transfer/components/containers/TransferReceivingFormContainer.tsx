@@ -492,6 +492,7 @@ const TransferReceivingFormContainer = () => {
               onSubmit: handleSubmit,
               onDraft: saveDraft,
               onBeforeSubmit: handleBeforeSubmit,
+              formData,
             }}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}

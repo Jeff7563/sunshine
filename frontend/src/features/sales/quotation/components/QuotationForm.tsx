@@ -696,6 +696,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             onCancel: onClose,
             onSubmit: () => onSave(formData),
             onDraft: saveDraft,
+            formData,
           }}
           docNo={item ? item.quotation_code : formData.quotation_code}
           docLabel="เลขที่ใบเสนอราคา"

@@ -254,6 +254,7 @@ const WarehouseTransferFormContainer = () => {
                     onDraft: saveDraft,
                     onBeforeSubmit: handleBeforeSubmit,
                     ConfirmModalComponent: TransferWarehouseConfirmModal,
+                    formData,
                   }
                 : undefined
             }
