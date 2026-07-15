@@ -29,14 +29,25 @@ export function useProductUnitPage() {
     data: apiData,
     loading,
     error,
-    refetch,
     createUnitItem,
     updateUnitItem,
     deleteUnitItem,
   } = usePdProductUnitItem();
 
+  const items = useMemo(
+    () =>
+      apiData.map((item) => ({
+        id: item.pd_product_unit_item_id,
+        unit_id: item.pd_product_unit_item_id,
+        unit_name: item.pd_product_unit_item_name,
+        unit_code: item.pd_product_unit_item_code,
+        is_active: item.is_active,
+      })),
+    [apiData],
+  );
+
   const crud = useSetupCrud<UnitItem, UnitFormData>({
-    initialData: [],
+    initialData: items,
     initialForm: INITIAL_FORM,
     idField: 'unit_id',
     searchFields: ['unit_id', 'unit_name', 'unit_code'],
@@ -66,31 +77,15 @@ export function useProductUnitPage() {
       } else {
         await createUnitItem(payload);
       }
-      await refetch();
     },
     onDelete: async (id) => {
       await deleteUnitItem(id);
-      await refetch();
     },
   });
 
-  const mappedItems = useMemo(
-    () =>
-      apiData.map((item) => ({
-        id: item.pd_product_unit_item_id,
-        unit_id: item.pd_product_unit_item_id,
-        unit_name: item.pd_product_unit_item_name,
-        unit_code: item.pd_product_unit_item_code,
-        is_active: true,
-      })),
-    [apiData],
-  );
-
   useEffect(() => {
-    if (!loading) {
-      crud.setItems(mappedItems);
-    }
-  }, [mappedItems, loading, crud.setItems]);
+    crud.setItems(items);
+  }, [items, crud.setItems]);
 
   return { ...crud, loading, error };
 }

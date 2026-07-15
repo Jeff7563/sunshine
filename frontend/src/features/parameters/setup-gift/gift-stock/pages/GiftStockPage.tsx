@@ -8,9 +8,11 @@ import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from '@/components/setup/ActionButtons';
 import SearchFilter from '@/components/forms/SearchBar';
 import SegmentedControl from '@/components/forms/SegmentedControl';
+import LookupInput from '@/components/forms/LookupInput';
 import type { ColumnDefinition } from '@/components';
 import { useGiftStockPage } from '@/regionAPI/pr/pr_gift_stock/controller';
 import type { GiftStockItem } from '@/regionAPI/pr/pr_gift_stock/types';
+import { usePdProductUnitItem } from '@/regionAPI/pd/pd_product_unit_item/queries';
 
 const PAYMENT_TYPE_OPTIONS = [
   { label: 'ดาวน์', value: 'down' as const },
@@ -18,6 +20,12 @@ const PAYMENT_TYPE_OPTIONS = [
 ];
 
 const GiftStockPage = () => {
+  const { data: unitData } = usePdProductUnitItem();
+  const unitColumns = [
+    { key: 'pd_product_unit_item_code', label: 'รหัสหน่วยนับ', width: '30%' },
+    { key: 'pd_product_unit_item_name', label: 'ชื่อหน่วยนับ' },
+  ];
+
   const {
     editingId,
     searchTerm,
@@ -92,40 +100,64 @@ const GiftStockPage = () => {
       />
 
       <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormInput
-            label="รหัสของแถม"
-            placeholder="เช่น GIFT001"
-            value={formData.freebie_code}
-            onChange={(v) => updateField('freebie_code', v as string)}
-            required
-          />
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="md:col-span-6">
+            <FormInput
+              label="รหัสของแถม"
+              placeholder="เช่น GIFT001"
+              value={formData.freebie_code}
+              onChange={(v) => updateField('freebie_code', v as string)}
+              required
+            />
+          </div>
 
-          <FormInput
-            label="ชื่อของแถม"
-            placeholder="เช่น หมวกกันน็อค"
-            value={formData.freebie_name}
-            onChange={(v) => updateField('freebie_name', v as string)}
-            required
-          />
+          <div className="md:col-span-6">
+            <FormInput
+              label="ชื่อของแถม"
+              placeholder="เช่น หมวกกันน็อค"
+              value={formData.freebie_name}
+              onChange={(v) => updateField('freebie_name', v as string)}
+              required
+            />
+          </div>
 
-          <FormInput
-            label="จำนวน"
-            placeholder="เช่น 100"
-            type="number"
-            value={String(formData.quantity)}
-            onChange={(value) => {
-              const parsed = Number(value);
-              updateField('quantity', Number.isNaN(parsed) ? 0 : parsed);
-            }}
-          />
+          <div className="md:col-span-3">
+            <FormInput
+              label="จำนวน"
+              placeholder="เช่น 100"
+              type="number"
+              value={String(formData.quantity)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                updateField('quantity', Number.isNaN(parsed) ? 0 : parsed);
+              }}
+            />
+          </div>
 
-          <SegmentedControl
-            label="ประเภทชำระเงิน"
-            options={PAYMENT_TYPE_OPTIONS}
-            value={formData.payment_type}
-            onChange={(v) => updateField('payment_type', v as 'down' | 'installment')}
-          />
+          <div className="md:col-span-3">
+            <LookupInput
+              label="หน่วยนับ"
+              placeholder="เลือกหน่วยนับ"
+              value={formData.unit_name || ''}
+              displayValue={formData.unit_name || ''}
+              onSelect={(item: any) => {
+                updateField('unit_id', item.pd_product_unit_item_id);
+                updateField('unit_name', item.pd_product_unit_item_name);
+              }}
+              lookupColumns={unitColumns}
+              lookupData={unitData || []}
+              lookupTitle="เลือกหน่วยนับ"
+            />
+          </div>
+
+          <div className="md:col-span-6">
+            <SegmentedControl
+              label="ประเภทชำระเงิน"
+              options={PAYMENT_TYPE_OPTIONS}
+              value={formData.payment_type}
+              onChange={(v) => updateField('payment_type', v as 'down' | 'installment')}
+            />
+          </div>
         </div>
 
         <div className="mt-4">
