@@ -6,6 +6,7 @@ export interface UnitItem {
 }
 
 export interface UnitFormData {
+  unit_code: string;
   unit_name: string;
   is_active: boolean;
 }
