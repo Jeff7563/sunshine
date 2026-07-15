@@ -215,7 +215,7 @@ export function buildListFilterOptions(
 } {
   const typeOptions = masters.productTypes
     .filter(isActive)
-    .map((t) => ({ value: t.category_id, label: t.category_name }));
+    .map((t) => ({ value: t.pd_product_type_id, label: t.pd_product_type_name }));
 
   const brandOptions = masters.brands
     .filter(isActive)

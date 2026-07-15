@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TbReceiptRefund } from 'react-icons/tb';
 import { BookingRefundForm } from '../components/BookingRefundForm';
 import { useBookingRefundForm } from '@/regionAPI/sl/sl_sales_booking_refund/hooks/useBookingRefundForm';
@@ -9,8 +10,17 @@ import { LineTabs } from '@/components/navigation/LineTabs';
 
 export const SalesBookingRefundPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const formMethods = useBookingRefundForm();
-  const { isTransactionActive, editingId, formData, handleNew, handleSave, activeTab, setActiveTab } = formMethods;
+  const { isTransactionActive, editingId, formData, handleNew, handleSave, activeTab, setActiveTab, saveDraft, loadDraft } = formMethods;
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive || Boolean(editingId),
@@ -61,6 +71,7 @@ export const SalesBookingRefundPage = () => {
             editingId,
             onCancel: handleGoBack,
             onSubmit: handleSave,
+            onDraft: saveDraft,
             formData,
           }}
           isNew={!editingId}

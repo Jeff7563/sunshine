@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import Swal from 'sweetalert2';
 import { TbFileText, TbPrinter, TbTool, TbFileInvoice } from 'react-icons/tb';
@@ -32,14 +32,14 @@ const MODE_CONFIG: Record<
   { title: string; saveLabel: string; docLabel: string; saveTriggerId: string }
 > = {
   contract: {
-    title: 'บันทึกการขายผ่อน/เช่าซื้อ',
-    saveLabel: 'บันทึกการขายผ่อน/เช่าซื้อ',
+    title: 'บันทึกการขายเช่าซื้อ',
+    saveLabel: 'บันทึกการขายเช่าซื้อ',
     docLabel: 'เลขที่เอกสาร',
     saveTriggerId: 'btn-installment-contract-save',
   },
   'hire-purchase': {
-    title: 'บันทึกการขายผ่อน/เช่าซื้อ',
-    saveLabel: 'บันทึกการขายผ่อน/เช่าซื้อ',
+    title: 'บันทึกขายผ่อนเช่าซื้อ',
+    saveLabel: 'บันทึกขายผ่อนเช่าซื้อ',
     docLabel: 'เลขที่สัญญา',
     saveTriggerId: 'btn-hire-purchase-save',
   },
@@ -65,6 +65,7 @@ export function InstallmentContractPageShell({
 }: InstallmentContractPageShellProps) {
   const config = MODE_CONFIG[mode];
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { items, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
@@ -101,6 +102,14 @@ export function InstallmentContractPageShell({
     addressTypes,
     freebieCatalog,
   );
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      formMethods.loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const customerLookupDataFromItems: CustomerLookupRow[] = Array.from(
     new Map(
@@ -245,6 +254,7 @@ export function InstallmentContractPageShell({
               editingId: formMethods.editingId,
               onCancel: handleGoBack,
               onSubmit: formMethods.handleSubmit,
+              onDraft: formMethods.saveDraft,
               formData: formMethods.formData,
             }}
             isNew={!formMethods.editingId}
@@ -303,6 +313,8 @@ export function InstallmentContractPageShell({
               activeBranches={activeBranches}
               freebieCatalog={freebieCatalog}
               customerLookupData={customerLookupData}
+              bookingLookupData={bookingLookupData}
+              creditLookupData={creditLookupData}
               collectionZoneLookupData={collectionZoneLookupData}
               collectorLookupData={collectorLookupData}
               inspectorLookupData={inspectorLookupData}

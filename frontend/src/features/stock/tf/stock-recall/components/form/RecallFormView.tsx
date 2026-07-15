@@ -37,6 +37,7 @@ interface RecallFormViewProps {
   setModal: (key: 'branch' | 'void', open: boolean) => void;
   handleNewRecall: () => void;
   handleSave: () => void;
+  saveDraft: () => void;
   handleVoid: (remark: string) => void;
   handleAddManualVehicle: (data: ManualVehicleFormData) => void;
   handleRemoveManualVehicle: (id: number) => void;
@@ -74,6 +75,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
   setModal,
   handleNewRecall,
   handleSave,
+  saveDraft,
   handleVoid,
   handleAddManualVehicle,
   handleRemoveManualVehicle,
@@ -116,6 +118,7 @@ const RecallFormView: React.FC<RecallFormViewProps> = ({
                     editingId,
                     onCancel: () => navigate('/stock/recall/history'),
                     onSubmit: handleSave,
+                    onDraft: saveDraft,
                     onBeforeSubmit: () => ({
                       'เลขที่ใบเรียกเก็บ': form.recall_no || 'สร้างใหม่อัตโนมัติ',
                       'วันที่เรียกเก็บ': form.recall_date,

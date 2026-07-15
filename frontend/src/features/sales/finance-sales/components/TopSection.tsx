@@ -1,13 +1,13 @@
 import { thaiIdCardApi } from '@/regionAPI/th/thai_id_reader/thaiIdCardApi';
 
 
-import { FormField as Field, InputField } from '@/components/forms';
+import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import Button from '@/components/forms/Button';
 import { TbIdBadge, TbScan } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 
 
-export const TopSection = ({ formState, readOnly }: any) => {
+export const TopSection = ({ formState, readOnly, onCustomerLookup }: any) => {
   const { formData, setField } = formState;
 
   return (
@@ -67,8 +67,8 @@ export const TopSection = ({ formState, readOnly }: any) => {
           </div>
 
           <div className="grid grid-cols-12 gap-5">
-            <Field label="เลขบัตรประชาชน / เลขนิติบุคคล" className="col-span-12 md:col-span-4" required>
-              <InputField hideLabel type="text" value={formData.idCard || ""} onChange={(e) => setField("idCard", e.target.value)} />
+            <Field label="รหัสลูกค้า" className="col-span-12 md:col-span-4" required>
+              <LookupField hideLabel value={formData.idCard || ""} placeholder="เลือกรหัสลูกค้า" onClick={() => onCustomerLookup?.()} />
             </Field>
             <Field label="ชื่อ-นามสกุล" className="col-span-12 md:col-span-4" required>
               <InputField hideLabel type="text" value={formData.fullName || ""} onChange={(e) => setField("fullName", e.target.value)} />

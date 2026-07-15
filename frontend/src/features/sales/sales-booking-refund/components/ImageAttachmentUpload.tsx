@@ -116,14 +116,14 @@ export const ImageAttachmentUpload: React.FC<ImageAttachmentUploadProps> = ({ im
   return (
     <div className="grid grid-cols-2 md:grid-cols-5 gap-5">
       <ImageBox 
-        label="1. สำเนาบัตรประชาชน *" 
+        label="1. สำเนาบัตรประชาชน"
         url={images.id_card} 
         onUpload={(dataUrl) => handleUpload('id_card', dataUrl)} 
         onRemove={() => handleRemove('id_card')} 
         disabled={disabled}
       />
       <ImageBox 
-        label="2. สำเนาหน้าสมุดบัญชีธนาคาร *" 
+        label="2. สำเนาหน้าสมุดบัญชีธนาคาร" 
         url={images.bank_book} 
         onUpload={(dataUrl) => handleUpload('bank_book', dataUrl)} 
         onRemove={() => handleRemove('bank_book')} 

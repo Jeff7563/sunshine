@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { usePresence } from '@/regionAPI/presence/queries';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -39,15 +40,21 @@ interface ModalsState {
   void: boolean;
 }
 
+export interface StockCostDraftPayload {
+  formData: StockCostFormData;
+  vehicleList: CostVehicleItem[];
+}
+
+export const STOCK_COST_DRAFT_STORAGE_KEY = 'draft_st_stock_cost';
+
 export default function CostFormContainer() {
   const auth = useAuth();
   const account = auth?.account;
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
 
   const { items, addItem, updateItem, requestCancel, fetchItems } = useStStockCost();
   const { items: branches } = useSetupBranch();
@@ -85,6 +92,28 @@ export default function CostFormContainer() {
     setVehicleList([]);
     setEditingId(null);
     setIsTransactionActive(false);
+  };
+
+  const draftStorage = useDraftStorage<StockCostDraftPayload>(STOCK_COST_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.cost_code) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณารอเลขที่ต้นทุนรถถูกสร้างก่อนบันทึกร่าง');
+      return;
+    }
+    const draftName = `ร่าง: ${formData.cost_code} - ${formData.creditor_name || 'ไม่ระบุเจ้าหนี้'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(formData.cost_code, draftName, { formData, vehicleList }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setFormData(draft.payload.formData);
+    setVehicleList(draft.payload.vehicleList);
+    setIsFormOpen(true);
+    setIsTransactionActive(true);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   const handleLookupReceive = (code?: string | unknown) => {
@@ -227,7 +256,10 @@ export default function CostFormContainer() {
 
   useEffect(() => {
     setIsFormOpen(true);
-    if (location.state?.editItem) {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    } else if (location.state?.editItem) {
       handleEdit(location.state.editItem as StockCostItem);
       window.history.replaceState({}, document.title);
     } else {
@@ -346,6 +378,7 @@ export default function CostFormContainer() {
                     editingId,
                     onCancel: handleGoBack,
                     onSubmit: handleSaveRedirect,
+                    onDraft: saveDraft,
                     onBeforeSubmit: () => ({
                       'เลขที่ต้นทุนรถ': formData.cost_code || 'รายการใหม่',
                       'อ้างอิงเลขรับรถ': formData.receive_ref_no || '-',

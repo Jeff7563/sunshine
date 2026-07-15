@@ -17,6 +17,13 @@ export const SalesFinanceForm = ({
   navigate,
   onNewCustomerClick,
   customerLookupData,
+  bookingLookupData,
+  quotationLookupData,
+  chassisLookupData,
+  paymentMethodLookupData,
+  salespersonLookupData,
+  salesActivityLookupData,
+  referrerLookupData,
 }: any) => {
   const tabProps = {
     formData,
@@ -31,6 +38,13 @@ export const SalesFinanceForm = ({
     navigate,
     onNewCustomerClick,
     customerLookupData,
+    bookingLookupData,
+    quotationLookupData,
+    chassisLookupData,
+    paymentMethodLookupData,
+    salespersonLookupData,
+    salesActivityLookupData,
+    referrerLookupData,
   };
 
   return (

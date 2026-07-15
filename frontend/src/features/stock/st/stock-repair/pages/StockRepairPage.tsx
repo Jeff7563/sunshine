@@ -1,7 +1,8 @@
 import { usePresence } from '@/regionAPI/presence/queries';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
-import { useState, useEffect, useCallback } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import * as XLSX from 'xlsx';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbTools, TbPrinter, TbFileExport, TbDownload } from 'react-icons/tb';
@@ -63,15 +64,19 @@ const emptyForm: StockRepairFormData = {
 };
 
 
+export interface StockRepairDraftPayload {
+  formData: StockRepairFormData;
+  repairLines: RepairLineFormData[];
+  activeTab: 'import' | 'single';
+}
+
+export const STOCK_REPAIR_DRAFT_STORAGE_KEY = 'draft_st_stock_repair';
+
 const StockRepairPage = () => {
+  const [searchParams] = useSearchParams();
   const auth = useAuth();
   const account = auth?.account as AuthAccount | null;
-  let userName = 'แอดมินระบบ';
-  if (account) {
-    userName = account.acc_fname
-      ? `${account.acc_fname} ${account.acc_lname}`
-      : account.display_name || account.acc_user || 'User';
-  }
+  const userName = formatDraftOwnerName(account);
 
   const [statusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [page] = useState(1);
@@ -196,16 +201,46 @@ const StockRepairPage = () => {
     setRepairLines((item.repair_items || []).map((l: RepairLineFormData) => ({ ...l })));
   }, []);
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<StockRepairDraftPayload>(STOCK_REPAIR_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.chassis_no && !formData.branch_id) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาระบุเลขตัวถังหรือสาขาก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const draftName = `ร่าง: ${formData.job_no || 'ยังไม่มีเลขที่'} - ${formData.chassis_no || 'ไม่ระบุเลขตัวถัง'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, repairLines, activeTab }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = useCallback((draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setRepairLines(draft.payload.repairLines);
+    setActiveTab(draft.payload.activeTab);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (hasInitialized) return;
-    if (location.state?.editItem) {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    } else if (location.state?.editItem) {
       handleEdit(location.state.editItem);
       window.history.replaceState({}, document.title);
     } else {
       resetForm();
     }
     setHasInitialized(true);
-  }, [location.state?.editItem, hasInitialized, handleEdit, resetForm]);
+  }, [location.state?.editItem, hasInitialized, handleEdit, resetForm, searchParams, loadDraft]);
 
   const handleOpenVoidModal = (id: number) => {
     setItemToVoid(id);
@@ -389,6 +424,7 @@ const StockRepairPage = () => {
                     editingId,
                     onCancel: handleGoBack,
                     onSubmit: handleSubmit,
+                    onDraft: saveDraft,
                     onBeforeSubmit: () => ({
                       'เลขที่บันทึกซ่อม': formData.record_no || 'สร้างใหม่อัตโนมัติ',
                       'เลขที่ใบสั่งซ่อม (JOB)': formData.job_no || '-',

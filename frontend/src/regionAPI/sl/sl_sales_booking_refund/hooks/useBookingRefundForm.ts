@@ -1,14 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { BookingRefund } from '../types/booking-refund.types';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
+
+export interface BookingRefundDraftPayload {
+  // evidence_images เก็บเป็น base64 — ใหญ่เกินไปสำหรับ localStorage ไม่เก็บเข้าร่าง ต้องแนบใหม่ตอน resume
+  formData: Omit<any, 'evidence_images'>;
+}
+
+export const BOOKING_REFUND_DRAFT_STORAGE_KEY = 'draft_sl_booking_refund';
 
 export function useBookingRefundForm(item?: BookingRefund) {
   const navigate = useNavigate();
   const { account } = useAuth();
   const branchCode = account?.branch_code ?? '';
+  const userName = formatDraftOwnerName(account);
   const [editingId, setEditingId] = useState<string | null>(item ? item.refund_no : null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState<'document_details' | 'financial_details' | 'attachments'>('document_details');
@@ -63,7 +72,33 @@ export function useBookingRefundForm(item?: BookingRefund) {
     setFormData((prev: any) => ({ ...prev, [field]: value }));
   };
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<BookingRefundDraftPayload>(BOOKING_REFUND_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.booking_code) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาระบุเลขที่ใบจองก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const { evidence_images: _evidenceImages, ...rest } = formData;
+    const draftName = `ร่าง: ${formData.refund_no || 'ยังไม่มีเลขที่'} - ${formData.booking_code} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData: rest }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว (ไม่รวมไฟล์หลักฐานที่แนบ — ต้องแนบใหม่)');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData({ ...draft.payload.formData, evidence_images: {} });
+    setIsTransactionActive(true);
+  };
+
   const resetForm = () => {
+    currentDraftIdRef.current = null;
     setFormData({
       refund_no: '',
       refund_date: new Date().toISOString().split('T')[0],
@@ -170,5 +205,9 @@ export function useBookingRefundForm(item?: BookingRefund) {
     resetForm,
     handleNew,
     handleSave,
+    drafts: draftStorage.drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft: draftStorage.deleteDraft,
   };
 }

@@ -9,11 +9,13 @@ export const SummaryValue = ({
   value,
   tone = 'green',
   onChange,
+  unit,
 }: {
   label: string;
   value: number | string;
   tone?: 'green' | 'teal';
   onChange?: (v: number) => void;
+  unit?: string;
 }) => {
   const labelCls =
     tone === 'green'
@@ -37,6 +39,11 @@ export const SummaryValue = ({
         }`}
         aria-label={label}
       />
+      {unit && (
+        <span className="shrink-0 px-3 py-2 text-xs text-gray-500 whitespace-nowrap flex items-center border-l border-gray-100">
+          {unit}
+        </span>
+      )}
     </div>
   );
 };

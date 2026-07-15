@@ -137,6 +137,10 @@ export interface DashboardMainTableProps<T> {
     sortDirection: 'asc' | 'desc' | null;
     onSortChange: (key: string) => void;
   };
+  /** Whether a row currently shows its expanded detail row (default: none expanded) */
+  isRowExpanded?: (item: T) => boolean;
+  /** Extra full-width row rendered right below a row when isRowExpanded(item) is true */
+  renderExpandedRow?: (item: T, index: number) => React.ReactNode;
 }
 
 // ─── Helper for Custom DD/MM/YYYY Date Input ──────────────────────────────────
@@ -304,6 +308,8 @@ function DashboardMainTable<T extends object>({
   enableColumnReorder,
   onColumnOrderChange,
   controlledSort,
+  isRowExpanded,
+  renderExpandedRow,
 }: Readonly<DashboardMainTableProps<T>>) {
   const Icon = icon;
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -490,6 +496,8 @@ function DashboardMainTable<T extends object>({
                 enableColumnReorder={enableColumnReorder}
                 onColumnOrderChange={onColumnOrderChange}
                 controlledSort={controlledSort}
+                isRowExpanded={isRowExpanded}
+                renderExpandedRow={renderExpandedRow}
               />
             )}
           </div>

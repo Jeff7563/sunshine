@@ -4,7 +4,7 @@ import { FormField as Field, InputField, LookupField } from '@/components/forms'
 import DatePicker from "@/components/forms/DatePicker";
 
 
-export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
+export const FinancialTab = ({ formState, setModalOpen, readOnly, reservationOptions, tradeInOptions }: any) => {
   const { formData, setField } = formState;
 
   useEffect(() => {
@@ -120,10 +120,24 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field label="ใบจอง (ดึงที่ยังไม่ได้ใช้)">
-            <LookupField label="" value={formData.reservationNo} placeholder="เลือกเลขที่ใบจอง" onClick={() => setModalOpen?.('reservationNo', true)} />
+            <LookupField
+              label=""
+              value={formData.reservationNo}
+              onChange={(val: string | number) => setField('reservationNo', String(val))}
+              placeholder="พิมพ์ค้นหาเลขที่ใบจอง..."
+              options={reservationOptions || []}
+              onClick={() => setModalOpen?.('reservationNo', true)}
+            />
           </Field>
           <Field label="รถเทิร์น เลขทะเบียน (ที่ยังไม่ได้ใช้)">
-            <LookupField label="" value={formData.tradeInCarNo} placeholder="เลือกเลขทะเบียนรถเทิร์น" onClick={() => setModalOpen?.('tradeInCarNo', true)} />
+            <LookupField
+              label=""
+              value={formData.tradeInCarNo}
+              onChange={(val: string | number) => setField('tradeInCarNo', String(val))}
+              placeholder="พิมพ์ค้นหาเลขทะเบียนรถเทิร์น..."
+              options={tradeInOptions || []}
+              onClick={() => setModalOpen?.('tradeInCarNo', true)}
+            />
           </Field>
         </div>
 

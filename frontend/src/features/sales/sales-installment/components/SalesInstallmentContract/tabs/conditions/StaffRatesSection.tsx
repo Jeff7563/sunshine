@@ -4,15 +4,9 @@
  */
 import DatePicker from '@/components/forms/DatePicker';
 import { FormField as Field } from '@/components';
-import { LookupInput } from '@/components/forms';
+import LookupField from '@/components/forms/LookupField';
 import { INST_INPUT as inputCls } from '../../installmentFormStyles';
-import {
-  CODE_NAME_COLUMNS,
-  formatCodeName,
-  parseNum,
-  withCurrentOption,
-  type CodeNameRow,
-} from './helpers';
+import { parseNum } from './helpers';
 import { UnitField } from './UnitField';
 import type {
   CodeNameRow as FormCodeNameRow,
@@ -58,61 +52,66 @@ export const StaffRatesSection = ({
       <DatePicker value={formData.delivery_order_date} onChange={(val) => set({ delivery_order_date: val })} />
     </Field>
 
-    <LookupInput<CodeNameRow>
-      label="รหัสโซนเก็บเงิน"
-      placeholder="เลือกโซนเก็บเงิน"
-      value={formData.collection_zone_code ?? ''}
-      displayValue={formatCodeName(formData.collection_zone_code ?? '', formData.collection_zone_name ?? '')}
-      onSelect={(row) => set({ collection_zone_code: row.code, collection_zone_name: row.name })}
-      lookupColumns={CODE_NAME_COLUMNS}
-      lookupData={withCurrentOption(collectionZoneLookupData, formData.collection_zone_code, formData.collection_zone_name)}
-      lookupTitle="เลือกโซนเก็บเงิน"
-      selectOnRowClick
-    />
-    <LookupInput<CodeNameRow>
-      label="รหัสพนักงานเก็บเงิน"
-      placeholder="เลือกพนักงานเก็บเงิน"
-      value={formData.collector_code ?? ''}
-      displayValue={formatCodeName(formData.collector_code ?? '', formData.collector_name ?? '')}
-      onSelect={(row) => set({ collector_code: row.code, collector_name: row.name })}
-      lookupColumns={CODE_NAME_COLUMNS}
-      lookupData={withCurrentOption(collectorLookupData, formData.collector_code, formData.collector_name)}
-      lookupTitle="เลือกพนักงานเก็บเงิน"
-      selectOnRowClick
-    />
-    <LookupInput<CodeNameRow>
-      label="รหัสผู้ตรวจสอบ"
-      placeholder="เลือกผู้ตรวจสอบ"
-      value={formData.inspector_code ?? ''}
-      displayValue={formatCodeName(formData.inspector_code ?? '', formData.inspector_name ?? '')}
-      onSelect={(row) => set({ inspector_code: row.code, inspector_name: row.name })}
-      lookupColumns={CODE_NAME_COLUMNS}
-      lookupData={withCurrentOption(inspectorLookupData, formData.inspector_code, formData.inspector_name)}
-      lookupTitle="เลือกผู้ตรวจสอบ"
-      selectOnRowClick
-    />
-    <LookupInput<CodeNameRow>
-      label="รหัสพนักงานขาย"
-      placeholder="เลือกพนักงานขาย"
-      value={formData.salesperson_code ?? ''}
-      displayValue={formatCodeName(formData.salesperson_code ?? '', formData.salesperson_name ?? '')}
-      onSelect={(row) => set({ salesperson_code: row.code, salesperson_name: row.name })}
-      lookupColumns={CODE_NAME_COLUMNS}
-      lookupData={withCurrentOption(salespersonLookupData, formData.salesperson_code, formData.salesperson_name)}
-      lookupTitle="เลือกพนักงานขาย"
-      selectOnRowClick
-    />
-    <LookupInput<CodeNameRow>
-      label="กิจกรรมการขาย"
-      placeholder="เลือกกิจกรรมการขาย"
-      value={formData.sales_activity_code ?? ''}
-      displayValue={formatCodeName(formData.sales_activity_code ?? '', formData.sales_activity_name ?? '')}
-      onSelect={(row) => set({ sales_activity_code: row.code, sales_activity_name: row.name })}
-      lookupColumns={CODE_NAME_COLUMNS}
-      lookupData={withCurrentOption(salesActivityLookupData, formData.sales_activity_code, formData.sales_activity_name)}
-      lookupTitle="เลือกกิจกรรมการขาย"
-      selectOnRowClick
-    />
+    <Field label="รหัสโซนเก็บเงิน">
+      <LookupField
+        value={formData.collection_zone_code ?? ''}
+        onChange={(val: string | number) => {
+          const found = (collectionZoneLookupData || []).find((o) => o.code === val);
+          set({ collection_zone_code: String(val), collection_zone_name: found?.name ?? formData.collection_zone_name });
+        }}
+        placeholder="พิมพ์ค้นหาโซนเก็บเงิน..."
+        options={(collectionZoneLookupData || []).map((o) => ({ value: o.code, label: o.name }))}
+        onClick={() => {}}
+      />
+    </Field>
+    <Field label="รหัสพนักงานเก็บเงิน">
+      <LookupField
+        value={formData.collector_code ?? ''}
+        onChange={(val: string | number) => {
+          const found = (collectorLookupData || []).find((o) => o.code === val);
+          set({ collector_code: String(val), collector_name: found?.name ?? formData.collector_name });
+        }}
+        placeholder="พิมพ์ค้นหาพนักงานเก็บเงิน..."
+        options={(collectorLookupData || []).map((o) => ({ value: o.code, label: o.name }))}
+        onClick={() => {}}
+      />
+    </Field>
+    <Field label="รหัสผู้ตรวจสอบ">
+      <LookupField
+        value={formData.inspector_code ?? ''}
+        onChange={(val: string | number) => {
+          const found = (inspectorLookupData || []).find((o) => o.code === val);
+          set({ inspector_code: String(val), inspector_name: found?.name ?? formData.inspector_name });
+        }}
+        placeholder="พิมพ์ค้นหาผู้ตรวจสอบ..."
+        options={(inspectorLookupData || []).map((o) => ({ value: o.code, label: o.name }))}
+        onClick={() => {}}
+      />
+    </Field>
+    <Field label="รหัสพนักงานขาย">
+      <LookupField
+        value={formData.salesperson_code ?? ''}
+        onChange={(val: string | number) => {
+          const found = (salespersonLookupData || []).find((o) => o.code === val);
+          set({ salesperson_code: String(val), salesperson_name: found?.name ?? formData.salesperson_name });
+        }}
+        placeholder="พิมพ์ค้นหาพนักงานขาย..."
+        options={(salespersonLookupData || []).map((o) => ({ value: o.code, label: o.name }))}
+        onClick={() => {}}
+      />
+    </Field>
+    <Field label="กิจกรรมการขาย">
+      <LookupField
+        value={formData.sales_activity_code ?? ''}
+        onChange={(val: string | number) => {
+          const found = (salesActivityLookupData || []).find((o) => o.code === val);
+          set({ sales_activity_code: String(val), sales_activity_name: found?.name ?? formData.sales_activity_name });
+        }}
+        placeholder="พิมพ์ค้นหากิจกรรมการขาย..."
+        options={(salesActivityLookupData || []).map((o) => ({ value: o.code, label: o.name }))}
+        onClick={() => {}}
+      />
+    </Field>
 
     <UnitField
       label="ค่าคอมพนักงานขาย"

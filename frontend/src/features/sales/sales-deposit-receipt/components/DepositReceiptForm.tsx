@@ -79,14 +79,14 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">วันที่มัดจำ</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">วันที่รับเงินมัดจำจากลูกหนี้</label>
               <DatePicker 
                 value={data.deposit_date}
                 onChange={(val) => onChange('deposit_date', val)}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1.5">เลขที่ใบมัดจำ (ดึงมา)</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">เลขที่ใบมัดจำ</label>
               <input 
                 type="text" 
                 value={data.deposit_doc_no}
@@ -122,11 +122,16 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
 
             {/* Row 3 */}
             <div>
-              <LookupField 
+              <LookupField
                 label="รหัสลูกค้า"
                 value={data.customer_code}
+                onChange={(val: string | number) => onChange('customer_code', String(val))}
                 onClick={() => setIsCustomerLookupOpen(true)}
-                placeholder="ค้นหารหัสลูกค้า..."
+                placeholder="พิมพ์ค้นหารหัสลูกค้า..."
+                options={customers.map((c) => ({
+                  value: c.customerCode,
+                  label: `${c.customerCode} - ${c.fullName || `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim()}`,
+                }))}
                 required
               />
             </div>
@@ -195,7 +200,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
             {/* Left: VAT Settings & Amount */}
             <div className="space-y-5">
               <div>
-                <label className="block text-xs font-medium text-gray-500 mb-2">ระบบภาษี</label>
+                <label className="block text-xs font-medium text-gray-500 mb-2">ภาษี</label>
                 <div className="flex gap-4">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input 

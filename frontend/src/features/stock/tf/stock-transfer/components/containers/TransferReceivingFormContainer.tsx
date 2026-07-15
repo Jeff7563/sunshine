@@ -5,7 +5,8 @@ import { RecordCreatorInfo } from '@/features/stock/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbPackageImport, TbArrowsLeftRight, TbRefresh, TbTruckDelivery } from 'react-icons/tb';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { useSetupBranch } from '@/regionAPI/og/og_branch/useSetupBranch';
@@ -100,7 +101,15 @@ const mapTransferVehicles = (item: TransferReceivingLookupItem): TransferReceivi
     to_warehouse_name: item.to_warehouse_name,
   }));
 
+export interface TransferReceivingDraftPayload {
+  formData: TransferReceivingFormData;
+  vehicles: TransferReceivingVehicleRow[];
+}
+
+export const TRANSFER_RECEIVING_DRAFT_STORAGE_KEY = 'draft_st_transfer_receiving';
+
 const TransferReceivingFormContainer = () => {
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { account, isAdmin } = useAuth();
   const { branchId } = useStockBranchScope();
@@ -433,6 +442,34 @@ const TransferReceivingFormContainer = () => {
       storageKey: 'stock.transfer.receiving.columns',
     });
 
+  const draftStorage = useDraftStorage<TransferReceivingDraftPayload>(TRANSFER_RECEIVING_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.transfer_no) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกใบโอนย้ายที่รอรับก่อนบันทึกร่าง');
+      return;
+    }
+    const draftName = `ร่าง: ${formData.transfer_no} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(formData.transfer_no, draftName, { formData, vehicles }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setFormData(draft.payload.formData);
+    setVehicles(draft.payload.vehicles);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="relative min-h-0 bg-slate-50/50">
       <StepFormLayout
@@ -454,7 +491,9 @@ const TransferReceivingFormContainer = () => {
               editingId: null,
               onCancel: handleGoBack,
               onSubmit: handleSubmit,
+              onDraft: saveDraft,
               onBeforeSubmit: handleBeforeSubmit,
+              formData,
             }}
             recorderName={formData.created_by || userName || '-'}
             recordDate={formatMetaDate(formData.created_date) || '-'}

@@ -7,7 +7,7 @@ import {
   buildEmployeeCodeLookup,
   dedupePresenceUsers,
   enrichPresenceUsers,
-} from '../utils/presenceDisplay';
+} from '@/regionAPI/presence/utils/presenceDisplay';
 
 const DASHBOARD_PAGE_KEY = 'dashboard';
 

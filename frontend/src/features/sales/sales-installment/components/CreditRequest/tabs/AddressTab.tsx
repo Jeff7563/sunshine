@@ -2,6 +2,16 @@ import { SectionTitle } from '@/components';
 
 import { FormField as Field, InputField, LookupField, ThailandAddressSelector } from '@/components/forms';
 
+// ยังไม่มี master table เรื่องลักษณะที่อยู่อาศัย ใช้ list มาตรฐานเดียวกับ
+// CreditLookupModals.tsx (HOUSING_TYPE_OPTIONS) — คงไว้เป็น local const ที่นี่
+// เพราะไฟล์ต้นทางไม่ได้ export
+const HOUSING_TYPE_OPTIONS = [
+  { code: 'own', name: 'บ้านตนเอง' },
+  { code: 'parent', name: 'บ้านบิดามารดา' },
+  { code: 'rent', name: 'บ้านเช่า / หอพัก' },
+  { code: 'welfare', name: 'บ้านสวัสดิการ / แฟลต' },
+];
+
 export const AddressTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
@@ -37,7 +47,14 @@ export const AddressTab = ({ formState, setModalOpen, readOnly }: any) => {
             <InputField hideLabel value={formData.currentAddressLandmark || ''} onChange={(e) => setField('currentAddressLandmark', e.target.value)} />
           </Field>
           <Field label="ลักษณะที่อยู่อาศัย" className="col-span-12 md:col-span-3" required>
-            <LookupField label="" value={formData.housingType} placeholder="เลือกลักษณะที่อยู่อาศัย" onClick={() => setModalOpen?.('housingType', true)} />
+            <LookupField
+              label=""
+              value={formData.housingType}
+              onChange={(val: string | number) => setField('housingType', String(val))}
+              placeholder="พิมพ์ค้นหาลักษณะที่อยู่อาศัย..."
+              options={HOUSING_TYPE_OPTIONS.map((o) => ({ value: o.name, label: o.name }))}
+              onClick={() => setModalOpen?.('housingType', true)}
+            />
           </Field>
           <Field label="ระยะเวลาที่อยู่อาศัย" className="col-span-12 md:col-span-3">
             <InputField hideLabel value={formData.housingDuration || ''} onChange={(e) => setField('housingDuration', e.target.value)} placeholder="เช่น 2 ปี 5 เดือน" />

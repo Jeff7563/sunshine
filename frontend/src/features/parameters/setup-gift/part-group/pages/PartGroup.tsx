@@ -106,6 +106,7 @@ const PartGroup = ({ hideTable = false, hideForm = false }: PartGroupProps) => {
               <FormInput
                 label="รหัสกลุ่ม"
                 placeholder="เช่น GRP001"
+                required
                 value={formData.group_code}
                 onChange={(v) => updateField("group_code", v as string)}
               />

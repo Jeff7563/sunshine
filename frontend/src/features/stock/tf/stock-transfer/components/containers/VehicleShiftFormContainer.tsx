@@ -1,6 +1,8 @@
 import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useMemo, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 import {
@@ -33,7 +35,23 @@ interface ShiftVehicleRow {
   car_condition: string;
 }
 
+export interface VehicleShiftDraftPayload {
+  formData: {
+    transfer_no: string;
+    from_branch: string;
+    to_branch: string;
+    from_warehouse: string;
+    to_warehouse: string;
+    chassis_no: string;
+    car_condition: string;
+  };
+  transferVehicles: any[];
+}
+
+export const VEHICLE_SHIFT_DRAFT_STORAGE_KEY = 'draft_st_vehicle_shift';
+
 const VehicleShiftFormContainer = () => {
+  const [searchParams] = useSearchParams();
   const { vehicles, upsertVehicle } = useVehicleMaster();
   const { items: transferOrders } = useStStockTransfer();
   const { items: branches } = useSetupBranch();
@@ -52,14 +70,7 @@ const VehicleShiftFormContainer = () => {
   const auth = useAuth();
   const account = auth?.account;
 
-  let userName = 'แอดมินระบบ';
-  if (account) {
-    if (account.acc_fname) {
-      userName = `${account.acc_fname} ${account.acc_lname}`;
-    } else {
-      userName = account.display_name || account.acc_user || 'User';
-    }
-  }
+  const userName = formatDraftOwnerName(account);
 
   const homeWarehouseName = useMemo(() => {
     const homeWarehouse = warehouses.find(
@@ -170,6 +181,35 @@ const VehicleShiftFormContainer = () => {
     backUrl: '/stock/extras',
   });
 
+  const draftStorage = useDraftStorage<VehicleShiftDraftPayload>(VEHICLE_SHIFT_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.transfer_no) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกใบสั่งโยกย้ายก่อนบันทึกร่าง');
+      return;
+    }
+    const draftName = `ร่าง: ${formData.transfer_no} - ${formData.to_branch || 'ไม่ระบุปลายทาง'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(formData.transfer_no, draftName, { formData, transferVehicles }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setFormData(draft.payload.formData);
+    setTransferVehicles(draft.payload.transferVehicles);
+    setIsTransactionActive(true);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSubmit = async () => {
     if (!formData.transfer_no) {
       Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุใบสั่งโยกย้าย (ใบโอนย้าย)');
@@ -238,6 +278,7 @@ const VehicleShiftFormContainer = () => {
               editingId: null,
               onCancel: handleNew,
               onSubmit: handleSubmit,
+              onDraft: saveDraft,
               onBeforeSubmit: () => ({
                 'ใบสั่งโยกย้าย (อ้างอิง)': formData.transfer_no || '-',
                 'สาขาต้นทาง': formData.from_branch || '-',

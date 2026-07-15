@@ -78,6 +78,13 @@ const UnitPage = () => {
       <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'เพิ่มหน่วยนับใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
+              label="ชื่อรหัสหน่วยนับ"
+              placeholder="เช่น BOX, PCS, CAR"
+              value={formData.unit_code}
+              onChange={(v) => updateField('unit_code', v as string)}
+              required
+            />
+            <FormInput
               label="ชื่อหน่วยนับ"
               placeholder="เช่น คัน, กล่อง, ชิ้น"
               value={formData.unit_name}

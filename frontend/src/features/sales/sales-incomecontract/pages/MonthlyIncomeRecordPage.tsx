@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useIncomeContract } from '@/regionAPI/sl/sl_sales_income_contract/hooks/useIncomeContract';
 import { IncomeContractForm } from '../components/IncomeContract/IncomeContractForm';
 import { TbReceipt, TbPrinter } from 'react-icons/tb';
@@ -13,11 +15,21 @@ import { BodyText } from '@/components/data-display/Typography';
 
 const MonthlyIncomeRecordPage = () => {
     const hookData = useIncomeContract();
-    const { 
+    const [searchParams] = useSearchParams();
+    const {
         isTransactionActive, setIsTransactionActive, form, handleNew, handleSave, handleInquiry,
         branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen,
-        inquiryOpen, setInquiryOpen, filteredInquiryData, handleSelectContract, setPrintModalOpen
+        inquiryOpen, setInquiryOpen, filteredInquiryData, handleSelectContract, setPrintModalOpen,
+        saveDraft, loadDraft,
     } = hookData;
+
+    useEffect(() => {
+        const draftId = searchParams.get('draftId');
+        if (draftId) {
+            loadDraft(draftId);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const { handleGoBack } = useLeaveConfirmation({
         shouldConfirm: isTransactionActive || Boolean(form.contractNo),
@@ -69,6 +81,7 @@ const MonthlyIncomeRecordPage = () => {
                         editingId: form.contractNo ? 1 : null,
                         onCancel: handleGoBack,
                         onSubmit: handleSave,
+                        onDraft: saveDraft,
                         formData: form,
                     }}
                     isNew={!form.contractNo}

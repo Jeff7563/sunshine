@@ -1,6 +1,8 @@
 import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { TbReplace, TbInfoCircle } from 'react-icons/tb';
 import { RecordCreatorInfo, StockStickyFormHeader, ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -23,7 +25,15 @@ const UpdateAllRelatedTables = (oldVin: string, newVin: string) => {
    console.log(`[SYSTEM] Updating all related tables: ${oldVin} -> ${newVin}`);
 };
 
+export interface VehicleEditChassisDraftPayload {
+   formData: VehicleEditChassisFormData;
+   selectedVehicle: any;
+}
+
+export const VEHICLE_EDIT_CHASSIS_DRAFT_STORAGE_KEY = 'draft_st_vehicle_edit_chassis';
+
 const VehicleEditChassisContainer = () => {
+   const [searchParams] = useSearchParams();
    const { vehicles, upsertVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({
       chassis_no_old: '',
@@ -41,14 +51,7 @@ const VehicleEditChassisContainer = () => {
    const auth = useAuth();
    const account = auth?.account;
 
-   let userName = 'แอดมินระบบ';
-   if (account) {
-      if (account.acc_fname) {
-         userName = `${account.acc_fname} ${account.acc_lname}`;
-      } else {
-         userName = account.display_name || account.acc_user || 'User';
-      }
-   }
+   const userName = formatDraftOwnerName(account);
 
    const [activeTab, setActiveTab] = useState<'form' | 'history'>('form');
 
@@ -173,6 +176,35 @@ const VehicleEditChassisContainer = () => {
       }
    };
 
+   const draftStorage = useDraftStorage<VehicleEditChassisDraftPayload>(VEHICLE_EDIT_CHASSIS_DRAFT_STORAGE_KEY);
+
+   const saveDraft = () => {
+      if (!formData.chassis_no_old) {
+         Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกเลขตัวถังเดิมก่อนบันทึกร่าง');
+         return;
+      }
+      const draftName = `ร่าง: ${formData.chassis_no_old} -> ${formData.chassis_no_new || 'ยังไม่ระบุ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+      draftStorage.saveDraft(formData.chassis_no_old, draftName, { formData, selectedVehicle }, userName);
+      Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+   };
+
+   const loadDraft = (draftId: string) => {
+      const draft = draftStorage.loadDraft(draftId);
+      if (!draft) return;
+      setFormData(draft.payload.formData);
+      setSelectedVehicle(draft.payload.selectedVehicle);
+      setIsTransactionActive(true);
+      Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+   };
+
+   useEffect(() => {
+      const draftId = searchParams.get('draftId');
+      if (draftId) {
+         loadDraft(draftId);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, []);
+
    const isDuplicateVin = vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old);
 
    let recordDateDisplay = '--';
@@ -211,6 +243,7 @@ const VehicleEditChassisContainer = () => {
                   editingId: null,
                   onCancel: handleGoBack,
                   onSubmit: handleSubmit,
+                  onDraft: saveDraft,
                   onBeforeSubmit: () => ({
                     'เลขตัวถังเดิม': formData.chassis_no_old || '-',
                     'เลขตัวถังใหม่': formData.chassis_no_new || '-',

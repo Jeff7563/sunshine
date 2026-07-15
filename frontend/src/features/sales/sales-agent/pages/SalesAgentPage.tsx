@@ -1,6 +1,6 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSalesAgent } from "@/regionAPI/sl/sl_sales_agent/hooks/useSalesAgent";
 import { SalesAgentForm } from "../components/SalesAgent/SalesAgentForm";
 import {
@@ -20,6 +20,7 @@ import CustomerProfilePage from "@/features/parameters/setup-sell/customer-profi
 
 const SalesAgentPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const {
     formData,
     setField,
@@ -39,7 +40,18 @@ const SalesAgentPage = () => {
     isTransactionActive,
     setIsTransactionActive,
     openNew,
+    saveDraft,
+    loadDraft,
   } = useSalesAgent();
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+      setIsTransactionActive(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] =
     React.useState(false);
@@ -123,6 +135,7 @@ const SalesAgentPage = () => {
             editingId: formData.saleDocumentNo ? 1 : null,
             onCancel: handleGoBack,
             onSubmit: handleSave,
+            onDraft: saveDraft,
             formData,
           }}
           isNew={!formData.saleDocumentNo}
