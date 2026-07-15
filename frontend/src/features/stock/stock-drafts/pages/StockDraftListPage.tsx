@@ -7,7 +7,7 @@ import { StockFilterPanel, StockColumnPicker, StockHistoryTable, useStockTableCo
 import type { StockTableColumnDef } from '@/regionAPI/hooks';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, DRAFT_STATUS_CANCELLED } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import {
   STOCK_COST_DRAFT_STORAGE_KEY,
@@ -57,7 +57,7 @@ import {
 interface DraftModuleSource {
   moduleLabel: string;
   resumeRoute: string;
-  drafts: { id: string; draftName: string; savedAt: string; ownerName?: string }[];
+  drafts: { id: string; draftName: string; savedAt: string; ownerName?: string; status?: string }[];
   deleteDraft: (id: string) => void;
 }
 
@@ -183,12 +183,14 @@ const StockDraftListPage = () => {
 
   const allRows: DraftRow[] = sources
     .flatMap((source) =>
-      source.drafts.map((draft) => ({
-        moduleLabel: source.moduleLabel,
-        resumeRoute: source.resumeRoute,
-        deleteDraft: source.deleteDraft,
-        ...draft,
-      })),
+      source.drafts
+        .filter((draft) => draft.status !== DRAFT_STATUS_CANCELLED)
+        .map((draft) => ({
+          moduleLabel: source.moduleLabel,
+          resumeRoute: source.resumeRoute,
+          deleteDraft: source.deleteDraft,
+          ...draft,
+        })),
     )
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 

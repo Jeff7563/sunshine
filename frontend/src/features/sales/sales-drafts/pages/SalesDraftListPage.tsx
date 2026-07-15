@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbFileText, TbTrash, TbFiles, TbClockHour4, TbCategory, TbSearch } from 'react-icons/tb';
 import { Button, ColumnVisibilitySelector } from '@/components';
@@ -7,7 +7,13 @@ import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { useStockTableColumns, type StockTableColumnDef } from '@/regionAPI/hooks';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import { useDraftStorage, formatDraftOwnerName, DRAFT_STATUS_PENDING } from '@/regionAPI/shared/useDraftStorage';
+import {
+  useDraftStorage,
+  formatDraftOwnerName,
+  DRAFT_STATUS_PENDING,
+  DRAFT_STATUS_CANCELLED,
+} from '@/regionAPI/shared/useDraftStorage';
+import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import {
   CREDIT_REQUEST_DRAFT_STORAGE_KEY,
@@ -127,6 +133,7 @@ const SalesDraftListPage = () => {
   const navigate = useNavigate();
   const { account } = useAuth();
   const currentUserName = formatDraftOwnerName(account);
+  const [deleteTarget, setDeleteTarget] = useState<DraftRow | null>(null);
 
   const creditRequest = useDraftStorage<CreditRequestDraftPayload>(CREDIT_REQUEST_DRAFT_STORAGE_KEY);
   const installmentContract = useDraftStorage<InstallmentContractDraftPayload>(INSTALLMENT_CONTRACT_DRAFT_STORAGE_KEY);
@@ -265,12 +272,14 @@ const SalesDraftListPage = () => {
 
   const allRows: DraftRow[] = sources
     .flatMap((source) =>
-      source.drafts.map((draft) => ({
-        moduleLabel: source.moduleLabel,
-        resumeRoute: source.resumeRoute,
-        deleteDraft: source.deleteDraft,
-        ...draft,
-      })),
+      source.drafts
+        .filter((draft) => draft.status !== DRAFT_STATUS_CANCELLED)
+        .map((draft) => ({
+          moduleLabel: source.moduleLabel,
+          resumeRoute: source.resumeRoute,
+          deleteDraft: source.deleteDraft,
+          ...draft,
+        })),
     )
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 
@@ -387,7 +396,7 @@ const SalesDraftListPage = () => {
             icon={TbTrash}
             title="ลบฉบับร่าง"
             aria-label="ลบฉบับร่าง"
-            onClick={() => row.deleteDraft(row.id)}
+            onClick={() => setDeleteTarget(row)}
           />
         </div>
       ),
@@ -529,6 +538,28 @@ const SalesDraftListPage = () => {
         onColumnOrderChange={handleColumnOrderChange}
         emptyMessage="ยังไม่มีฉบับร่างที่บันทึกไว้"
       />
+
+      {deleteTarget && (
+        <ConfirmSubmitModal
+          isOpen
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={() => {
+            deleteTarget.deleteDraft(deleteTarget.id);
+            setDeleteTarget(null);
+          }}
+          data={{
+            ประเภทฟอร์ม: deleteTarget.moduleLabel,
+            สรุปข้อมูล: deleteTarget.draftName,
+            วันที่บันทึกร่าง: new Date(deleteTarget.savedAt).toLocaleString('th-TH'),
+            ผู้บันทึก: deleteTarget.ownerName || '-',
+          }}
+          title="ยืนยันการลบฉบับร่าง"
+          description="กรุณาตรวจสอบข้อมูลก่อนยืนยันลบ — ลบแล้วรายการนี้จะหายไปจากลิสต์และกู้คืนไม่ได้"
+          confirmLabel="ยืนยันการลบ"
+          confirmIcon={TbTrash}
+          danger
+        />
+      )}
     </div>
   );
 };

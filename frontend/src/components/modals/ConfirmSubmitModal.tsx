@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbCheck, TbBuildingSkyscraper } from 'react-icons/tb';
+import type { IconType } from 'react-icons';
 import { FIELD_TRANSLATIONS } from './fieldLabels';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
@@ -11,6 +12,14 @@ export interface ConfirmSubmitModalProps {
   data: any;
   title?: string;
   description?: string;
+  /** บันทึกฉบับร่างจากในป็อปอัพนี้เลย — ไม่ต้องมีปุ่มแยกนอกป็อปอัพ */
+  onSaveDraft?: () => void;
+  draftLabel?: string;
+  /** ปรับปุ่มยืนยันหลัก ใช้กรณีนำ modal นี้ไปใช้กับ action อื่นที่ไม่ใช่บันทึก เช่น ลบ */
+  confirmLabel?: string;
+  confirmIcon?: IconType;
+  /** true = ปุ่มยืนยันเป็นสีแดง (ใช้กับ action ทำลายข้อมูล เช่น ลบ) */
+  danger?: boolean;
 }
 
 const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
@@ -20,6 +29,11 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
   data,
   title = "ตรวจสอบความถูกต้องของข้อมูล",
   description = "กรุณาตรวจสอบข้อมูลและข้อมูลที่กรอกก่อนยืนยันการบันทึก",
+  onSaveDraft,
+  draftLabel = "บันทึกฉบับร่าง",
+  confirmLabel = "ยืนยันการบันทึก",
+  confirmIcon: ConfirmIcon = TbCheck,
+  danger = false,
 }) => {
   const { account } = useAuth();
 
@@ -191,13 +205,26 @@ const ConfirmSubmitModal: React.FC<ConfirmSubmitModalProps> = ({
           >
             กลับไปแก้ไข
           </button>
+          {onSaveDraft && (
+            <button
+              onClick={onSaveDraft}
+              type="button"
+              className="px-8 py-2.5 text-sm font-semibold text-neutral-700 hover:text-black bg-white hover:bg-neutral-50 border border-neutral-300 rounded-xl transition-all active:scale-98 min-w-[160px]"
+            >
+              {draftLabel}
+            </button>
+          )}
           <button
             onClick={onConfirm}
             type="button"
-            className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 [color:var(--color-primary-text,#fff)] rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-md min-w-[160px]"
+            className={`px-8 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-98 shadow-md min-w-[160px] ${
+              danger
+                ? 'bg-red-600 hover:bg-red-700 text-white'
+                : 'bg-primary-500 hover:bg-primary-600 [color:var(--color-primary-text,#fff)]'
+            }`}
           >
-            <TbCheck className="w-4 h-4" />
-            ยืนยันการบันทึก
+            <ConfirmIcon className="w-4 h-4" />
+            {confirmLabel}
           </button>
         </div>
       </div>

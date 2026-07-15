@@ -21,6 +21,8 @@ export interface NotifySaveHeaderConfig {
     data: any;
     title?: string;
     description?: string;
+    onSaveDraft?: () => void;
+    draftLabel?: string;
   }>;
   confirmTitle?: string;
   confirmDescription?: string;
@@ -100,6 +102,11 @@ const NotifySave = ({
     }
   };
 
+  const handleSaveDraftFromModal = () => {
+    setShowModal(false);
+    onDraft?.();
+  };
+
   const modalTitle =
     pendingAction === "draft" ? draftConfirmTitle : confirmTitle;
   const modalDescription =
@@ -139,16 +146,6 @@ const NotifySave = ({
           >
             ยกเลิก
           </button>
-          {onDraft && (
-            <button
-              onClick={handleInitialDraft}
-              type="button"
-              disabled={disabled}
-              className="px-6 py-2.5 border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95"
-            >
-              {draftLabel}
-            </button>
-          )}
           <button
             id={submitButtonId}
             onClick={handleInitialSubmit}
@@ -179,6 +176,8 @@ const NotifySave = ({
           data={modalData || formData}
           title={modalTitle}
           description={modalDescription}
+          onSaveDraft={pendingAction === "submit" && onDraft ? handleSaveDraftFromModal : undefined}
+          draftLabel={draftLabel}
         />
       )}
     </>

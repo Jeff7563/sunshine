@@ -11,7 +11,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { IconType } from 'react-icons';
-import { TbArrowLeft, TbDeviceFloppy, TbFileText, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
+import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from '@/components/layout/PageHeader';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Button } from '@/components';
@@ -110,7 +110,6 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   const handleHeaderSave = notifySave
     ? () => document.getElementById(saveTriggerId)?.click()
     : onSave;
-  const handleHeaderDraft = () => document.getElementById(draftTriggerId)?.click();
 
   return (
     <>
@@ -236,17 +235,6 @@ const StockStickyFormHeader: React.FC<StickyFormHeaderProps> = ({
             icon={newIcon}
           >
             {newLabel}
-          </Button>
-        )}
-
-        {/* Draft button — solid black, hover orange */}
-        {notifySave?.onDraft && (
-          <Button
-            variant="dark"
-            onClick={handleHeaderDraft}
-            icon={TbFileText}
-          >
-            {notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}
           </Button>
         )}
 

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useLocalStorageState } from './useLocalStorageState';
 
 export const DRAFT_STATUS_PENDING = 'รอดำเนินการ';
+export const DRAFT_STATUS_CANCELLED = 'ยกเลิกแล้ว';
 
 export interface DraftRecord<T> {
   id: string;
@@ -50,9 +51,10 @@ export function useDraftStorage<T>(storageKey: string) {
     [drafts],
   );
 
+  // soft delete — เก็บ record ไว้ใน localStorage เหมือนเดิม แค่เปลี่ยนสถานะเป็นยกเลิก แล้วให้ฝั่งหน้ารายการกรองไม่โชว์
   const deleteDraft = useCallback(
     (id: string) => {
-      setDrafts((prev) => prev.filter((d) => d.id !== id));
+      setDrafts((prev) => prev.map((d) => (d.id === id ? { ...d, status: DRAFT_STATUS_CANCELLED } : d)));
     },
     [setDrafts],
   );

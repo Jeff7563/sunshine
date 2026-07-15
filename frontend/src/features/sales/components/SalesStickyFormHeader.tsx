@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import type { IconType } from 'react-icons';
-import { TbArrowLeft, TbDeviceFloppy, TbFileText, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
+import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbCreditCard, TbPrinter, TbX } from 'react-icons/tb';
 import PageHeader from '@/components/layout/PageHeader';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Button } from '@/components';
@@ -122,7 +122,6 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   const handleHeaderSave = notifySave
     ? () => document.getElementById(saveTriggerId)?.click()
     : onSave;
-  const handleHeaderDraft = () => document.getElementById(draftTriggerId)?.click();
 
   const mobileBtnClass = '!px-2.5 sm:!px-4';
   const nonScrolledWidthClass = fullWidth
@@ -269,19 +268,6 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
               className={mobileBtnClass}
             >
               <span className="hidden sm:inline">{newLabel}</span>
-            </Button>
-          )}
-
-          {notifySave?.onDraft && (
-            <Button
-              variant="dark"
-              onClick={handleHeaderDraft}
-              icon={TbFileText}
-              title={notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}
-              aria-label={notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}
-              className={mobileBtnClass}
-            >
-              <span className="hidden sm:inline">{notifySave.draftLabel ?? 'บันทึกฉบับร่าง'}</span>
             </Button>
           )}
 
