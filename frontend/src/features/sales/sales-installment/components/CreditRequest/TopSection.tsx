@@ -1,7 +1,10 @@
+import { useEffect } from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from '@/components/forms/DatePicker';
 import { Button } from '@/components';
 import { STATUS_LEGEND } from '@/regionAPI/sl/sl_sales_installment/constants/creditApprovalTabs';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
+import { useCtmCustomers } from '@/regionAPI/ctm/ctm_customers/queries';
 
 export const TopSection = ({
   formState,
@@ -12,6 +15,23 @@ export const TopSection = ({
   const { formData, setField, setShowCustomerLookup } = formState;
 
   const isRejected = formData.approvalStatus === 'R';
+
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+  const { data: customers, refetch: fetchCustomers } = useCtmCustomers();
+
+  useEffect(() => {
+    fetchUsers();
+    fetchCustomers();
+  }, [fetchUsers, fetchCustomers]);
+
+  const salespersonOptions = (systemUsers || []).map((u) => ({
+    value: u.username,
+    label: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
+  }));
+  const customerOptions = (customers || []).map((c) => ({
+    value: c.customerCode || String(c.id),
+    label: c.fullName || `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim() || c.customerCode || '-',
+  }));
 
   return (
     <fieldset
@@ -37,7 +57,14 @@ export const TopSection = ({
                   <LookupField
                     label=""
                     value={formData.customerCode || formData.customerId}
-                    placeholder="รหัสลูกค้า"
+                    onChange={(val: string | number) => {
+                      const found = customerOptions.find((o) => o.value === val);
+                      setField('customerCode', String(val));
+                      setField('customerId', String(val));
+                      if (found) setField('customerName', found.label);
+                    }}
+                    placeholder="พิมพ์ค้นหารหัสลูกค้า..."
+                    options={customerOptions}
                     onClick={() => setShowCustomerLookup?.(true)}
                   />
                 </div>
@@ -63,7 +90,16 @@ export const TopSection = ({
                   <LookupField
                     label=""
                     value={formData.salespersonId}
-                    placeholder="รหัสพนักงาน"
+                    onChange={(val: string | number) => {
+                      const found = salespersonOptions.find((o) => o.value === val);
+                      setField('salespersonId', String(val));
+                      if (found) {
+                        setField('salespersonName', found.label);
+                        setField('salesperson', found.label);
+                      }
+                    }}
+                    placeholder="พิมพ์ค้นหารหัสพนักงาน..."
+                    options={salespersonOptions}
                     onClick={() => setModalOpen?.('salesperson', true)}
                   />
                 </div>

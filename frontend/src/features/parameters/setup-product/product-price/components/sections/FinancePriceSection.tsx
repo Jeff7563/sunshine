@@ -38,7 +38,14 @@ import InstallmentCalculatorModal from "../InstallmentCalculatorModal";
 interface FinancePriceSectionProps
   extends Omit<
     ProductIdentityFieldsProps,
-    "brandId" | "modelId" | "designStyleId" | "onBrandChange" | "onModelChange" | "onDesignChange"
+    | "brandId"
+    | "modelId"
+    | "designStyleId"
+    | "productTypeId"
+    | "onBrandChange"
+    | "onModelChange"
+    | "onDesignChange"
+    | "onProductTypeChange"
   > {
   finance: PdProductPriceFinanceSection;
   onFinanceFieldChange: <K extends keyof PdProductPriceFinanceSection>(
@@ -110,9 +117,11 @@ const FinancePriceSection = ({
         <div className={SECTION_GRID}>
           <ProductIdentityFields
             {...identityProps}
+          productTypeId={finance.product_type_id}
             brandId={finance.brand_id}
             modelId={finance.model_id}
             designStyleId={finance.design_style_id}
+          onProductTypeChange={(val) => onFinanceFieldChange("product_type_id", val)}
             onBrandChange={(val) => onFinanceFieldChange("brand_id", val)}
             onModelChange={(val) => onFinanceFieldChange("model_id", val)}
             onDesignChange={(val) => onFinanceFieldChange("design_style_id", val)}
@@ -219,6 +228,7 @@ const FinancePriceSection = ({
         {...identityProps}
         {...financeSelectProps}
         prefill={{
+          product_type_id: finance.product_type_id,
           brand_id: finance.brand_id,
           model_id: finance.model_id,
           design_style_id: finance.design_style_id,

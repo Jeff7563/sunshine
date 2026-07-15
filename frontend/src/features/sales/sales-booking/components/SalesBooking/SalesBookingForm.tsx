@@ -11,8 +11,9 @@ import ExternalWorkModal from './ExternalWorkModal';
 export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   modals, setModal, emptyAccessory,
-  activeTab, setActiveTab, handleGoBack, handleSubmit, editingId, handleNew,
-  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
+  activeTab, setActiveTab, handleGoBack, handleSubmit, editingId, handleNew, saveDraft,
+  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
+  quotations, creditApprovals, salespersonLookupData
 }: any) => {
   
   const stepItems = [
@@ -41,14 +42,15 @@ export const SalesBookingForm = ({
 
   const tabProps = {
     formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
-    modals, setModal, emptyAccessory, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
+    modals, setModal, emptyAccessory, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
+    quotations, creditApprovals, salespersonLookupData
   };
 
   return (
     <StepFormLayout
       header={
         <SalesStickyFormHeader
-          title="บันทึกใบจอง"
+          title="บันทึกการจอง"
           icon={TbReceipt}
           onBack={handleGoBack}
           onInquiry={handleGoBack}
@@ -60,6 +62,7 @@ export const SalesBookingForm = ({
             editingId,
             onCancel: handleGoBack,
             onSubmit: handleSubmit,
+            onDraft: saveDraft,
             formData,
           }}
           isNew={!editingId}

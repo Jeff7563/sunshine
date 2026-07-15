@@ -1,8 +1,18 @@
 import { useState, useMemo } from 'react';
 import { contracts, defaultForm, MonthlyIncomeForm } from '../constants';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+
+export interface MonthlyIncomeRecordDraftPayload {
+    formData: MonthlyIncomeForm;
+}
+
+export const MONTHLY_INCOME_RECORD_DRAFT_STORAGE_KEY = 'draft_sl_monthly_income_record';
 
 export const useIncomeContract = () => {
+    const { account } = useAuth();
+    const userName = formatDraftOwnerName(account);
 
     const [form, setForm] = useState<MonthlyIncomeForm>({ ...defaultForm });
     const [isTransactionActive, setIsTransactionActive] = useState(false);
@@ -98,6 +108,25 @@ export const useIncomeContract = () => {
         }
     };
 
+    const draftStorage = useDraftStorage<MonthlyIncomeRecordDraftPayload>(MONTHLY_INCOME_RECORD_DRAFT_STORAGE_KEY);
+
+    const saveDraft = () => {
+        if (!form.contractNo) {
+            Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกเลขที่สัญญาก่อนบันทึกร่าง');
+            return;
+        }
+        const draftName = `ร่าง: ${form.contractNo} - ${form.customerName || 'ไม่ระบุชื่อ'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+        draftStorage.saveDraft(form.contractNo, draftName, { formData: form }, userName);
+        Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+    };
+
+    const loadDraft = (draftId: string) => {
+        const draft = draftStorage.loadDraft(draftId);
+        if (!draft) return;
+        setForm(draft.payload.formData);
+        setIsTransactionActive(true);
+    };
+
     const handleNew = () => {
         setForm({ ...defaultForm });
         setIsTransactionActive(true);
@@ -113,5 +142,5 @@ export const useIncomeContract = () => {
     };
 
 
-  return { form, setForm, isTransactionActive, setIsTransactionActive, branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen, inquiryOpen, setInquiryOpen, inquirySearchField, setInquirySearchField, inquirySearchTerm, setInquirySearchTerm, printModalOpen, setPrintModalOpen, filteredInquiryData, handleSelectContract, handleSave, handleNew, handleReset, handleInquiry, handleChange };
+  return { form, setForm, isTransactionActive, setIsTransactionActive, branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen, inquiryOpen, setInquiryOpen, inquirySearchField, setInquirySearchField, inquirySearchTerm, setInquirySearchTerm, printModalOpen, setPrintModalOpen, filteredInquiryData, handleSelectContract, handleSave, handleNew, handleReset, handleInquiry, handleChange, drafts: draftStorage.drafts, saveDraft, loadDraft, deleteDraft: draftStorage.deleteDraft };
 };

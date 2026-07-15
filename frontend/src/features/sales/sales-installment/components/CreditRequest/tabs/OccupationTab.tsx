@@ -3,6 +3,21 @@ import { FormField as Field, InputField, LookupField, ThailandAddressSelector } 
 import { TbPlus, TbTrash } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
 
+// list เดียวกับ CreditLookupModals.tsx (OCCUPATION_OPTIONS/INCOME_TYPE_OPTIONS)
+// คงไว้เป็น local const เพราะไฟล์ต้นทางไม่ได้ export
+const OCCUPATION_OPTIONS = [
+  { code: 'EMP', name: 'พนักงานบริษัท' },
+  { code: 'GOV', name: 'ข้าราชการ/รัฐวิสาหกิจ' },
+  { code: 'OWN', name: 'ธุรกิจส่วนตัว' },
+  { code: 'FRE', name: 'อาชีพอิสระ' },
+  { code: 'STU', name: 'นักศึกษา' },
+  { code: 'OTH', name: 'อื่นๆ' },
+];
+const INCOME_TYPE_OPTIONS = [
+  { code: 'monthly', name: 'รายเดือน' },
+  { code: 'yearly', name: 'รายปี' },
+];
+
 export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
@@ -14,7 +29,14 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
         <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">อาชีพหลัก</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4" required>
-            <LookupField label="" value={formData.primaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('primaryOccName', true)} />
+            <LookupField
+              label=""
+              value={formData.primaryOccName}
+              onChange={(val: string | number) => setField('primaryOccName', String(val))}
+              placeholder="พิมพ์ค้นหาอาชีพ..."
+              options={OCCUPATION_OPTIONS.map((o) => ({ value: o.name, label: o.name }))}
+              onClick={() => setModalOpen?.('primaryOccName', true)}
+            />
           </Field>
           {(formData.primaryOccName === 'อื่นๆ' || formData.primaryOccName === 'ธุรกิจส่วนตัว') && (
             <Field label="รายละเอียดอาชีพหลัก" className="col-span-12 md:col-span-4" required>
@@ -22,7 +44,14 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
             </Field>
           )}
           <Field label="ประเภทรายได้" className="col-span-12 md:col-span-4" required>
-            <LookupField label="" value={formData.primaryOccType} placeholder="เลือกประเภทรายได้" onClick={() => setModalOpen?.('primaryOccType', true)} />
+            <LookupField
+              label=""
+              value={formData.primaryOccType}
+              onChange={(val: string | number) => setField('primaryOccType', String(val))}
+              placeholder="พิมพ์ค้นหาประเภทรายได้..."
+              options={INCOME_TYPE_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
+              onClick={() => setModalOpen?.('primaryOccType', true)}
+            />
           </Field>
           <Field label="รายได้" className="col-span-12 md:col-span-4" required>
             <UnitInput type="text" value={formData.primaryOccIncome || ''} onChange={(e) => setField('primaryOccIncome', e.target.value)} unit={formData.primaryOccType === 'yearly' ? "บาท/ปี" : "บาท/เดือน"} />
@@ -67,7 +96,14 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
         <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">อาชีพเสริม</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4">
-            <LookupField label="" value={formData.secondaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('secondaryOccName', true)} />
+            <LookupField
+              label=""
+              value={formData.secondaryOccName}
+              onChange={(val: string | number) => setField('secondaryOccName', String(val))}
+              placeholder="พิมพ์ค้นหาอาชีพ..."
+              options={OCCUPATION_OPTIONS.map((o) => ({ value: o.name, label: o.name }))}
+              onClick={() => setModalOpen?.('secondaryOccName', true)}
+            />
           </Field>
           {(formData.secondaryOccName === 'อื่นๆ' || formData.secondaryOccName === 'ธุรกิจส่วนตัว') && (
             <Field label="รายละเอียดอาชีพรอง" className="col-span-12 md:col-span-4">
@@ -75,7 +111,14 @@ export const OccupationTab = ({ formState, setModalOpen, readOnly }: any) => {
             </Field>
           )}
           <Field label="ประเภทรายได้" className="col-span-12 md:col-span-4">
-            <LookupField label="" value={formData.secondaryOccType} placeholder="เลือกประเภทรายได้" onClick={() => setModalOpen?.('secondaryOccType', true)} />
+            <LookupField
+              label=""
+              value={formData.secondaryOccType}
+              onChange={(val: string | number) => setField('secondaryOccType', String(val))}
+              placeholder="พิมพ์ค้นหาประเภทรายได้..."
+              options={INCOME_TYPE_OPTIONS.map((o) => ({ value: o.code, label: o.name }))}
+              onClick={() => setModalOpen?.('secondaryOccType', true)}
+            />
           </Field>
           <Field label="รายได้" className="col-span-12 md:col-span-4">
             <UnitInput type="text" value={formData.secondaryOccIncome || ''} onChange={(e) => setField('secondaryOccIncome', e.target.value)} unit={formData.secondaryOccType === 'yearly' ? "บาท/ปี" : "บาท/เดือน"} />

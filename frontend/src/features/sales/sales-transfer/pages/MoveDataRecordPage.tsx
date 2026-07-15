@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   TbDoorExit, TbFileInvoice, TbAlertTriangle
 } from 'react-icons/tb';
@@ -9,24 +9,86 @@ import { LineTabs } from '@/components/navigation/LineTabs';
 import { SegmentedControl, LookupField, LookupModal } from '@/components/forms';
 import { InstallmentTableModal } from '../components/InstallmentTableModal';
 import { ContractDetailsModal } from '../components/ContractDetailsModal';
-// DashboardMainTable import removed (unused)
 import Swal from 'sweetalert2';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
+import { useMemo } from 'react';
+import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
+import { useStockTableColumns } from '@/regionAPI/hooks';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 
 type SaleType = 'installment' | 'cash_credit' | 'wholesale_finance' | 'wholesale_agent';
 
+interface MovedGuarantorRow {
+  id: string | number;
+  customerCode: string;
+  prefix: string;
+  firstName: string;
+  lastName: string;
+}
+
+const MOVED_GUARANTOR_ALL_COLUMN_KEYS = ['customerCode', 'prefix', 'firstName', 'lastName'];
+const MOVED_GUARANTOR_DEFAULT_VISIBLE_KEYS = [...MOVED_GUARANTOR_ALL_COLUMN_KEYS];
+
+// TODO: ยังไม่มี endpoint จริงสำหรับผู้ค้ำประกันของสัญญาที่ย้าย — ต่อ hook จริงเมื่อ backend พร้อม
+const EMPTY_MOVED_GUARANTOR_ROWS: MovedGuarantorRow[] = [];
+
+export interface MoveDataRecordDraftPayload {
+  contractNo: string;
+  branch: string;
+  saleType: SaleType;
+}
+
+export const MOVE_DATA_RECORD_DRAFT_STORAGE_KEY = 'draft_sl_move_data_record';
+
 const MoveDataRecordPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { account } = useAuth();
+  const userName = formatDraftOwnerName(account);
   const [saleType, setSaleType] = useState<SaleType>('installment');
   const [contractNo, setContractNo] = useState('');
   const [branch, setBranch] = useState('');
+  const draftStorage = useDraftStorage<MoveDataRecordDraftPayload>(MOVE_DATA_RECORD_DRAFT_STORAGE_KEY);
   
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [isInstallmentModalOpen, setIsInstallmentModalOpen] = useState(false);
   const [isContractDetailsOpen, setIsContractDetailsOpen] = useState(false);
 
   const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+  const [guarantorFilterText, setGuarantorFilterText] = useState('');
+  const rememberGuarantorPreferences = useRememberPreference('sales.sales-transfer.guarantors.remember', true);
+
+  const filteredGuarantorRows = useMemo(() => {
+    if (!guarantorFilterText) return EMPTY_MOVED_GUARANTOR_ROWS;
+    const searchStr = guarantorFilterText.toLowerCase();
+    return EMPTY_MOVED_GUARANTOR_ROWS.filter((g) =>
+      (g.customerCode || '').toLowerCase().includes(searchStr) ||
+      (g.firstName || '').toLowerCase().includes(searchStr) ||
+      (g.lastName || '').toLowerCase().includes(searchStr),
+    );
+  }, [guarantorFilterText]);
+
+  const guarantorColumnDefs = useMemo(() => [
+    { key: 'customerCode', header: 'รหัสลูกค้า', render: (g: MovedGuarantorRow) => g.customerCode },
+    { key: 'prefix', header: 'คำนำหน้า', render: (g: MovedGuarantorRow) => g.prefix },
+    { key: 'firstName', header: 'ชื่อ', render: (g: MovedGuarantorRow) => g.firstName },
+    { key: 'lastName', header: 'นามสกุล', render: (g: MovedGuarantorRow) => g.lastName },
+  ], []);
+
+  const {
+    visibleColumns: visibleGuarantorColumns,
+    handleColumnOrderChange: handleGuarantorColumnOrderChange,
+    columnPickerProps: guarantorColumnPickerProps,
+  } = useStockTableColumns(guarantorColumnDefs, {
+    allKeys: MOVED_GUARANTOR_ALL_COLUMN_KEYS,
+    defaultVisibleKeys: MOVED_GUARANTOR_DEFAULT_VISIBLE_KEYS,
+    storageKey: 'sales.sales-transfer.guarantors.columns',
+    persistenceEnabled: rememberGuarantorPreferences.enabled,
+  });
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive || Boolean(contractNo),
@@ -55,6 +117,33 @@ const MoveDataRecordPage: React.FC = () => {
     setSaleType('installment');
     setIsTransactionActive(true);
   };
+
+  const saveDraft = () => {
+    if (!contractNo) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาค้นหาและเลือกสัญญาก่อนบันทึกร่าง');
+      return;
+    }
+    const draftName = `ร่าง: ${contractNo} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(contractNo, draftName, { contractNo, branch, saleType }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setContractNo(draft.payload.contractNo);
+    setBranch(draft.payload.branch);
+    setSaleType(draft.payload.saleType);
+    setIsTransactionActive(true);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSave = () => {
     if (!contractNo) {
@@ -115,6 +204,8 @@ const MoveDataRecordPage: React.FC = () => {
             editingId: contractNo ? 1 : null,
             onCancel: handleGoBack,
             onSubmit: handleSave,
+            onDraft: saveDraft,
+            formData: { contractNo, branch, saleType },
           }}
             saveLabel="บันทึกย้ายข้อมูล"
             isNew={!contractNo}
@@ -211,29 +302,53 @@ const MoveDataRecordPage: React.FC = () => {
             </div>
 
             <div className="space-y-4 pt-4 border-t border-slate-100">
-              <div className="flex flex-col mb-4">
-                <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                  <TbDoorExit className="text-slate-500" size={20} />
-                  ผู้ค้ำประกัน
-                </h3>
-                <p className="text-sm text-slate-500 mt-1">ข้อมูลผู้ค้ำประกันของสัญญาที่เลือก</p>
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4">
+                <div className="flex flex-col">
+                  <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <TbDoorExit className="text-slate-500" size={20} />
+                    ผู้ค้ำประกัน
+                  </h3>
+                  <p className="text-sm text-slate-500 mt-1">ข้อมูลผู้ค้ำประกันของสัญญาที่เลือก</p>
+                </div>
+                <FilterPanel
+                  variant="inline"
+                  searchTerm={guarantorFilterText}
+                  onSearchChange={setGuarantorFilterText}
+                  searchPlaceholder="ค้นหา รหัสลูกค้า, ชื่อ, นามสกุล..."
+                  dateFrom=""
+                  dateTo=""
+                  onDateFromChange={() => undefined}
+                  onDateToChange={() => undefined}
+                  showDateInToolbar={false}
+                  checkboxSections={[]}
+                  onReset={() => setGuarantorFilterText('')}
+                  dropdownId="sales-transfer-guarantors-filter-dropdown"
+                  rememberOptions={{
+                    enabled: rememberGuarantorPreferences.enabled,
+                    onChange: rememberGuarantorPreferences.setEnabled,
+                    label: 'จำค่าคอลัมน์ของหน้านี้',
+                  }}
+                  extraActions={
+                    <ColumnPicker
+                      {...guarantorColumnPickerProps}
+                      rememberOptions={{
+                        enabled: rememberGuarantorPreferences.enabled,
+                        onChange: rememberGuarantorPreferences.setEnabled,
+                        label: 'จำค่าคอลัมน์ของหน้านี้',
+                      }}
+                    />
+                  }
+                />
               </div>
-              
+
               <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 border-b border-gray-200">
-                    <tr>
-                      {['รหัสลูกค้า', 'คำนำหน้า', 'ชื่อ', 'นามสกุล'].map((h) => (
-                        <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    <tr>
-                      <td colSpan={4} className="px-4 py-8 text-center text-gray-400 text-sm">ไม่พบข้อมูลในระบบ</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <HistoryTable
+                  data={filteredGuarantorRows}
+                  visibleColumns={visibleGuarantorColumns}
+                  onColumnOrderChange={handleGuarantorColumnOrderChange}
+                  nonSortableKeys={MOVED_GUARANTOR_ALL_COLUMN_KEYS}
+                  emptyMessage={guarantorFilterText ? 'ไม่พบรายการที่ค้นหา' : 'ไม่พบข้อมูลในระบบ'}
+                />
               </div>
             </div>
           </div>

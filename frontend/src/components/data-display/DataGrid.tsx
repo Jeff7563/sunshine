@@ -37,6 +37,10 @@ export interface DataGridProps<T> {
     sortDirection: 'asc' | 'desc' | null;
     onSortChange: (key: string) => void;
   };
+  /** Whether a row currently shows its expanded detail row (default: none expanded) */
+  isRowExpanded?: (item: T) => boolean;
+  /** Extra full-width row rendered right below a row when isRowExpanded(item) is true */
+  renderExpandedRow?: (item: T, index: number) => React.ReactNode;
 }
 
 export default function DataGrid<T extends { id?: number | string }>({
@@ -56,6 +60,8 @@ export default function DataGrid<T extends { id?: number | string }>({
   enableColumnReorder = false,
   onColumnOrderChange,
   controlledSort,
+  isRowExpanded,
+  renderExpandedRow,
 }: Readonly<DataGridProps<T>>) {
   const [internalSortKey, setInternalSortKey] = useState<string | null>(defaultSortKey || null);
   const [internalSortDirection, setInternalSortDirection] = useState<'asc' | 'desc' | null>(
@@ -245,38 +251,46 @@ export default function DataGrid<T extends { id?: number | string }>({
             </tr>
           ) : (
             currentData.map((row, rIndex) => (
-              <tr
-                key={row.id ?? rIndex}
-                onClick={() => onRowClick?.(row)}
-                onDoubleClick={() => onRowDoubleClick?.(row)}
-                className={`
-                  border-b border-gray-100 transition-colors even:bg-slate-50/50
-                  ${onRowClick || onRowDoubleClick ? 'cursor-pointer' : ''}
-                  ${rowClassName ? rowClassName(row) : 'hover:bg-primary-50/40'}
-                `}
-              >
-                {displayColumns.map((col, cIndex) => {
-                  const val = col.key ? (row as any)[col.key] : null;
-                  
-                  // Compute dynamic class if it's a function
-                  const cellCustomClass = typeof col.className === 'function' ? col.className(row) : (col.className || '');
-                  
-                  return (
-                    <td
-                      key={col.key ? String(col.key) : 'col-data-' + cIndex}
-                      className={`
-                        px-4 py-2 text-sm text-gray-700
-                        border-r border-gray-100 last:border-r-0
-                        ${col.align === 'center' ? 'text-center' : ''}
-                        ${col.align === 'right' ? 'text-right' : ''}
-                        ${cellCustomClass}
-                      `}
-                    >
-                      {col.render ? col.render(row, rIndex) : <BodyText as="span" className="text-sm">{val}</BodyText>}
+              <React.Fragment key={row.id ?? rIndex}>
+                <tr
+                  onClick={() => onRowClick?.(row)}
+                  onDoubleClick={() => onRowDoubleClick?.(row)}
+                  className={`
+                    border-b border-gray-100 transition-colors even:bg-slate-50/50
+                    ${onRowClick || onRowDoubleClick ? 'cursor-pointer' : ''}
+                    ${rowClassName ? rowClassName(row) : 'hover:bg-primary-50/40'}
+                  `}
+                >
+                  {displayColumns.map((col, cIndex) => {
+                    const val = col.key ? (row as any)[col.key] : null;
+
+                    // Compute dynamic class if it's a function
+                    const cellCustomClass = typeof col.className === 'function' ? col.className(row) : (col.className || '');
+
+                    return (
+                      <td
+                        key={col.key ? String(col.key) : 'col-data-' + cIndex}
+                        className={`
+                          px-4 py-2 text-sm text-gray-700
+                          border-r border-gray-100 last:border-r-0
+                          ${col.align === 'center' ? 'text-center' : ''}
+                          ${col.align === 'right' ? 'text-right' : ''}
+                          ${cellCustomClass}
+                        `}
+                      >
+                        {col.render ? col.render(row, rIndex) : <BodyText as="span" className="text-sm">{val}</BodyText>}
+                      </td>
+                    );
+                  })}
+                </tr>
+                {isRowExpanded?.(row) && renderExpandedRow && (
+                  <tr>
+                    <td colSpan={displayColumns.length} className="p-0 border-b border-gray-100">
+                      {renderExpandedRow(row, rIndex)}
                     </td>
-                  );
-                })}
-              </tr>
+                  </tr>
+                )}
+              </React.Fragment>
             ))
           )}
         </tbody>

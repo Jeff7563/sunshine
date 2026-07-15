@@ -189,12 +189,12 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(
               </FormField>
             </ValuationCol>
             <ValuationCol span={4}>
-              <FormField label="เลขตัวถัง (Chassis)">
+              <FormField label="เลขตัวถัง">
                 <InputField hideLabel value={formData.chassisNo} disabled onChange={() => {}} />
               </FormField>
             </ValuationCol>
             <ValuationCol span={4}>
-              <FormField label="เลขเครื่องยนต์">
+              <FormField label="เลขเครื่อง">
                 <InputField hideLabel value={formData.engineNo} disabled onChange={() => {}} />
               </FormField>
             </ValuationCol>
@@ -214,17 +214,17 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(
         <ValuationSection title="ผลการประเมินสภาพ (ดึงจากใบคำขอ)">
           <ValuationGrid>
             <ValuationCol span={4}>
-              <FormField label="สภาพภายนอก">
+              <FormField label="สภาพตัวรถ (ภายนอก)">
                 <SelectField hideLabel value={formData.extCondition} options={conditionOptions} disabled onChange={() => {}} />
               </FormField>
             </ValuationCol>
             <ValuationCol span={4}>
-              <FormField label="สภาพภายใน">
+              <FormField label="สภาพตัวรถ (ภายใน)">
                 <SelectField hideLabel value={formData.intCondition} options={conditionOptions} disabled onChange={() => {}} />
               </FormField>
             </ValuationCol>
             <ValuationCol span={4}>
-              <FormField label="สภาพเครื่องยนต์">
+              <FormField label="สภาพเครื่องยนต์ (ภายใน)">
                 <SelectField hideLabel value={formData.engineCondition} options={conditionOptions} disabled onChange={() => {}} />
               </FormField>
             </ValuationCol>

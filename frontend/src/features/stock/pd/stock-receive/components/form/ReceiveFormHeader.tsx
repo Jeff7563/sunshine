@@ -26,6 +26,7 @@ interface ReceiveFormHeaderProps {
   onSave: () => void | Promise<void>;
   onGoBack: () => void;
   onNew: () => void;
+  onDraft: () => void;
   onDownloadTemplate: () => void;
   onSelectInquiry: (row: StockReceiveItem & { _originalStatus?: string }) => void;
 }
@@ -45,6 +46,7 @@ export default function ReceiveFormHeader({
   onSave,
   onGoBack,
   onNew,
+  onDraft,
   onDownloadTemplate,
   onSelectInquiry,
 }: ReceiveFormHeaderProps) {
@@ -54,6 +56,7 @@ export default function ReceiveFormHeader({
           editingId,
           onCancel: onGoBack,
           onSubmit: onSave,
+          onDraft,
           onBeforeSubmit: () => ({
             'เลขที่รับรถ': formData.receive_id || 'สร้างใหม่อัตโนมัติ',
             'วันที่รับรถ': formData.receive_date,

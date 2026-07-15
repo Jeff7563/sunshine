@@ -70,8 +70,11 @@ const SubModelSetup = () => {
   });
 
   const handleProductTypeSubmit = async () => {
-    if (!productTypeForm.name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อประเภทสินค้า");
+    if (!productTypeForm.code || !productTypeForm.name) {
+      Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        "กรุณากรอกรหัสและชื่อประเภทสินค้า",
+      );
       return;
     }
     setIsSubmittingModal(true);
@@ -308,6 +311,15 @@ const SubModelSetup = () => {
           onClose={() => setIsProductTypeModalOpen(false)}
         >
           <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="รหัสประเภทสินค้า"
+              placeholder="กรอกรหัสประเภทสินค้า"
+              value={productTypeForm.code}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({ ...prev, code: v as string }))
+              }
+              required
+            />
             <FormInput
               label="ชื่อประเภทสินค้า"
               placeholder="กรอกชื่อประเภทสินค้า"

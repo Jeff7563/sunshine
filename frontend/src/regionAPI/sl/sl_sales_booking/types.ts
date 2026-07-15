@@ -2,31 +2,6 @@
 // File: sales\sales_booking\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
-export const PRODUCT_TYPE_OPTIONS = [
-  { code: '1', name: 'รถจักรยานยนต์' },
-  { code: '2', name: 'รถยนต์' },
-  { code: '3', name: 'รถไฟฟ้า' },
-  { code: '4', name: 'สกูตเตอร์' },
-];
-
-export const VEHICLE_STATUS_OPTIONS = [
-  { code: '1', name: 'พร้อมจำหน่าย' },
-  { code: '2', name: 'รอนำเข้า' },
-  { code: '3', name: 'จองแล้ว' },
-  { code: '4', name: 'ส่งมอบแล้ว' },
-];
-
-export const WAREHOUSE_OPTIONS = [
-  { code: 'WH-01', name: 'โกดังเก็บของ 01' },
-  { code: 'WH-02', name: 'โกดังเก็บของ 02' },
-  { code: 'WH-03', name: 'โกดังเก็บของ 03' },
-];
-
-export const PREFIX_OPTIONS = [
-  { code: 'นาย', name: 'นาย' },
-  { code: 'นาง', name: 'นาง' },
-  { code: 'นางสาว', name: 'นางสาว' },
-];
 
 export interface SalesBookingAccessoryItem {
   id: number;

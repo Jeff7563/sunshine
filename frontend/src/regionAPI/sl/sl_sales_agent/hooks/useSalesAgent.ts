@@ -5,6 +5,9 @@ import { useCtmCustomers } from "@/regionAPI/ctm/ctm_customers";
 import type { CtmCustomerRecord } from "@/regionAPI/ctm/ctm_customers";
 import { useSalesOrder } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
 
+export const SALES_AGENT_DRAFT_STORAGE_KEY = "draft_sl_sales_agent";
+export type { SalesOrderDraftPayload as SalesAgentDraftPayload } from "@/regionAPI/sl/sl_sales_order/hooks/useSalesOrder";
+
 export const useSalesAgent = () => {
   const {
     formData,
@@ -13,7 +16,11 @@ export const useSalesAgent = () => {
     submitOrder,
     items,
     addItem,
-  } = useSalesOrder();
+    drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft,
+  } = useSalesOrder(SALES_AGENT_DRAFT_STORAGE_KEY);
 
   const { items: branches } = useSetupBranch();
   const { data: customers } = useCtmCustomers();
@@ -140,5 +147,9 @@ export const useSalesAgent = () => {
     salespersonLookupData: makeLookup("salespersonId"),
     salesActivityLookupData: makeLookup("salesActivity"),
     referrerLookupData: makeLookup("referrer"),
+    drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft,
   };
 };

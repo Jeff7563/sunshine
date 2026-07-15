@@ -72,72 +72,87 @@ export const VehicleTab = ({
         </select>
       </Field>
       <Field label="ชำระเงินดาวน์แล้ว">
-        <input
-          type="text"
-          value={numDisplay(formData.down_payment)}
-          placeholder="0.00"
-          onChange={(e) =>
-            set({
-              down_payment: Number(
-                String(e.target.value).replace(/[^0-9.]/g, ""),
-              ),
-            })
-          }
-          className={inputCls}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={numDisplay(formData.down_payment)}
+            placeholder="0.00"
+            onChange={(e) =>
+              set({
+                down_payment: Number(
+                  String(e.target.value).replace(/[^0-9.]/g, ""),
+                ),
+              })
+            }
+            className={`${inputCls} flex-1`}
+          />
+          <span className="text-sm text-gray-500 whitespace-nowrap shrink-0">บาท</span>
+        </div>
       </Field>
       <Field label="รับชำระเงินแล้วทั้งหมด">
-        <input
-          type="text"
-          value={numDisplay(formData.down_payment)}
-          placeholder="0.00"
-          onChange={(e) =>
-            set({
-              down_payment: Number(
-                String(e.target.value).replace(/[^0-9.]/g, ""),
-              ),
-            })
-          }
-          className={inputCls}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={numDisplay(formData.down_payment)}
+            placeholder="0.00"
+            onChange={(e) =>
+              set({
+                down_payment: Number(
+                  String(e.target.value).replace(/[^0-9.]/g, ""),
+                ),
+              })
+            }
+            className={`${inputCls} flex-1`}
+          />
+          <span className="text-sm text-gray-500 whitespace-nowrap shrink-0">บาท</span>
+        </div>
       </Field>
       <Field label="ค่าคอมบุคคลนอก">
-        <input
-          type="text"
-          value={numDisplay(formData.external_referrer_commission)}
-          placeholder="0.00"
-          onChange={(e) =>
-            set({
-              external_referrer_commission: Number(
-                String(e.target.value).replace(/[^0-9.]/g, ""),
-              ),
-            })
-          }
-          className={inputCls}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={numDisplay(formData.external_referrer_commission)}
+            placeholder="0.00"
+            onChange={(e) =>
+              set({
+                external_referrer_commission: Number(
+                  String(e.target.value).replace(/[^0-9.]/g, ""),
+                ),
+              })
+            }
+            className={`${inputCls} flex-1`}
+          />
+          <span className="text-sm text-gray-500 whitespace-nowrap shrink-0">บาท</span>
+        </div>
       </Field>
       <Field label="ค่าของแถม">
-        <input
-          type="text"
-          value={numDisplay(accessoryTotal)}
-          readOnly
-          className={readOnlyCls}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={numDisplay(accessoryTotal)}
+            readOnly
+            className={`${readOnlyCls} flex-1`}
+          />
+          <span className="text-sm text-gray-500 whitespace-nowrap shrink-0">บาท</span>
+        </div>
       </Field>
       <Field label="ค่าใช้จ่ายอื่นๆ">
-        <input
-          type="text"
-          value={numDisplay(formData.other_expenses)}
-          placeholder="0.00"
-          onChange={(e) =>
-            set({
-              other_expenses: Number(
-                String(e.target.value).replace(/[^0-9.]/g, ""),
-              ),
-            })
-          }
-          className={inputCls}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            type="text"
+            value={numDisplay(formData.other_expenses)}
+            placeholder="0.00"
+            onChange={(e) =>
+              set({
+                other_expenses: Number(
+                  String(e.target.value).replace(/[^0-9.]/g, ""),
+                ),
+              })
+            }
+            className={`${inputCls} flex-1`}
+          />
+          <span className="text-sm text-gray-500 whitespace-nowrap shrink-0">บาท</span>
+        </div>
       </Field>
       <Field label="หมายเหตุ">
         <textarea

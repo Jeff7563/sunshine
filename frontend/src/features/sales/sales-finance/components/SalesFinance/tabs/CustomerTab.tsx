@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import DatePicker from "@/components/forms/DatePicker";
 import { FormField as Field, Button } from "@/components";
 import { LookupField } from "../../../../../stock/components";
-import { InputField, LookupInput, SelectField } from "@/components/forms";
+import { InputField, SelectField } from "@/components/forms";
 import { useVatConfig } from "@/regionAPI/vat";
 import { useCtmPrefix, type CtmPrefixRecord } from "@/regionAPI/ctm";
 
@@ -23,6 +23,9 @@ export const CustomerTab = ({
   navigate,
   onNewCustomerClick,
   customerLookupData,
+  bookingLookupData,
+  quotationLookupData,
+  chassisLookupData,
 }: any) => {
   const { data: vatConfigs } = useVatConfig();
   const { data: prefixes } = useCtmPrefix();
@@ -99,7 +102,9 @@ export const CustomerTab = ({
         <Field label="เลขที่ใบจอง">
           <LookupField
             value={formData.bookingNo ?? ""}
-            placeholder="เลือกใบจอง"
+            onChange={(val: string | number) => setField("bookingNo", String(val))}
+            placeholder="พิมพ์ค้นหาเลขที่ใบจอง..."
+            options={(bookingLookupData || []).map((b: any) => ({ value: b.bookingNo ?? '', label: b.bookingNo ?? '' }))}
             onClick={() => setModalOpen("bookingModalOpen", true)}
           />
         </Field>
@@ -124,7 +129,9 @@ export const CustomerTab = ({
         <Field label="เลขที่ใบเสนอราคา">
           <LookupField
             value={formData.quotationNo ?? ""}
-            placeholder="เลือกใบเสนอราคา"
+            onChange={(val: string | number) => setField("quotationNo", String(val))}
+            placeholder="พิมพ์ค้นหาเลขที่ใบเสนอราคา..."
+            options={(quotationLookupData || []).map((q: any) => ({ value: q.quotationNo ?? '', label: q.quotationNo ?? '' }))}
             onClick={() => setModalOpen("quotationModalOpen", true)}
           />
         </Field>
@@ -141,24 +148,22 @@ export const CustomerTab = ({
         <div className="w-full">
           <div className="flex flex-col sm:flex-row gap-2 items-stretch w-full">
             <div className="flex-1 min-w-0">
-              <LookupInput<CustomerLookupRow>
-                label="รหัสลูกค้า"
-                placeholder="เลือกลูกค้า"
-                value={customerId}
-                displayValue={customerId}
-                onSelect={handleCustomerSelect}
-                lookupColumns={[
-                  { key: "customerCode", label: "รหัสลูกค้า", width: "30%" },
-                  {
-                    key: "customerName",
-                    label: "ชื่อ-สกุลลูกค้า",
-                    width: "70%",
-                  },
-                ]}
-                lookupData={customerLookupData ?? []}
-                lookupTitle="เลือกลูกค้า"
-                selectOnRowClick
-              />
+              <Field label="รหัสลูกค้า">
+                <LookupField
+                  value={customerId}
+                  onChange={(val: string | number) => {
+                    const found = (customerLookupData ?? []).find((c: CustomerLookupRow) => c.customerCode === val);
+                    if (found) handleCustomerSelect(found);
+                    else setField("customerId", String(val));
+                  }}
+                  placeholder="พิมพ์ค้นหาลูกค้า..."
+                  options={(customerLookupData ?? []).map((c: CustomerLookupRow) => ({
+                    value: c.customerCode,
+                    label: `${c.customerCode} - ${c.customerName}`,
+                  }))}
+                  onClick={() => setModalOpen("customerModalOpen", true)}
+                />
+              </Field>
             </div>
 
             <Button
@@ -204,7 +209,9 @@ export const CustomerTab = ({
         <Field label="เลขตัวถัง">
           <LookupField
             value={formData.chassisNo ?? ""}
-            placeholder="เลือกเลขตัวถัง"
+            onChange={(val: string | number) => setField("chassisNo", String(val))}
+            placeholder="พิมพ์ค้นหาเลขตัวถัง..."
+            options={(chassisLookupData || []).map((c: any) => ({ value: c.chassisNo ?? '', label: c.chassisNo ?? '' }))}
             onClick={() => setModalOpen("chassisModalOpen", true)}
           />
         </Field>

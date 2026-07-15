@@ -1,6 +1,14 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem } from '../types';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+
+export interface SalesFinanceDraftPayload {
+	formData: SalesFinanceFormData;
+}
+
+export const SALES_FINANCE_DRAFT_STORAGE_KEY = 'draft_sl_sales_finance';
 
 export const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
 	code: '',
@@ -83,6 +91,8 @@ export const emptyForm = (): SalesFinanceFormData => ({
 });
 
 export const useSalesFinanceForm = () => {
+	const { account } = useAuth();
+	const userName = formatDraftOwnerName(account);
 	const initialForm = useMemo(() => emptyForm(), []);
 	const [formData, setFormData] = useState<SalesFinanceFormData>(initialForm);
 	const [items, setItems] = useState<SalesFinanceItem[]>([]);
@@ -94,8 +104,36 @@ export const useSalesFinanceForm = () => {
 	const [newAcc, setNewAcc] = useState<Omit<SalesFinanceAccessoryItem, 'id'>>({ ...emptyAccessory });
 	const [isTransactionActive, setIsTransactionActive] = useState(false);
 
+	const currentDraftIdRef = useRef<string | null>(null);
+	const draftStorage = useDraftStorage<SalesFinanceDraftPayload>(SALES_FINANCE_DRAFT_STORAGE_KEY);
+
+	const saveDraft = () => {
+		if (!formData.firstName || !formData.lastName) {
+			Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณากรอกชื่อ-นามสกุลลูกค้าก่อนบันทึกร่าง');
+			return;
+		}
+		if (!currentDraftIdRef.current) {
+			currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+		}
+		const customerName = `${formData.firstName} ${formData.lastName}`.trim();
+		const draftName = `ร่าง: ${formData.saleDocumentNo || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+		draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData }, userName);
+		Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+	};
+
+	const loadDraft = (draftId: string) => {
+		const draft = draftStorage.loadDraft(draftId);
+		if (!draft) return;
+		currentDraftIdRef.current = draftId;
+		setFormData(draft.payload.formData);
+		setEditingId(null);
+		setActiveTab('customer');
+		setIsTransactionActive(true);
+	};
+
 	const handleNew = () => {
 		const startNew = () => {
+			currentDraftIdRef.current = null;
 			setFormData(emptyForm());
 			setEditingId(null);
 			setActiveTab('customer');
@@ -157,6 +195,7 @@ export const useSalesFinanceForm = () => {
 		searchTerm, setSearchTerm,
 		newAcc, setNewAcc,
 		modalStates, setModalOpen,
-		handleNew, handleEdit, isTransactionActive, setIsTransactionActive
+		handleNew, handleEdit, isTransactionActive, setIsTransactionActive,
+		drafts: draftStorage.drafts, saveDraft, loadDraft, deleteDraft: draftStorage.deleteDraft,
 	};
 };

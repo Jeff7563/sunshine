@@ -7,6 +7,7 @@ import { InsuranceTab } from './SalesOrder/tabs/InsuranceTab';
 export const SalesOrderForm = ({
   formData, setField, accessories,
   activeBranches, setModal, hasCustomer, customerLookupData,
+  bookingLookupData, quotationLookupData, chassisLookupData, paymentMethodLookupData,
   setCustomerDetailOpen, setChassisDetailOpen, navigate,
   newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift,
   setPricingDetailOpen, paymentItems, setCashPaymentRowIdx, setCashPaymentOpen, onNewCustomerClick
@@ -18,6 +19,10 @@ export const SalesOrderForm = ({
     setModal,
     hasCustomer,
     customerLookupData,
+    bookingLookupData,
+    quotationLookupData,
+    chassisLookupData,
+    paymentMethodLookupData,
     setCustomerDetailOpen,
     setChassisDetailOpen,
     navigate,

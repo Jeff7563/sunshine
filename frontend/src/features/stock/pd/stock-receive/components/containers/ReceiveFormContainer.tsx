@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
@@ -65,8 +66,17 @@ type ReceiveFormErrors = {
   source_from?: string;
 };
 
+export interface StockReceiveDraftPayload {
+  formData: StockReceiveFormData;
+  vehicleList: ReceiveVehicleItem[];
+  importedFile: ImportedFileInfo | null;
+}
+
+export const STOCK_RECEIVE_DRAFT_STORAGE_KEY = 'draft_st_stock_receive';
+
 export default function ReceiveFormContainer() {
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const [isVehicleListModalOpen, setIsVehicleListModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [isNewCreditorModalOpen, setIsNewCreditorModalOpen] = useState(false);
@@ -89,9 +99,7 @@ export default function ReceiveFormContainer() {
   const canEditReceiveDate = isAdmin();
   const isBranchLocked = Boolean(account?.branch_id);
 
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || SYSTEM_USER.UNKNOWN
-    : SYSTEM_USER.UNKNOWN;
+  const userName = formatDraftOwnerName(account);
 
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -201,6 +209,34 @@ export default function ReceiveFormContainer() {
     setReceiveErrors({});
     setImportedFile(null);
   }, [userName]);
+
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<StockReceiveDraftPayload>(STOCK_RECEIVE_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.branch_id) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกสาขาก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const draftName = `ร่าง: ${formData.receive_id || 'ยังไม่มีเลขที่'} - ${formData.creditor_name || 'ไม่ระบุเจ้าหนี้'} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData, vehicleList, importedFile }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setVehicleList(draft.payload.vehicleList);
+    setImportedFile(draft.payload.importedFile);
+    setIsFormOpen(true);
+    setIsTransactionActive(true);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+  };
 
   const handleEdit = (item: StockReceiveItem) => {
     setEditingId(item.id);
@@ -565,7 +601,10 @@ export default function ReceiveFormContainer() {
 
   useEffect(() => {
     setIsFormOpen(true);
-    if (location.state?.editItem) {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    } else if (location.state?.editItem) {
       handleEdit(location.state.editItem);
       window.history.replaceState({}, document.title);
     } else {
@@ -835,6 +874,7 @@ export default function ReceiveFormContainer() {
           onSave={handleSave}
           onGoBack={handleGoBack}
           onNew={() => handleNew(true)}
+          onDraft={saveDraft}
           onDownloadTemplate={handleDownloadTemplate}
           onSelectInquiry={handleSelectInquiry}
         />

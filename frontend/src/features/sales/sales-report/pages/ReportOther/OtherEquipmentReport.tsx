@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbBookmarkPlus } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
 import { DatePicker, LookupInput } from '@/components/forms';
+import { useCtmCustomers } from '@/regionAPI/ctm';
 
 const OtherEquipmentReport = () => {
   const navigate = useNavigate();
+  const { data: customers = [] } = useCtmCustomers();
   const [filters, setFilters] = useState({
     contractNoFrom: '',
     contractNo: '',
@@ -19,21 +21,20 @@ const OtherEquipmentReport = () => {
     bonusType: 'ทั้งหมด',
   });
 
+  // ยังไม่มี API ค้นหาสัญญาฝั่ง backend (ดู useSalesTransactions) — คงเป็น placeholder ไปก่อน
   const contractLookupColumns = [{ key: 'contract_no', label: 'เลขที่สัญญา' }];
-  const contractLookupData = [
-    { contract_no: 'CN0001' },
-    { contract_no: 'CN0002' },
-    { contract_no: 'CN0003' },
-  ];
+  const contractLookupData: { contract_no: string }[] = [];
   const customerLookupColumns = [
     { key: 'customer_code', label: 'รหัสลูกค้า' },
     { key: 'customer_name', label: 'ชื่อลูกค้า' },
   ];
-  const customerLookupData = [
-    { customer_code: 'CUST001', customer_name: 'ลูกค้า A' },
-    { customer_code: 'CUST002', customer_name: 'ลูกค้า B' },
-    { customer_code: 'CUST003', customer_name: 'ลูกค้า C' },
-  ];
+  const customerLookupData = useMemo(
+    () => customers.map((c) => ({
+      customer_code: c.customerCode || String(c.id),
+      customer_name: c.fullName || [c.namePrefix, c.firstName, c.lastName].filter(Boolean).join(' ').trim() || c.customerCode || '-',
+    })),
+    [customers],
+  );
 
   const customFilters = (
     <div className="space-y-4">

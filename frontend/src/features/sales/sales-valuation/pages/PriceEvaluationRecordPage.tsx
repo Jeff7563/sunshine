@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react';
 
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { ScrollToTop, StepFormLayout, Button } from '@/components';
 
@@ -25,6 +25,8 @@ export default function PriceEvaluationRecordPage() {
   const navigate = useNavigate();
 
   const location = useLocation();
+
+  const [searchParams] = useSearchParams();
 
   const formRef = useRef<ValuationRecordFormRef>(null);
 
@@ -52,6 +54,10 @@ export default function PriceEvaluationRecordPage() {
 
     handleNew,
 
+    saveDraft,
+
+    loadDraft,
+
   } = useValuationRecordForm();
 
 
@@ -73,6 +79,22 @@ export default function PriceEvaluationRecordPage() {
     else if (fromRequest) loadFromRequest(fromRequest);
 
   }, [location.state, loadEditItem, loadFromRequest, isPreview, fromRequest]);
+
+
+
+  useEffect(() => {
+
+    const draftId = searchParams.get('draftId');
+
+    if (draftId) {
+
+      loadDraft(draftId);
+
+    }
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+  }, []);
 
 
 
@@ -163,6 +185,8 @@ export default function PriceEvaluationRecordPage() {
                   onCancel: handleGoBack,
 
                   onSubmit: () => persistRecord(formData),
+
+                  onDraft: saveDraft,
 
                   formData,
 

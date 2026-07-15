@@ -17,6 +17,7 @@ import type {
 
 type PdProductPriceApiRow = {
   price_id: number;
+  product_type_id?: number | null;
   brand_id?: number | null;
   model_id?: number | null;
   design_style_id?: number | null;
@@ -31,6 +32,7 @@ type PdProductPriceApiRow = {
 
 const normalizeRecord = (row: PdProductPriceApiRow): PdProductPriceRecord => ({
   price_id: row.price_id,
+  product_type_id: row.product_type_id ?? null,
   brand_id: row.brand_id ?? null,
   model_id: row.model_id ?? null,
   design_style_id: row.design_style_id ?? null,
@@ -44,6 +46,7 @@ const normalizeRecord = (row: PdProductPriceApiRow): PdProductPriceRecord => ({
 });
 
 const toApiBody = (payload: PdProductPriceUpsertPayload) => ({
+  product_type_id: payload.product_type_id,
   brand_id: payload.brand_id,
   model_id: payload.model_id,
   design_style_id: payload.design_style_id,

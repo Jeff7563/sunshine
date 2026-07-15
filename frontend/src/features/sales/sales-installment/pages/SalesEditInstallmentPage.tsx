@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
 import { 
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
 } from 'react-icons/tb';
@@ -11,7 +13,28 @@ import { StepFormLayout } from '@/components';
 import { SalesStickyFormHeader } from '@/features/sales/components';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
+import { useCtmPrefix, useCtmCustomers, useCtmActivity, type CtmPrefixRecord } from '@/regionAPI/ctm';
+import { useSystemUsers } from '@/regionAPI/ac/users/hooks';
+import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
+import { useStockTableColumns } from '@/regionAPI/hooks';
+import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
+
+interface DebtorRow {
+  id: string | number;
+  debtNo: string;
+  debtDate: string;
+  contractNo: string;
+  customerCode: string;
+  paidBy: string;
+  amount: number;
+  outstanding: number;
+}
+
+const DEBTOR_ALL_COLUMN_KEYS = ['debtNo', 'debtDate', 'contractNo', 'customerCode', 'paidBy', 'amount', 'outstanding'];
+const DEBTOR_DEFAULT_VISIBLE_KEYS = [...DEBTOR_ALL_COLUMN_KEYS];
+
+// TODO: ยังไม่มี endpoint จริงสำหรับลูกหนี้อื่นค้างชำระ — ต่อ hook จริงเมื่อ backend พร้อม
+const EMPTY_DEBTOR_ROWS: DebtorRow[] = [];
 
 export interface ContractFormData {
   contract_no: string;
@@ -78,25 +101,120 @@ const emptyForm: ContractFormData = {
   remark: '',
 };
 
+export interface SalesEditInstallmentDraftPayload {
+  formData: ContractFormData;
+}
+
+export const SALES_EDIT_INSTALLMENT_DRAFT_STORAGE_KEY = 'draft_sl_edit_installment';
+
 type FieldLookupType = 'contract_status' | 'checker_code' | 'sales_activity_code' | 'collector_code' | 'payment_method_code' | 'salesperson_code' | 'customer_code_tab';
 
 const LOOKUP_CONFIG = {
-  contract_status: { title: 'ค้นหาสถานะสัญญา', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อสถานะ'}], data: [] as {code: string, name: string}[] },
-  checker_code: { title: 'ค้นหา Checker', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
-  sales_activity_code: { title: 'ค้นหากิจกรรมการขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'กิจกรรม'}], data: [] as {code: string, name: string}[] },
-  collector_code: { title: 'ค้นหาพนักงานเก็บเงิน', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
-  payment_method_code: { title: 'ค้นหาวิธีการชำระ', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'วิธีการ'}], data: [] as {code: string, name: string}[] },
-  salesperson_code: { title: 'ค้นหาพนักงานขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
-  customer_code_tab: { title: 'ค้นหารหัสลูกค้า', columns: [{key: 'code', label: 'รหัสลูกค้า'}, {key: 'name', label: 'ชื่อ-สกุล'}], data: [] as {code: string, name: string}[] },
+  contract_status: { title: 'ค้นหาสถานะสัญญา', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อสถานะ'}] },
+  checker_code: { title: 'ค้นหา Checker', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
+  sales_activity_code: { title: 'ค้นหากิจกรรมการขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'กิจกรรม'}] },
+  collector_code: { title: 'ค้นหาพนักงานเก็บเงิน', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
+  payment_method_code: { title: 'ค้นหาวิธีการชำระ', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'วิธีการ'}] },
+  salesperson_code: { title: 'ค้นหาพนักงานขาย', columns: [{key: 'code', label: 'รหัส'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
+  customer_code_tab: { title: 'ค้นหารหัสลูกค้า', columns: [{key: 'code', label: 'รหัสลูกค้า'}, {key: 'name', label: 'ชื่อ-สกุล'}] },
 };
+
+// ยังไม่มี master table เรื่องสถานะสัญญา/วิธีการชำระค่างวด ใช้ placeholder
+// list ไปก่อน ค่อยสลับเป็น API จริงเมื่อมี endpoint
+const CONTRACT_STATUS_OPTIONS = [
+  { code: 'active', name: 'ปกติ' },
+  { code: 'closed', name: 'ปิดบัญชี' },
+  { code: 'default', name: 'ผิดนัดชำระ' },
+  { code: 'cancelled', name: 'ยกเลิก' },
+];
+const PAYMENT_METHOD_OPTIONS = [
+  { code: 'cash', name: 'เงินสด' },
+  { code: 'transfer', name: 'โอนเงิน' },
+  { code: 'auto_debit', name: 'หักบัญชีอัตโนมัติ' },
+];
 
 const SalesEditInstallmentPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { account } = useAuth();
+  const userName = formatDraftOwnerName(account);
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [activeLookup, setActiveLookup] = useState<FieldLookupType | null>(null);
+  const draftStorage = useDraftStorage<SalesEditInstallmentDraftPayload>(SALES_EDIT_INSTALLMENT_DRAFT_STORAGE_KEY);
+
+  const [debtorFilterText, setDebtorFilterText] = useState('');
+  const rememberDebtorPreferences = useRememberPreference('sales.edit-installment.debtors.remember', true);
+
+  const filteredDebtorRows = useMemo(() => {
+    if (!debtorFilterText) return EMPTY_DEBTOR_ROWS;
+    const searchStr = debtorFilterText.toLowerCase();
+    return EMPTY_DEBTOR_ROWS.filter((d) =>
+      (d.debtNo || '').toLowerCase().includes(searchStr) ||
+      (d.contractNo || '').toLowerCase().includes(searchStr) ||
+      (d.customerCode || '').toLowerCase().includes(searchStr),
+    );
+  }, [debtorFilterText]);
+
+  const debtorColumnDefs = useMemo(() => [
+    { key: 'debtNo', header: 'เลขที่ค้างหนี้', render: (d: DebtorRow) => d.debtNo },
+    { key: 'debtDate', header: 'วันที่ค้างหนี้', render: (d: DebtorRow) => d.debtDate },
+    { key: 'contractNo', header: 'เลขที่สัญญา', render: (d: DebtorRow) => d.contractNo },
+    { key: 'customerCode', header: 'รหัสลูกค้า', render: (d: DebtorRow) => d.customerCode },
+    { key: 'paidBy', header: 'ชำระค่า', render: (d: DebtorRow) => d.paidBy },
+    {
+      key: 'amount',
+      header: 'จำนวนเงิน',
+      align: 'right' as const,
+      render: (d: DebtorRow) => d.amount.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+    },
+    {
+      key: 'outstanding',
+      header: 'ค้างชำระ',
+      align: 'right' as const,
+      render: (d: DebtorRow) => d.outstanding.toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+    },
+  ], []);
+
+  const {
+    visibleColumns: visibleDebtorColumns,
+    handleColumnOrderChange: handleDebtorColumnOrderChange,
+    columnPickerProps: debtorColumnPickerProps,
+  } = useStockTableColumns(debtorColumnDefs, {
+    allKeys: DEBTOR_ALL_COLUMN_KEYS,
+    defaultVisibleKeys: DEBTOR_DEFAULT_VISIBLE_KEYS,
+    storageKey: 'sales.edit-installment.debtors.columns',
+    persistenceEnabled: rememberDebtorPreferences.enabled,
+  });
   const { data: prefixes } = useCtmPrefix();
+  const { data: customers } = useCtmCustomers();
+  const { data: activities } = useCtmActivity();
+  const { data: systemUsers, fetchUsers } = useSystemUsers();
+
+  React.useEffect(() => {
+    fetchUsers();
+  }, [fetchUsers]);
+
+  const staffOptions = (systemUsers || []).map((u: any) => ({
+    code: u.username,
+    name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.username,
+  }));
+  const customerOptions = (customers || []).map((c) => ({
+    code: c.customerCode,
+    name: c.fullName || `${c.namePrefix || ''}${c.firstName || ''} ${c.lastName || ''}`.trim() || c.customerCode,
+  }));
+  const activityOptions = (activities || []).map((a) => ({ code: a.code, name: a.name }));
+
+  const lookupData: Record<FieldLookupType, { code: string; name: string }[]> = {
+    contract_status: CONTRACT_STATUS_OPTIONS,
+    checker_code: staffOptions,
+    sales_activity_code: activityOptions,
+    collector_code: staffOptions,
+    payment_method_code: PAYMENT_METHOD_OPTIONS,
+    salesperson_code: staffOptions,
+    customer_code_tab: customerOptions,
+  };
 
   const prefixName = useMemo(() => {
     const raw = String(formData.prefix ?? '').trim();
@@ -157,6 +275,42 @@ const SalesEditInstallmentPage: React.FC = () => {
       }
     });
   };
+
+  const saveDraft = () => {
+    if (!formData.contract_no) {
+      Swal.fire({
+        title: 'ไม่สามารถบันทึกร่าง',
+        text: 'กรุณาค้นหาและเลือกสัญญาก่อนบันทึกร่าง',
+        icon: 'warning',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+      });
+      return;
+    }
+    const customerName = `${formData.first_name || ''} ${formData.last_name || ''}`.trim() || 'ไม่ระบุชื่อ';
+    const draftName = `ร่าง: ${formData.contract_no} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(formData.contract_no, draftName, { formData }, userName);
+    Swal.fire({
+      title: 'สำเร็จ',
+      text: 'บันทึกฉบับร่างเรียบร้อยแล้ว',
+      icon: 'success',
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+    });
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    setFormData(draft.payload.formData);
+    setIsTransactionActive(true);
+  };
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleContractSelect = (item: any) => {
     setFormData({ 
@@ -220,7 +374,7 @@ const SalesEditInstallmentPage: React.FC = () => {
 
   const header = (
     <SalesStickyFormHeader 
-      title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
+      title="บันทึกแก้ไขสัญญาเช่าซื้อ"
       icon={TbEdit}
       onInquiry={handleInquiry}
       onCancel={handleGoBack}
@@ -231,6 +385,8 @@ const SalesEditInstallmentPage: React.FC = () => {
         editingId: formData.contract_no ? 1 : null,
         onCancel: handleGoBack,
         onSubmit: handleSave,
+        onDraft: saveDraft,
+        formData,
       }}
       saveLabel="บันทึก"
       isNew={!formData.contract_no}
@@ -342,42 +498,59 @@ const SalesEditInstallmentPage: React.FC = () => {
           {activeTab === 'edit' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <LookupField 
-                  id="contract_status" 
-                  label="สถานะสัญญา" 
+                <LookupField
+                  id="contract_status"
+                  label="สถานะสัญญา"
                   value={formData.contract_status}
-                  onClick={() => setActiveLookup('contract_status')} 
-                  placeholder="เลือกสถานะ" 
+                  onChange={(val: string | number) => set('contract_status', String(val))}
+                  onClick={() => setActiveLookup('contract_status')}
+                  placeholder="พิมพ์ค้นหาสถานะ..."
+                  options={lookupData.contract_status.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="checker_code" 
-                  label="Checker" 
+                <LookupField
+                  id="checker_code"
+                  label="Checker"
                   value={formData.checker_code}
-                  onClick={() => setActiveLookup('checker_code')} 
+                  onChange={(val: string | number) => set('checker_code', String(val))}
+                  onClick={() => setActiveLookup('checker_code')}
+                  placeholder="พิมพ์ค้นหา Checker..."
+                  options={lookupData.checker_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="sales_activity_code" 
-                  label="กิจกรรมการขาย" 
+                <LookupField
+                  id="sales_activity_code"
+                  label="กิจกรรมการขาย"
                   value={formData.sales_activity_code}
-                  onClick={() => setActiveLookup('sales_activity_code')} 
+                  onChange={(val: string | number) => set('sales_activity_code', String(val))}
+                  onClick={() => setActiveLookup('sales_activity_code')}
+                  placeholder="พิมพ์ค้นหากิจกรรมการขาย..."
+                  options={lookupData.sales_activity_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="collector_code" 
-                  label="พนักงานเก็บเงิน" 
+                <LookupField
+                  id="collector_code"
+                  label="พนักงานเก็บเงิน"
                   value={formData.collector_code}
-                  onClick={() => setActiveLookup('collector_code')} 
+                  onChange={(val: string | number) => set('collector_code', String(val))}
+                  onClick={() => setActiveLookup('collector_code')}
+                  placeholder="พิมพ์ค้นหาพนักงานเก็บเงิน..."
+                  options={lookupData.collector_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="payment_method_code" 
-                  label="วิธีการชำระค่างวด" 
+                <LookupField
+                  id="payment_method_code"
+                  label="วิธีการชำระค่างวด"
                   value={formData.payment_method_code}
-                  onClick={() => setActiveLookup('payment_method_code')} 
+                  onChange={(val: string | number) => set('payment_method_code', String(val))}
+                  onClick={() => setActiveLookup('payment_method_code')}
+                  placeholder="พิมพ์ค้นหาวิธีการชำระ..."
+                  options={lookupData.payment_method_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
-                <LookupField 
-                  id="salesperson_code" 
-                  label="พนักงานขาย" 
+                <LookupField
+                  id="salesperson_code"
+                  label="พนักงานขาย"
                   value={formData.salesperson_code}
-                  onClick={() => setActiveLookup('salesperson_code')} 
+                  onChange={(val: string | number) => set('salesperson_code', String(val))}
+                  onClick={() => setActiveLookup('salesperson_code')}
+                  placeholder="พิมพ์ค้นหาพนักงานขาย..."
+                  options={lookupData.salesperson_code.map((o) => ({ value: o.code, label: o.name }))}
                 />
               </div>
 
@@ -400,11 +573,14 @@ const SalesEditInstallmentPage: React.FC = () => {
                     <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">วัน</span>
                   </div>
                 </div>
-                <LookupField 
-                  id="customer_code_tab" 
-                  label="รหัสลูกค้า" 
+                <LookupField
+                  id="customer_code_tab"
+                  label="รหัสลูกค้า"
                   value={formData.customer_code_tab}
-                  onClick={() => setActiveLookup('customer_code_tab')} 
+                  onChange={(val: string | number) => set('customer_code_tab', String(val))}
+                  onClick={() => setActiveLookup('customer_code_tab')}
+                  placeholder="พิมพ์ค้นหารหัสลูกค้า..."
+                  options={lookupData.customer_code_tab.map((o) => ({ value: o.code, label: o.name }))}
                 />
               </div>
 
@@ -468,25 +644,49 @@ const SalesEditInstallmentPage: React.FC = () => {
 
           {activeTab === 'debtors' && (
             <div className="space-y-4">
-              <SectionTitle as="h3" className="text-base font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
-                <TbCar className="text-slate-500" size={20} />
-                ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
-              </SectionTitle>
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-100 pb-2 mb-4">
+                <SectionTitle as="h3" className="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <TbCar className="text-slate-500" size={20} />
+                  ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
+                </SectionTitle>
+                <FilterPanel
+                  variant="inline"
+                  searchTerm={debtorFilterText}
+                  onSearchChange={setDebtorFilterText}
+                  searchPlaceholder="ค้นหา เลขที่ค้างหนี้, เลขที่สัญญา, รหัสลูกค้า..."
+                  dateFrom=""
+                  dateTo=""
+                  onDateFromChange={() => undefined}
+                  onDateToChange={() => undefined}
+                  showDateInToolbar={false}
+                  checkboxSections={[]}
+                  onReset={() => setDebtorFilterText('')}
+                  dropdownId="edit-installment-debtors-filter-dropdown"
+                  rememberOptions={{
+                    enabled: rememberDebtorPreferences.enabled,
+                    onChange: rememberDebtorPreferences.setEnabled,
+                    label: 'จำค่าคอลัมน์ของหน้านี้',
+                  }}
+                  extraActions={
+                    <ColumnPicker
+                      {...debtorColumnPickerProps}
+                      rememberOptions={{
+                        enabled: rememberDebtorPreferences.enabled,
+                        onChange: rememberDebtorPreferences.setEnabled,
+                        label: 'จำค่าคอลัมน์ของหน้านี้',
+                      }}
+                    />
+                  }
+                />
+              </div>
               <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50 border-b border-gray-200">
-                    <tr>
-                      {['เลขที่ค้างหนี้', 'วันที่ค้างหนี้', 'เลขที่สัญญา', 'รหัสลูกค้า', 'ชำระค่า', 'จำนวนเงิน', 'ค้างชำระ'].map((h) => (
-                        <th key={h} className="px-4 py-3 text-left text-xs font-bold text-gray-500 tracking-wide uppercase whitespace-nowrap">{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    <tr>
-                      <td colSpan={7} className="px-4 py-8 text-center text-gray-400 text-sm">ไม่มีข้อมูลลูกหนี้ค้างชำระ</td>
-                    </tr>
-                  </tbody>
-                </table>
+                <HistoryTable
+                  data={filteredDebtorRows}
+                  visibleColumns={visibleDebtorColumns}
+                  onColumnOrderChange={handleDebtorColumnOrderChange}
+                  nonSortableKeys={DEBTOR_ALL_COLUMN_KEYS}
+                  emptyMessage={debtorFilterText ? 'ไม่พบรายการที่ค้นหา' : 'ไม่มีข้อมูลลูกหนี้ค้างชำระ'}
+                />
               </div>
             </div>
           )}
@@ -521,7 +721,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           onClose={() => setActiveLookup(null)}
           title={LOOKUP_CONFIG[activeLookup].title}
           columns={LOOKUP_CONFIG[activeLookup].columns}
-          data={LOOKUP_CONFIG[activeLookup].data}
+          data={lookupData[activeLookup]}
           onSelect={(item) => {
             set(activeLookup, item.code);
             setActiveLookup(null);

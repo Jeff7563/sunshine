@@ -3,13 +3,22 @@
 // - ให้การจัดการฟิลด์, อุปกรณ์, ของขวัญ, รายการชำระเงิน และรายการทั้งหมด
 // - คืนค่า helper functions สำหรับการเพิ่ม/แก้ไข/ลบ/ปิดการขาย
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type {
   SalesAccessoryItem,
   SalesOrderFormData,
   SalesOrderGiftItem,
   SalesOrderSummary,
 } from '../types';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
+import { useAuth } from '@/regionAPI/auth/useAuth';
+import { Alert } from '@/utils/alerts/sweetalert';
+
+export interface SalesOrderDraftPayload {
+  formData: SalesOrderFormData;
+}
+
+export const SALES_ORDER_DRAFT_STORAGE_KEY = 'draft_sl_sales_order';
 
 // --- Types ---------------------------------------------------------------------
 
@@ -217,13 +226,42 @@ const makeEmptyPaymentItem = () => ({
 // HOOK
 // ------------------------------------------------------------------------------
 
-export const useSalesOrder = () => {
+export const useSalesOrder = (draftStorageKey?: string) => {
+  const { account } = useAuth();
+  const userName = formatDraftOwnerName(account);
+
   const [formData, setFormData] = useState<SalesOrderFormData>({
     ...INITIAL_FORM,
     paymentItems: [makeEmptyPaymentItem()],
   });
 
   const [items, setItems] = useState<SalesOrderListItem[]>([]);
+
+  const currentDraftIdRef = useRef<string | null>(null);
+  // hooks can't be called conditionally — fall back to an unused key when the caller opts out of drafts.
+  const draftStorage = useDraftStorage<SalesOrderDraftPayload>(draftStorageKey ?? 'draft_sl_sales_order_unused');
+
+  const saveDraft = () => {
+    if (!draftStorageKey) return;
+    if (!formData.firstName || !formData.lastName) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณากรอกชื่อ-นามสกุลลูกค้าก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const customerName = `${formData.firstName} ${formData.lastName}`.trim();
+    const draftName = `ร่าง: ${formData.saleDocumentNo || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+  };
 
   // -- Summary (derived) --------------------------------------------------------
 
@@ -321,6 +359,7 @@ export const useSalesOrder = () => {
   // -- Form Actions -------------------------------------------------------------
 
   const resetForm = () => {
+    currentDraftIdRef.current = null;
     setFormData({ ...INITIAL_FORM, paymentItems: [makeEmptyPaymentItem()] });
   };
 
@@ -390,5 +429,10 @@ export const useSalesOrder = () => {
     deleteItem,
     completeItem,
     cancelItem,
+    // drafts
+    drafts: draftStorage.drafts,
+    saveDraft,
+    loadDraft,
+    deleteDraft: draftStorage.deleteDraft,
   };
 };

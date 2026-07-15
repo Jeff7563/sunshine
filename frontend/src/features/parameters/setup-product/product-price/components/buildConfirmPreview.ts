@@ -29,6 +29,7 @@ const labelOf = (id: number | null | undefined, options: Option[]) => {
 };
 
 type Lookups = {
+  productTypeOptions: Option[];
   brandOptions: Option[];
   modelOptions: Option[];
   designOptions: Option[];
@@ -39,6 +40,7 @@ const buildCashPreview = (
   cash: PdProductPriceFormData["cash"],
   lookups: Lookups,
 ): Record<string, string | number | boolean | null> => ({
+  ประเภทรถ: labelOf(cash.product_type_id, lookups.productTypeOptions),
   ยี่ห้อ: labelOf(cash.brand_id, lookups.brandOptions),
   รุ่น: labelOf(cash.model_id, lookups.modelOptions),
   แบบ: labelOf(cash.design_style_id, lookups.designOptions),
@@ -50,6 +52,7 @@ const buildFinancePreview = (
   finance: PdProductPriceFormData["finance"],
   lookups: Lookups,
 ): Record<string, string | number | boolean | null> => ({
+  ประเภทรถ: labelOf(finance.product_type_id, lookups.productTypeOptions),
   ยี่ห้อ: labelOf(finance.brand_id, lookups.brandOptions),
   รุ่น: labelOf(finance.model_id, lookups.modelOptions),
   แบบ: labelOf(finance.design_style_id, lookups.designOptions),

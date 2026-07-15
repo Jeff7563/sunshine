@@ -31,7 +31,7 @@ const SalesOrderConfirmModal: React.FC<SalesOrderConfirmModalProps> = ({
   onClose,
   onConfirm,
   data,
-  title = 'ยืนยันบันทึกใบสั่งขาย',
+  title = 'ยืนยันบันทึกการขายสด',
   description = 'กรุณาตรวจสอบความถูกต้องของข้อมูลลูกค้าและการสั่งซื้อก่อนยืนยันบันทึก',
 }) => {
   if (!isOpen) return null;

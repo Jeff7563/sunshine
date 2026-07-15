@@ -94,6 +94,8 @@ export type InstallmentContractFormProps = {
   grandTotal: number;
   onNewCustomerClick?: () => void;
   customerLookupData?: CustomerLookupRow[];
+  bookingLookupData?: { booking_no?: string }[];
+  creditLookupData?: { credit_approval_no?: string }[];
   collectionZoneLookupData?: CodeNameRow[];
   collectorLookupData?: CodeNameRow[];
   inspectorLookupData?: CodeNameRow[];
