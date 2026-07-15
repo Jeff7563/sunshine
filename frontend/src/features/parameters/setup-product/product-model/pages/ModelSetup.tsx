@@ -5,7 +5,7 @@ import { InlineCreateSelect } from "@/components";
 import IsActive from "@/components/setup/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useMemo, useState } from "react";
-import { Alert } from '@/utils/alerts/sweetalert';
+import { Alert } from "@/utils/alerts/sweetalert";
 import SetupPageHeader from "@/components/setup/SetupPageHeader";
 import NotifySave from "@/components/notifysave/NotifySave";
 import ActionButtons from "@/components/setup/ActionButtons";
@@ -15,9 +15,7 @@ import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/queries";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/queries";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
-import {
-  useProductModelPage,
-} from '@/regionAPI/pd/pd_product_model/controller';
+import { useProductModelPage } from "@/regionAPI/pd/pd_product_model/controller";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 interface ModelSetupProps {
@@ -50,6 +48,7 @@ const ModelSetup = ({
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
   const [productTypeForm, setProductTypeForm] =
     useState<PdProductTypeUpsertPayload>({
+      code: "",
       name: "",
       remark: "",
       is_active: true,
@@ -64,8 +63,8 @@ const ModelSetup = ({
   });
 
   const handleProductTypeSubmit = async () => {
-    if (!productTypeForm.name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อประเภทสินค้า");
+    if (!productTypeForm.code || !productTypeForm.name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อประเภทสินค้า");
       return;
     }
     setIsSubmittingModal(true);
@@ -108,7 +107,9 @@ const ModelSetup = ({
 
   const productTypeOptions = useMemo(
     () =>
-      typeRows.filter((t) => t.is_active !== false).map((t) => ({ value: t.category_id, label: t.category_name })),
+      typeRows
+        .filter((t) => t.is_active !== false)
+        .map((t) => ({ value: t.category_id, label: t.category_name })),
     [typeRows],
   );
 
@@ -131,11 +132,13 @@ const ModelSetup = ({
 
   const columns: ColumnDefinition<any>[] = [
     {
-      header: "รหัสรุ่นหลัก",
-      key: "model_id",
-      width: "12%",
-      render: (item) => item.model_id ?? item.id ?? "-",
+      header: "ลำดับ",
+      align: "center",
+      width: "80px",
+      render: (_item, index) =>
+        (pagination.currentPage - 1) * (pagination.pageSize ?? 10) + index + 1,
     },
+
     {
       header: "ชื่อรุ่นหลัก",
       key: "model_name",
@@ -218,6 +221,7 @@ const ModelSetup = ({
               }}
               onTriggerCreate={(searchTerm) => {
                 setProductTypeForm({
+                  code: "",
                   name: searchTerm,
                   remark: "",
                   is_active: true,
@@ -299,7 +303,8 @@ const ModelSetup = ({
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-           formData={formData}/>
+            formData={formData}
+          />
         </FormSection>
       )}
 
@@ -318,7 +323,7 @@ const ModelSetup = ({
                 onChange={setSearchTerm}
                 placeholder="ค้นหา model_id, model_name, brand_id..."
               />
-              </>
+            </>
           }
           pagination={{
             currentPage: pagination.currentPage,
@@ -338,6 +343,15 @@ const ModelSetup = ({
           onClose={() => setIsProductTypeModalOpen(false)}
         >
           <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="รหัสประเภทสินค้า"
+              placeholder="กรอกรหัสประเภทสินค้า"
+              value={productTypeForm.code}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({ ...prev, code: v as string }))
+              }
+              required
+            />
             <FormInput
               label="ชื่อประเภทสินค้า"
               placeholder="กรอกชื่อประเภทสินค้า"

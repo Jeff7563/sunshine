@@ -11,7 +11,7 @@ import ActionButtons from "@/components/setup/ActionButtons";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/queries";
 import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
 import type { PdProductBrandViewModel } from "@/regionAPI/pd/pd_product_brand/types";
-import { Alert } from '@/utils/alerts/sweetalert';
+import { Alert } from "@/utils/alerts/sweetalert";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 import { useProductBrandPage } from "@/regionAPI/pd/pd_product_brand/controller";
@@ -47,6 +47,7 @@ const BrandSetup = ({
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
   const [productTypeForm, setProductTypeForm] =
     useState<PdProductTypeUpsertPayload>({
+      code: "",
       name: "",
       remark: "",
       is_active: true,
@@ -54,8 +55,8 @@ const BrandSetup = ({
   const [isCreatingProductType, setIsCreatingProductType] = useState(false);
 
   const handleProductTypeSubmit = async () => {
-    if (!productTypeForm.name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อประเภทสินค้า");
+    if (!productTypeForm.code || !productTypeForm.name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อประเภทสินค้า");
       return;
     }
     setIsCreatingProductType(true);
@@ -127,7 +128,6 @@ const BrandSetup = ({
             className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
             title="ดูรายละเอียด"
           >
-            {loading ? "กำลังบันทึก..." : "บันทึก"}
             <FaEye />
           </button>
           <ActionButtons
@@ -136,7 +136,7 @@ const BrandSetup = ({
           />
         </div>
       ),
-    },  
+    },
   ];
 
   return (
@@ -164,6 +164,7 @@ const BrandSetup = ({
               }
               onTriggerCreate={(searchTerm) => {
                 setProductTypeForm({
+                  code: "",
                   name: searchTerm,
                   remark: "",
                   is_active: true,
@@ -198,7 +199,8 @@ const BrandSetup = ({
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-           formData={formData}/>
+            formData={formData}
+          />
         </FormSection>
       )}
 
@@ -217,7 +219,7 @@ const BrandSetup = ({
                 onChange={setSearchTerm}
                 placeholder="ค้นหา ยี่ห้อ, ประเภท..."
               />
-              </>
+            </>
           }
           pagination={{
             currentPage: pagination.currentPage,
@@ -270,6 +272,18 @@ const BrandSetup = ({
           onClose={() => setIsProductTypeModalOpen(false)}
         >
           <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="รหัสประเภทสินค้า"
+              placeholder="กรอกรหัสประเภทสินค้า"
+              value={productTypeForm.code}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({
+                  ...prev,
+                  code: v as string,
+                }))
+              }
+              required
+            />
             <FormInput
               label="ชื่อประเภทสินค้า"
               placeholder="กรอกชื่อประเภทสินค้า"

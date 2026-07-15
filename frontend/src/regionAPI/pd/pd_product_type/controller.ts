@@ -10,10 +10,12 @@ export interface ProductTypeItem extends PdProductTypeRecord {
 }
 
 const productTypeFormSchema = z.object({
+  code: requiredText('กรุณากรอกรหัสประเภทสินค้า'),
   name: requiredText('กรุณากรอกชื่อประเภทสินค้า'),
 });
 
 const INITIAL_FORM: PdProductTypeUpsertPayload = {
+  code: '',
   name: '',
   remark: '',
   is_active: true,
@@ -33,14 +35,16 @@ export function useProductTypePage() {
     initialData: items,
     initialForm: INITIAL_FORM,
     idField: 'category_id',
-    searchFields: ['category_name', 'remark'],
+    searchFields: ['category_code', 'category_name', 'remark'],
     toFormData: (item) => ({
+      code: item.category_code ?? '',
       name: item.category_name,
       remark: item.remark ?? '',
       is_active: item.is_active !== false,
     }),
     toItem: (form, id) => ({
       category_id: id,
+      category_code: form.code,
       category_name: form.name,
       remark: form.remark,
       is_active: form.is_active ?? true,

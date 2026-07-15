@@ -9,6 +9,7 @@ import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';
 // backend ส่งชื่อ column จริงของ DB → map เป็น category_id/category_name ที่หน้าใช้
 interface ProductTypeResponse {
   pd_product_type_id?: number;
+  pd_product_type_code?: string;
   pd_product_type_name?: string;
   remark?: string;
   brand_id?: number | null;
@@ -17,6 +18,7 @@ interface ProductTypeResponse {
 }
 const toRecord = (r: ProductTypeResponse): PdProductTypeRecord => ({
   category_id: r.pd_product_type_id ?? 0,
+  category_code: r.pd_product_type_code,
   category_name: r.pd_product_type_name ?? '',
   remark: r.remark,
   brand_id: r.brand_id,
