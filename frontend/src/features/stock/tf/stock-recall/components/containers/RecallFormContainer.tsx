@@ -119,6 +119,7 @@ export default function RecallFormContainer() {
     setManualVehicles(draft.payload.manualVehicles);
     setIsNew(true);
     setEditingId(null);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   useEffect(() => {

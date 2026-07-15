@@ -2,7 +2,7 @@ import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { TbEdit, TbInfoCircle, TbFileText } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { formatDateTimeThai as formatMetaDate } from '@/utils';
@@ -48,14 +48,7 @@ const VehicleEditDetailContainer = () => {
   const { data: _sizes } = usePdProductSize();
   const auth = useAuth();
   const account = auth?.account;
-  let userName = 'แอดมินระบบ';
-  if (account) {
-    if (account.acc_fname) {
-      userName = `${account.acc_fname} ${account.acc_lname}`;
-    } else {
-      userName = account.display_name || account.acc_user || 'User';
-    }
-  }
+  const userName = formatDraftOwnerName(account);
 
   const [formData, setFormData] = useState<VehicleEditDetailFormData>(defaultDetailForm);
 
@@ -196,6 +189,7 @@ const VehicleEditDetailContainer = () => {
     if (!draft) return;
     setFormData(draft.payload.formData);
     setOriginalData(draft.payload.originalData);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   useEffect(() => {

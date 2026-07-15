@@ -2,7 +2,7 @@ import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { TbReplace, TbInfoCircle } from 'react-icons/tb';
 import { RecordCreatorInfo, StockStickyFormHeader, ContractPreviewModal, AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -51,14 +51,7 @@ const VehicleEditChassisContainer = () => {
    const auth = useAuth();
    const account = auth?.account;
 
-   let userName = 'แอดมินระบบ';
-   if (account) {
-      if (account.acc_fname) {
-         userName = `${account.acc_fname} ${account.acc_lname}`;
-      } else {
-         userName = account.display_name || account.acc_user || 'User';
-      }
-   }
+   const userName = formatDraftOwnerName(account);
 
    const [activeTab, setActiveTab] = useState<'form' | 'history'>('form');
 
@@ -201,6 +194,7 @@ const VehicleEditChassisContainer = () => {
       setFormData(draft.payload.formData);
       setSelectedVehicle(draft.payload.selectedVehicle);
       setIsTransactionActive(true);
+      Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
    };
 
    useEffect(() => {

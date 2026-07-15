@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useStStockReceive } from '@/regionAPI/st/st_stock_receive';
@@ -99,9 +99,7 @@ export default function ReceiveFormContainer() {
   const canEditReceiveDate = isAdmin();
   const isBranchLocked = Boolean(account?.branch_id);
 
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || SYSTEM_USER.UNKNOWN
-    : SYSTEM_USER.UNKNOWN;
+  const userName = formatDraftOwnerName(account);
 
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -237,6 +235,7 @@ export default function ReceiveFormContainer() {
     setImportedFile(draft.payload.importedFile);
     setIsFormOpen(true);
     setIsTransactionActive(true);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   const handleEdit = (item: StockReceiveItem) => {

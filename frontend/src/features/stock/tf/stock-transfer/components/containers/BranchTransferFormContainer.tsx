@@ -492,6 +492,7 @@ const BranchTransferFormContainer = () => {
     setAddedVehicles(draft.payload.addedVehicles);
     setSelectedVehicleIds(new Set(draft.payload.selectedVehicleIds));
     setViewMode('form');
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

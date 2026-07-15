@@ -459,6 +459,7 @@ const TransferReceivingFormContainer = () => {
     if (!draft) return;
     setFormData(draft.payload.formData);
     setVehicles(draft.payload.vehicles);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   useEffect(() => {

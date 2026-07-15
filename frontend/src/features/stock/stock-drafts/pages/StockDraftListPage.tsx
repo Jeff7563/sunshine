@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbFileText, TbTrash, TbFiles, TbClockHour4, TbCategory } from 'react-icons/tb';
 import { Button } from '@/components';
@@ -7,7 +7,13 @@ import { StockFilterPanel, StockColumnPicker, StockHistoryTable, useStockTableCo
 import type { StockTableColumnDef } from '@/regionAPI/hooks';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import { useDraftStorage, DRAFT_STATUS_CANCELLED } from '@/regionAPI/shared/useDraftStorage';
+import {
+  useDraftStorage,
+  formatDraftOwnerName,
+  DRAFT_STATUS_PENDING,
+  DRAFT_STATUS_CANCELLED,
+} from '@/regionAPI/shared/useDraftStorage';
+import ConfirmSubmitModal from '@/components/modals/ConfirmSubmitModal';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import {
   STOCK_COST_DRAFT_STORAGE_KEY,
@@ -66,6 +72,7 @@ interface DraftRow {
   draftName: string;
   savedAt: string;
   ownerName?: string;
+  status?: string;
   moduleLabel: string;
   resumeRoute: string;
   deleteDraft: (id: string) => void;
@@ -85,15 +92,14 @@ const MODULE_BADGE_COLORS = [
   'bg-teal-50 text-teal-600 border-teal-100',
 ];
 
-const ALL_COLUMN_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'tools'];
-const DEFAULT_VISIBLE_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'tools'];
+const ALL_COLUMN_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'status', 'tools'];
+const DEFAULT_VISIBLE_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'status', 'tools'];
 
 const StockDraftListPage = () => {
   const navigate = useNavigate();
   const { account } = useAuth();
-  const currentUserName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const currentUserName = formatDraftOwnerName(account);
+  const [deleteTarget, setDeleteTarget] = useState<DraftRow | null>(null);
 
   const stockCost = useDraftStorage<StockCostDraftPayload>(STOCK_COST_DRAFT_STORAGE_KEY);
   const stockRecall = useDraftStorage<StockRecallDraftPayload>(STOCK_RECALL_DRAFT_STORAGE_KEY);
@@ -243,6 +249,7 @@ const StockDraftListPage = () => {
     {
       key: 'savedAt',
       header: 'วันที่บันทึกร่าง',
+      align: 'center',
       render: (row) => (
         <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">
           {new Date(row.savedAt).toLocaleString('th-TH')}
@@ -252,6 +259,7 @@ const StockDraftListPage = () => {
     {
       key: 'moduleLabel',
       header: 'ประเภทฟอร์ม',
+      align: 'center',
       render: (row) => (
         <span className={`inline-flex px-2.5 py-1 rounded-md text-xs font-bold border whitespace-nowrap ${moduleBadgeColor(row.moduleLabel)}`}>
           {row.moduleLabel}
@@ -261,6 +269,7 @@ const StockDraftListPage = () => {
     {
       key: 'draftName',
       header: 'สรุปข้อมูล',
+      align: 'center',
       render: (row) => (
         <BodyText as="span" className="text-sm font-medium text-gray-800">
           {row.draftName}
@@ -269,7 +278,8 @@ const StockDraftListPage = () => {
     },
     {
       key: 'ownerName',
-      header: 'เจ้าของ',
+      header: 'ผู้บันทึก',
+      align: 'center',
       render: (row) => (
         <BodyText as="span" className="text-sm text-gray-600 whitespace-nowrap">
           {row.ownerName || '-'}
@@ -277,10 +287,21 @@ const StockDraftListPage = () => {
       ),
     },
     {
+      key: 'status',
+      header: 'สถานะ',
+      align: 'center',
+      render: (row) => (
+        <span className="inline-flex px-2.5 py-1 rounded-md text-xs font-bold border whitespace-nowrap bg-amber-50 text-amber-600 border-amber-100">
+          {row.status || DRAFT_STATUS_PENDING}
+        </span>
+      ),
+    },
+    {
       key: 'tools',
       header: 'การกระทำ',
+      align: 'center',
       render: (row) => (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-center gap-2">
           <Button
             variant="dark"
             onClick={() => navigate(`${row.resumeRoute}?draftId=${encodeURIComponent(row.id)}`)}
@@ -292,7 +313,7 @@ const StockDraftListPage = () => {
             icon={TbTrash}
             title="ลบฉบับร่าง"
             aria-label="ลบฉบับร่าง"
-            onClick={() => row.deleteDraft(row.id)}
+            onClick={() => setDeleteTarget(row)}
           />
         </div>
       ),
@@ -425,6 +446,28 @@ const StockDraftListPage = () => {
           <div className="py-16 text-center text-gray-500">ยังไม่มีฉบับร่างที่บันทึกไว้</div>
         }
       />
+
+      {deleteTarget && (
+        <ConfirmSubmitModal
+          isOpen
+          onClose={() => setDeleteTarget(null)}
+          onConfirm={() => {
+            deleteTarget.deleteDraft(deleteTarget.id);
+            setDeleteTarget(null);
+          }}
+          data={{
+            ประเภทฟอร์ม: deleteTarget.moduleLabel,
+            สรุปข้อมูล: deleteTarget.draftName,
+            วันที่บันทึกร่าง: new Date(deleteTarget.savedAt).toLocaleString('th-TH'),
+            ผู้บันทึก: deleteTarget.ownerName || '-',
+          }}
+          title="ยืนยันการลบฉบับร่าง"
+          description="กรุณาตรวจสอบข้อมูลก่อนยืนยันลบ — ลบแล้วรายการนี้จะหายไปจากลิสต์และกู้คืนไม่ได้"
+          confirmLabel="ยืนยันการลบ"
+          confirmIcon={TbTrash}
+          danger
+        />
+      )}
     </div>
   );
 };

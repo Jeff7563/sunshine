@@ -14,7 +14,7 @@ import RetroactiveVehicleTable, { type InvoiceVehicle } from '../retroactive/Ret
 import RetroactiveConfirmModal from '../retroactive/RetroactiveConfirmModal';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 import { isInvoiceNoDuplicate, applyBatchInvoiceNo } from '@/regionAPI/st/st_stock_receive/utils/retroactiveInvoiceBatch';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 
 interface ReceiveDocument {
   id: number;
@@ -38,7 +38,7 @@ export default function RetroactiveTaxInvoiceContainer() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { account } = useAuth();
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = formatDraftOwnerName(account);
   const { allItems: items, fetchItems, updateInvoices } = useStStockReceive();
 
   const [mode, setMode] = useState<'add' | 'edit'>('add');
@@ -89,6 +89,7 @@ export default function RetroactiveTaxInvoiceContainer() {
     setReceiveDoc(draft.payload.receiveDoc);
     setVehicles(draft.payload.vehicles);
     setBatchForm(draft.payload.batchForm);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   useEffect(() => {

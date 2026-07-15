@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { usePresence } from '@/regionAPI/presence/queries';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
 import { Alert } from '@/utils/alerts/sweetalert';
@@ -54,9 +54,7 @@ export default function CostFormContainer() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
 
   const { items, addItem, updateItem, requestCancel, fetchItems } = useStStockCost();
   const { items: branches } = useSetupBranch();
@@ -115,6 +113,7 @@ export default function CostFormContainer() {
     setVehicleList(draft.payload.vehicleList);
     setIsFormOpen(true);
     setIsTransactionActive(true);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   const handleLookupReceive = (code?: string | unknown) => {

@@ -2,7 +2,7 @@ import { usePresence } from '@/regionAPI/presence/queries';
 import { LookupModal, InquiryButton, ScrollToTop, StepFormLayout } from '@/components';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import * as XLSX from 'xlsx';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbTools, TbPrinter, TbFileExport, TbDownload } from 'react-icons/tb';
@@ -76,12 +76,7 @@ const StockRepairPage = () => {
   const [searchParams] = useSearchParams();
   const auth = useAuth();
   const account = auth?.account as AuthAccount | null;
-  let userName = 'แอดมินระบบ';
-  if (account) {
-    userName = account.acc_fname
-      ? `${account.acc_fname} ${account.acc_lname}`
-      : account.display_name || account.acc_user || 'User';
-  }
+  const userName = formatDraftOwnerName(account);
 
   const [statusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [page] = useState(1);
@@ -229,6 +224,7 @@ const StockRepairPage = () => {
     setFormData(draft.payload.formData);
     setRepairLines(draft.payload.repairLines);
     setActiveTab(draft.payload.activeTab);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

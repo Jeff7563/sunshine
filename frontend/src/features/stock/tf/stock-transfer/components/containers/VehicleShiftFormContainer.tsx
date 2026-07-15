@@ -2,7 +2,7 @@ import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { TbArrowsRightLeft, TbCar } from 'react-icons/tb';
 import { Alert } from '@/utils/alerts/sweetalert';
 import {
@@ -70,14 +70,7 @@ const VehicleShiftFormContainer = () => {
   const auth = useAuth();
   const account = auth?.account;
 
-  let userName = 'แอดมินระบบ';
-  if (account) {
-    if (account.acc_fname) {
-      userName = `${account.acc_fname} ${account.acc_lname}`;
-    } else {
-      userName = account.display_name || account.acc_user || 'User';
-    }
-  }
+  const userName = formatDraftOwnerName(account);
 
   const homeWarehouseName = useMemo(() => {
     const homeWarehouse = warehouses.find(
@@ -206,6 +199,7 @@ const VehicleShiftFormContainer = () => {
     setFormData(draft.payload.formData);
     setTransferVehicles(draft.payload.transferVehicles);
     setIsTransactionActive(true);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   useEffect(() => {

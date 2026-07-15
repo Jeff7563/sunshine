@@ -4,7 +4,7 @@ import { LineTabs } from '@/components/navigation/LineTabs';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { useLeaveConfirmation } from '@/regionAPI/hooks/useLeaveConfirmation';
@@ -48,9 +48,7 @@ const WarehouseTransferFormContainer = () => {
   const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
-    : 'User';
+  const userName = formatDraftOwnerName(account);
 
   const { items: branches } = useSetupBranch();
   const { items: warehousesRaw } = useSetupWarehouse();
@@ -197,6 +195,7 @@ const WarehouseTransferFormContainer = () => {
     currentDraftIdRef.current = draftId;
     setFormData(draft.payload.formData);
     setTargetVehicles(draft.payload.targetVehicles);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
   };
 
   useEffect(() => {
