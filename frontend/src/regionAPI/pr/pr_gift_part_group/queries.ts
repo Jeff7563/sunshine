@@ -1,61 +1,41 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { PartGroupFormData, PartGroupItem } from './types';
-
-let nextId = 1;
-
-const toItem = (form: PartGroupFormData, id: number): PartGroupItem => ({
-  id,
-  group_id: id,
-  group_code: form.group_code,
-  group_name: form.group_name,
-  group_remark: form.group_remark,
-  is_active: form.is_active,
-  isActive: form.is_active,
-});
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { prGiftPartGroupAPI } from './api';
+import type { PartGroupFormData } from './types';
 
 export const usePrGiftPartGroup = () => {
-  const [data, setData] = useState<PartGroupItem[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ['prGiftPartGroup'];
 
-  const fetchItems = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setData([]);
-    } catch (err) {
-      console.error('Failed to load part groups:', err);
-      setError('ไม่สามารถดึงข้อมูลกลุ่มอะไหล่ได้');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const query = useQuery({
+    queryKey,
+    queryFn: () => prGiftPartGroupAPI.listPrGiftPartGroup(),
+  });
 
-  const createItem = async (payload: PartGroupFormData) => {
-    const id = nextId++;
-    setData((prev) => [...prev, toItem(payload, id)]);
-  };
+  const createMutation = useMutation({
+    mutationFn: (formData: PartGroupFormData) => prGiftPartGroupAPI.createPrGiftPartGroup(formData),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
-  const updateItem = async (id: number, payload: PartGroupFormData) => {
-    setData((prev) => prev.map((item) => (item.group_id === id ? toItem(payload, id) : item)));
-  };
+  const updateMutation = useMutation({
+    mutationFn: ({ id, formData }: { id: number; formData: PartGroupFormData }) =>
+      prGiftPartGroupAPI.updatePrGiftPartGroup(id, formData),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
-  const deleteItem = async (id: number) => {
-    setData((prev) => prev.filter((item) => item.group_id !== id));
-  };
-
-  useEffect(() => {
-    void fetchItems();
-  }, [fetchItems]);
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => prGiftPartGroupAPI.deletePrGiftPartGroup(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+  });
 
   return {
-    data,
-    loading,
-    error,
-    refetch: fetchItems,
-    createItem,
-    updateItem,
-    deleteItem,
+    data: query.data || [],
+    loading: query.isLoading,
+    error: query.isError ? 'เกิดข้อผิดพลาด' : null,
+    refetch: query.refetch,
+    createItem: (formData: PartGroupFormData) => createMutation.mutateAsync(formData),
+    updateItem: (id: number, formData: PartGroupFormData) =>
+      updateMutation.mutateAsync({ id, formData }),
+    deleteItem: (id: number) => deleteMutation.mutateAsync(id),
   };
 };
 

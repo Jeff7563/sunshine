@@ -24,8 +24,8 @@ export interface PartGroupApiResponse {
 }
 
 export interface PartGroupApiPayload {
-  code: string;
-  name: string;
-  remark?: string;
+  group_code: string;
+  group_name: string;
+  group_remark?: string;
   is_active?: boolean;
 }

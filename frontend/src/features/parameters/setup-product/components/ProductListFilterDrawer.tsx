@@ -6,6 +6,7 @@ import type { ProductListFilterOption, ProductListFilters } from '@/regionAPI/pd
 import type { ProductApprovalStatus } from '@/regionAPI/pd/productSetupWizardTypes';
 
 const SEARCH_THRESHOLD = 8;
+const INITIAL_VISIBLE_OPTIONS = 5;
 
 export interface ProductListFilterDrawerProps {
   open: boolean;
@@ -41,6 +42,7 @@ const CheckboxSection: React.FC<{
   onToggle: (id: number) => void;
 }> = ({ label, options, selected, onToggle }) => {
   const [query, setQuery] = useState('');
+  const [expanded, setExpanded] = useState(false);
   const showSearch = options.length >= SEARCH_THRESHOLD;
 
   const visible = useMemo(() => {
@@ -48,6 +50,13 @@ const CheckboxSection: React.FC<{
     if (!term) return options;
     return options.filter((o) => o.label.toLowerCase().includes(term));
   }, [options, query]);
+
+  const isSearching = query.trim() !== '';
+  const canExpand = !isSearching && visible.length > INITIAL_VISIBLE_OPTIONS;
+  const displayedOptions =
+    canExpand && !expanded
+      ? visible.slice(0, INITIAL_VISIBLE_OPTIONS)
+      : visible;
 
   return (
     <div>
@@ -66,7 +75,10 @@ const CheckboxSection: React.FC<{
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setExpanded(false);
+            }}
             placeholder={`ค้นหา${label}...`}
             className="w-full pl-8 pr-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[12px] focus:bg-white focus:border-primary-500 focus:ring-1 focus:ring-primary-500/20 outline-none"
           />
@@ -77,8 +89,13 @@ const CheckboxSection: React.FC<{
       ) : visible.length === 0 ? (
         <p className="text-xs text-slate-400 italic px-1">ไม่พบรายการที่ค้นหา</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-44 overflow-y-auto pr-0.5">
-          {visible.map((opt) => (
+        <>
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 gap-1 pr-0.5 ${
+              expanded ? 'max-h-44 overflow-y-auto' : ''
+            }`}
+          >
+          {displayedOptions.map((opt) => (
             <label
               key={opt.value}
               className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-sm text-slate-700"
@@ -94,7 +111,19 @@ const CheckboxSection: React.FC<{
               </span>
             </label>
           ))}
-        </div>
+          </div>
+          {canExpand && (
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              className="mt-2 text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors"
+            >
+              {expanded
+                ? 'ย่อ'
+                : `แสดงเพิ่มเติม (${visible.length - INITIAL_VISIBLE_OPTIONS})`}
+            </button>
+          )}
+        </>
       )}
     </div>
   );

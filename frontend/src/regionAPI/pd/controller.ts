@@ -153,15 +153,15 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
   const productTypeOptions = useMemo(
     () =>
       activeProductTypes.map((t) => ({
-        label: t.category_name,
-        value: t.category_id,
+        label: t.pd_product_type_name,
+        value: t.pd_product_type_id,
       })),
     [activeProductTypes],
   );
 
   const getTypeNameById = useCallback(
     (typeId: number) =>
-      productTypes.find((t) => t.category_id === typeId)?.category_name ?? '',
+      productTypes.find((t) => t.pd_product_type_id === typeId)?.pd_product_type_name ?? '',
     [productTypes],
   );
 
@@ -321,15 +321,15 @@ export function useProductSetupWizardPage(options: UseProductSetupWizardPageOpti
   useEffect(() => {
     const firstType = activeProductTypes[0];
     if (!firstType) return;
-    setFormTypeId((prev) => (prev !== 0 ? prev : firstType.category_id));
+    setFormTypeId((prev) => (prev !== 0 ? prev : firstType.pd_product_type_id));
     if (crud.editingId === null) {
       crud.setFormData((prev) =>
         prev.type_id !== 0
           ? prev
           : {
               ...prev,
-              type_id: firstType.category_id,
-              type_name: firstType.category_name,
+              type_id: firstType.pd_product_type_id,
+              type_name: firstType.pd_product_type_name,
             },
       );
     }

@@ -45,12 +45,12 @@ const BrandSetup = ({
     null,
   );
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
-  const [productTypeForm, setProductTypeForm] =
-    useState<PdProductTypeUpsertPayload>({
-      name: "",
-      remark: "",
-      is_active: true,
-    });
+  const [productTypeForm, setProductTypeForm] = useState<PdProductTypeUpsertPayload>({
+    code: "",
+    name: "",
+    remark: "",
+    is_active: true,
+  });
   const [isCreatingProductType, setIsCreatingProductType] = useState(false);
 
   const handleProductTypeSubmit = async () => {
@@ -66,7 +66,7 @@ const BrandSetup = ({
         "สำเร็จ",
         `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`,
       );
-      updateField("product_type_id", res.category_id);
+      updateField("product_type_id", res.pd_product_type_id);
       setIsProductTypeModalOpen(false);
     } catch (error) {
       Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลประเภทสินค้าได้");
@@ -78,8 +78,8 @@ const BrandSetup = ({
   const productTypeOptions = typeRows
     .filter((row) => row.is_active !== false)
     .map((row) => ({
-      value: row.category_id,
-      label: row.category_name,
+      value: row.pd_product_type_id,
+      label: row.pd_product_type_name,
     }));
 
   const columns: ColumnDefinition<PdProductBrandViewModel>[] = [
@@ -164,10 +164,11 @@ const BrandSetup = ({
               }
               onTriggerCreate={(searchTerm) => {
                 setProductTypeForm({
-                  name: searchTerm,
-                  remark: "",
-                  is_active: true,
-                });
+                code: "",
+                name: searchTerm,
+                remark: "",
+                is_active: true,
+              });
                 setIsProductTypeModalOpen(true);
               }}
             />

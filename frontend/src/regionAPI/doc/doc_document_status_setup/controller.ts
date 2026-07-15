@@ -35,12 +35,12 @@ export function useDocumentStatusPage() {
     () =>
       productTypes
         .filter((t) => t.is_active !== false)
-        .map((t) => ({ label: t.category_name, value: t.category_id })),
+        .map((t) => ({ label: t.pd_product_type_name, value: t.pd_product_type_id })),
     [productTypes],
   );
 
   const getProductTypeName = (typeId?: number | null) =>
-    productTypes.find((t) => t.category_id === typeId)?.category_name ?? '';
+    productTypes.find((t) => t.pd_product_type_id === typeId)?.pd_product_type_name ?? '';
 
   // แถวจาก /api/doc-status-docs (ตาราง doc_status_docs) → item ของหน้า setup
   const recordToItem = (r: DocStatusDocRecord): DocumentStatusItem => ({
