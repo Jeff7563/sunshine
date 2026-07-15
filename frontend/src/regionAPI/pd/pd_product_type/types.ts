@@ -5,9 +5,15 @@
 export interface PdProductTypeRecord {
   // product_type_id จาก backend
   category_id: number;
+  // alias: product_type_id จาก backend
+  pd_product_type_id: number;
   // product_type_code จาก backend
   category_code?: string;
+  // alias: product_type_code จาก backend
+  pd_product_type_code?: string;
   // product_type_name จาก backend
+  category_name: string;
+  // alias: product_type_name จาก backend
   pd_product_type_name: string;
   // หมายเหตุของประเภทสินค้า
   remark?: string;

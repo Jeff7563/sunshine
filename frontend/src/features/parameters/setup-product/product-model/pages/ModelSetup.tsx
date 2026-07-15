@@ -74,7 +74,7 @@ const ModelSetup = ({
         "สำเร็จ",
         `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`,
       );
-      updateField("product_type_id", res.pd_product_type_id);
+      updateField("product_type_id", res.category_id);
       updateField("brand_id", 0);
       setIsProductTypeModalOpen(false);
     } catch {
@@ -109,7 +109,7 @@ const ModelSetup = ({
     () =>
       typeRows
         .filter((t) => t.is_active !== false)
-        .map((t) => ({ value: t.pd_product_type_id, label: t.pd_product_type_name })),
+        .map((t) => ({ value: t.category_id, label: t.pd_product_type_name })),
     [typeRows],
   );
 

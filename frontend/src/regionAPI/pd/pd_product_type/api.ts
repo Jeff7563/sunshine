@@ -6,7 +6,7 @@ import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';
 
-// backend ส่งชื่อ column จริงของ DB → map เป็น category_id/category_name ที่หน้าใช้
+// backend ส่งชื่อ column จริงของ DB → map เป็น category_* + alias field
 interface ProductTypeResponse {
   pd_product_type_id?: number;
   pd_product_type_code?: string;
@@ -17,8 +17,11 @@ interface ProductTypeResponse {
   is_active?: boolean;
 }
 const toRecord = (r: ProductTypeResponse): PdProductTypeRecord => ({
+  category_id: r.pd_product_type_id ?? 0,
   pd_product_type_id: r.pd_product_type_id ?? 0,
+  category_code: r.pd_product_type_code ?? '',
   pd_product_type_code: r.pd_product_type_code ?? '',
+  category_name: r.pd_product_type_name ?? '',
   pd_product_type_name: r.pd_product_type_name ?? '',
   remark: r.remark,
   brand_id: r.brand_id,

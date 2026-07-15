@@ -37,11 +37,6 @@ const ProductSetup = ({
 
   const columns: ColumnDefinition<ProductTypeItem>[] = [
     {
-      header: 'รหัสประเภทสินค้า',
-      key: 'pd_product_type_code',
-      render: (item) => item.pd_product_type_code || '-',
-    },
-    {
       header: "ลำดับ",
       align: "center",
       width: "80px",
@@ -50,12 +45,12 @@ const ProductSetup = ({
     },
     {
       header: "รหัสประเภทสินค้า",
-      key: "category_code",
-      render: (item) => item.pd_product_type_code || "-",
+      key: "pd_product_type_code",
     },
     {
       header: "ชื่อประเภทสินค้า",
-      key: "category_name",
+      key: "pd_product_type_name",
+      render: (item) => item.pd_product_type_name || "-",
     },
     {
       header: "หมายเหตุ",
@@ -83,7 +78,7 @@ const ProductSetup = ({
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.pd_product_type_id)}
+          onDelete={() => handleDelete(item.category_id)}
         />
       ),
     },
