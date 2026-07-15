@@ -52,6 +52,7 @@ export const prGiftStockAPI = {
         body: JSON.stringify(toPayload(payload)),
       },
       'Failed to create gift stock',
+      { redirectOnError: false },
     );
 
     const row = unwrapRow(res);
@@ -70,6 +71,7 @@ export const prGiftStockAPI = {
         body: JSON.stringify(toPayload(payload)),
       },
       'Failed to update gift stock',
+      { redirectOnError: false },
     );
 
     const row = unwrapRow(res);
@@ -85,6 +87,7 @@ export const prGiftStockAPI = {
       `${BASE}/${id}`,
       { method: 'DELETE' },
       'Failed to delete gift stock',
+      { redirectOnError: false },
     );
   },
 };

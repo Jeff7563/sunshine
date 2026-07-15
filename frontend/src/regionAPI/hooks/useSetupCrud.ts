@@ -129,7 +129,8 @@ export function useSetupCrud<T extends object, F extends object>({
 
       resetForm();
     } catch (e) {
-      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้');
+      const message = e instanceof Error && e.message ? e.message : 'ไม่สามารถบันทึกข้อมูลได้';
+      Alert.error('เกิดข้อผิดพลาด', message);
     }
   }, [validate, formData, onSave, editingId, items, entityLabel, toItem]);
 
@@ -150,7 +151,8 @@ export function useSetupCrud<T extends object, F extends object>({
           }
           Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
         } catch (e) {
-          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้');
+          const message = e instanceof Error && e.message ? e.message : 'ไม่สามารถลบข้อมูลได้';
+          Alert.error('เกิดข้อผิดพลาด', message);
         }
       }
     });
