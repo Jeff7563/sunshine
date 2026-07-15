@@ -7,14 +7,15 @@
 ## 1. Technology Stack (เทคโนโลยีที่ใช้งาน)
 
 ### Frontend (UI & Client Logic)
+* **Package Manager:** Bun (`bun.lock` — ห้ามใช้ npm/yarn/pnpm ในโปรเจกต์นี้)
 * **Framework:** React 18
-* **Build Tool:** Vite
+* **Build Tool:** Vite 5
 * **Routing:** React Router DOM (v7)
-* **Styling:** Tailwind CSS (v4)
-* **API Client:** Axios
+* **Styling:** Tailwind CSS (v3.4)
+* **API Client:** Custom fetch wrapper (`requestJson` ใน `regionAPI/shared/fetch.ts`, ใช้ `credentials: 'include'` + 15s timeout) เป็น API layer หลักของทุก entity — Axios (`src/middleware/http`) ยังมีอยู่แต่เหลือใช้แค่ไม่กี่จุด legacy และ **ห้ามใช้ตรงจาก features/** แล้ว (บังคับด้วย ESLint) + `@tanstack/react-query` (v5) สำหรับ data fetching/cache ทุก entity hook ใน `regionAPI/*/queries.ts`
 * **Icons:** Lucide React, React Icons (Fa6, Tb)
-* **UI/UX Components:** Framer Motion (Animations), Sonner (Toast Notifications), SweetAlert2 (Dialogs/Modals)
-* **Language:** TypeScript (Strict Mode)
+* **UI/UX Components:** Sonner (Toast Notifications), SweetAlert2 (Dialogs/Modals), React Hook Form
+* **Language:** TypeScript (Strict Mode + `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`)
 
 ### Backend & Infrastructure (อ้างอิง)
 * **Backend:** Go (Gin Framework)
@@ -35,14 +36,15 @@ src/
 │   ├── sales/          # ระบบขาย
 │   └── ...
 ├── components/         # Shared UI (forms, setup, pagination, layout, ...)
-├── regionAPI/          # API layer แยกตาม backend module prefix
-├── middleware/         # HTTP client + status pages
+├── regionAPI/          # API layer แยกตาม backend module prefix (pd, st, sl, ctm, og, bk, doc, pr, rbac, auth, audit, vat, rpt, wbst, th, health, ceo, ...)
+├── middleware/         # HTTP client (axios + interceptors) + status pages
 ├── layouts/            # โครงสร้างหน้าเว็บหลัก (Sidebar, Navbar, Footer)
-├── routes/             # Routing + Guards (ProtectedRoute)
+├── routes/             # Routing + Guards (ProtectedRoute, ProtectedModuleRoute, AdminRoute)
 ├── utils/              # Helper functions กลาง (auditLogger, filterUtils, ...)
-├── types/              # Global TypeScript Interfaces / Types
+├── pages/              # หน้าเดี่ยวๆ นอก feature (เช่น InquiryDashboard)
 └── App.tsx             # Root Component
 ```
+ไม่มีโฟลเดอร์ `src/types/` แยกต่างหาก — Interface ของแต่ละ entity อยู่ใน `regionAPI/{prefix}/{entity}/types.ts` (co-located ตาม entity ไม่ใช่ global)
 
 ### โครงสร้างภายในโฟลเดอร์แต่ละ Feature
 `features/` เก็บ **UI เท่านั้น** — logic และ API อยู่ที่ `regionAPI/`:
@@ -54,9 +56,11 @@ features/stock/
 └── index.ts            # barrel export (UI only)
 ```
 
-**Request Pipeline:** Route → Auth → Page render → RegionAPI hook → api.ts → middleware → Backend
+**Request Pipeline:** Route → Auth Guard → Page render → RegionAPI hook (`queries.ts`, TanStack Query) → `api.ts` → `middleware/http` → Backend `/api`
 
-**ห้ามใน features/:** `hooks/`, `services/`, `types.ts`, import `@/middleware/http` หรือ `requestJson`
+**ห้ามใน features/:** `hooks/`, `services/`, `types.ts`, import `@/middleware/http` หรือ `@/regionAPI/shared/fetch` (`requestJson`) โดยตรง — บังคับด้วย ESLint (`no-restricted-imports`, `no-restricted-syntax` ใน `eslint.config.js`) ไม่ใช่แค่ convention
+
+**regionAPI entity เดียว (129 entity ในโปรเจกต์นี้):** `api.ts` (fetch only) + `queries.ts` (`useQuery`/`useMutation` เขียนแยกทีละ entity ด้วยมือ — **ไม่มี** generic factory เช่น `createCrudEntityHook`/`adaptCrudApi` ในโค้ดจริง) + `types.ts` + `index.ts` barrel
 
 ---
 
@@ -110,9 +114,9 @@ features/stock/
 
 ## 6. Authentication & Permission Design (ระบบยืนยันตัวตนและสิทธิ์)
 
-### JWT & Routing
-1. **Login:** รับ JWT Token และบันทึกลง `localStorage` (Axios Interceptors จะแนบ Token เข้าไปใน Header แบบ Bearer อัตโนมัติในทุก Request)
-2. **Protected Routes:** ควบคุมโดย Route Guards (เช่น `<ProtectedRoute />`) ที่จะตรวจสอบสถานะ Token หากไม่มีหรือหมดอายุ จะ Redirect ไปหน้า `/login`
+### Session & Routing
+1. **Login:** Session ผูกกับ **httpOnly cookie** (`requestJson`/axios ส่ง `credentials: 'include'` / `withCredentials: true` ทุก request) — **ไม่มีการเก็บ JWT ใน `localStorage` อีกต่อไป** (`regionAPI/shared/authSession.ts` — `getStoredToken()` คืนค่า `null` เสมอโดยตั้งใจ กัน token หลุดจาก refresh/F5) `clearAuthSession()` เคลียร์ทั้ง `sessionStorage`/`localStorage` ที่เหลือ (`currentAccount`, `userMenus`) และยิง event `auth:clear`
+2. **Protected Routes:** ควบคุมโดย Route Guards (`<ProtectedRoute />`, `<ProtectedModuleRoute />`, `<AdminRoute />` ใน `routes/guards/`) หาก session ไม่ผ่าน จะ Redirect ไปหน้า `/login`
 
 ### Menu-Based ACL (Access Control List)
 ระบบสิทธิ์ผูกติดกับ "เมนู" ไม่ใช่ Role โดยตรง Frontend จะแสดงผลตามสิทธิ์ `mn_user_menus` ที่ส่งมาจาก Backend:
@@ -185,7 +189,7 @@ export const myEntityAPI = {
 };
 ```
 
-HTTP client กลาง: `import http from '@/middleware/http'` (axios + interceptors)
+API layer หลัก: `requestJson` จาก `@/regionAPI/shared` (custom fetch wrapper, `credentials: 'include'`) — **ห้าม** import `@/middleware/http` (axios) จาก features/ โดยตรง, บังคับด้วย ESLint
 
 **2. Modern UI Container Pattern (V4 Style):**
 ให้ใช้ Component Wrapper ที่มีความโค้งมน (`rounded-[2.5rem]`) และมี Header สีเข้ม (Dark Mode Header) พร้อมลูกเล่นแสงไฟ (Glow Effect) เสมอ:
@@ -231,4 +235,4 @@ export const MyFeatureContainer = () => {
 ```
 
 ---
-**Document Revision:** v1.0.1 (Optimized for AI Agents - Sunshine v2.0+)
+**Document Revision:** v1.1.0 (Synced with codebase 2026-07-15 — API layer, auth session, folder structure corrected to match actual implementation)
