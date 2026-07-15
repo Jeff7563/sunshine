@@ -102,6 +102,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
       closeDropdown();
       inputRef.current?.blur();
     } else {
+      setSearchTerm("");
       openDropdown();
       inputRef.current?.focus();
     }
@@ -299,13 +300,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
             onFocus={() => {
               if (disabled) return;
               if (!isOpen) {
-                setSearchTerm(
-                  isMulti
-                    ? ""
-                    : selectedOption
-                      ? selectedOption.label
-                      : "",
-                );
+                setSearchTerm("");
               }
               openDropdown();
             }}
