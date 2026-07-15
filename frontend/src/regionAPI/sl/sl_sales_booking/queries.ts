@@ -8,7 +8,7 @@ import { Alert } from '@/utils/alerts/sweetalert';
 import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/queries';
 import { docSetDocumentPrefixAPI } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { generateDocNo } from '@/regionAPI/doc/doc_set_document_prefixes';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 
 export interface SalesBookingDraftPayload {
   formData: SalesBookingFormData;
@@ -174,9 +174,7 @@ export const useSalesBookingForm = (
   const { branch_id, branch_code, branch_name } = useCurrentBranch();
   const currentUser = useCurrentUser();
   const currentUserCode = currentUser?.acc_user ?? '';
-  const userName = currentUser
-    ? `${currentUser.acc_fname || ''} ${currentUser.acc_lname || ''}`.trim() || currentUser.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(currentUser);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>(emptyForm());

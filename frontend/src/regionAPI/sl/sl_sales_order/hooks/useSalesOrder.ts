@@ -10,7 +10,7 @@ import type {
   SalesOrderGiftItem,
   SalesOrderSummary,
 } from '../types';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { Alert } from '@/utils/alerts/sweetalert';
 
@@ -228,9 +228,7 @@ const makeEmptyPaymentItem = () => ({
 
 export const useSalesOrder = (draftStorageKey?: string) => {
   const { account } = useAuth();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
 
   const [formData, setFormData] = useState<SalesOrderFormData>({
     ...INITIAL_FORM,

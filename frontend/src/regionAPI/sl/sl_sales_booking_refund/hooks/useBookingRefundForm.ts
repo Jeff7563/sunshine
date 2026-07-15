@@ -4,7 +4,7 @@ import { Alert } from '@/utils/alerts/sweetalert';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 
 export interface BookingRefundDraftPayload {
   // evidence_images เก็บเป็น base64 — ใหญ่เกินไปสำหรับ localStorage ไม่เก็บเข้าร่าง ต้องแนบใหม่ตอน resume
@@ -17,9 +17,7 @@ export function useBookingRefundForm(item?: BookingRefund) {
   const navigate = useNavigate();
   const { account } = useAuth();
   const branchCode = account?.branch_code ?? '';
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [editingId, setEditingId] = useState<string | null>(item ? item.refund_no : null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState<'document_details' | 'financial_details' | 'attachments'>('document_details');

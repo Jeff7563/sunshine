@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 export interface DepositReceipt {
   id: string;
   branch_code: string;
@@ -65,9 +65,7 @@ export function useDepositReceiptForm() {
   const navigate = useNavigate();
   const { account } = useAuth();
   const branchCode = account?.branch_code ?? '';
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [data, setData] = useState<DepositReceipt>({ ...INITIAL_RECEIPT });
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);

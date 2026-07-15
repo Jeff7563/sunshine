@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { contracts, defaultForm, MonthlyIncomeForm } from '../constants';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface MonthlyIncomeRecordDraftPayload {
@@ -12,9 +12,7 @@ export const MONTHLY_INCOME_RECORD_DRAFT_STORAGE_KEY = 'draft_sl_monthly_income_
 
 export const useIncomeContract = () => {
     const { account } = useAuth();
-    const userName = account
-        ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-        : 'system';
+    const userName = formatDraftOwnerName(account);
 
     const [form, setForm] = useState<MonthlyIncomeForm>({ ...defaultForm });
     const [isTransactionActive, setIsTransactionActive] = useState(false);

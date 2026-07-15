@@ -16,7 +16,7 @@ import { useCurrentBranch } from '@/regionAPI/auth/queries';
 import { fetchDocNoByPurpose } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { useCtmCustomers } from '@/regionAPI/ctm';
 import { usePdProductBrand, usePdProductModel, usePdProductDesignStyle, usePdProductColor, usePdProductSize } from '@/regionAPI/pd';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 
 export interface PurchaseRequestFormData {
   request_code: string;
@@ -61,9 +61,7 @@ export const PURCHASE_REQUEST_DRAFT_STORAGE_KEY = 'draft_sl_purchase_request';
 export const PurchaseRequestForm: React.FC<Props> = ({ onClose, onSave }) => {
   const { account } = useAuth();
   const { branch_code, branch_name } = useCurrentBranch();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<'doc_customer' | 'product_details' | 'pricing_details'>('doc_customer');
   const [isTransactionActive, setIsTransactionActive] = useState(false);

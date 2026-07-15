@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import { 
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
@@ -137,9 +137,7 @@ const SalesEditInstallmentPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { account } = useAuth();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);

@@ -14,7 +14,7 @@ import {
 } from '@/regionAPI/sl/sl_sales_shared/utils/accessoryHelpers';
 import type { CtmAddressTypeRecord } from '@/regionAPI/ctm/ctm_address_type/types';
 import type { PrFreebieRecord } from '@/regionAPI/pr/pr_freebie/types';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 let _gid = 1;
@@ -137,9 +137,7 @@ export function useInstallmentContractForm(
   freebieCatalog: PrFreebieRecord[] = [],
 ) {
   const { account } = useAuth();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });

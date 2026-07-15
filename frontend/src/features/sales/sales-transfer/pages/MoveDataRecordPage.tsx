@@ -16,7 +16,7 @@ import { useMemo } from 'react';
 import { HistoryTable, ColumnPicker, FilterPanel } from '@/features/sales/components/table-shell';
 import { useStockTableColumns } from '@/regionAPI/hooks';
 import { useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 type SaleType = 'installment' | 'cash_credit' | 'wholesale_finance' | 'wholesale_agent';
@@ -47,9 +47,7 @@ const MoveDataRecordPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { account } = useAuth();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [saleType, setSaleType] = useState<SaleType>('installment');
   const [contractNo, setContractNo] = useState('');
   const [branch, setBranch] = useState('');

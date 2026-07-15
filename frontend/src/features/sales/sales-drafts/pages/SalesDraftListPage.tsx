@@ -7,7 +7,7 @@ import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import { SectionTitle, BodyText } from '@/components/data-display/Typography';
 import { useStockTableColumns, type StockTableColumnDef } from '@/regionAPI/hooks';
 import { useLocalStorageState, useRememberPreference } from '@/regionAPI/shared/useLocalStorageState';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName, DRAFT_STATUS_PENDING } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 import {
   CREDIT_REQUEST_DRAFT_STORAGE_KEY,
@@ -85,7 +85,7 @@ import {
 interface DraftModuleSource {
   moduleLabel: string;
   resumeRoute: string;
-  drafts: { id: string; draftName: string; savedAt: string; ownerName?: string }[];
+  drafts: { id: string; draftName: string; savedAt: string; ownerName?: string; status?: string }[];
   deleteDraft: (id: string) => void;
 }
 
@@ -94,6 +94,7 @@ interface DraftRow {
   draftName: string;
   savedAt: string;
   ownerName?: string;
+  status?: string;
   moduleLabel: string;
   resumeRoute: string;
   deleteDraft: (id: string) => void;
@@ -119,15 +120,13 @@ const MODULE_BADGE_COLORS = [
   'bg-red-50 text-red-600 border-red-100',
 ];
 
-const ALL_COLUMN_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'tools'];
-const DEFAULT_VISIBLE_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'tools'];
+const ALL_COLUMN_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'status', 'tools'];
+const DEFAULT_VISIBLE_KEYS = ['savedAt', 'moduleLabel', 'draftName', 'ownerName', 'status', 'tools'];
 
 const SalesDraftListPage = () => {
   const navigate = useNavigate();
   const { account } = useAuth();
-  const currentUserName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const currentUserName = formatDraftOwnerName(account);
 
   const creditRequest = useDraftStorage<CreditRequestDraftPayload>(CREDIT_REQUEST_DRAFT_STORAGE_KEY);
   const installmentContract = useDraftStorage<InstallmentContractDraftPayload>(INSTALLMENT_CONTRACT_DRAFT_STORAGE_KEY);
@@ -324,6 +323,7 @@ const SalesDraftListPage = () => {
     {
       key: 'savedAt',
       header: 'วันที่บันทึกร่าง',
+      align: 'center',
       render: (row) => (
         <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">
           {new Date(row.savedAt).toLocaleString('th-TH')}
@@ -333,6 +333,7 @@ const SalesDraftListPage = () => {
     {
       key: 'moduleLabel',
       header: 'ประเภทฟอร์ม',
+      align: 'center',
       render: (row) => (
         <span className={`inline-flex px-2.5 py-1 rounded-md text-xs font-bold border whitespace-nowrap ${moduleBadgeColor(row.moduleLabel)}`}>
           {row.moduleLabel}
@@ -342,6 +343,7 @@ const SalesDraftListPage = () => {
     {
       key: 'draftName',
       header: 'สรุปข้อมูล',
+      align: 'center',
       render: (row) => (
         <BodyText as="span" className="text-sm font-medium text-gray-800">
           {row.draftName}
@@ -350,7 +352,8 @@ const SalesDraftListPage = () => {
     },
     {
       key: 'ownerName',
-      header: 'เจ้าของ',
+      header: 'ผู้บันทึก',
+      align: 'center',
       render: (row) => (
         <BodyText as="span" className="text-sm text-gray-600 whitespace-nowrap">
           {row.ownerName || '-'}
@@ -358,10 +361,21 @@ const SalesDraftListPage = () => {
       ),
     },
     {
+      key: 'status',
+      header: 'สถานะ',
+      align: 'center',
+      render: (row) => (
+        <span className="inline-flex px-2.5 py-1 rounded-md text-xs font-bold border whitespace-nowrap bg-amber-50 text-amber-600 border-amber-100">
+          {row.status || DRAFT_STATUS_PENDING}
+        </span>
+      ),
+    },
+    {
       key: 'tools',
       header: 'การกระทำ',
+      align: 'center',
       render: (row) => (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-center gap-2">
           <Button
             variant="dark"
             onClick={() => navigate(`${row.resumeRoute}?draftId=${encodeURIComponent(row.id)}`)}

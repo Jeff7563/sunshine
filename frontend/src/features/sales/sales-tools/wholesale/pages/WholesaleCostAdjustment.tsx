@@ -11,7 +11,7 @@ import { SalesStickyFormHeader } from '@/features/sales/components';
 import LookupModal from "@/components/forms/LookupModal";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { useSetupCrud } from "@/regionAPI/hooks/useSetupCrud";
-import { useDraftStorage } from "@/regionAPI/shared/useDraftStorage";
+import { useDraftStorage, formatDraftOwnerName } from "@/regionAPI/shared/useDraftStorage";
 import { useAuth } from "@/regionAPI/auth/useAuth";
 import VehicleInvoiceTab from "../components/VehicleInvoiceTab";
 import type {
@@ -115,9 +115,7 @@ export const WHOLESALE_COST_ADJUSTMENT_DRAFT_STORAGE_KEY = 'draft_sl_wholesale_c
 const WholesaleCostAdjustment = () => {
   const [searchParams] = useSearchParams();
   const { account } = useAuth();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [activeTab, setActiveTab] = useState<"contract" | "vehicle">(
     "contract",
   );

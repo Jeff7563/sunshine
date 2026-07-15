@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem } from '../types';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface SalesFinanceDraftPayload {
@@ -92,9 +92,7 @@ export const emptyForm = (): SalesFinanceFormData => ({
 
 export const useSalesFinanceForm = () => {
 	const { account } = useAuth();
-	const userName = account
-		? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-		: 'system';
+	const userName = formatDraftOwnerName(account);
 	const initialForm = useMemo(() => emptyForm(), []);
 	const [formData, setFormData] = useState<SalesFinanceFormData>(initialForm);
 	const [items, setItems] = useState<SalesFinanceItem[]>([]);

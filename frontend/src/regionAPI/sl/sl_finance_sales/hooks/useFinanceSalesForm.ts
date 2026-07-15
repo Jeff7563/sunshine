@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useNavigate } from 'react-router-dom';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface FinanceSalesDraftPayload {
@@ -51,9 +51,7 @@ const emptyForm = {
 export const useFinanceSalesForm = () => {
   const navigate = useNavigate();
   const { account } = useAuth();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [activeTab, setActiveTab] = useState('financial');

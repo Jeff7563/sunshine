@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert } from '@/utils/alerts/sweetalert';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { useAuth } from '@/regionAPI/auth/useAuth';
 
 export interface PriceEvaluationRequest {
@@ -61,9 +61,7 @@ const createEmptyForm = (): PriceEvaluationRequest => ({
 
 export const useValuationRequestForm = () => {
   const { account } = useAuth();
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
   const [formData, setFormData] = useState<PriceEvaluationRequest>(createEmptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);

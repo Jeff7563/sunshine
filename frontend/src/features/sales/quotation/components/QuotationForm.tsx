@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
 import { TbX, TbFileInvoice, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus, TbChevronDown, TbSearch, TbTrash, TbCopy } from 'react-icons/tb';
 import { InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
 import { StepFormLayout } from '@/components';
@@ -104,9 +104,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
   const { branch_code, branch_name } = useCurrentBranch();
   const branchFromToken = branch_name ?? '';
   const salespersonFromToken = account?.acc_user ?? '';
-  const userName = account
-    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
-    : 'system';
+  const userName = formatDraftOwnerName(account);
 
   const [isTransactionActive, setIsTransactionActive] = useState(!!item);
   const [searchParams] = useSearchParams();
