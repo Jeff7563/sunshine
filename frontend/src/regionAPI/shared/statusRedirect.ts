@@ -22,10 +22,21 @@ const isStatusPagesDisabled = (): boolean => {
   return String(flag || '').toLowerCase() === 'true';
 };
 
+// [ชั่วคราว] bypass เด้งหน้า /status/:code แบบ manual — เปิดจากปุ่มในหน้า HttpStatusRuntimePage
+// อยู่ใน memory ล้วน ๆ (ไม่ persist ผ่าน sessionStorage) จึงหายเองทันทีที่ผู้ใช้รีเฟรชหน้า (F5 / โหลดใหม่)
+let isSessionBypassed = false;
+
+export const enableSessionStatusBypass = (): void => {
+  isSessionBypassed = true;
+};
+
+export const isSessionStatusBypassed = (): boolean => isSessionBypassed;
+
 // status ที่ควรพาไปหน้า runtime เต็มหน้า (กระทบทั้งระบบ)
 // 403/404 จาก API ย่อย — ให้ component จัดการ (route guard จัดการ 403 หน้า)
 export const shouldShowStatusPage = (status: number | undefined): boolean =>
   !isStatusPagesDisabled() &&
+  !isSessionBypassed &&
   (status === 408 ||
     status === 429 ||
     (typeof status === 'number' && status >= 500));
