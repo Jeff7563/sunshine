@@ -28,11 +28,12 @@ import {
   mapFormToUpsertPayload,
   mapRecordToForm,
   useProductPricePage,
-} from '@/regionAPI/pd/pd_product_price/controller';
+} from "@/regionAPI/pd/pd_product_price/controller";
 import { calcFinanceDerived } from "@/regionAPI/pd/pd_product_price/financeCalc";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
 import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/queries";
 import { useInsInsuranceTypes } from "@/regionAPI/ins/ins_insurance_types/queries";
 import type { ColumnDefinition } from "@/components";
 import type {
@@ -111,8 +112,17 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const { data: brandData = [] } = usePdProductBrand();
   const { data: submodelData = [] } = usePdProductSubmodel();
   const { data: designData = [] } = usePdProductDesignStyle();
-  const { data: insuranceTypes = [], createItem: createInsuranceType } = useInsInsuranceTypes();
+  const { data: productTypeData = [] } = usePdProductType();
+  const { data: insuranceTypes = [], createItem: createInsuranceType } =
+    useInsInsuranceTypes();
 
+  const productTypeOptions = useMemo(
+    () =>
+      productTypeData
+        .filter((t) => t.is_active !== false)
+        .map((t) => ({ value: t.category_id, label: t.category_name })),
+    [productTypeData],
+  );
   const brandOptions = useMemo(
     () =>
       brandData
@@ -143,7 +153,10 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     () =>
       insuranceTypes
         .filter((i) => i.insurance_is_active !== false)
-        .map((i) => ({ value: i.ins_insurance_types_id, label: `${i.insurance_type_name} (${i.insurance_type_code})` })),
+        .map((i) => ({
+          value: i.ins_insurance_types_id,
+          label: `${i.insurance_type_name} (${i.insurance_type_code})`,
+        })),
     [insuranceTypes],
   );
 
@@ -173,6 +186,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   const confirmPreviewData = useMemo(
     () =>
       buildProductPriceConfirmPreview(formData, priceTab, {
+        productTypeOptions,
         brandOptions,
         modelOptions: submodelOptions,
         designOptions,
@@ -181,6 +195,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     [
       formData,
       priceTab,
+      productTypeOptions,
       brandOptions,
       submodelOptions,
       designOptions,
@@ -210,6 +225,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       : formData.cash.brand_id;
 
   const sectionHandlers = (section: PriceSectionContext) => ({
+    productTypeOptions,
     brandOptions,
     submodelOptions,
     designOptions,
@@ -226,10 +242,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       setDesignStyleModal({ isOpen: true, initialName: name });
     },
     onModelWithoutBrand: () => {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น",
-      );
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น");
     },
   });
 
@@ -308,6 +321,14 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
     const firstPass: PdProductPriceImportPreviewRow[] = rows.map(
       (row, idx): PdProductPriceImportPreviewRow => {
+        const rawProductType = getRowValue(row, [
+          "ประเภทรถ",
+          "product_type",
+          "product_type_id",
+          "product_type_name",
+          "category_id",
+          "category_name",
+        ]);
         const rawBrand = getRowValue(row, [
           "ยี่ห้อ",
           "brand",
@@ -352,6 +373,16 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         const rawRemark = getRowValue(row, ["หมายเหตุ", "remark"]);
         const rawIsActive = getRowValue(row, ["สถานะ", "is_active", "active"]);
 
+        const productTypeRec = productTypeData.find(
+          (t) =>
+            String(t.category_name).trim().toLowerCase() ===
+              rawProductType.toLowerCase() ||
+            String(t.category_id) === rawProductType,
+        );
+        const productTypeId = productTypeRec
+          ? productTypeRec.category_id
+          : Number(rawProductType) || null;
+
         const brandRec = brandData.find(
           (b) =>
             String(b.name).trim().toLowerCase() === rawBrand.toLowerCase() ||
@@ -394,6 +425,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         }
 
         const financeBase = calcFinanceDerived({
+          product_type_id: productTypeId,
           brand_id: brandId,
           model_id: modelId,
           design_style_id: designId,
@@ -412,6 +444,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
         });
 
         const errors: string[] = [];
+        if (!productTypeId) errors.push("ไม่พบข้อมูลประเภทรถในระบบ");
         if (!brandId) errors.push("ไม่พบข้อมูลยี่ห้อในระบบ");
         if (!modelId) errors.push("ไม่พบข้อมูลรุ่นในระบบ");
         if (isCashSheet && (!Number.isFinite(cashPrice) || cashPrice <= 0)) {
@@ -434,6 +467,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
         const record: PdProductPriceRecord = {
           price_id: 0,
+          product_type_id: productTypeId,
           brand_id: brandId,
           model_id: modelId,
           design_style_id: designId,
@@ -441,6 +475,7 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
           remark,
           is_active: isActive,
           cash: {
+            product_type_id: productTypeId,
             brand_id: brandId,
             model_id: modelId,
             design_style_id: designId,
@@ -464,7 +499,12 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
     );
 
     const matchKey = (data: PdProductPriceRecord) =>
-      [data.brand_id, data.model_id, data.design_style_id].join("|");
+      [
+        data.product_type_id,
+        data.brand_id,
+        data.model_id,
+        data.design_style_id,
+      ].join("|");
 
     return firstPass.map((row, idx): PdProductPriceImportPreviewRow => {
       const key = matchKey(row.data);
@@ -599,6 +639,13 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
 
   const columns: ColumnDefinition<PdProductPriceTableRow>[] = [
     { header: "รหัส", key: "price_id", width: "12%" },
+    {
+      header: "ประเภทรถ",
+      key: "product_type_id",
+      render: (item) =>
+        productTypeOptions.find((opt) => opt.value === item.product_type_id)
+          ?.label ?? "-",
+    },
     { header: "รหัสยี่ห้อ", key: "brand_id" },
     { header: "รุ่น", key: "model_id" },
     {

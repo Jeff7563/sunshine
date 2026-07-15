@@ -7,6 +7,7 @@ export type PdProductPriceApprovalStatus = "draft" | "pending" | "approved";
 export type RegistrationPayer = "customer" | "shop";
 
 export interface PdProductPriceCashSection {
+  product_type_id: number | null;
   brand_id: number | null;
   model_id: number | null;
   design_style_id: number | null;
@@ -15,6 +16,7 @@ export interface PdProductPriceCashSection {
 }
 
 export interface PdProductPriceFinanceSection {
+  product_type_id: number | null;
   brand_id: number | null;
   model_id: number | null;
   design_style_id: number | null;
@@ -48,6 +50,7 @@ export interface PdProductPriceFormData {
 
 export interface PdProductPriceRecord {
   price_id: number;
+  product_type_id: number | null;
   brand_id: number | null;
   model_id: number | null;
   design_style_id: number | null;
@@ -62,6 +65,7 @@ export interface PdProductPriceRecord {
 }
 
 export interface PdProductPriceUpsertPayload {
+  product_type_id: number | null;
   brand_id: number | null;
   model_id: number | null;
   design_style_id: number | null;

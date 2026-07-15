@@ -151,6 +151,7 @@ export const calcInstallmentPreview = (
 
 /** ข้อมูลจากเครื่องคำนวณค่างวด → นำเข้าฟอร์มตั้งราคามาตรฐาน */
 export interface InstallmentCalculatorApplyPayload {
+  product_type_id: number;
   brand_id: number;
   model_id: number;
   design_style_id: number;
