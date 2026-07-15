@@ -50,6 +50,7 @@ export const CreditRequestForm = ({
               editingId,
               onCancel: () => setViewMode('dashboard'),
               onSubmit: () => formState.handleSave(() => setViewMode('dashboard')),
+              onDraft: () => formState.saveDraft(),
               formData,
             }}
             docNo={formData.creditRequestNo || 'รอสร้างอัตโนมัติ'}

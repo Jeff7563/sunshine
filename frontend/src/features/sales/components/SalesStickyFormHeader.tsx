@@ -117,6 +117,7 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
   const isScrolled = sticky && scrollY > 140;
 
   const saveTriggerId = notifySave?.triggerId ?? 'notifysave-submit-btn';
+  const draftTriggerId = `${saveTriggerId}-draft`;
   const showSaveButton = Boolean(notifySave || onSave);
   const handleHeaderSave = notifySave
     ? () => document.getElementById(saveTriggerId)?.click()
@@ -289,11 +290,16 @@ const SalesStickyFormHeader: React.FC<SalesStickyFormHeaderProps> = ({
         <NotifySave
           hideButtons
           triggerId={saveTriggerId}
+          draftTriggerId={draftTriggerId}
           editingId={notifySave.editingId}
           onCancel={notifySave.onCancel}
           onSubmit={notifySave.onSubmit}
+          onDraft={notifySave.onDraft}
           formData={notifySave.formData}
           onBeforeSubmit={notifySave.onBeforeSubmit}
+          draftLabel={notifySave.draftLabel}
+          draftConfirmTitle={notifySave.draftConfirmTitle}
+          draftConfirmDescription={notifySave.draftConfirmDescription}
         disabled={notifySave.disabled}
         ConfirmModalComponent={notifySave.ConfirmModalComponent}
       />

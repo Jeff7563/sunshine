@@ -1,8 +1,9 @@
 import { usePresence, getPresenceUserName } from '@/regionAPI/presence';
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/regionAPI/auth/useAuth';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert } from '@/utils/alerts/sweetalert';
+import { useDraftStorage } from '@/regionAPI/shared/useDraftStorage';
 import { formatDateTimeThai as formatMetaDate } from '@/utils';
 import { createAuditEntry } from '@/utils/audit/auditLogger';
 import { useStStockRecall } from '@/regionAPI/st/st_stock_recall/queries';
@@ -21,10 +22,19 @@ import { getStockLoginUserDisplay } from '@/regionAPI/st/st_excel_utils/utils/lo
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
+export interface StockRecallDraftPayload {
+  form: RecallFormData;
+  selectedIds: number[];
+  manualVehicles: RecallVehicle[];
+}
+
+export const STOCK_RECALL_DRAFT_STORAGE_KEY = 'draft_st_stock_recall';
+
 export default function RecallFormContainer() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const auth = useAuth();
   const account = auth?.account as Account | null;
@@ -79,11 +89,49 @@ export default function RecallFormContainer() {
 
   const generateRecallNo = useCallback(() => generateDocumentNumber('RCL'), [generateDocumentNumber]);
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<StockRecallDraftPayload>(STOCK_RECALL_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!form.from_branch_id) {
+      Alert.warning('ไม่สามารถบันทึกร่าง', 'กรุณาเลือกสาขาที่ต้องการเรียกเก็บรถก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const branchName = branches.find((b) => String(b.id) === form.from_branch_id)?.og_branch_name || 'สาขา';
+    const draftName = `ร่าง: ${form.recall_no || 'ยังไม่มีเลขที่'} - ${branchName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, {
+      form,
+      selectedIds: Array.from(selectedIds),
+      manualVehicles,
+    }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setForm(draft.payload.form);
+    setSelectedIds(new Set(draft.payload.selectedIds));
+    setManualVehicles(draft.payload.manualVehicles);
+    setIsNew(true);
+    setEditingId(null);
+    Alert.success('สำเร็จ', 'โหลดข้อมูลฉบับร่างเรียบร้อยแล้ว');
+  };
+
   useEffect(() => {
     fetchStock();
   }, [fetchStock]);
 
   useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+      return;
+    }
     if (location.state?.editItem) {
       const item = location.state.editItem as RecallHistoryItem;
       setForm({
@@ -116,6 +164,7 @@ export default function RecallFormContainer() {
       setIsNew(true);
       setEditingId(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.state, branches, account?.branch_id, userName]);
 
   useEffect(() => {
@@ -371,6 +420,7 @@ export default function RecallFormContainer() {
       setModal={setModal}
       handleNewRecall={handleNewRecall}
       handleSave={handleSave}
+      saveDraft={saveDraft}
       handleVoid={handleVoid}
       handleAddManualVehicle={handleAddManualVehicle}
       handleRemoveManualVehicle={handleRemoveManualVehicle}

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import DatePicker from '@/components/forms/DatePicker';
 import { FormField as Field, Button } from '@/components';
 import { LookupField } from '../../../../../stock/components';
-import { InputField, LookupInput, SelectField } from '@/components/forms';
+import { InputField, SelectField } from '@/components/forms';
 import { useVatConfig } from '@/regionAPI/vat';
 import { useCtmPrefix, type CtmPrefixRecord } from '@/regionAPI/ctm';
 import type {
@@ -20,6 +20,8 @@ type CustomerTabProps = {
   setModal: ContractSetModal;
   onNewCustomerClick?: () => void;
   customerLookupData?: CustomerLookupRow[];
+  bookingLookupData?: { booking_no?: string }[];
+  creditLookupData?: { credit_approval_no?: string }[];
 };
 
 export const CustomerTab = ({
@@ -29,6 +31,8 @@ export const CustomerTab = ({
   setModal,
   onNewCustomerClick,
   customerLookupData,
+  bookingLookupData,
+  creditLookupData,
 }: CustomerTabProps) => {
   const hasCustomer = Boolean(formData.customer_id);
   const { data: vatConfigs } = useVatConfig();
@@ -100,7 +104,9 @@ export const CustomerTab = ({
         <Field label="เลขที่ใบจอง">
           <LookupField
             value={formData.booking_no ?? ''}
-            placeholder="เลือกเลขที่ใบจอง"
+            onChange={(val: string | number) => set({ booking_no: String(val) })}
+            placeholder="พิมพ์ค้นหาเลขที่ใบจอง..."
+            options={(bookingLookupData || []).map((b) => ({ value: b.booking_no ?? '', label: b.booking_no ?? '' }))}
             onClick={() => setModal('booking', true)}
           />
         </Field>
@@ -117,7 +123,9 @@ export const CustomerTab = ({
           <Field label="เลขที่ใบอนุมัติ">
             <LookupField
               value={formData.credit_approval_no ?? ''}
-              placeholder="เลือกใบอนุมัติสินเชื่อ"
+              onChange={(val: string | number) => set({ credit_approval_no: String(val) })}
+              placeholder="พิมพ์ค้นหาใบอนุมัติสินเชื่อ..."
+              options={(creditLookupData || []).map((c) => ({ value: c.credit_approval_no ?? '', label: c.credit_approval_no ?? '' }))}
               onClick={() => setModal('creditApproval', true)}
             />
           </Field>
@@ -135,20 +143,22 @@ export const CustomerTab = ({
         <div className="w-full">
           <div className="flex flex-col sm:flex-row gap-2 items-stretch w-full">
             <div className="flex-1 min-w-0">
-              <LookupInput<CustomerLookupRow>
-                label="รหัสลูกค้า"
-                placeholder="เลือกลูกค้า"
-                value={formData.customer_id ?? ''}
-                displayValue={formData.customer_id ?? ''}
-                onSelect={handleCustomerSelect}
-                lookupColumns={[
-                  { key: 'customerCode', label: 'รหัสลูกค้า', width: '30%' },
-                  { key: 'customerName', label: 'ชื่อ-สกุลลูกค้า', width: '70%' },
-                ]}
-                lookupData={customerLookupData ?? []}
-                lookupTitle="เลือกลูกค้า"
-                selectOnRowClick
-              />
+              <Field label="รหัสลูกค้า">
+                <LookupField
+                  value={formData.customer_id ?? ''}
+                  onChange={(val: string | number) => {
+                    const found = (customerLookupData ?? []).find((c) => c.customerCode === val);
+                    if (found) handleCustomerSelect(found);
+                    else set({ customer_id: String(val) });
+                  }}
+                  placeholder="พิมพ์ค้นหาลูกค้า..."
+                  options={(customerLookupData ?? []).map((c) => ({
+                    value: c.customerCode,
+                    label: `${c.customerCode} - ${c.customerName}`,
+                  }))}
+                  onClick={() => setModal('customer', true)}
+                />
+              </Field>
             </div>
             <Button
               variant="primary"

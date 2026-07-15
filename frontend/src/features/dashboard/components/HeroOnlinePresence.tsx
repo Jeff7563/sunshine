@@ -6,7 +6,7 @@ import {
   getPresenceInitials,
   isSamePresencePerson,
   resolvePresenceIdentity,
-} from '../utils/presenceDisplay';
+} from '@/regionAPI/presence/utils/presenceDisplay';
 
 const MAX_VISIBLE = 4;
 

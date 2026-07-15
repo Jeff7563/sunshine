@@ -8,9 +8,28 @@ import Button from '@/components/forms/Button';
 
 import { VehicleDetailModal, SectionTitle } from '@/components';
 import { TbCheck, TbX, TbFileSearch, TbCar } from 'react-icons/tb';
+import {
+  usePdProductBrand,
+  usePdProductModel,
+  usePdProductDesignStyle,
+  usePdProductColor,
+  usePdProductSize,
+} from '@/regionAPI/pd';
 
 export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
   const [isVehicleDetailOpen, setIsVehicleDetailOpen] = useState(false);
+
+  const { data: brands } = usePdProductBrand();
+  const { data: models } = usePdProductModel();
+  const { data: styles } = usePdProductDesignStyle();
+  const { data: colors } = usePdProductColor();
+  const { data: sizes } = usePdProductSize();
+
+  const toOptions = (list: any[] | undefined, nameKey: string, codeKey: string) =>
+    (list || []).map((item: any) => ({
+      value: item.code ?? item[codeKey] ?? '',
+      label: item.name ?? item[nameKey] ?? '',
+    }));
 
   return (
     <div className="space-y-6">
@@ -45,32 +64,42 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
               <LookupField
                 label="ยี่ห้อ"
                 value={formData.brand_code || ''}
+                onChange={(val: string | number) => set({ brand_code: String(val) })}
                 onClick={() => setModal('brand', true)}
-                placeholder="เลือกยี่ห้อ"
+                placeholder="พิมพ์ค้นหายี่ห้อ..."
+                options={toOptions(brands, 'brand_name', 'brand_code')}
               />
               <LookupField
                 label="รุ่น"
                 value={formData.model_code || ''}
+                onChange={(val: string | number) => set({ model_code: String(val) })}
                 onClick={() => setModal('model', true)}
-                placeholder="เลือกรุ่น"
+                placeholder="พิมพ์ค้นหารุ่น..."
+                options={toOptions(models, 'model_name', 'model_code')}
               />
               <LookupField
                 label="แบบ"
                 value={formData.type_code || ''}
+                onChange={(val: string | number) => set({ type_code: String(val) })}
                 onClick={() => setModal('type', true)}
-                placeholder="เลือกแบบ"
+                placeholder="พิมพ์ค้นหาแบบ..."
+                options={toOptions(styles, 'style_name', 'style_code')}
               />
               <LookupField
                 label="สี"
                 value={formData.color_code || ''}
+                onChange={(val: string | number) => set({ color_code: String(val) })}
                 onClick={() => setModal('color', true)}
-                placeholder="เลือกสี"
+                placeholder="พิมพ์ค้นหาสี..."
+                options={toOptions(colors, 'color_name', 'color_code')}
               />
               <LookupField
                 label="ขนาด"
                 value={formData.size_code || ''}
+                onChange={(val: string | number) => set({ size_code: String(val) })}
                 onClick={() => setModal('size', true)}
-                placeholder="เลือกขนาด"
+                placeholder="พิมพ์ค้นหาขนาด..."
+                options={toOptions(sizes, 'size_name', 'size_code')}
               />
               <SelectField
                 label="สภาพสินค้า (สภาพสินค้า)"

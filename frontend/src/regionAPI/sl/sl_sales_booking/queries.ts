@@ -2,12 +2,19 @@
 // File: sales\sales_booking\hook.ts
 // Purpose: Wrap API calls with React state and convenient form/list helpers.
 
-import { useState, useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { SalesBookingFormData, SalesBookingItem, SalesBookingAccessoryItem, CustomerDetailInfo } from './types';
 import { Alert } from '@/utils/alerts/sweetalert';
 import { useCurrentBranch, useCurrentUser } from '@/regionAPI/auth/queries';
 import { docSetDocumentPrefixAPI } from '@/regionAPI/doc/doc_set_document_prefixes';
 import { generateDocNo } from '@/regionAPI/doc/doc_set_document_prefixes';
+import { useDraftStorage, formatDraftOwnerName } from '@/regionAPI/shared/useDraftStorage';
+
+export interface SalesBookingDraftPayload {
+  formData: SalesBookingFormData;
+}
+
+export const SALES_BOOKING_DRAFT_STORAGE_KEY = 'draft_sl_sales_booking';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -167,6 +174,7 @@ export const useSalesBookingForm = (
   const { branch_id, branch_code, branch_name } = useCurrentBranch();
   const currentUser = useCurrentUser();
   const currentUserCode = currentUser?.acc_user ?? '';
+  const userName = formatDraftOwnerName(currentUser);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>(emptyForm());
@@ -184,6 +192,31 @@ export const useSalesBookingForm = (
   const setModal = (key: string, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
   const set = (patch: Partial<SalesBookingFormData>) => setFormData((p) => ({ ...p, ...patch }));
 
+  const currentDraftIdRef = useRef<string | null>(null);
+  const draftStorage = useDraftStorage<SalesBookingDraftPayload>(SALES_BOOKING_DRAFT_STORAGE_KEY);
+
+  const saveDraft = () => {
+    if (!formData.first_name || !formData.last_name) {
+      Alert.error('ไม่สามารถบันทึกร่าง', 'กรุณากรอกชื่อ-นามสกุลลูกค้าก่อนบันทึกร่าง');
+      return;
+    }
+    if (!currentDraftIdRef.current) {
+      currentDraftIdRef.current = `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+    const customerName = `${formData.first_name} ${formData.last_name}`.trim();
+    const draftName = `ร่าง: ${formData.booking_code || 'ยังไม่มีเลขที่'} - ${customerName} (${new Date().toLocaleDateString('th-TH')} ${new Date().toLocaleTimeString('th-TH')})`;
+    draftStorage.saveDraft(currentDraftIdRef.current, draftName, { formData }, userName);
+    Alert.success('สำเร็จ', 'บันทึกฉบับร่างเรียบร้อยแล้ว');
+  };
+
+  const loadDraft = (draftId: string) => {
+    const draft = draftStorage.loadDraft(draftId);
+    if (!draft) return;
+    currentDraftIdRef.current = draftId;
+    setFormData(draft.payload.formData);
+    setIsTransactionActive(true);
+  };
+
   const vehicleNet = formData.vehicle_price - formData.vehicle_discount;
   const accessoryTotal = formData.accessories.reduce((sum, a) => sum + (a.unit_price * a.quantity - a.discount), 0);
   const giftTotal = formData.accessories.filter((a) => a.is_gift === 'Y').reduce((s, a) => s + (a.unit_price * a.quantity - a.discount), 0);
@@ -194,6 +227,7 @@ export const useSalesBookingForm = (
   const grandTotal = vehicleNet + accessoryTotal;
 
   const resetForm = () => {
+    currentDraftIdRef.current = null;
     setFormData(emptyForm());
     setNewAcc({ ...emptyAccessory });
     setEditingId(null);
@@ -319,5 +353,6 @@ export const useSalesBookingForm = (
     set, setModal, setNewAcc, setCustomerDetailOpen, setCustomerDetail,
     resetForm, openCustomerDetailPopup, handleNew, openEdit, handleSubmit, handleDelete, handleComplete,
     addAccessory, removeAccessory,
+    drafts: draftStorage.drafts, saveDraft, loadDraft, deleteDraft: draftStorage.deleteDraft,
   };
 };

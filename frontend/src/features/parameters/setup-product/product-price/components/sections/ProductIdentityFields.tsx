@@ -18,12 +18,15 @@ export interface SelectOption {
 }
 
 export interface ProductIdentityFieldsProps {
+  productTypeOptions: SelectOption[];
   brandOptions: SelectOption[];
   submodelOptions: SelectOption[];
   designOptions: SelectOption[];
+  productTypeId: number | null;
   brandId: number | null;
   modelId: number | null;
   designStyleId: number | null;
+  onProductTypeChange: (val: number) => void;
   onBrandChange: (val: number) => void;
   onModelChange: (val: number) => void;
   onDesignChange: (val: number) => void;
@@ -34,12 +37,15 @@ export interface ProductIdentityFieldsProps {
 }
 
 const ProductIdentityFields = ({
+  productTypeOptions,
   brandOptions,
   submodelOptions,
   designOptions,
+  productTypeId,
   brandId,
   modelId,
   designStyleId,
+  onProductTypeChange,
   onBrandChange,
   onModelChange,
   onDesignChange,
@@ -49,6 +55,15 @@ const ProductIdentityFields = ({
   onModelWithoutBrand,
 }: ProductIdentityFieldsProps) => (
   <>
+    <InlineCreateSelect
+      label="ประเภทรถ"
+      placeholder="ค้นหาหรือเลือกประเภทรถ..."
+      options={productTypeOptions}
+      value={productTypeId}
+      onChange={(val) => onProductTypeChange(val as number)}
+      required
+      noCreate
+    />
     <InlineCreateSelect
       label="ยี่ห้อ"
       placeholder="ค้นหาหรือเพิ่มยี่ห้อ..."

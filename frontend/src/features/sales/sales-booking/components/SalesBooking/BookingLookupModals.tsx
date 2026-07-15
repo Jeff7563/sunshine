@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { LookupModal } from '../../../../stock/components';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 import { ModalFrame } from '@/components/ui/Modal';
 
 import { useOgBranch } from '@/regionAPI/og';
 import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
-import { PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, WAREHOUSE_OPTIONS } from '@/regionAPI/sl/sl_sales_booking';
-import { 
+import { usePdProductType } from '@/regionAPI/pd/pd_product_type/queries';
+import { usePdProductStatus } from '@/regionAPI/pd/pd_product_status/queries';
+import { useStWarehouses } from '@/regionAPI/st/st_warehouses/queries';
+import {
   usePdProductBrand,
   usePdProductModel,
   usePdProductDesignStyle,
@@ -28,6 +30,24 @@ export const BookingLookupModals = ({
   const { data: branches } = useOgBranch();
   const { data: prefixes } = useCtmPrefix();
   const { data: customers } = useCtmCustomers();
+  const { data: productTypes = [] } = usePdProductType();
+  const { data: vehicleStatuses = [] } = usePdProductStatus();
+  const { data: warehouses = [] } = useStWarehouses();
+
+  const productTypeOptions = useMemo(
+    () => productTypes.filter((p) => p.is_active !== false).map((p) => ({ code: p.pd_product_type_code, name: p.pd_product_type_name })),
+    [productTypes],
+  );
+
+  const vehicleStatusOptions = useMemo(
+    () => vehicleStatuses.filter((v) => v.is_active !== false).map((v) => ({ code: v.code ?? v.name, name: v.name })),
+    [vehicleStatuses],
+  );
+
+  const warehouseOptions = useMemo(
+    () => warehouses.filter((w) => w.is_active !== false).map((w) => ({ code: w.warehouse_code, name: w.warehouse_name })),
+    [warehouses],
+  );
 
   return (
     <>
@@ -78,12 +98,12 @@ export const BookingLookupModals = ({
       />
       <LookupModal open={modals.warehouse} title="เลือกคลังสินค้า"
         columns={[{ key: 'code', label: 'รหัสคลังสินค้า' }, { key: 'name', label: 'ชื่อคลังสินค้า' }]}
-        data={WAREHOUSE_OPTIONS} onClose={() => setModal('warehouse', false)}
+        data={warehouseOptions} onClose={() => setModal('warehouse', false)}
         onSelect={(row) => { set({ warehouse_code: String(row.code ?? '') }); setModal('warehouse', false); }}
       />
       <LookupModal open={modals.productType} title="เลือกประเภทสินค้า"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={PRODUCT_TYPE_OPTIONS} onClose={() => setModal('productType', false)}
+        data={productTypeOptions} onClose={() => setModal('productType', false)}
         onSelect={(row) => { set({ product_type: String(row.code) }); setModal('productType', false); }}
       />
       <LookupModal open={modals.vehicleBrand} title="เลือกยี่ห้อรถ"
@@ -115,7 +135,7 @@ export const BookingLookupModals = ({
       />
       <LookupModal open={modals.vehicleStatus} title="เลือกสถานะรถ"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={VEHICLE_STATUS_OPTIONS} onClose={() => setModal('vehicleStatus', false)}
+        data={vehicleStatusOptions} onClose={() => setModal('vehicleStatus', false)}
         onSelect={(row) => { set({ vehicle_status: String(row.code) }); setModal('vehicleStatus', false); }}
       />
 

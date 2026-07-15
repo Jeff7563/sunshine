@@ -4,7 +4,10 @@
 
 import type { PdLookupItem } from '../pd_shared';
 
-export type PdProductModelRecord = PdLookupItem;
+export type PdProductModelRecord = PdLookupItem & {
+  // FK ไป pd_product_brand (runtime จาก api.toModelRecord)
+  brand_id?: number;
+};
 
 export interface PdProductModelUpsertPayload {
   // FK ไป pd_product_brand

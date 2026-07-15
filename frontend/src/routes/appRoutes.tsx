@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthenticatedLayout } from '@/routes/guards';
+import StockDraftListPage from '@/features/stock/stock-drafts/pages/StockDraftListPage';
 
 const Login = lazy(() => import('@/features/auth/components/Login'));
 const Dashboard = lazy(() => import('@/features/dashboard').then(m => ({ default: m.Dashboard })));
@@ -132,6 +133,7 @@ import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDa
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
+import SalesDraftListPage from '@/features/sales/sales-drafts/pages/SalesDraftListPage';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage, SalesHirePurchaseRequestPage } from '@/features/sales/sales-installment';
 import PurchaseRequestPage from '@/features/sales/purchase-request/pages/PurchaseRequestPage';
 
@@ -449,6 +451,7 @@ const AppRoutes = () => {
           >
             <Route index element={<Navigate to="/stock/dashboard" replace />} />
             <Route path="dashboard" element={<StockDashboardPage />} />
+            <Route path="drafts" element={<StockDraftListPage />} />
             <Route path="receive" element={<StockReceivePage />} />
             <Route path="receive/history" element={<ReceiveHistoryPage />} />
             <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
@@ -497,6 +500,7 @@ const AppRoutes = () => {
             <Route path="quotation" element={<QuotationPage />} />
             <Route path="purchase-request" element={<PurchaseRequestPage />} />
             <Route path="dashboard" element={<SalesDashboardPage />} />
+            <Route path="drafts" element={<SalesDraftListPage />} />
             <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
             <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
             <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />

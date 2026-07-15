@@ -60,6 +60,7 @@ export const LeasePricingSection = ({
           label="ราคาขายมาตรฐาน"
           value={formData.vehicle_price}
           onChange={(v) => set({ vehicle_price: v })}
+          unit="บาท"
         />
         <UnitField
           label="ราคาขายผ่อน+อุปกรณ์"
@@ -134,36 +135,42 @@ export const LeasePricingSection = ({
           value={formData.first_monthly_payment}
           tone="green"
           onChange={(v) => set({ first_monthly_payment: v })}
+          unit="บาท"
         />
         <SummaryValue
           label="งวดต่อไป"
           value={formData.next_monthly_payment}
           tone="green"
           onChange={(v) => set({ next_monthly_payment: v })}
+          unit="บาท"
         />
         <SummaryValue
           label="ราคาขายสดสุทธิ"
           value={netCash}
           tone="green"
           onChange={(v) => set({ net_cash_price: v })}
+          unit="บาท"
         />
         <SummaryValue
           label="ค่างวดสุดท้าย+ภาษี"
           value={formData.last_monthly_payment}
           tone="teal"
           onChange={(v) => set({ last_monthly_payment: v })}
+          unit="บาท"
         />
         <SummaryValue
           label="ราคาขายหน้าร้าน+Vat"
           value={storefrontPrice}
           tone="teal"
           onChange={(v) => set({ storefront_price_with_vat: v })}
+          unit="บาท"
         />
         <SummaryValue
           label="ดอกผลเช่าซื้อ"
           value={formData.interest_amount}
           tone="teal"
           onChange={(v) => set({ interest_amount: v })}
+          unit="บาท"
         />
       </div>
       <p className="text-xs text-gray-400">

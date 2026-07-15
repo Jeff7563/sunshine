@@ -1,6 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useThailandGeography } from '@/regionAPI/th/queries';
-import { FormField as Field, SelectField } from '@/components/forms';
+import { FormField as Field } from '@/components/forms';
+import LookupField from './LookupField';
+import LookupModal from './LookupModal';
 
 interface ThailandAddressSelectorProps {
   provinceId?: number;
@@ -47,63 +49,59 @@ export const ThailandAddressSelector: React.FC<ThailandAddressSelectorProps> = (
     }
   }, [amphureId, loadDistricts]);
 
-  const handleProvinceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = Number(e.target.value) || undefined;
-    onChange({ provinceId: val, amphureId: undefined, districtId: undefined, zipCode: '' });
+  const handleProvinceChange = (val: string | number) => {
+    onChange({ provinceId: Number(val) || undefined, amphureId: undefined, districtId: undefined, zipCode: '' });
   };
 
-  const handleAmphureChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = Number(e.target.value) || undefined;
-    onChange({ provinceId, amphureId: val, districtId: undefined, zipCode: '' });
+  const handleAmphureChange = (val: string | number) => {
+    onChange({ provinceId, amphureId: Number(val) || undefined, districtId: undefined, zipCode: '' });
   };
 
-  const handleDistrictChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const val = Number(e.target.value) || undefined;
-    const selectedDistrict = districts.find(d => d.districts_id === val);
-    onChange({ 
-      provinceId, 
-      amphureId, 
-      districtId: val, 
-      zipCode: selectedDistrict?.zip_code || '' 
+  const handleDistrictChange = (val: string | number) => {
+    const selectedDistrict = districts.find(d => d.districts_id === Number(val));
+    onChange({
+      provinceId,
+      amphureId,
+      districtId: Number(val) || undefined,
+      zipCode: selectedDistrict?.zip_code || ''
     });
   };
+
+  const [browseModal, setBrowseModal] = useState<'province' | 'amphure' | 'district' | null>(null);
 
   return (
     <div className="grid grid-cols-12 gap-4 mt-2">
       <div className="col-span-12 md:col-span-3">
-        <SelectField
+        <LookupField
           label="จังหวัด"
-          value={provinceId || ''}
+          value={provinceId ?? ''}
           onChange={handleProvinceChange}
+          onClick={() => setBrowseModal('province')}
           disabled={disabled}
-          options={[
-            { value: '', label: '-- เลือกจังหวัด --' },
-            ...provinces.map(p => ({ value: String(p.provinces_id), label: p.name_th }))
-          ]}
+          placeholder="พิมพ์ค้นหาจังหวัด..."
+          options={provinces.map(p => ({ value: p.provinces_id, label: p.name_th }))}
         />
       </div>
       <div className="col-span-12 md:col-span-3">
-        <SelectField
+        <LookupField
           label="อำเภอ/เขต"
-          value={amphureId || ''}
+          value={amphureId ?? ''}
           onChange={handleAmphureChange}
+          onClick={() => setBrowseModal('amphure')}
           disabled={disabled || !provinceId}
-          options={[
-            { value: '', label: '-- เลือกอำเภอ --' },
-            ...amphures.map(a => ({ value: String(a.amphures_id), label: a.name_th }))
-          ]}
+          placeholder="พิมพ์ค้นหาอำเภอ..."
+          options={amphures.map(a => ({ value: a.amphures_id, label: a.name_th }))}
         />
       </div>
       <div className="col-span-12 md:col-span-3">
-        <SelectField
+        <LookupField
           label="ตำบล/แขวง"
-          value={districtId || ''}
+          value={districtId ?? ''}
           onChange={handleDistrictChange}
+          onClick={() => setBrowseModal('district')}
           disabled={disabled || !amphureId}
-          options={[
-            { value: '', label: '-- เลือกตำบล --' },
-            ...districts.map(d => ({ value: String(d.districts_id), label: d.name_th }))
-          ]}
+          placeholder="พิมพ์ค้นหาตำบล..."
+          options={districts.map(d => ({ value: d.districts_id, label: d.name_th }))}
         />
       </div>
       <div className="col-span-12 md:col-span-3">
@@ -118,6 +116,34 @@ export const ThailandAddressSelector: React.FC<ThailandAddressSelectorProps> = (
           />
         </Field>
       </div>
+
+      <LookupModal
+        open={browseModal === 'province'}
+        title="เลือกจังหวัด"
+        columns={[{ key: 'name_th', label: 'จังหวัด' }]}
+        data={provinces}
+        onSelect={(row) => { handleProvinceChange(row.provinces_id); setBrowseModal(null); }}
+        onClose={() => setBrowseModal(null)}
+        selectOnRowClick
+      />
+      <LookupModal
+        open={browseModal === 'amphure'}
+        title="เลือกอำเภอ/เขต"
+        columns={[{ key: 'name_th', label: 'อำเภอ/เขต' }]}
+        data={amphures}
+        onSelect={(row) => { handleAmphureChange(row.amphures_id); setBrowseModal(null); }}
+        onClose={() => setBrowseModal(null)}
+        selectOnRowClick
+      />
+      <LookupModal
+        open={browseModal === 'district'}
+        title="เลือกตำบล/แขวง"
+        columns={[{ key: 'name_th', label: 'ตำบล/แขวง' }, { key: 'zip_code', label: 'รหัสไปรษณีย์' }]}
+        data={districts}
+        onSelect={(row) => { handleDistrictChange(row.districts_id); setBrowseModal(null); }}
+        onClose={() => setBrowseModal(null)}
+        selectOnRowClick
+      />
     </div>
   );
 };

@@ -22,13 +22,14 @@ import {
 } from '@/regionAPI/pd/pd_product_price/utils/excelTemplates';
 
 const CASH_TEMPLATE_SAMPLE_ROWS: any[][] = [
-  ["Honda", "Wave 110i", "สตาร์ทมือ ล้อแม็ก", 44500],
-  ["Yamaha", "Grand Filano", "Hybrid ABS", 68900],
-  ["Honda", "Scoopy", "Urban", 52800],
+  ["รถจักรยานยนต์", "Honda", "Wave 110i", "สตาร์ทมือ ล้อแม็ก", 44500],
+  ["รถจักรยานยนต์", "Yamaha", "Grand Filano", "Hybrid ABS", 68900],
+  ["รถจักรยานยนต์", "Honda", "Scoopy", "Urban", 52800],
 ];
 
 const FINANCE_TEMPLATE_SAMPLE_ROWS: any[][] = [
   [
+    "รถจักรยานยนต์",
     "Honda",
     "Wave 110i",
     "สตาร์ทมือ ล้อแม็ก",
@@ -51,6 +52,7 @@ const FINANCE_TEMPLATE_SAMPLE_ROWS: any[][] = [
     950,
   ],
   [
+    "รถจักรยานยนต์",
     "Yamaha",
     "Grand Filano",
     "Hybrid ABS",
@@ -73,6 +75,7 @@ const FINANCE_TEMPLATE_SAMPLE_ROWS: any[][] = [
     1200,
   ],
   [
+    "รถจักรยานยนต์",
     "Honda",
     "PCX 160",
     "Standard",
@@ -97,7 +100,7 @@ const FINANCE_TEMPLATE_SAMPLE_ROWS: any[][] = [
 ];
 
 const cashPreviewAoa: any[][] = [
-  [CASH_TEMPLATE_TITLE, "", "", ""],
+  [CASH_TEMPLATE_TITLE, "", "", "", ""],
   [...CASH_TEMPLATE_HEADERS],
   ...CASH_TEMPLATE_SAMPLE_ROWS,
 ];

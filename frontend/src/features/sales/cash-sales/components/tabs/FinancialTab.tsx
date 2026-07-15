@@ -16,6 +16,10 @@ interface FinancialTabProps {
   onCustomerLookup: () => void;
   onCustomerDetail: () => void;
   onNewCustomer: () => void;
+  customerOptions?: { value: string; label: string }[];
+  reservationOptions?: { value: string; label: string }[];
+  approverOptions?: { value: string; label: string }[];
+  tradeInOptions?: { value: string; label: string }[];
 }
 
 export const FinancialTab = ({
@@ -25,6 +29,10 @@ export const FinancialTab = ({
   onCustomerLookup,
   onCustomerDetail,
   onNewCustomer,
+  customerOptions,
+  reservationOptions,
+  approverOptions,
+  tradeInOptions,
 }: FinancialTabProps) => {
   const { formData, setField } = formState;
 
@@ -106,11 +114,13 @@ export const FinancialTab = ({
         </SectionTitle>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-          <Field label="รหัสผู้เช่าซื้อ" className="lg:col-span-3" required>
+          <Field label="รหัสลูกค้า" className="lg:col-span-3" required>
             <LookupField
               hideLabel
-              placeholder="เลือกรหัสผู้เช่าซื้อ"
+              placeholder="พิมพ์ค้นหารหัสลูกค้า..."
               value={customerCode}
+              onChange={(val: string | number) => setField('customerCode', String(val))}
+              options={customerOptions || []}
               onClick={onCustomerLookup}
             />
           </Field>
@@ -160,6 +170,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.storeCashPrice ?? '')}
               onChange={(e) => setField('storeCashPrice', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="ราคาก่อนภาษี" required>
@@ -169,6 +180,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.cashPriceBeforeTax ?? '')}
               onChange={(e) => setField('cashPriceBeforeTax', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="ภาษี (VAT)">
@@ -178,6 +190,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.cashPriceTax ?? '')}
               onChange={(e) => setField('cashPriceTax', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="ราคารวมภาษี">
@@ -188,16 +201,19 @@ export const FinancialTab = ({
               value={String(formData.cashPriceTotal ?? '')}
               readOnly
               className="bg-gray-50 font-normal"
+              suffix="บาท"
             />
           </Field>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="จองเลขที่">
+          <Field label="เลขที่จอง">
             <LookupField
               hideLabel
-              placeholder="ดึงตามใบจองที่ยังไม่ได้ใช้"
+              placeholder="พิมพ์ค้นหาเลขที่จอง..."
               value={String(formData.reservationNo ?? '')}
+              onChange={(val: string | number) => setField('reservationNo', String(val))}
+              options={reservationOptions || []}
               onClick={() => setModalOpen?.('reservationNo', true)}
             />
           </Field>
@@ -208,6 +224,7 @@ export const FinancialTab = ({
               placeholder="0.00"
               value={String(formData.bookingAmount ?? '')}
               onChange={(e) => setField('bookingAmount', e.target.value)}
+              suffix="บาท"
             />
           </Field>
           <Field label="จำนวนเงินที่เหลือ">
@@ -218,6 +235,7 @@ export const FinancialTab = ({
               value={String(formData.remainingAmount ?? '')}
               readOnly
               className="bg-amber-50 text-amber-800 font-normal"
+              suffix="บาท"
             />
           </Field>
         </div>
@@ -235,7 +253,7 @@ export const FinancialTab = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Field label="ส่วนลด (มีให้เลือก/กรอกเอง)">
+          <Field label="ส่วนลด">
             <LookupField
               hideLabel
               placeholder="0.00"
@@ -259,8 +277,10 @@ export const FinancialTab = ({
           <Field label="ผู้อนุมัติสาขากรอก">
             <LookupField
               hideLabel
-              placeholder="เลือกผู้อนุมัติ"
+              placeholder="พิมพ์ค้นหาผู้อนุมัติ..."
               value={String(formData.approverName ?? '')}
+              onChange={(val: string | number) => setField('approverName', String(val))}
+              options={approverOptions || []}
               onClick={() => setModalOpen?.('approverName', true)}
             />
           </Field>
@@ -277,8 +297,10 @@ export const FinancialTab = ({
           <Field label="รถเทิร์น เลขทะเบียน (ที่ยังไม่ได้ใช้)">
             <LookupField
               hideLabel
-              placeholder="เลือกเลขทะเบียนรถเทิร์น"
+              placeholder="พิมพ์ค้นหาเลขทะเบียนรถเทิร์น..."
               value={String(formData.tradeInCarNo ?? '')}
+              onChange={(val: string | number) => setField('tradeInCarNo', String(val))}
+              options={tradeInOptions || []}
               onClick={() => setModalOpen?.('tradeInCarNo', true)}
             />
           </Field>
@@ -371,6 +393,7 @@ export const FinancialTab = ({
               value={String(formData.netPayable ?? '')}
               onChange={(e) => setField('netPayable', e.target.value)}
               className="bg-blue-50 text-blue-700 font-normal"
+              suffix="บาท"
             />
           </Field>
         </div>

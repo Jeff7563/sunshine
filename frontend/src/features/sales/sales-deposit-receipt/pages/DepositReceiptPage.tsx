@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TbReceipt } from 'react-icons/tb';
 import { DepositReceiptForm } from '../components/DepositReceiptForm';
 import { useDepositReceiptForm } from '@/regionAPI/sl/sl_sales_deposit_receipt/hooks/useDepositReceiptForm';
@@ -9,8 +10,17 @@ import { LineTabs } from '@/components/navigation/LineTabs';
 
 export const DepositReceiptPage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const formMethods = useDepositReceiptForm();
-  const { isTransactionActive, editingId, data, handleNew, handleSave, activeTab, setActiveTab } = formMethods;
+  const { isTransactionActive, editingId, data, handleNew, handleSave, activeTab, setActiveTab, saveDraft, loadDraft } = formMethods;
+
+  useEffect(() => {
+    const draftId = searchParams.get('draftId');
+    if (draftId) {
+      loadDraft(draftId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { handleGoBack } = useLeaveConfirmation({
     shouldConfirm: isTransactionActive || Boolean(editingId),
@@ -61,6 +71,7 @@ export const DepositReceiptPage: React.FC = () => {
             editingId,
             onCancel: handleGoBack,
             onSubmit: handleSave,
+            onDraft: saveDraft,
             formData: data,
           }}
           isNew={!editingId}
