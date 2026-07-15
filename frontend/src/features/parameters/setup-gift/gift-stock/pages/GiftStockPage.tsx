@@ -37,7 +37,15 @@ const GiftStockPage = () => {
     handleEdit,
     handleDelete,
     resetForm,
+    loading,
+    error,
   } = useGiftStockPage();
+
+  const resolvedUnitName =
+    formData.unit_name ||
+    unitData?.find((unit) => unit.pd_product_unit_item_id === formData.unit_id)
+      ?.pd_product_unit_item_name ||
+    '';
 
   const columns: ColumnDefinition<GiftStockItem>[] = [
     {
@@ -57,6 +65,15 @@ const GiftStockPage = () => {
       header: 'จำนวน',
       key: 'quantity',
       render: (item: GiftStockItem) => item.quantity ?? '-',
+    },
+    {
+      header: 'หน่วยนับ',
+      key: 'unit_name',
+      render: (item: GiftStockItem) => {
+        const name = item.unit_name ||
+          unitData?.find((u) => u.pd_product_unit_item_id === item.unit_id)?.pd_product_unit_item_name;
+        return name ?? '-';
+      },
     },
     {
       header: 'ประเภทชำระเงิน',
@@ -99,6 +116,12 @@ const GiftStockPage = () => {
         icon={FaGift}
       />
 
+      {error && (
+        <div className="rounded-md bg-red-50 p-4 text-red-700 text-sm">
+          เกิดข้อผิดพลาด: {error}
+        </div>
+      )}
+
       <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
           <div className="md:col-span-6">
@@ -138,8 +161,8 @@ const GiftStockPage = () => {
             <LookupInput
               label="หน่วยนับ"
               placeholder="เลือกหน่วยนับ"
-              value={formData.unit_name || ''}
-              displayValue={formData.unit_name || ''}
+              value={resolvedUnitName}
+              displayValue={resolvedUnitName}
               onSelect={(item: any) => {
                 updateField('unit_id', item.pd_product_unit_item_id);
                 updateField('unit_name', item.pd_product_unit_item_name);
@@ -172,8 +195,8 @@ const GiftStockPage = () => {
         subtitle="ตั้งค่าของแถม"
         icon={FaGift}
         columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        data={loading ? [] : pagination.pagedItems}
+        emptyMessage={loading ? 'กำลังโหลด...' : searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
         headerActions={
           <>
             <SearchFilter

@@ -1,11 +1,13 @@
+import { useEffect } from 'react';
 import { z } from 'zod';
 import { useSetupCrud } from '@/regionAPI/hooks/useSetupCrud';
 import { getFirstValidationError, requiredText } from '@/utils/schemas';
+import { usePrGiftStock } from './queries';
 import type { GiftStockFormData, GiftStockItem } from './types';
 
 const giftStockFormSchema = z.object({
-  freebie_code: requiredText('กรุณากรอกรหัสของแถมและชื่อของแถม'),
-  freebie_name: requiredText('กรุณากรอกรหัสของแถมและชื่อของแถม'),
+  freebie_code: requiredText('กรุณากรอกรหัสของแถม'),
+  freebie_name: requiredText('กรุณากรอกชื่อของแถม'),
 });
 
 const INITIAL_FORM: GiftStockFormData = {
@@ -19,8 +21,10 @@ const INITIAL_FORM: GiftStockFormData = {
 };
 
 export function useGiftStockPage() {
-  return useSetupCrud<GiftStockItem, GiftStockFormData>({
-    initialData: [],
+  const { data, loading, error, createItem, updateItem, deleteItem } = usePrGiftStock();
+
+  const crud = useSetupCrud<GiftStockItem, GiftStockFormData>({
+    initialData: data,
     initialForm: INITIAL_FORM,
     idField: 'freebie_id',
     searchFields: ['freebie_id', 'freebie_code', 'freebie_name', 'payment_type'],
@@ -47,5 +51,21 @@ export function useGiftStockPage() {
     validate: (form) => getFirstValidationError(giftStockFormSchema, form),
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบของแถมนี้?',
     entityLabel: 'ของแถม',
+    onSave: async (form, id) => {
+      if (id !== null) {
+        await updateItem(id, form);
+      } else {
+        await createItem(form);
+      }
+    },
+    onDelete: async (id) => {
+      await deleteItem(id);
+    },
   });
+
+  useEffect(() => {
+    crud.setItems(data);
+  }, [data, crud.setItems]);
+
+  return { ...crud, loading, error };
 }
